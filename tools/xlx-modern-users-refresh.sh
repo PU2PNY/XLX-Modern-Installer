@@ -11,7 +11,9 @@ GENERATOR="${XLX_USERS_GENERATOR:-$USERS_DIR/create_user_db.php}"
 SOURCE_URL="${XLX_USERS_SOURCE_URL:-https://radioid.net/static/user.csv}"
 PATCH_DB="${XLX_RADIOID_PATCH_DB:-/var/lib/xlx-user-directory/radioid-local.db}"
 BACKUP_ROOT="${XLX_USERS_BACKUP_ROOT:-/var/backups/xlx-reflector/users-db}"
-LOCK_FILE="${XLX_USERS_LOCK_FILE:-/run/lock/xlx-modern-users-refresh.lock}"
+LOCK_FILE="${XLX_RADIOID_LOCK:-${XLX_USERS_LOCK_FILE:-/run/lock/xlx026-radioid-control.lock}}"
+MERGER="${XLX_RADIOID_MERGER:-/usr/local/lib/xlx-modern/radioid-directory.py}"
+ALIASES="${XLX_RADIOID_ALIASES:-/var/lib/xlx026-identity/radioid-aliases.json}"
 
 log(){ printf '[XLX-USERS] %s\n' "$*"; }
 fatal(){ printf '[XLX-USERS][ERROR] %s\n' "$*" >&2; exit 1; }
@@ -27,7 +29,7 @@ install -d -m 0700 "$BACKUP_ROOT"
 install -d -m 0755 "$(dirname "$LOCK_FILE")"
 
 exec 9>"$LOCK_FILE"
-flock -n 9 || { log 'another refresh is already running'; exit 0; }
+flock -w 120 9 || fatal 'directory busy; retry later'
 
 work="$(mktemp -d "$USERS_DIR/.refresh.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -35,134 +37,65 @@ remote_csv="$work/user.remote.csv"
 patched_csv="$work/user.csv"
 candidate="$work/users.db"
 
-log 'downloading RadioID directory'
-curl -fL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 180 \
-    -A 'XLX-Modern-Installer/1.0' "$SOURCE_URL" -o "$remote_csv"
-
+# Use the origin's modification time to avoid downloading an unchanged export.
+curl_args=(-fLsS --remote-time --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 180)
+if [[ -s "$UPSTREAM_CSV" && "$SOURCE_URL" == https://* ]]; then
+    curl_args+=(--time-cond "$UPSTREAM_CSV")
+fi
+status="$(curl "${curl_args[@]}" -A 'XLX-Modern-Installer/1.4 (+https://github.com/PU2PNY/XLX-Modern-Installer)'     "$SOURCE_URL" -o "$remote_csv" -w '%{http_code}')"
+if [[ "$status" == 304 && -s "$UPSTREAM_CSV" ]]; then
+    remote_csv="$UPSTREAM_CSV"
+fi
 size="$(stat -c '%s' "$remote_csv")"
 [ "$size" -ge 1000000 ] || fatal "download is too small: $size bytes"
-head -n 1 "$remote_csv" | grep -qi 'CALLSIGN' || fatal 'CSV header does not contain CALLSIGN'
-cp -a "$remote_csv" "$patched_csv"
+python3 "$MERGER" merge "$BASE_CSV" "$remote_csv" "$PATCH_DB" "$ALIASES" "$patched_csv" "$work/stage.db"
+changes="$(sqlite3 "$work/stage.db" 'SELECT COUNT(*) FROM affected;')"
+source_rows="$(sqlite3 "$work/stage.db" 'SELECT COUNT(*) FROM remote;')"
+[ "$source_rows" -ge 1000 ] || fatal 'source has too few valid rows'
 
-# Local Admin edits are intentionally kept outside the upstream download.
-# The Admin helper records final local rows and deletions in PATCH_DB. Every
-# automatic RadioID refresh starts from the fresh upstream file and reapplies
-# those local decisions, so an operator edit is not silently lost overnight.
-local_records=0
-local_deletions=0
-if [ -s "$PATCH_DB" ]; then
-    integrity="$(sqlite3 "$PATCH_DB" 'PRAGMA integrity_check;' 2>/dev/null || true)"
-    [ "$integrity" = ok ] || fatal "local RadioID patch database failed integrity: ${integrity:-no result}"
-    local_records="$(sqlite3 "$PATCH_DB" 'SELECT COUNT(*) FROM local_records;' 2>/dev/null || echo 0)"
-    local_deletions="$(sqlite3 "$PATCH_DB" 'SELECT COUNT(*) FROM local_deletions;' 2>/dev/null || echo 0)"
-    [[ "$local_records" =~ ^[0-9]+$ ]] || local_records=0
-    [[ "$local_deletions" =~ ^[0-9]+$ ]] || local_deletions=0
-
-    python3 - "$remote_csv" "$PATCH_DB" "$patched_csv" <<'PY'
-import csv
-import os
-import sqlite3
-import sys
-import tempfile
-
-remote, patch_db, output = sys.argv[1:]
-with open(remote, 'r', encoding='utf-8', errors='strict', newline='') as handle:
-    rows = list(csv.reader(handle))
-if not rows:
-    raise SystemExit('empty upstream CSV')
-header, data = rows[0], rows[1:]
-
-con = sqlite3.connect('file:' + patch_db + '?mode=ro', uri=True, timeout=5)
-deletions = {
-    (str(call or '').strip().upper(), str(dmr or '').strip())
-    for call, dmr in con.execute('SELECT callsign,dmrid FROM local_deletions')
-}
-local = [
-    [str(dmr or '').strip(), str(call or '').strip().upper(), str(first or '').strip(),
-     str(last or '').strip(), str(city or '').strip(), str(state or '').strip(), str(country or '').strip()]
-    for call, dmr, first, last, city, state, country in con.execute(
-        'SELECT callsign,dmrid,first_name,last_name,city,state,country FROM local_records ORDER BY callsign'
-    )
-]
-con.close()
-
-local_calls = {r[1] for r in local if r[1]}
-local_dmrs = {r[0] for r in local if r[0]}
-
-def deleted(row):
-    if len(row) < 7:
-        return False
-    call = row[1].strip().upper()
-    dmr = row[0].strip()
-    return any((dc == call and (not dd or dd == dmr)) for dc, dd in deletions)
-
-filtered = []
-for row in data:
-    if len(row) < 7:
-        continue
-    call = row[1].strip().upper()
-    dmr = row[0].strip()
-    if deleted(row):
-        continue
-    if call in local_calls:
-        continue
-    if dmr and dmr in local_dmrs:
-        continue
-    filtered.append(row)
-filtered.extend(local)
-
-fd, tmp = tempfile.mkstemp(prefix='.radioid-patched.', dir=os.path.dirname(output), text=True)
-os.close(fd)
-try:
-    with open(tmp, 'w', encoding='utf-8', newline='') as handle:
-        writer = csv.writer(handle, lineterminator='\n')
-        writer.writerow(header)
-        writer.writerows(filtered)
-    os.replace(tmp, output)
-finally:
-    if os.path.exists(tmp):
-        os.unlink(tmp)
-PY
-    log "reapplied local Admin records=$local_records deletions=$local_deletions"
+publish_db=false
+if [[ ! -s "$DB" || "$changes" != 0 ]]; then
+    php "$GENERATOR" "$patched_csv" "$candidate"
+    [ -s "$candidate" ] || fatal 'candidate database was not created'
+    python3 "$MERGER" preserve-sql "$work/stage.db" "$DB" "$candidate"
+    [[ "$(sqlite3 "$candidate" 'PRAGMA integrity_check;')" == ok ]] || fatal 'candidate failed integrity check'
+    rows="$(sqlite3 "$candidate" 'SELECT COUNT(*) FROM users;')"
+    [ "$rows" -ge 1000 ] || fatal "candidate has too few rows: $rows"
+    publish_db=true
 fi
 
-head -n 1 "$patched_csv" | grep -qi 'CALLSIGN' || fatal 'patched CSV header invalid'
-php "$GENERATOR" "$patched_csv" "$candidate"
-[ -s "$candidate" ] || fatal 'candidate database was not created'
-
-integrity="$(sqlite3 "$candidate" 'PRAGMA integrity_check;' 2>/dev/null || true)"
-[ "$integrity" = 'ok' ] || fatal "candidate integrity check failed: ${integrity:-no result}"
-rows="$(sqlite3 "$candidate" 'SELECT COUNT(*) FROM users;' 2>/dev/null || echo 0)"
-[[ "$rows" =~ ^[0-9]+$ ]] || rows=0
-[ "$rows" -ge 1000 ] || fatal "candidate has too few rows: $rows"
-
-stamp="$(date +%Y%m%d_%H%M%S)"
-if [ -f "$DB" ]; then
-    backup="$BACKUP_ROOT/users-$stamp.db"
-    cp -a "$DB" "$backup"
-    sha256sum "$backup" > "$backup.sha256"
-    sqlite3 "$backup" 'PRAGMA integrity_check;' | grep -qx 'ok' || fatal 'backup integrity check failed'
-    log "backup verified: $backup"
+# Stage all files next to their destinations before any rename. On a partial
+# publication failure restore the already-published files from validated copies.
+sources=()
+targets=()
+if $publish_db; then sources+=("$candidate"); targets+=("$DB"); fi
+if ! cmp -s "$patched_csv" "$BASE_CSV"; then sources+=("$patched_csv"); targets+=("$BASE_CSV"); fi
+if [[ "$remote_csv" != "$UPSTREAM_CSV" ]] && ! cmp -s "$remote_csv" "$UPSTREAM_CSV"; then
+    sources+=("$remote_csv"); targets+=("$UPSTREAM_CSV")
 fi
-if [ -f "$BASE_CSV" ]; then
-    base_backup="$BACKUP_ROOT/users-base-$stamp.csv"
-    cp -a "$BASE_CSV" "$base_backup"
-    sha256sum "$base_backup" > "$base_backup.sha256"
-fi
-if [ -f "$UPSTREAM_CSV" ]; then
-    upstream_backup="$BACKUP_ROOT/users-upstream-$stamp.csv"
-    cp -a "$UPSTREAM_CSV" "$upstream_backup"
-    sha256sum "$upstream_backup" > "$upstream_backup.sha256"
-fi
-
-install -m 0640 -o root -g www-data "$remote_csv" "$UPSTREAM_CSV.new"
-install -m 0640 -o root -g www-data "$patched_csv" "$BASE_CSV.new"
-install -m 0640 -o root -g www-data "$candidate" "$DB.new"
-mv -f "$UPSTREAM_CSV.new" "$UPSTREAM_CSV"
-mv -f "$BASE_CSV.new" "$BASE_CSV"
-mv -f "$DB.new" "$DB"
-
-log "database published: $rows rows"
-log "source bytes: $size"
-log "local records preserved: $local_records"
-log "local deletions preserved: $local_deletions"
+if (( ${#sources[@]} == 0 )); then log 'no changes; active database preserved'; exit 0; fi
+backup="$(mktemp -d "$BACKUP_ROOT/refresh-$(date +%Y%m%d_%H%M%S)-XXXXXXXX")"
+for i in "${!targets[@]}"; do
+    target="${targets[i]}"
+    if [[ -e "$target" ]]; then
+        cp -p -- "$target" "$backup/$i.before"
+        cmp -s -- "$target" "$backup/$i.before" || fatal 'backup verification failed'
+    fi
+    printf '%s\n' "$target" > "$backup/$i.path"
+    install -m 0640 -o root -g www-data "${sources[i]}" "$target.new"
+    if [[ "$target" == "$UPSTREAM_CSV" ]]; then touch -r "$remote_csv" "$target.new"; fi
+done
+for i in "${!targets[@]}"; do
+    if ! mv -f -- "${targets[i]}.new" "${targets[i]}"; then
+        for ((j=i-1; j>=0; j--)); do
+            if [[ -e "$backup/$j.before" ]]; then
+                cp -p -- "$backup/$j.before" "${targets[j]}.restore"
+                mv -f -- "${targets[j]}.restore" "${targets[j]}"
+            else
+                rm -f -- "${targets[j]}"
+            fi
+        done
+        fatal "publication failed; backup: $backup"
+    fi
+done
+log "published; affected callsigns=$changes backup=$backup"

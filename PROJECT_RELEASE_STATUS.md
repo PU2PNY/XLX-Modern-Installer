@@ -320,3 +320,7 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - ENV: recompilação limpa de XLXD (perfil XLX026) e Xombe V9 no WartyWallaby reproduziu os dois hashes do runtime PROD. Teste C++ do TX Turn Guard e 88 testes CTest do Xombe passaram. A árvore de trabalho `/usr/src/xlxd` em PROD é divergente. A proveniência do core ativo segue a receita TOT180/Turn Guard/VW já registrada.
 - DOC: instalador permanece na versão declarada 1.4.6; última tag publicada observada `v1.2.14`. Candidato à atualização do GitHub. Nenhuma implantação em produção faz parte desta rodada.
 - Recuperação do Ao Vivo: código e dependências fixadas do Live Core V2 e código do Live Hub preservados em `runtime/`. Os dois componentes exigem rotas e arquivos auxiliares da instância para o teste integral.
+
+### 2026-11-29 — RADIOID-INC-001
+
+SW: merge incremental, nova identidade, exportação atrasada, registros locais, aliases, múltiplos IDs e repetição sem novas gravações verificados com dados sintéticos. ENV: quatro casos de worker e a projeção PHP validados em WartyWallaby. A publicação do RadioID é observada por consulta ativa a identidades de estações e exportação periódica. O tempo de descoberta depende da atividade, da fila e da atualização na origem.

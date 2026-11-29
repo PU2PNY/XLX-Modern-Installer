@@ -26,6 +26,7 @@ getent group www-data >/dev/null 2>&1 || fatal "$(say 'Grupo www-data não encon
 
 for file in \
     "$ROOT/tools/create-user-db.php" \
+    "$ROOT/tools/radioid-directory.py" \
     "$ROOT/tools/xlx-modern-users-refresh.sh" \
     "$ROOT/runtime/update_XLX_db.service" \
     "$ROOT/runtime/update_XLX_db.timer" \
@@ -86,6 +87,8 @@ ok "$(say 'XML de runtime legível pelo painel sem reiniciar o XLXD.' 'Runtime X
 
 install -d -m 0755 -o root -g www-data "$USERS_DIR"
 install -m 0644 -o root -g www-data "$ROOT/tools/create-user-db.php" "$USERS_DIR/create_user_db.php"
+install -d -m 0755 /usr/local/lib/xlx-modern
+install -m 0644 -o root -g root "$ROOT/tools/radioid-directory.py" /usr/local/lib/xlx-modern/radioid-directory.py
 install -m 0750 -o root -g root "$ROOT/tools/xlx-modern-users-refresh.sh" /usr/local/sbin/xlx-modern-users-refresh
 install -m 0644 -o root -g root "$ROOT/runtime/update_XLX_db.service" /etc/systemd/system/update_XLX_db.service
 install -m 0644 -o root -g root "$ROOT/runtime/update_XLX_db.timer" /etc/systemd/system/update_XLX_db.timer

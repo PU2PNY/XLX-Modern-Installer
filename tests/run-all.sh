@@ -5,6 +5,11 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 failures=0
 echo "[bash syntax]"
 while IFS= read -r file; do bash -n "$file" && echo "OK | ${file#"$ROOT/"}" || { echo "FAIL | ${file#"$ROOT/"}"; failures=$((failures+1)); }; done < <(find "$ROOT" -type f -name '*.sh' | sort)
+echo "[RadioID incremental directory]"
+python3 "$ROOT/tests/test-radioid-directory.py" || failures=$((failures+1))
+python3 "$ROOT/tests/test-radioid-worker.py" || failures=$((failures+1))
+php "$ROOT/tests/test-radioid-display.php" || failures=$((failures+1))
+
 echo "[locales]"
 grep -F 'Bem-vindo ao XLX Modern Installer' "$ROOT/locales/pt_BR.sh" >/dev/null || failures=$((failures+1))
 grep -F 'Welcome to XLX Modern Installer' "$ROOT/locales/en_US.sh" >/dev/null || failures=$((failures+1))

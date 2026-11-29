@@ -117,3 +117,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 | TEST-062 | CORE-006 / XOMBE-003 | Validar pin e checksum do instalador, compilar o core de referência a partir dos patches e reproduzir o Xombe V9 com SHA-256 comparado ao executável ativo | `test-vendored-installer.sh`, `scripts/build-xlxd-recovery.sh`, `experimental/xombe/build.sh` | PASS (ENV builds, hashes, 88 CTest e TX guard C++) / PENDENTE (instalação e recuperação integrais) |
 | TEST-063 | UI-021 / DATA-002 | XML incompleto e vazio, posição da coluna, tradução nos seis idiomas, certificado e consulta com e sem base | `test-xml-snapshot.py`, `regression-stream-identity.php`, `test-dashboard-long-texts-i18n.sh` | PENDENTE (navegador e instalação integral) |
+
+### RADIOID-INC-001 — Casos de regressão
+
+Verificar novo ID, renomeação com ID conservado, múltiplos IDs, exportação defasada, cadastro local, exclusão persistente, edição com troca de ID, falha de importação e repetição sem republicação. Testar separadamente o código de exibição DMR e a rotina em segundo plano.

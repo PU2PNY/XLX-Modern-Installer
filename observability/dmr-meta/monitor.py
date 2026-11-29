@@ -9,7 +9,7 @@ def default_iface():
     for x in os.listdir('/sys/class/net'):
         if x!='lo':return x
     return 'lo'
-IFACE=default_iface(); PORT=62030
+PORT=62030
 STATE='/var/lib/xlx-modern-dmr-meta/metadata.json'
 CALL_RE=re.compile(r'^[A-Z0-9]{3,8}$')
 def iso(): return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace('+00:00','Z')
@@ -73,7 +73,7 @@ def udp_payload(frame):
     if len(frame)<off+ihl+8 or frame[off+9]!=17:return None
     u=off+ihl; sport,dport,ln,_=struct.unpack('!HHHH',frame[u:u+8])
     if dport!=PORT:return None
-    return frame[u+8:u+ln]
+    return frame[u+8:u+ln], socket.inet_ntoa(frame[off+12:off+16])
 def load_state():
     try:
         d=json.load(open(STATE)); return d if isinstance(d,dict) else {'schema':1,'devices':{}}
@@ -99,15 +99,17 @@ def selftest():
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--self-test',action='store_true');a=ap.parse_args()
     if a.self_test:return selftest()
-    s=socket.socket(socket.AF_PACKET,socket.SOCK_RAW,socket.htons(3));s.bind((IFACE,0));s.settimeout(1)
+    s=socket.socket(socket.AF_PACKET,socket.SOCK_RAW,socket.htons(3));s.bind((default_iface(),0));s.settimeout(1)
     print('MMDVM metadata monitor started',flush=True)
     while True:
         try:f=s.recv(4096)
         except socket.timeout:continue
-        p=udp_payload(f)
-        if not p:continue
+        packet=udp_payload(f)
+        if not packet:continue
+        p, source_ip = packet
         x=parse_rptc(p)
         if x:
+            x['source_ip'] = source_ip
             d=load_state();dev=d.setdefault('devices',{});dev[str(x['dmr_id'])]=x;save_state(d)
             print(f"RPTC {x['dmr_id']} {x['callsign']} {x['location']} CC{x['color_code']}",flush=True);continue
         g=parse_rptg(p)

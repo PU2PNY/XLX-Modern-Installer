@@ -275,6 +275,18 @@ systemctl daemon-reload
 
 # Start dependencies first. The Health snapshot is produced synchronously below
 # so installation readiness does not depend on a race with a background cycle.
+# The metadata monitor and XML together supply the observed numeric identity.
+radioid_worker=/usr/local/lib/xlx-modern/radioid-sync
+install -d -m 0755 "$radioid_worker"
+install -d -o root -g www-data -m 0750 /var/lib/xlx026-identity
+for file in reconcile_radioid.py radioid_profiles.py radioid_delta.py; do
+  install -m 0644 "$ROOT/observability/dmr-meta/radioid-sync/$file" "$radioid_worker/$file"
+done
+install -m 0644 "$ROOT/runtime/xlx026-radioid-reconcile.service" /etc/systemd/system/
+install -m 0644 "$ROOT/runtime/xlx026-radioid-reconcile.timer" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now xlx026-radioid-reconcile.timer >/dev/null
+systemctl is-active --quiet xlx026-radioid-reconcile.timer
 systemctl enable --now xlx-modern-dmr-data-monitor.service xlx-modern-dmr-meta-monitor.service xlx-modern-ysf-data-monitor.service xlx-modern-transmission-analyzer.service xlx-modern-history-collector.timer xlx-modern-regression-self-test.timer >/dev/null
 systemctl start xlx-modern-history-collector.service || true
 for u in xlx-modern-dmr-data-monitor.service xlx-modern-dmr-meta-monitor.service xlx-modern-ysf-data-monitor.service xlx-modern-transmission-analyzer.service xlx-modern-history-collector.timer xlx-modern-regression-self-test.timer;do systemctl is-active --quiet "$u"||fail "$(say "Serviço/timer inativo: $u" "Inactive service/timer: $u")";done

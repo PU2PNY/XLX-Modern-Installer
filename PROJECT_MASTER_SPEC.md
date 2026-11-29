@@ -198,3 +198,7 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 - **UI-021** — O histórico de 24 h mostra Sufixo entre Indicativo e Nome, apenas com valor explícito da estação correlacionada dentro da TX. O botão de expansão usa +/− e mantém seu estado acessível. Leituras parciais do XML preservam o último estado íntegro.
 - **DATA-002** — Certificado mantém a validação existente ao trocar o layout. A consulta Anatel usa uma base local opcional, fora do webroot, e oferece a fonte oficial quando indisponível.
 - **XOMBE-003** — O perfil de recuperação V9 é explícito, isolado, reproduzível e sem instalação de serviço. O perfil V4 continua padrão do script experimental.
+
+### RADIOID-INC-001 — Diretório incremental
+
+Importar novos IDs e alterações de identidade confirmadas. Preservar os dados já cadastrados, IDs ausentes da exportação e decisões locais de edição/exclusão. Tratar múltiplos IDs do mesmo indicativo e parar em dados ambíguos. A repetição sem alteração não republica o banco.

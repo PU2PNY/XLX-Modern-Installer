@@ -920,6 +920,9 @@ foreach ($active as $vuModule => $vuTx) {
 }
 /* /XLXMODERN_MULTI_AUDIO_VU_V3 */
 
+require_once __DIR__ . '/user-directory.php';
+$active = array_map('xlx_radioid_display', $active);
+
 $liveJson = json_encode(
     [
         'ok' => true,

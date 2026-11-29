@@ -92,3 +92,39 @@ function xlx_user_directory_apply(array $record): array
 
     return $record;
 }
+
+/* Resolve only the displayed DMR identity. Keep the original network callsign
+ * available for stream correlation and leave a distinct gateway untouched. */
+function xlx_radioid_display(array $row, ?array $aliases = null): array
+{
+    $old = strtoupper((string)($row['callsign'] ?? ''));
+    if ($old === '' || !str_contains(strtoupper((string)($row['protocol'] ?? '')), 'DMR')) {
+        return $row;
+    }
+    if ($aliases === null) {
+        static $cache = null;
+        if ($cache === null) {
+            $raw = @file_get_contents('/var/lib/xlx026-identity/radioid-aliases.json');
+            $decoded = is_string($raw) ? json_decode($raw, true) : null;
+            $cache = is_array($decoded) ? $decoded : [];
+        }
+        $aliases = $cache;
+    }
+    $entry = $aliases[$old] ?? null;
+    if (!is_array($entry)) return $row;
+    $current = strtoupper((string)($entry['callsign'] ?? ''));
+    $id = (string)($entry['id'] ?? '');
+    if (!preg_match('/^[0-9]{7}$/D', $id) || !preg_match('/^[A-Z0-9]{3,8}$/D', $current) || $current === $old) {
+        return $row;
+    }
+    if (!empty($row['dmrid']) && (string)$row['dmrid'] !== $id) return $row;
+    $row['network_callsign'] ??= $old;
+    $row['callsign'] = $current;
+    foreach (['name', 'location'] as $field) {
+        if (!empty($entry[$field])) $row[$field] = $entry[$field];
+    }
+    $row['qrz'] = 'https://www.qrz.com/db/' . $current;
+    if (strtoupper((string)($row['gateway'] ?? '')) === $old) $row['gateway'] = $current;
+    $row['display_source'] = 'radioid-verified-id-alias';
+    return $row;
+}

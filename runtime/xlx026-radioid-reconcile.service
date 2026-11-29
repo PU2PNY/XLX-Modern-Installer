@@ -1,0 +1,14 @@
+[Unit]
+Description=Reconcile observed DMR identities against RadioID
+After=network-online.target
+ConditionPathExists=/var/log/xlxd.xml
+ConditionPathExists=/xlxd/users_db/users.db
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /usr/local/lib/xlx-modern/radioid-sync/reconcile_radioid.py
+Environment=XLX_RADIOID_META=/var/lib/xlx-modern-dmr-meta/metadata.json
+UMask=0027
+Nice=10
+PrivateTmp=true
+NoNewPrivileges=true

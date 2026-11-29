@@ -133,34 +133,8 @@ delete_override(){
 }
 
 refresh_main(){
-  require_root; require_sqlite
-  command -v php >/dev/null 2>&1 || fatal 'php não encontrado.'
-  [ -f "$GENERATOR" ] || fatal "Gerador oficial não encontrado: $GENERATOR"
-  install -d -m 0700 "$BACKUP_ROOT"
-  local stamp backup tmp_before rc integrity
-  stamp="$(date +%Y%m%d_%H%M%S)"; backup="$BACKUP_ROOT/users-${stamp}.db"
-  tmp_before=0
-  if [ -f "$MAIN_DB" ]; then
-    cp -a "$MAIN_DB" "$backup"
-    sqlite3 "$backup" 'PRAGMA integrity_check;' | grep -qx 'ok' || fatal 'Backup da base principal falhou na verificação.'
-    tmp_before=1
-    ok "Backup verificado: $backup"
-  fi
-  set +e
-  (cd "$(dirname "$GENERATOR")" && php "$(basename "$GENERATOR")")
-  rc=$?
-  set -e
-  if [ "$rc" -ne 0 ] || [ ! -f "$MAIN_DB" ]; then
-    [ "$tmp_before" -eq 0 ] || cp -a "$backup" "$MAIN_DB"
-    fatal "Gerador terminou com erro ($rc); base anterior restaurada quando disponível."
-  fi
-  integrity="$(sqlite3 "$MAIN_DB" 'PRAGMA integrity_check;' 2>/dev/null || true)"
-  if [ "$integrity" != 'ok' ]; then
-    [ "$tmp_before" -eq 0 ] || cp -a "$backup" "$MAIN_DB"
-    fatal "Nova base falhou na integridade (${integrity:-sem resposta}); rollback executado."
-  fi
-  ok 'Base principal reconstruída e validada.'
-  ok 'Correções locais foram preservadas separadamente.'
+  require_root
+  "${XLX_USERS_REFRESH:-/usr/local/sbin/xlx-modern-users-refresh}"
 }
 
 cmd="${1:-}"

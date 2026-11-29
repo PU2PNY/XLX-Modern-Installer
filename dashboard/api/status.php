@@ -143,7 +143,7 @@ try {
         parse_xml_connections()
     );
     $connections = public_connections(
-        $rawConnections,
+        array_map('xlx_radioid_display', $rawConnections),
         xlxd_self_addresses()
     );
     $tx = active_and_history(
@@ -155,6 +155,8 @@ try {
         'xlx_user_directory_apply',
         $tx['active']
     );
+    $tx['active'] = array_map('xlx_radioid_display', $tx['active']);
+    $tx['history'] = array_map('xlx_radioid_display', $tx['history']);
     $online = online_index($connections);
     $modules = [];
 
