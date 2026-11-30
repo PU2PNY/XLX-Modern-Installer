@@ -95,3 +95,8 @@ The running XOMBE V13 executable was not rebuilt, replaced or restarted. Its act
 The deployed XLXD SHA-256 was `e613d0005adaf360a7c9ccaca64604112a3b05bc7eadb33ea024cd455f1a84e1`.
 
 These checks establish the AMBEDOS negotiation and successful returned DMR frames. A final on-air audio/Terminal Mode listening check with the operator's ID52A remains a separate RF validation; synthetic or server-side tests alone do not prove speaker audio quality. The production backup is retained privately on the XLX026 host; never publish production binaries, private configuration or logs.
+
+
+### Final ID52A Terminal Mode validation — 2026-11-30
+
+The operator tested the Icom ID-52A in Terminal Mode against XLX026 module E (Echo/Test): the radio transmitted and received the echo audio successfully. This confirms the end-to-end Terminal Mode transmit/receive path for the echo test. Cross-mode D-STAR ↔ DMR/YSF should still be validated with a second station on the corresponding protocol; the echo test alone does not prove that separate cross-mode RF path.
