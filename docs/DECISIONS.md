@@ -117,3 +117,9 @@ O operador autorizou adoção do Xombe V4. V3 foi rejeitado tecnicamente por gan
 ## DEC-2026-11-27-026 — Fixar as fontes da instalação e preservar o estado de referência
 
 A instalação genérica fixa a revisão PP5PK que já era a ponta upstream observada em 2026-11-27. A recuperação reproduz a linhagem distinta do XLXD do XLX026 com TOT180, TX Turn Guard e YSF VW. Identidade do refletor, configurações de rádio, chaves, dados e caminhos privados são administrados na instância. Xombe V9 fica disponível para recompilação explícita e sem ativação automática. O histórico usa a fonte STATION já correlacionada, com sufixo entre indicativo e nome. Um único renderizador atende a tabela e as linhas expandidas. O painel público inclui o layout clássico do certificado e o código de consulta a uma base Anatel fornecida pelo operador. Ver CORE-006, UI-021, DATA-002 e XOMBE-003.
+
+## DEC-2026-11-30-027 — XOMBE V13: ganho direto neutro em DMR/YSF → D-STAR
+
+Após relato do operador de áudio excessivamente alto em C4FM/YSF e DMR recebido em D-STAR, alinhar o caminho XOMBE Direct V13 ao comportamento upstream de XOMBE-002 e DEC-2026-11-26-025: xombe_xc_set_dmr_to_dstar_gain(..., 0.0f) (ganho log2 neutro). Preservar o ganho V13 no sentido D-STAR → DMR/YSF em -2.991446018 log2. Não usar o valor histórico 4.984032904 do perfil de recuperação V9 no sentido DMR/YSF → D-STAR.
+
+AMBED_SOFT_GAIN_DMR_TO_DSTAR=19 pertence ao caminho SoftAMBE de fallback; não controla XOMBE Direct e permanece inalterado. O candidato foi compilado/testado e está staged na VPS. A ativação exige ausência de streams, backup/restore verificado e restart somente de xlx-softambe.service; XLXD não deve ser reiniciado. A validação auditiva RF permanece pendente.

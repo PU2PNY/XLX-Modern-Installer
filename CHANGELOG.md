@@ -1,3 +1,9 @@
+## Unreleased — XOMBE V13: perfil de ganho direto neutro (2026-11-30)
+
+- Adicionado o perfil xlx026-v13-neutral: mantém o ganho V13 D-STAR → DMR/YSF e define DMR/YSF → D-STAR em 0.0 log2, conforme XOMBE-002 / DEC-2026-11-26-025.
+- CTest 88/88 PASS; teste diferencial UDP 50 quadros por direção PASS; sentido oposto bit-identical.
+- Candidato compilado e preparado na VPS, mas ainda não ativado porque havia transmissão em andamento no módulo C. Nenhum serviço/release foi alterado; ativação pendente de janela sem streams e teste auditivo RF.
+
 ## Unreleased — sincronização do XLX026 (2026-11-27)
 
 - Atividade de 24 h com coluna Sufixo entre Indicativo e Nome, botões +/− e proteção contra XML parcialmente reescrito pelo XLXD.

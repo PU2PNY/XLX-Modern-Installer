@@ -100,3 +100,13 @@ These checks establish the AMBEDOS negotiation and successful returned DMR frame
 ### Final ID52A Terminal Mode validation — 2026-11-30
 
 The operator tested the Icom ID-52A in Terminal Mode against XLX026 module E (Echo/Test): the radio transmitted and received the echo audio successfully. This confirms the end-to-end Terminal Mode transmit/receive path for the echo test. Cross-mode D-STAR ↔ DMR/YSF should still be validated with a second station on the corresponding protocol; the echo test alone does not prove that separate cross-mode RF path.
+
+### V13 direct gain neutral profile — 2026-11-30
+
+The active V13 direct path was using -2.991446018 log2 for D-STAR → DMR/YSF and 4.984033107 log2 for DMR/YSF → D-STAR. The latter is approximately +30.01 dB and was reported too loud by the operator. AMBED_SOFT_GAIN_DMR_TO_DSTAR=19 is a separate SoftAMBE fallback setting; it does not control XOMBE Direct and remains unchanged.
+
+The new xlx026-v13-neutral build profile preserves the V13 D-STAR → DMR/YSF value (-2.991446018) and sets the direct DMR/YSF → D-STAR gain to 0.0 log2, matching the upstream default required by XOMBE-002 / DEC-2026-11-26-025. The historical xlx026-v9 recovery profile and its 4.984032904 value remain intact.
+
+Build evidence: 88/88 XOMBE CTest cases passed. A differential UDP test sent 50 frames in each direction through the old and candidate binaries: DMR/YSF → D-STAR output changed under neutral gain; D-STAR → DMR/YSF output remained bit-identical. ELF comparison confirmed .text and .data are identical to the active V13 binary; only the 4-byte DMR/YSF → D-STAR gain constant in .rodata and the Build ID changed.
+
+Candidate SHA-256: a912d029e9cdcb3b6cef71548e17b6cf21cc49c3367d512e4e8e8ba4adafe529. It is staged in the production bin directory but is not yet active. On 2026-11-30, a live stream was detected on module C, so the AMBED restart was correctly aborted. The current V13 remains active until an idle window. Real-radio audio validation after activation is still required.

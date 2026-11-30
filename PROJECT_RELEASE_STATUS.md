@@ -320,3 +320,15 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - ENV: recompilação limpa de XLXD (perfil XLX026) e Xombe V9 no WartyWallaby reproduziu os dois hashes do runtime PROD. Teste C++ do TX Turn Guard e 88 testes CTest do Xombe passaram. A árvore de trabalho `/usr/src/xlxd` em PROD é divergente. A proveniência do core ativo segue a receita TOT180/Turn Guard/VW já registrada.
 - DOC: instalador permanece na versão declarada 1.4.6; última tag publicada observada `v1.2.14`. Candidato à atualização do GitHub. Nenhuma implantação em produção faz parte desta rodada.
 - Recuperação do Ao Vivo: código e dependências fixadas do Live Core V2 e código do Live Hub preservados em `runtime/`. Os dois componentes exigem rotas e arquivos auxiliares da instância para o teste integral.
+
+## XOMBE V13 — perfil de ganho direto neutro preparado (2026-11-30)
+
+- OPERATOR: relatou volume excessivo no áudio C4FM/YSF e DMR recebido em D-STAR.
+- DOC: XOMBE-002 / DEC-2026-11-26-025 define DMR/YSF → D-STAR sem ganho adicional. O ganho 4.984032904 do perfil V9 é uma receita histórica, não o padrão upstream. AMBED_SOFT_GAIN_DMR_TO_DSTAR é do caminho SoftAMBE de fallback e não altera XOMBE Direct.
+- SW: novo perfil xlx026-v13-neutral preserva o ganho V13 D-STAR → DMR/YSF em -2.991446018 log2 e define DMR/YSF → D-STAR em 0.0. CTest 88/88 PASS.
+- ENV/WartyWallaby: teste diferencial de 50 quadros por direção PASS. DMR/YSF → D-STAR teve saída alterada; D-STAR → DMR/YSF permaneceu bit-identical. .text e .data do ELF permanecem idênticos ao binário V13 ativo; apenas 4 bytes do ganho em .rodata e o Build ID diferem.
+- PROD preparado, NÃO ativado: candidato SHA-256 a912d029e9cdcb3b6cef71548e17b6cf21cc49c3367d512e4e8e8ba4adafe529 está copiado em /opt/xlx-softambe/bin/ambed-xombe-gain-v13-neutral-20261130. ExecStart e processo ativo continuam apontando para o binário antigo ambed-xombe-gain-v13-20261127 (SHA ef9f82ea4cde7448520c3236714c2c5e8884ca25815171ce0aad2fed8b5a2769).
+- Segurança: backup privado de binários/configuração/units com SHA-256 e teste de restauração em staging PASS. A tentativa de restart foi abortada porque havia streams ativos no módulo C em verificações consecutivas. Nenhum serviço foi reiniciado; XLXD PID 2248077, AMBED PID 2299664 e DMR Normalizer PID 634429 permanecem ativos.
+- Configuração fallback: AMBED_SOFT_GAIN_DMR_TO_DSTAR=19 foi restaurado ao arquivo de configuração original e não será alterado por esta correção.
+- Próxima etapa: quando não houver stream ativo, apontar o drop-in 90-xombe-approved.conf para o candidato e reiniciar somente xlx-softambe.service. Não reiniciar XLXD. Depois, validar serviço/porta e solicitar teste auditivo real ao operador.
+- HW/OPERATOR: áudio pós-ajuste ainda não validado em rádio real. Nenhuma release/version bump foi criada.
