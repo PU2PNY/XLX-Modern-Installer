@@ -53,3 +53,45 @@ bash build.sh /tmp/xombe-v9-recovery xlx026-v9
 ```
 
 O perfil aplica o ganho direcional observado nas fontes do binário ativo (`-0.5` e `4.984032904` em log2 de amplitude). Esses valores pertencem à recuperação desse perfil. Use V4 em uma avaliação genérica. A compilação roda CTest e só produz arquivos locais. A qualidade auditiva em rádios reais deve ser avaliada separadamente.
+
+
+## XLX026 G3-NAT + XOMBE V13 — 2026-11-30
+
+This is the production-reference XLXD profile for the installed XOMBE V13 transcoder. It is separate from the generic V4/V9 Xombe laboratory recipes above.
+
+### Build and protocol scope
+
+Build a fresh checkout without installing or restarting services:
+
+```bash
+bash build-xlxd-g3-nat-v13.sh /tmp/xlxd-g3-nat-v13
+```
+
+The script pins `ik4nzd/XLXD-2.6.0` at `a79a3bf8d883bd35911a34648d71e6980726b4e8`, applies `xlxd-g3-nat-xombe-v13.patch`, then builds only. The patch retains five modules and nine registered protocols: DExtra, DPlus, DCS, XLX, DMR+, DMR MMDVM, YSF, G3 and IMRS. **M17, NXDN and P25 remain disabled and are not restored.**
+
+### Legacy AMBEDOS handshake
+
+The active XLX026 XOMBE V13 accepts the legacy 17-byte open request:
+
+- 7 bytes: `AMBEDOS`
+- 8 bytes: reflector callsign
+- 1 byte: input codec
+- 1 byte: output codec
+
+For D-STAR ↔ DMR/YSF, XLXD must send only the input and one output codec. Appending the two extra codec IDs creates an 18/19-byte request that this V13 instance ignores. Codec2/M17 and IMBE/P25 are not routed through this legacy transcoder path; same-mode audio is preserved.
+
+Validated on the XLX026 host after deployment:
+
+- D-STAR → DMR/YSF: 17-byte request, AMBEDSTD response, stream opened and closed.
+- DMR/YSF → D-STAR: 17-byte request, AMBEDSTD response, stream opened and closed.
+- Live XLXD DMR streams opened through AMBEd; observed frames returned 19/19 and 37/37, with 0 late, 0 unfilled and 0 drops.
+- XLXD logged `Transcoder connected at 127.0.0.1`; all 13 UDP listener ports matched the pre-deploy set.
+- The G3 handler loaded `/xlxd/xlxd.terminal` and reported module list `ABCDE`.
+
+### Preserved production XOMBE
+
+The running XOMBE V13 executable was not rebuilt, replaced or restarted. Its active SHA-256 remained `ef9f82ea4cde7448520c3236714c2c5e8884ca25815171ce0aad2fed8b5a2769`. Only XLXD was restarted to activate the compatible request format.
+
+The deployed XLXD SHA-256 was `e613d0005adaf360a7c9ccaca64604112a3b05bc7eadb33ea024cd455f1a84e1`.
+
+These checks establish the AMBEDOS negotiation and successful returned DMR frames. A final on-air audio/Terminal Mode listening check with the operator's ID52A remains a separate RF validation; synthetic or server-side tests alone do not prove speaker audio quality. The production backup is retained privately on the XLX026 host; never publish production binaries, private configuration or logs.
