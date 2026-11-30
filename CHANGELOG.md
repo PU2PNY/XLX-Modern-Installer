@@ -1,3 +1,9 @@
+## Unreleased — XOMBE V13: reduzir ganho DMR/YSF → D-STAR (2026-11-30)
+
+- Alinhado o ganho adicional do caminho DMR/YSF → D-STAR a 0 dB, conforme XOMBE-002 / DEC-2026-11-26-025 e comportamento upstream do perfil V4; o ganho histórico V9 não é aplicado.
+- Mantidos V13, direção D-STAR → DMR/YSF, EQ, gate, DMR Normalizer e XLXD; somente o serviço AMBED foi reiniciado após backup/restore testado e janela sem streams.
+- PROD técnico PASS; escuta RF após o ajuste ainda pendente.
+
 ## Unreleased — sincronização do XLX026 (2026-11-27)
 
 - Atividade de 24 h com coluna Sufixo entre Indicativo e Nome, botões +/− e proteção contra XML parcialmente reescrito pelo XLXD.
