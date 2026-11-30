@@ -100,3 +100,9 @@ These checks establish the AMBEDOS negotiation and successful returned DMR frame
 ### Final ID52A Terminal Mode validation — 2026-11-30
 
 The operator tested the Icom ID-52A in Terminal Mode against XLX026 module E (Echo/Test): the radio transmitted and received the echo audio successfully. This confirms the end-to-end Terminal Mode transmit/receive path for the echo test. Cross-mode D-STAR ↔ DMR/YSF should still be validated with a second station on the corresponding protocol; the echo test alone does not prove that separate cross-mode RF path.
+
+### V13 runtime gain alignment — 2026-11-30
+
+The operator reported excessive DMR/YSF (C4FM) audio when received on D-STAR. The active V13 runtime had `AMBED_SOFT_GAIN_DMR_TO_DSTAR=19` in the AMBED configuration. It was changed to `0` dB, removing the extra gain and matching the upstream-preserving direction rule in XOMBE-002 / DEC-2026-11-26-025 and the V4 profile. The V4 gain patch adds only the optional D-STAR → AMBE+2 adjustment; DMR/YSF → D-STAR remains at the library's upstream default. Do not copy `4.984032904` from the explicit historical V9 recovery profile into this production direction.
+
+Only the DMR/YSF → D-STAR gain setting changed. The opposite direction, EQ, gate, three stream pairs, DMR Normalizer and V13 executable were preserved. Before the change, the operator-facing AMBED service was idle; a private configuration/unit backup was created and its SHA-256 restore-stage check passed. Only `xlx-softambe.service` was restarted. PROD checks: service active/enabled, startup log reports `gain 0 dB`, UDP `127.0.0.1:10100` listening, XLXD PID/binary unchanged, XOMBE V13 SHA unchanged. No production backup or private configuration is included in this repository. Real-radio listening after the adjustment remains pending; server-side checks do not establish acoustic approval.
