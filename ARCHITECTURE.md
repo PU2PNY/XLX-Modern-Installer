@@ -133,11 +133,14 @@ Além da fronteira experimental Helix descrita acima, o runtime XLX026 foi excep
 \`\`\`
 DMR ⇄ YSF DN passa por reempacotamento AMBE+2 próprio do XLXD; não é igualização PCM dentro do SoftAMBE. O backend anterior \`xuvd\` e Helix permanecem arquivados/serviços parados para rollback. O novo serviço \`xlx-softambe\` impede coexecução com xuvd; configuração upstream mantida em \`/opt/xlx-softambe/ambed.conf\`, não no instalador principal. Fonte/prova e rollback no documento \`experimental/softambe/PRODUCTION-20261103.md\`. A descrição antiga de Helix continua válida historicamente e para rollback, não como estado corrente ativo.
 
-## Current runtime after SoftAMBE rollback (2026-11-03)
+## Historical runtime after SoftAMBE rollback (2026-11-03)
 The preceding SoftAMBE production paragraph is historical, not the current runtime. The operator rejected D-STAR-to-DMR and DMR-to-D-STAR audio quality on SoftAMBE and invoked the pre-agreed rollback. Current audio route: original XLXD core -> xuvd software transcoder (UDP loopback 10100), with Helix shadow observing only. SoftAMBE is installed but inactive/disabled. xuvd is active/enabled across reboots, with the original binary hash unchanged; the XLXD PID and binary hash were preserved. Backup integrity and operational restore were verified. Evidence: experimental/softambe/PRODUCTION-20261103.md, Issue #92, and TEST-054.
 
 ## 2026-11-26 — Canary Xombe
 A rota observada atualmente é XLXD → AMBED com xombe direto experimental; substitui a descrição histórica de xuvd ativo para este host durante o canary. A arquitetura padrão do instalador continua inalterada. Consulte `experimental/xombe/README.md`.
 
-## Xombe V4 — runtime atual
+## Xombe V4 — perfil aprovado de referência (2026-11-26)
 `xlx-softambe.service` executa AMBED com adaptador xombe V4 via drop-in persistente; `xlx-unified-voice.service` disabled para evitar conflito. Não inferir qualidade RF de ping/frames UDP. XLXD, dashboard e web stack não foram modificados. V3 não usar.
+
+## Current runtime XLX026 — XOMBE V13 (2026-11-30)
+A rota observada em produção é XLXD → AMBED/XOMBE V13 em `127.0.0.1:10100`; `xlx-softambe.service` está ativo e habilitado. Para DMR/YSF → D-STAR, o ganho adicional está em `0 dB`, preservando o comportamento upstream exigido por XOMBE-002 e DEC-2026-11-26-025. O ajuste de `-0.5 log2` no sentido D-STAR → DMR/YSF pertence à direção oposta e não foi alterado nesta intervenção. O binário V13 permaneceu hash-idêntico; somente AMBED foi reiniciado após backup e confirmação de ausência de streams. XLXD, DMR Normalizer, protocolos, painel e web stack não foram reiniciados nem alterados. A qualidade auditiva pós-ajuste depende de validação OPERATOR em rádio real.
