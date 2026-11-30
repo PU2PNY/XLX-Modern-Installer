@@ -142,5 +142,10 @@ A rota observada atualmente é XLXD → AMBED com xombe direto experimental; sub
 ## Xombe V4 — perfil aprovado de referência (2026-11-26)
 `xlx-softambe.service` executa AMBED com adaptador xombe V4 via drop-in persistente; `xlx-unified-voice.service` disabled para evitar conflito. Não inferir qualidade RF de ping/frames UDP. XLXD, dashboard e web stack não foram modificados. V3 não usar.
 
-## Current runtime XLX026 — XOMBE V13 (2026-11-30)
-A rota observada em produção é XLXD → AMBED/XOMBE V13 em `127.0.0.1:10100`; `xlx-softambe.service` está ativo e habilitado. Para DMR/YSF → D-STAR, o ganho adicional está em `0 dB`, preservando o comportamento upstream exigido por XOMBE-002 e DEC-2026-11-26-025. O ajuste de `-0.5 log2` no sentido D-STAR → DMR/YSF pertence à direção oposta e não foi alterado nesta intervenção. O binário V13 permaneceu hash-idêntico; somente AMBED foi reiniciado após backup e confirmação de ausência de streams. XLXD, DMR Normalizer, protocolos, painel e web stack não foram reiniciados nem alterados. A qualidade auditiva pós-ajuste depende de validação OPERATOR em rádio real.
+## Current production runtime XLX026 — XOMBE V13 (2026-11-30)
+
+A produção ainda executa /opt/xlx-softambe/bin/ambed-xombe-gain-v13-20261127, com ganho direto DMR/YSF → D-STAR de 4.984033107 log2 e ganho D-STAR → DMR/YSF de -2.991446018 log2. O candidato ambed-xombe-gain-v13-neutral-20261130 está compilado, testado e copiado para a pasta de binários, mas NÃO está ativo.
+
+O candidato preserva .text e .data do V13 atual, altera somente o float de ganho direto DMR/YSF → D-STAR para 0.0 e gera novo Build ID. O perfil xlx026-v13-neutral passou 88/88 testes CTest e teste UDP diferencial de 50 quadros por direção; a saída D-STAR → DMR/YSF permaneceu bit-identical.
+
+A ativação aguarda o encerramento de streams. Na verificação de 2026-11-30 11:13 -03, havia stream ativo no módulo C (ID 26); por isso não houve restart. O serviço AMBED e XLXD continuam na versão antiga. O arquivo ambed.conf permanece com AMBED_SOFT_GAIN_DMR_TO_DSTAR=19, valor do caminho SoftAMBE de fallback, que não controla XOMBE Direct. XLXD, DMR Normalizer, protocolos, painel e web stack não foram alterados. A validação auditiva em rádio real após a futura ativação continua obrigatória.
