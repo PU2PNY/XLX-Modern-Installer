@@ -321,11 +321,14 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - DOC: instalador permanece na versão declarada 1.4.6; última tag publicada observada `v1.2.14`. Candidato à atualização do GitHub. Nenhuma implantação em produção faz parte desta rodada.
 - Recuperação do Ao Vivo: código e dependências fixadas do Live Core V2 e código do Live Hub preservados em `runtime/`. Os dois componentes exigem rotas e arquivos auxiliares da instância para o teste integral.
 
-## XOMBE V13 — ganho DMR/YSF → D-STAR alinhado ao upstream (2026-11-30)
+## XOMBE V13 — perfil de ganho direto neutro preparado (2026-11-30)
 
-- **OPERATOR:** relatou volume excessivo no áudio C4FM/YSF e DMR recebido em D-STAR.
-- **DOC:** a regra existente XOMBE-002 / DEC-2026-11-26-025 mantém DMR/YSF → D-STAR sem ganho adicional; o perfil V9 com `4.984032904` é uma receita histórica de recuperação, não o padrão V4/upstream.
-- **PROD:** `/opt/xlx-softambe/ambed.conf` mudou somente `AMBED_SOFT_GAIN_DMR_TO_DSTAR=19` para `0` dB. EQ, gate, pares, direção D-STAR → DMR/YSF e DMR Normalizer permaneceram inalterados. Backup SHA-256 e teste de restauração em staging PASS; restart somente de `xlx-softambe.service` após confirmar ausência de streams ativos. Serviço ativo/habilitado, log confirma `gain 0 dB` e UDP `127.0.0.1:10100` em escuta.
-- **Integridade:** XOMBE V13 SHA-256 `ef9f82ea4cde7448520c3236714c2c5e8884ca25815171ce0aad2fed8b5a2769` preservado; XLXD PID `2248077` e SHA-256 `e613d0005adaf360a7c9ccaca64604112a3b05bc7eadb33ea024cd455f1a84e1` preservados; DMR Normalizer PID `634429` preservado. Nenhum restart do XLXD.
-- **HW/OPERATOR:** a configuração foi aplicada e validada tecnicamente; a qualidade auditiva em rádio real após a redução continua pendente. Não declarar áudio RF aprovado até a escuta do operador.
-- Evidência detalhada em TEST-064 e `experimental/xombe/README.md`. Nenhuma versão/release do instalador foi criada por esta alteração operacional.
+- OPERATOR: relatou volume excessivo no áudio C4FM/YSF e DMR recebido em D-STAR.
+- DOC: XOMBE-002 / DEC-2026-11-26-025 define DMR/YSF → D-STAR sem ganho adicional. O ganho 4.984032904 do perfil V9 é uma receita histórica, não o padrão upstream. AMBED_SOFT_GAIN_DMR_TO_DSTAR é do caminho SoftAMBE de fallback e não altera XOMBE Direct.
+- SW: novo perfil xlx026-v13-neutral preserva o ganho V13 D-STAR → DMR/YSF em -2.991446018 log2 e define DMR/YSF → D-STAR em 0.0. CTest 88/88 PASS.
+- ENV/WartyWallaby: teste diferencial de 50 quadros por direção PASS. DMR/YSF → D-STAR teve saída alterada; D-STAR → DMR/YSF permaneceu bit-identical. .text e .data do ELF permanecem idênticos ao binário V13 ativo; apenas 4 bytes do ganho em .rodata e o Build ID diferem.
+- PROD preparado, NÃO ativado: candidato SHA-256 a912d029e9cdcb3b6cef71548e17b6cf21cc49c3367d512e4e8e8ba4adafe529 está copiado em /opt/xlx-softambe/bin/ambed-xombe-gain-v13-neutral-20261130. ExecStart e processo ativo continuam apontando para o binário antigo ambed-xombe-gain-v13-20261127 (SHA ef9f82ea4cde7448520c3236714c2c5e8884ca25815171ce0aad2fed8b5a2769).
+- Segurança: backup privado de binários/configuração/units com SHA-256 e teste de restauração em staging PASS. A tentativa de restart foi abortada porque havia stream ativo no módulo C (ID 26). Nenhum serviço foi reiniciado; XLXD PID 2248077, AMBED PID 2299664 e DMR Normalizer PID 634429 permanecem ativos.
+- Configuração fallback: AMBED_SOFT_GAIN_DMR_TO_DSTAR=19 foi restaurado ao arquivo de configuração original e não será alterado por esta correção.
+- Próxima etapa: quando não houver stream ativo, apontar o drop-in 90-xombe-approved.conf para o candidato e reiniciar somente xlx-softambe.service. Não reiniciar XLXD. Depois, validar serviço/porta e solicitar teste auditivo real ao operador.
+- HW/OPERATOR: áudio pós-ajuste ainda não validado em rádio real. Nenhuma release/version bump foi criada.
