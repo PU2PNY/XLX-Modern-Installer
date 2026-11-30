@@ -189,7 +189,7 @@ Uma mudança só é aceita se:
 ### XOMBE-001 — Transcodificação direta opt-in e isolada por stream
 Build fixado e reproduzível; caminho direto somente para AMBE+ / AMBE+2; XLXD core não alterado; caminho legado permanece fallback. O ganho por stream é opt-in e zero por padrão na biblioteca.
 
-### XOMBE-002 — Ganho direcional D-STAR → DMR/YSF
+### XOMBE-002 — Ganho direcional D-STAR ↔ DMR/YSF
 No XOMBE Direct V13, DMR/YSF → D-STAR deve permanecer em 0.0f log2 (sem ganho adicional), conforme o comportamento upstream de XOMBE-002/DEC-2026-11-26-025; não reutilizar 4.984032904 do perfil histórico V9. AMBED_SOFT_GAIN_DMR_TO_DSTAR controla somente o caminho SoftAMBE de fallback e não altera o XOMBE Direct. Preservar a calibração V13 D-STAR → DMR/YSF atualmente observada em -2.991446018 log2 até decisão específica. A validação RF continua necessária.
 
 ## Sincronização de referência XLX026 — 2026-11-27
