@@ -1,3 +1,7 @@
+## Unreleased — integridade do backup manual (2026-12-01)
+
+- Cobertura de Nginx/PHP-FPM, SHA portátil, falha explícita em erro de leitura e proteção contra reutilizar diretório de saída. Homologado com dados fictícios.
+
 ## Unreleased — sincronização do XLX026 (2026-11-27)
 
 - Atividade de 24 h com coluna Sufixo entre Indicativo e Nome, botões +/− e proteção contra XML parcialmente reescrito pelo XLXD.

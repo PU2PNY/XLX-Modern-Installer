@@ -117,3 +117,7 @@ O operador autorizou adoção do Xombe V4. V3 foi rejeitado tecnicamente por gan
 ## DEC-2026-11-27-026 — Fixar as fontes da instalação e preservar o estado de referência
 
 A instalação genérica fixa a revisão PP5PK que já era a ponta upstream observada em 2026-11-27. A recuperação reproduz a linhagem distinta do XLXD do XLX026 com TOT180, TX Turn Guard e YSF VW. Identidade do refletor, configurações de rádio, chaves, dados e caminhos privados são administrados na instância. Xombe V9 fica disponível para recompilação explícita e sem ativação automática. O histórico usa a fonte STATION já correlacionada, com sufixo entre indicativo e nome. Um único renderizador atende a tabela e as linhas expandidas. O painel público inclui o layout clássico do certificado e o código de consulta a uma base Anatel fornecida pelo operador. Ver CORE-006, UI-021, DATA-002 e XOMBE-003.
+
+## 2026-12-01 — Integridade do backup manual
+
+Incluir o stack web instalado e exigir leitura bem-sucedida antes de emitir comprovante de integridade.
