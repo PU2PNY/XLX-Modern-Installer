@@ -18,14 +18,16 @@ SHA="$ARCHIVE.sha256"
     exit 1
 }
 
-mkdir -p "$OUT"
-chmod 700 "$OUT"
+mkdir -p -- "$BACKUP_ROOT"
+mkdir -m 700 -- "$OUT"
 : > "$MANIFEST"
 
 for path in \
     /xlxd \
     /etc/systemd/system/xlxd.service \
     /etc/systemd/system/xlxecho.service \
+    /etc/nginx \
+    /etc/php/8.2/fpm \
     /etc/apache2 \
     /etc/ufw \
     /etc/nftables.conf \
@@ -43,12 +45,12 @@ cat "$MANIFEST"
 echo
 
 echo "Creating archive / Criando arquivo: $ARCHIVE"
-tar --one-file-system --ignore-failed-read -czpf "$ARCHIVE" -T "$MANIFEST"
+tar --one-file-system -czpf "$ARCHIVE" -T "$MANIFEST"
 
 gzip -t "$ARCHIVE"
-sha256sum "$ARCHIVE" > "$SHA"
 (
     cd "$OUT"
+    sha256sum -- "$(basename "$ARCHIVE")" > "$(basename "$SHA")"
     sha256sum -c "$(basename "$SHA")"
 )
 
