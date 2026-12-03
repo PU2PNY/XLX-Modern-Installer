@@ -329,3 +329,10 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - A correção em branch mantém compatibilidade com os dois formatos, ignora somente o token de sufixo separado por espaço e preserva o esquema, IDs idempotentes, banco, API e visual.
 - O journal de fechamento atual informa somente o módulo, sem SID. A inspeção encontrou sobreposição de aberturas no módulo C em parte do histórico de 30/11–02/12; não atribuir durações históricas por suposição. A recuperação deve priorizar períodos em que a correlação por módulo é inequívoca.
 - SW: quatro fixtures do parser passaram em WartyWallaby. CI no head `cdb5c612` da PR #123: Installer CI, Debian 12 runtime gate, Production parity e Stream identity = PASS (4/4). PROD somente leitura: a fonte candidata reconheceu e correlacionou 607 pares concluídos no journal de 03/12; nenhum arquivo, banco ou serviço foi alterado. Backup, catch-up e deploy continuam pendentes.
+
+## Ranking V2 — sinalização de cobertura histórica parcial (2026-12-03)
+
+- PR #123 foi incorporada e o coletor de produção foi atualizado. PROD: API HTTP 200; Hoje = 620 TX, 12.751 s de airtime e 39 indicativos; timer ativo; execução `oneshot` Result=success/ExitStatus=0; XLXD e serviços web não reiniciados.
+- O SQLite anterior foi preservado; backup consistente anterior ao deploy em `/opt/xlx026-backups/RANKING_LOG_FORMAT_FIX_20261203_142838`.
+- A lacuna histórica de 2026-11-30 00:00 até 2026-12-03 00:00 (-03) não foi reconstruída. Os logs de fechamento não contêm SID e há sobreposição no módulo C; atribuir durações por callsign seria especulativo.
+- O JSON atual ainda deriva `week_complete/month_complete` somente de `source_start`, portanto esses dois rótulos podem superestimar a cobertura apesar da lacuna. A correção DATA-004 adiciona metadados `known_gap_start/end` e calcula completude por interseção do período. Implantação dessa sinalização ainda pendente.
