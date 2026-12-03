@@ -66,6 +66,21 @@ assert parse_open("Opening stream on module C with malformed fields") is None
 print("[OK] collector parses legacy/current XLXD opening formats and suffix tokens")
 PY
 
+python3 - "$COLLECTOR" <<'PY'
+import sys
+namespace = {"__name__": "ranking_coverage_test"}
+source = open(sys.argv[1], encoding="utf-8").read()
+exec(compile(source, sys.argv[1], "exec"), namespace)
+complete = namespace["coverage_complete"]
+assert complete(100, 200, 0, 0, 500) is True
+assert complete(10, 50, 150, 250, 500) is False
+assert complete(100, 200, 150, 200, 500) is True
+assert complete(100, 200, 250, 150, 500) is True
+assert complete(300, 200, 0, 0, 500) is False
+assert complete(None, 200, 0, 0, 500) is False
+print("[OK] ranking coverage marks only periods intersecting a known data gap as partial")
+PY
+
 grep -Fq 'ranking-v2-collector.py' "$INSTALLER" || fail 'ranking collector is not provisioned by dashboard installer'
 grep -Fq 'xlx-modern-ranking-v2.timer' "$INSTALLER" || fail 'ranking timer is not provisioned by dashboard installer'
 bash -n "$INSTALLER"

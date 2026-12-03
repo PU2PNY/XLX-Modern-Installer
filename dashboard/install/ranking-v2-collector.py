@@ -33,6 +33,16 @@ def parse_open(message):
     return match.group(1).upper(), match.group(2).upper(), match.group(3)
 
 
+def coverage_complete(source_start, period_start, gap_start, gap_end, now_ts):
+    """Return false when a known data gap intersects the selected period."""
+    if not source_start or source_start > period_start:
+        return False
+    if gap_start > 0 and gap_end > gap_start:
+        if gap_start < now_ts and gap_end > period_start:
+            return False
+    return True
+
+
 def first_journal():
     p = subprocess.Popen(
         ["journalctl", "-u", JOURNAL_UNIT, "--no-pager", "-o", "json"],
@@ -197,16 +207,18 @@ def main():
     conn.commit()
 
     source_start = int(first) if first else None
+    gap_start = int(get("known_gap_start") or 0)
+    gap_end = int(get("known_gap_end") or 0)
     payload = {
         "ok": True,
         "version": 3,
         "generated_at": now_ts,
         "coverage": {
             "source_start": source_start,
-            "today_complete": bool(source_start and source_start <= int(today.timestamp())),
-            "week_complete": bool(source_start and source_start <= int(week.timestamp())),
-            "month_complete": bool(source_start and source_start <= int(month.timestamp())),
-            "year_complete": bool(source_start and source_start <= int(year.timestamp())),
+            "today_complete": coverage_complete(source_start, int(today.timestamp()), gap_start, gap_end, now_ts),
+            "week_complete": coverage_complete(source_start, int(week.timestamp()), gap_start, gap_end, now_ts),
+            "month_complete": coverage_complete(source_start, int(month.timestamp()), gap_start, gap_end, now_ts),
+            "year_complete": coverage_complete(source_start, int(year.timestamp()), gap_start, gap_end, now_ts),
         },
         "periods": {
             "today": stats(conn, int(today.timestamp()), tz),

@@ -125,3 +125,9 @@ O coletor Ranking V2 reconhecia apenas o formato legado `Opening stream ... for 
 **Decisão:** manter os dois formatos no parser, preservar o SQLite e os IDs idempotentes, testar sufixos opcionais e ignorar formatos desconhecidos. Não alterar XLXD, protocolos, áudio, API ou layout para corrigir uma falha do coletor.
 
 O evento de fechamento disponível informa apenas o módulo, sem SID. Como há sobreposição de aberturas no mesmo módulo em parte do histórico, não inventar a associação por callsign/duração. Backfill de períodos sobrepostos só pode ser promovido quando a correlação for demonstrada; o período atual, sem sobreposição observada por módulo, pode ser recuperado separadamente após backup.
+
+## DEC-2026-12-03-028 — Sinalizar lacunas conhecidas sem falsificar a cobertura do Ranking
+
+A recuperação do parser repôs as transmissões do dia atual, mas o intervalo 2026-11-30 00:00 a 2026-12-03 00:00 (-03) permanece incompleto. Os eventos de fechamento do XLXD identificam somente o módulo; há aberturas simultâneas no módulo C, portanto não há base suficiente para atribuir airtime histórico por indicativo.
+
+**Decisão:** preservar o SQLite e `source_start`; registrar o intervalo em `meta.known_gap_start/end` e marcar `today/week/month/year_complete` como falso somente quando a lacuna intersectar o período. Não inventar associações nem zerar o histórico.
