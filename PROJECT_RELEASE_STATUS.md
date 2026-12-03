@@ -320,3 +320,12 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - ENV: recompilação limpa de XLXD (perfil XLX026) e Xombe V9 no WartyWallaby reproduziu os dois hashes do runtime PROD. Teste C++ do TX Turn Guard e 88 testes CTest do Xombe passaram. A árvore de trabalho `/usr/src/xlxd` em PROD é divergente. A proveniência do core ativo segue a receita TOT180/Turn Guard/VW já registrada.
 - DOC: instalador permanece na versão declarada 1.4.6; última tag publicada observada `v1.2.14`. Candidato à atualização do GitHub. Nenhuma implantação em produção faz parte desta rodada.
 - Recuperação do Ao Vivo: código e dependências fixadas do Live Core V2 e código do Live Hub preservados em `runtime/`. Os dois componentes exigem rotas e arquivos auxiliares da instância para o teste integral.
+
+## Ranking V2 — compatibilidade com journal XLXD (2026-12-03)
+
+- A inspeção PROD confirmou que o timer `xlx026-ranking-v2.timer` está ativo e executa o serviço `oneshot` a cada 2 minutos. O estado `inactive/dead` do serviço após uma execução concluída é normal; o timer permanece em `active/waiting`.
+- Causa DOC/PROD: o coletor reconhecia somente `Opening stream ... for client CALLSIGN ... with sid`. O XLXD passou a registrar `Opening stream ... for CALLSIGN / PROTOCOL on ... with sid`; o coletor continuou saindo com código 0, mas deixou de inserir as transmissões novas.
+- O banco SQLite e o JSON persistente continuam presentes. A API pública respondeu com versão 3 e estatísticas históricas, porém Hoje e Este mês estavam zerados apesar de aberturas reais no journal.
+- A correção em branch mantém compatibilidade com os dois formatos, ignora somente o token de sufixo separado por espaço e preserva o esquema, IDs idempotentes, banco, API e visual.
+- O journal de fechamento atual informa somente o módulo, sem SID. A inspeção encontrou sobreposição de aberturas no módulo C em parte do histórico de 30/11–02/12; não atribuir durações históricas por suposição. A recuperação deve priorizar períodos em que a correlação por módulo é inequívoca.
+- Estado desta atualização: branch e regressão adicionadas; CI, backup, catch-up e validação PROD ainda pendentes. Nenhum arquivo ou serviço de produção foi alterado nesta etapa.
