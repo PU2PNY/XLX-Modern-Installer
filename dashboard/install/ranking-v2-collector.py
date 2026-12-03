@@ -14,8 +14,24 @@ D = Path(os.getenv("XLX_RANK_DIR", "/var/lib/xlx-ranking"))
 DB = D / "ranking.sqlite3"
 OUT = D / "ranking.json"
 JOURNAL_UNIT = os.getenv("XLX_RANK_JOURNAL_UNIT", "xlxd")
-OPEN = re.compile(r"Opening stream on module\s+(\S+)\s+for client\s+(\S+)(?:\s+\S+)?\s+with sid\s+(\d+)", re.I)
+OPEN_LEGACY = re.compile(
+    r"Opening stream on module\s+(\S+)\s+for client\s+(\S+)(?:\s+\S+)?\s+with sid\s+(\d+)",
+    re.I,
+)
+OPEN_CURRENT = re.compile(
+    r"Opening stream on module\s+(\S+)\s+for\s+(\S+)(?:\s+\S+)?\s*/.*?\bwith sid\s+(\d+)",
+    re.I,
+)
 CLOSE = re.compile(r"Closing stream of module\s+(\S+)", re.I)
+
+
+def parse_open(message):
+    """Parse legacy and current XLXD opening-stream journal formats."""
+    match = OPEN_LEGACY.search(message) or OPEN_CURRENT.search(message)
+    if not match:
+        return None
+    return match.group(1).upper(), match.group(2).upper(), match.group(3)
+
 
 
 def first_journal():
@@ -51,10 +67,10 @@ def journal(since):
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
             continue
         ts = micro / 1000000
-        match = OPEN.search(msg)
-        if match:
-            module = match.group(1).upper()
-            active[module] = (ts, micro, match.group(2).upper(), match.group(3))
+        opened = parse_open(msg)
+        if opened:
+            module, callsign, sid = opened
+            active[module] = (ts, micro, callsign, sid)
             continue
         match = CLOSE.search(msg)
         if match:
