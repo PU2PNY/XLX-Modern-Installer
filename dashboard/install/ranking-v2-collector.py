@@ -33,7 +33,6 @@ def parse_open(message):
     return match.group(1).upper(), match.group(2).upper(), match.group(3)
 
 
-
 def first_journal():
     p = subprocess.Popen(
         ["journalctl", "-u", JOURNAL_UNIT, "--no-pager", "-o", "json"],
