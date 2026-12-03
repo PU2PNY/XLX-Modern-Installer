@@ -215,10 +215,6 @@ def main():
         "generated_at": now_ts,
         "coverage": {
             "source_start": source_start,
-            "known_gap": {
-                "start": gap_start or None,
-                "end": gap_end or None,
-            },
             "today_complete": coverage_complete(source_start, int(today.timestamp()), gap_start, gap_end, now_ts),
             "week_complete": coverage_complete(source_start, int(week.timestamp()), gap_start, gap_end, now_ts),
             "month_complete": coverage_complete(source_start, int(month.timestamp()), gap_start, gap_end, now_ts),
