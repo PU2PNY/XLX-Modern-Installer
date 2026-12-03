@@ -1,3 +1,8 @@
+## Unreleased — Ranking V2: cobertura de lacunas conhecidas (2026-12-03)
+
+- A cobertura de Hoje, 7 dias, mês e ano considera metadados persistentes de lacunas de coleta; períodos que intersectam a lacuna são apresentados como parciais.
+- Mantém o início real do journal separado do intervalo não reconstruído; sem alterações no XLXD ou no histórico SQLite.
+
 ## Unreleased — Ranking V2: compatibilidade com journal XLXD (2026-12-03)
 
 - O coletor reconhece os formatos legado e atual de abertura de stream do XLXD, incluindo o token de sufixo opcional.
