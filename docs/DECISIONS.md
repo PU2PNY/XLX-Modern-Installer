@@ -117,3 +117,11 @@ O operador autorizou adoção do Xombe V4. V3 foi rejeitado tecnicamente por gan
 ## DEC-2026-11-27-026 — Fixar as fontes da instalação e preservar o estado de referência
 
 A instalação genérica fixa a revisão PP5PK que já era a ponta upstream observada em 2026-11-27. A recuperação reproduz a linhagem distinta do XLXD do XLX026 com TOT180, TX Turn Guard e YSF VW. Identidade do refletor, configurações de rádio, chaves, dados e caminhos privados são administrados na instância. Xombe V9 fica disponível para recompilação explícita e sem ativação automática. O histórico usa a fonte STATION já correlacionada, com sufixo entre indicativo e nome. Um único renderizador atende a tabela e as linhas expandidas. O painel público inclui o layout clássico do certificado e o código de consulta a uma base Anatel fornecida pelo operador. Ver CORE-006, UI-021, DATA-002 e XOMBE-003.
+
+## DEC-2026-12-03-027 — Compatibilidade do Ranking com formatos do journal XLXD
+
+O coletor Ranking V2 reconhecia apenas o formato legado `Opening stream ... for client CALLSIGN ... with sid`. O XLXD passou a emitir `Opening stream ... for CALLSIGN / PROTOCOL on ... with sid`; o serviço continuou executando normalmente, mas deixou de persistir as novas transmissões.
+
+**Decisão:** manter os dois formatos no parser, preservar o SQLite e os IDs idempotentes, testar sufixos opcionais e ignorar formatos desconhecidos. Não alterar XLXD, protocolos, áudio, API ou layout para corrigir uma falha do coletor.
+
+O evento de fechamento disponível informa apenas o módulo, sem SID. Como há sobreposição de aberturas no mesmo módulo em parte do histórico, não inventar a associação por callsign/duração. Backfill de períodos sobrepostos só pode ser promovido quando a correlação for demonstrada; o período atual, sem sobreposição observada por módulo, pode ser recuperado separadamente após backup.

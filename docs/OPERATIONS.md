@@ -153,3 +153,11 @@ Consultar `experimental/xombe/README.md` antes de operar. Override volátil; nã
 
 ## Xombe V4 — operação
 O backend direto está aprovado pelo operador e ativo. Ver `experimental/xombe/README.md`. Não reiniciar AMBED durante streams; mudança de versão exige backup e validação. O serviço mantém nome legado `xlx-softambe.service`; o binário ativo é Xombe V4. XLXD não precisa reiniciar.
+
+## Ranking V2 — coleta e diagnóstico
+
+- O instalador genérico provisiona `xlx-modern-ranking-v2.timer` e o serviço `oneshot` correspondente. No XLX026 de referência, a instância usa `xlx026-ranking-v2.timer`, `xlx026-ranking-v2.service`, o coletor `/usr/local/sbin/xlx026-ranking-v2.py` e os dados em `/var/lib/xlx026-ranking/{ranking.sqlite3,ranking.json}`.
+- O timer executa a coleta a cada 2 minutos. O serviço `Type=oneshot` aparecer como `inactive/dead` depois de terminar é normal; confirme o timer em `active/waiting` e confira o horário `generated_at` do JSON.
+- O coletor lê eventos de abertura/fechamento do journal do XLXD e grava SQLite persistente mais um JSON público atômico. Não apagar, recriar ou zerar o SQLite para corrigir um ranking vazio.
+- Se o XLXD registra atividade mas o ranking não cresce, compare o texto real de `Opening stream` com os formatos reconhecidos pelo parser. Mudanças de formato podem permitir que o serviço termine com código 0 sem inserir novas linhas.
+- Backfill exige preservar o banco, validar a correlação abertura/fechamento e criar backup consistente do SQLite (API `Connection.backup`, incluindo WAL) antes de alterar `meta.last_scan`. Como o fechamento atual informa apenas o módulo, não atribuir duração por indicativo quando há mais de uma abertura simultânea no mesmo módulo.

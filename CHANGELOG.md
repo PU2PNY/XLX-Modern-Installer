@@ -1,3 +1,9 @@
+## Unreleased — Ranking V2: compatibilidade com journal XLXD (2026-12-03)
+
+- O coletor reconhece os formatos legado e atual de abertura de stream do XLXD, incluindo o token de sufixo opcional.
+- Preserva o SQLite histórico, a API V3, o timer de dois minutos e a interface Ranking; não altera XLXD, protocolos, áudio ou layout.
+- Acrescenta regressões para formatos antigos, atuais e registros com sufixo.
+
 ## Unreleased — sincronização do XLX026 (2026-11-27)
 
 - Atividade de 24 h com coluna Sufixo entre Indicativo e Nome, botões +/− e proteção contra XML parcialmente reescrito pelo XLXD.

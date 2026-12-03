@@ -41,6 +41,7 @@ Fornecer um instalador público, reproduzível e seguro para refletor XLXD em De
 
 ### DATA / APRS / CERTIFICATES
 - **DATA-001** — Correções locais de callsign devem sobreviver a refresh do diretório upstream.
+- **DATA-003** — O coletor Ranking V2 deve reconhecer os formatos legado e atual de abertura de stream no journal do XLXD, incluindo sufixo opcional, sem descartar o histórico SQLite persistido.
 - **APRS-001** — APRS/D-PRS nativo deve preservar hash-only de senha e rotação/revogação no reset.
 - **APRS-002** — Dados sensíveis de recuperação não devem ser gravados em payloads de auditoria.
 - **CERT-001** — Certificados devem usar emissão persistida, HMAC versionado e verificação em tempo constante.

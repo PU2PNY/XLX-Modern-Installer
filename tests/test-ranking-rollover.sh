@@ -35,6 +35,37 @@ for needle in (
 PY
 ok 'persistent collector retains annual ranking logic'
 
+python3 - "$COLLECTOR" <<'PY'
+import sys
+namespace = {"__name__": "ranking_collector_test"}
+source = open(sys.argv[1], encoding="utf-8").read()
+exec(compile(source, sys.argv[1], "exec"), namespace)
+parse_open = namespace["parse_open"]
+cases = (
+    (
+        "Opening stream on module C for client PU2AAA B with sid 12345",
+        ("C", "PU2AAA", "12345"),
+    ),
+    (
+        "Opening stream on module C for PU2BBB   / DMR  on PU2BBB  B with sid 36183",
+        ("C", "PU2BBB", "36183"),
+    ),
+    (
+        "Opening stream on module A for JH4OWG  A / D750 on JH4OWG  A with sid 50886",
+        ("A", "JH4OWG", "50886"),
+    ),
+    (
+        "Opening stream on module C for OPENSPO T / OSP on PU2OZC B with sid 48147",
+        ("C", "OPENSPO", "48147"),
+    ),
+)
+for message, expected in cases:
+    actual = parse_open(message)
+    assert actual == expected, (message, actual, expected)
+assert parse_open("Opening stream on module C with malformed fields") is None
+print("[OK] collector parses legacy/current XLXD opening formats and suffix tokens")
+PY
+
 grep -Fq 'ranking-v2-collector.py' "$INSTALLER" || fail 'ranking collector is not provisioned by dashboard installer'
 grep -Fq 'xlx-modern-ranking-v2.timer' "$INSTALLER" || fail 'ranking timer is not provisioned by dashboard installer'
 bash -n "$INSTALLER"
