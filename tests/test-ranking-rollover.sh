@@ -73,7 +73,7 @@ source = open(sys.argv[1], encoding="utf-8").read()
 exec(compile(source, sys.argv[1], "exec"), namespace)
 complete = namespace["coverage_complete"]
 assert complete(100, 200, 0, 0, 500) is True
-assert complete(100, 50, 150, 250, 500) is False
+assert complete(10, 50, 150, 250, 500) is False
 assert complete(100, 200, 150, 200, 500) is True
 assert complete(100, 200, 250, 150, 500) is True
 assert complete(300, 200, 0, 0, 500) is False
