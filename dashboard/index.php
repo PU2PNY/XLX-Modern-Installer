@@ -126,60 +126,14 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <meta property="og:url" content="<?=htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8')?>"><meta property="og:image" content="https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?>"><meta name="twitter:description" content="<?=htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8')?>"><meta name="twitter:image" content="https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
-<title><?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?></title><link rel="stylesheet" href="assets/app.css?v=20260828-xlxmodern-mirror-4">
-<?php if ($page === 'ao-vivo'): ?><link rel="stylesheet" href="assets/ao-vivo-core-bundle-v1.css?v=20260907"><?php endif; ?>
+<title><?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?></title>
 
-<?php if ($page === 'ao-vivo'): ?><link rel="stylesheet" href="assets/ao-vivo-final-bundle-v1.css?v=20260907"><link rel="stylesheet" href="assets/qrz-tx-photo-v1.css?v=20260907"><?php endif; ?>
-<link rel="stylesheet" href="assets/atividade-24h-conectados-v1.css?v=20261127-history">
-<?php if ($page === 'modulos'): ?><link rel="stylesheet" href="assets/module-capabilities-v1.css?v=20260907"><?php endif; ?>
-<?php if ($page === 'digital-lab'): ?><link rel="stylesheet" href="assets/digital-lab.css?v=native"><link rel="stylesheet" href="assets/digital-lab-operator.css?v=native"><?php endif; ?>
-<?php if ($page === 'certificado'): ?><link rel="stylesheet" href="assets/certificado.css?v=native"><?php endif; ?>
-<link rel="stylesheet" href="assets/refletores-completo-v2.css?v=1">
-<link rel="stylesheet" href="assets/standby-mensagens-v3.css?v=1"><link rel="stylesheet" href="assets/header-hotfix.css?v=1"><link rel="stylesheet" href="assets/mtr.css?v=5">
-<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script><link rel="stylesheet" href="assets/install-app.css?v=33"><link rel="stylesheet" href="assets/offline-neon.css?v=20260806_103404"> <link rel="stylesheet" href="assets/ham-weather-widget.css?v=3">
-
-<!-- XLXMODERN_MOBILE_MENU_V4_CSS -->
-<link rel="stylesheet" href="assets/mobile-menu-v4.css?v=20260807_023247">
-<!-- XLXMODERN_AO_VIVO_CLEAN_V1_CSS -->
-<link rel="stylesheet" href="assets/ao-vivo-clean-v1.css?v=20260807_024051">
-
-<!-- XLXMODERN_HISTORY_SOUND_MENU_V1 CSS -->
-<link rel="stylesheet" href="assets/history-sound-menu-v1.css?v=20261127-history">
+<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script> 
 
 <!-- XLXMODERN_HISTORY_MOBILE_FIT_V2 -->
-<link rel="stylesheet" href="assets/history-mobile-fit-v2.css?v=20261127-history">
 
 <!-- XLXMODERN_TABLE_ROW_HOVER_V1 -->
-<link rel="stylesheet" href="assets/table-row-hover-v1.css?v=20260807_031841">
-
-<!-- XLXMODERN_HEADER_UNIFICADO_V1 CSS -->
-<link rel="stylesheet" href="assets/header-unificado-v1.css?v=20260807_032449">
-<link rel="stylesheet" href="assets/header-brasil-neon-fixed-v2.css?v=1">
-<link rel="stylesheet" href="assets/header-brasil-refino-v3.css?v=1">
-<link rel="stylesheet" href="assets/header-horizontal-responsivo-v4.css?v=1">
-<link rel="stylesheet" href="assets/header-menu-breakpoint-fix-v1.css?v=1">
-<link rel="stylesheet" href="assets/xlxmodern-accessibility.css?v=1">
-<link rel="stylesheet" href="assets/xlxmodern-accessibility-compact-v1.css?v=1">
-<link rel="stylesheet" href="assets/mobile-visual-v1.css?v=20260908">
-
-<?php if ($authorizedPage): ?>
-<link rel="stylesheet" href="assets/authorized-pages-v1.css?v=1">
-<link rel="stylesheet" href="assets/header-neon-finetune-v1.css?v=1">
-<?php endif; ?>
-
-<?php if ($page === 'ao-vivo'): ?>
-<link rel="stylesheet" href="assets/ao-vivo-top-layout-v2.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-compact-v3.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-tx-embed-v5.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-tx-finetune-v6.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-visual-fix-v7.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-gif-scale-v8.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-gif-position-v9.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-gif-anchor-v12.css?v=1">
-<link rel="stylesheet" href="assets/ao-vivo-multi-tx-layout-v1.css?v=20261116-1">
-<?php endif; ?>
-<?php if ($page === 'consulta-indicativo'): ?><link rel="stylesheet" href="assets/consulta-indicativo.css?v=20261021"><?php endif; ?>
-<link rel="stylesheet" href="assets/header-layout-v5.css?v=20261124-1">
+<link rel="stylesheet" href="assets/bundles/<?= rawurlencode($page) ?>.css?v=<?= (int) @filemtime(__DIR__ . '/assets/bundles/' . $page . '.css') ?>">
 </head>
 <body data-page="<?=htmlspecialchars($page, ENT_QUOTES, 'UTF-8')?>" data-reflector="{{REFLECTOR_NAME}}">
 <main>
