@@ -332,4 +332,15 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 
 ### 2026-12-06 — DMR-PAUSE-001
 
-SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem renovação, outro indicativo e contagem 05:00 → 04:59 → status anterior em Chromium. ENV WartyWallaby: a compilação do perfil anterior reproduziu o SHA de produção e613d000…; candidato b8a06ee58b7aaa53a7f274f38daadad8187b21656216e2b30a9c2544c4012e19. Em rede isolada, o XLXD recusou nova abertura e entrada tardia para a estação em pausa, manteve a conexão e entregou um pacote DMR ao ouvinte por UDP. Outro operador na mesma conexão, DCS e YSF abriram streams. O arquivo do status publicou o prazo. HW: escuta em rádio físico pendente. Ativação em produção exige reinício em janela operacional.
+SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem renovação, outro indicativo e contagem 05:00 → 04:59 → status anterior em Chromium. ENV WartyWallaby: a compilação do perfil anterior reproduziu o SHA de produção `e613d000…`; candidato `b8a06ee58b7aaa53a7f274f38daadad8187b21656216e2b30a9c2544c4012e19`. Em rede isolada, o XLXD recusou nova abertura e entrada tardia para a estação em pausa, manteve a conexão e entregou um pacote DMR ao ouvinte por UDP. Outro operador na mesma conexão, DCS e YSF abriram streams.
+
+**PROD — ativação 2026-12-06:**
+- PR #127 incorporada à `main` no commit `af03037a3063531108d6177ef907982d8dafb520`.
+- Backup root-only criado antes da mudança; cópia dos arquivos restaurada em diretório temporário e comparada por SHA-256: PASS. Isso não equivale a restore completo do serviço.
+- Binário candidato instalado: SHA-256 `b8a06ee58b7aaa53a7f274f38daadad8187b21656216e2b30a9c2544c4012e19`; PID XLXD `39323 → 150133`.
+- Processo em execução confirmou `XLX_DMR_TX_PAUSE=1`; `/run/xlxd-tx-pause` criado com modo `0755`.
+- Dashboard de produção atualizado cirurgicamente em `api/status.php` e `assets/app.js`. PHP lint e `node --check` passaram; a API pública respondeu HTTP 200 com `dmr_tx_pauses={}`. O HTML publica a URL versionada de `app.js` via `asset_version()`.
+- Inventário estabilizado confirmou 13/13 portas UDP esperadas, API saudável, 108 conexões e `transmission=null` nos módulos A–E na última consulta. O processo `ambed-xombe-v13` foi observado escutando em `127.0.0.1:10100`; este deploy não alterou nem reiniciou o transcoder.
+- A primeira leitura de sockets logo após o restart ocorreu cedo demais e indicou portas ausentes; a leitura após estabilização confirmou 13/13. A tentativa inicial de rollback com `cp -a` diretamente sobre o ELF em execução retornou `ETXTBSY` e não restaurou arquivos. Nenhum rollback foi aplicado; o `ROLLBACK.sh` privado foi corrigido para cópia temporária + substituição atômica e passou em `bash -n`.
+
+**Limites:** `dmr_tx_pauses` permaneceu vazio durante a verificação; nenhum bloqueio real foi observado em rádio no PROD. HW: teste com rádio DMR real, estação efetivamente pausada e escuta durante os cinco minutos permanece PENDENTE. Restore completo do serviço também permanece PENDENTE.

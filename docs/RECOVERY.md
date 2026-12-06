@@ -114,3 +114,24 @@ V2 permanece disponível. Para rollback do V4, aguardar ausência de TX, restaur
 Use `bash scripts/build-xlxd-recovery.sh NOVO_CHECKOUT` como usuário sem privilégios em Debian 12 para compilar o core de referência. A receita aplica o patch combinado TOT180/Turn Guard e o patch VW sobre a revisão PP5PK documentada. Para uma instalação equivalente, mantenha um backup privado dos parâmetros de compilação da instância, configurações persistentes, dados locais e unidades de serviço. O build com parâmetros genéricos terá hash diferente do binário da instância. Selecione o segundo argumento `xlx026` para reproduzir os parâmetros de compilação documentados da instância. Em Debian 12 no WartyWallaby esse perfil reproduziu o SHA-256 do executável ativo, `3991b040573ff7522af69148c97f768d0b468b716212bf7b8e047fca1c6cc410`.
 
 Para o transcodificador, veja o perfil `xlx026-v9` em [experimental/xombe/README.md](../experimental/xombe/README.md). Verifique o hash antes de considerar um binário para recuperação. Os dois builds independem da instalação e do restart de serviços. Para uma restauração completa, valide CallingHome, administração, Live e fluxos de rádio em VPS isolada antes de voltar ao tráfego público.
+
+
+## DMR-PAUSE-001 — rollback da pausa DMR
+
+O recurso é habilitado pelo drop-in separado `/etc/systemd/system/xlxd.service.d/dmr-tx-pause.conf`. O drop-in contém `RuntimeDirectory=xlxd-tx-pause` e `Environment=XLX_DMR_TX_PAUSE=1`; não substituir nem remover `tx-turn-wait.conf`.
+
+Antes de qualquer rollback:
+- aguardar silêncio em todos os módulos;
+- localizar o backup root-only criado antes da promoção, sob `/opt/xlx026-backups/`;
+- conferir os hashes do binário e dos arquivos do painel no manifesto.
+
+Procedimento:
+1. Copiar o binário anterior para um arquivo temporário no mesmo filesystem de `/xlxd`, preservando proprietário e modo; então substituir `/xlxd/xlxd` com `mv -f` (rename atômico).
+2. Restaurar `api/status.php` e `assets/app.js` do backup também por arquivos temporários e rename atômico.
+3. Remover somente `dmr-tx-pause.conf`; preservar `tx-turn-wait.conf`.
+4. Executar `systemctl daemon-reload` e reiniciar somente `xlxd`, em janela sem TX.
+5. Validar módulos A–E, portas UDP, API/status, DMR/YSF/D-STAR e o listener AMBED em `127.0.0.1:10100`. Não reiniciar nem substituir o transcoder como parte deste rollback.
+
+**Importante:** não usar `cp -a BACKUP/xlxd /xlxd/xlxd` diretamente enquanto o ELF estiver em execução; o kernel pode retornar `ETXTBSY`. A cópia temporária seguida de rename evita sobrescrever o inode em uso.
+
+Evidência PROD 2026-12-06: backup e restore-to-temp por hash PASS; o primeiro script de rollback direto não foi aplicado por `ETXTBSY`. O script privado foi corrigido para rename atômico e passou na validação sintática. Restore completo de serviço continua PENDENTE.
