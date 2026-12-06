@@ -1,6 +1,7 @@
 ## Unreleased — Pausa temporária de TX DMR
 
 - Nova opção para pausar por cinco minutos o TX DMR após dois episódios de reconexão com streams curtos da própria estação. Histórico de 24 horas mostra ⛔ e contagem local durante a pausa.
+- Ativada em PROD no XLX026 em 2026-12-06; painel/API e 13 listeners UDP foram validados após o reinício. A confirmação da pausa em rádio real permanece pendente.
 
 ## Unreleased — Ranking V2: compatibilidade com journal XLXD (2026-12-03)
 
