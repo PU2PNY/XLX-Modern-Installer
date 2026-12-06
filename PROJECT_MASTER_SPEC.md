@@ -199,3 +199,6 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 - **UI-021** — O histórico de 24 h mostra Sufixo entre Indicativo e Nome, apenas com valor explícito da estação correlacionada dentro da TX. O botão de expansão usa +/− e mantém seu estado acessível. Leituras parciais do XML preservam o último estado íntegro.
 - **DATA-002** — Certificado mantém a validação existente ao trocar o layout. A consulta Anatel usa uma base local opcional, fora do webroot, e oferece a fonte oficial quando indisponível.
 - **XOMBE-003** — O perfil de recuperação V9 é explícito, isolado, reproduzível e sem instalação de serviço. O perfil V4 continua padrão do script experimental.
+
+### RX-001 — Recepção por câmbio
+YSF, DMR (MMDVM/DMRplus) e D-STAR (DExtra, DPlus, DCS e G3 Terminal/AP) no IPv4 UDP. Exibir pacotes recebidos e ausências estimadas na sequência do fluxo de origem. Correlacionar protocolo, tempo, identidade e, quando aplicável, stream ID e IP. Omitir amostra vencida ou ambígua. Preservar MTR, consumo limitado, múltiplos módulos e compatibilidade com instalações sem o observador. Quadros anteriores ao início da observação e pausas longas não são perdas mensuráveis.

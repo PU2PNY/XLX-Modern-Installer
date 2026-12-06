@@ -190,7 +190,7 @@ function txCard(m){
     </div>
 
     <div class="tx-v30-protocol-box tx-v30-protocol-box-v2">
-     <small>Protocolo em uso</small>
+     <small><b>Módulo ${esc(m.module)}</b></small>
      <strong class="tx-v30-protocol-line tx-v30-protocol-line-v2">
       <span class="tx-v30-protocol-value tx-v30-protocol-value-v2">${esc(tx.protocol)}</span>
      </strong>
@@ -1015,7 +1015,7 @@ function xlxmodernRenderHistory(d){
 }
 function render(d){lastData=d;$('#syncState').textContent='Ao vivo';updateTitle(d);trackConnectedCountVoice(d);
  xlxmodernIndexGatewayLocalMeta(d);
- if(page==='ao-vivo'){ xlxmodernLoadAprsPresence(); $('#headerConnected').textContent=d.connected_count; $('#headerActive').textContent=d.active_count; $('#widgetCount').textContent=d.active_count?`${d.active_count} no ar`:'Standby'; const active=Object.values(d.modules).filter(m=>m.transmission); const newest=[...d.history].sort((a,b)=>b.started_at-a.started_at)[0]||null; const standModule=Object.values(d.modules)[0];
+ if(page==='ao-vivo'){ xlxmodernLoadAprsPresence(); $('#headerConnected').textContent=d.connected_count; if(lastLiveVisualSignature===null){ $('#headerActive').textContent=d.active_count; $('#widgetCount').textContent=d.active_count?`${d.active_count} no ar`:'Standby'; } const active=Object.values(d.modules).filter(m=>m.transmission); const newest=[...d.history].sort((a,b)=>b.started_at-a.started_at)[0]||null; const standModule=Object.values(d.modules)[0];
 
  /*
   * A API geral pode preencher o box somente na carga inicial.
@@ -1990,6 +1990,21 @@ function renderLiveTxRxOnly(live){
 
   setTimeout(()=>xlxmodernEnableRepeaterButtons(moduleGrid),0);
   lastLiveVisualSignature=visualSignature;
+ }
+
+ if(moduleGrid){
+  for(const label of moduleGrid.querySelectorAll('.rx-quality')){
+   const module = label.dataset.rxModule;
+   const tx = live.active?.[module];
+   const sample = tx?.rx_quality;
+   const current = tx && label.dataset.rxKey === [module, tx.stream_id || '', tx.started_at || ''].join(':');
+   const measured = current && sample && Math.abs(live.generated_at - sample.seen) < 5;
+   const name = sample?.family === 'DSTAR' ? 'D-STAR' : sample?.family;
+   const text = measured
+    ? 'RX ' + name + ' · ' + sample.received + ' recebidos · ' + sample.missing + ' ausentes (est. ' + (100*sample.missing/(sample.received+sample.missing)).toLocaleString('pt-BR',{maximumFractionDigits:2}) + '%)'
+    : 'Recepção do câmbio · aguardando dados';
+   if(label.textContent !== text) label.textContent = text;
+  }
  }
 
  updateTitle(lastData);

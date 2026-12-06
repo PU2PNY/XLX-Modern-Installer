@@ -1,3 +1,4 @@
+mod rx_quality;
 use anyhow::{Context, Result};
 use axum::{
     extract::{ws::{Message, WebSocket, WebSocketUpgrade}, State},
@@ -91,6 +92,8 @@ struct Tx {
     identity_match: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     audio_vu: Option<AudioVu>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rx_quality: Option<rx_quality::Quality>,
 }
 
 fn tx_state() -> String { "transmitting".to_string() }
@@ -899,6 +902,7 @@ async fn main() -> Result<()> {
         if let Err(e) = status_task(st_state).await { eprintln!("status_task: {e:#}"); }
     });
 
+    tokio::spawn(rx_quality::watch(state.clone()));
     let vu_state = state.clone();
     tokio::spawn(async move {
         if let Err(e) = vu_task(vu_state).await { eprintln!("vu_task: {e:#}"); }

@@ -145,6 +145,7 @@
                     </span>
                 </div>
 
+                <small class="rx-quality" data-rx-module="${escapeHtml(module.module)}" data-rx-key="${escapeHtml(txKey(module))}" title="Pacotes de entrada deste câmbio. Ausências estimadas pelas lacunas na sequência.">Recepção do câmbio · aguardando dados</small>
                 <div class="mtr-metrics">
                     <span class="mtr-metric mtr-latency">
                         <small>LAT</small>

@@ -49,6 +49,8 @@ install -m 0755 "$ROOT/observability/dmr-meta/monitor.py" /opt/xlx-modern-dmr-me
 install -m 0755 "$ROOT/observability/ysf-data/monitor.py" /opt/xlx-modern-ysf-data-monitor/monitor.py
 install -m 0755 "$ROOT/observability/ysf-data/ysf_decode" /opt/xlx-modern-ysf-data-monitor/ysf_decode
 install -m 0755 "$ROOT/observability/transmission-analyzer/monitor.py" /opt/xlx-modern-transmission-analyzer/monitor.py
+install -m 0644 "$ROOT/observability/transmission-analyzer/rx_quality.py" /opt/xlx-modern-transmission-analyzer/rx_quality.py
+install -m 0644 "$ROOT/observability/transmission-analyzer/xlx-rx-quality.service" /etc/systemd/system/xlx-rx-quality.service
 install -m 0644 "$ROOT/observability/history/history-collector.php" /usr/local/lib/xlx-modern/history-collector.php
 install -m 0755 "$ROOT/observability/self-test/regression-self-test" /usr/local/sbin/xlx-modern-regression-self-test
 
@@ -275,9 +277,9 @@ systemctl daemon-reload
 
 # Start dependencies first. The Health snapshot is produced synchronously below
 # so installation readiness does not depend on a race with a background cycle.
-systemctl enable --now xlx-modern-dmr-data-monitor.service xlx-modern-dmr-meta-monitor.service xlx-modern-ysf-data-monitor.service xlx-modern-transmission-analyzer.service xlx-modern-history-collector.timer xlx-modern-regression-self-test.timer >/dev/null
+systemctl enable --now xlx-modern-dmr-data-monitor.service xlx-modern-dmr-meta-monitor.service xlx-modern-ysf-data-monitor.service xlx-modern-transmission-analyzer.service xlx-rx-quality.service xlx-modern-history-collector.timer xlx-modern-regression-self-test.timer >/dev/null
 systemctl start xlx-modern-history-collector.service || true
-for u in xlx-modern-dmr-data-monitor.service xlx-modern-dmr-meta-monitor.service xlx-modern-ysf-data-monitor.service xlx-modern-transmission-analyzer.service xlx-modern-history-collector.timer xlx-modern-regression-self-test.timer;do systemctl is-active --quiet "$u"||fail "$(say "Serviço/timer inativo: $u" "Inactive service/timer: $u")";done
+for u in xlx-modern-dmr-data-monitor.service xlx-modern-dmr-meta-monitor.service xlx-modern-ysf-data-monitor.service xlx-modern-transmission-analyzer.service xlx-rx-quality.service xlx-modern-history-collector.timer xlx-modern-regression-self-test.timer;do systemctl is-active --quiet "$u"||fail "$(say "Serviço/timer inativo: $u" "Inactive service/timer: $u")";done
 
 rm -f /var/lib/xlx-modern-health-monitor/operational.json.tmp
 if ! timeout 90 /usr/bin/python3 /opt/xlx-modern-health-monitor/health_monitor.py --test; then

@@ -408,3 +408,8 @@ Three additional controlled multi-TX repeats retained 40/40 frames per stream wi
 
 ## 2026-11-26 — Xombe V4
 V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DMR/YSF; default da biblioteca zero; sentido inverso inalterado. V3 foi retirado por falha direcional/testes. CTest 88/88, ENV UDP 100 frames, PROD ping PASS. HW auditivo pós-V4 pendente. Receita em `experimental/xombe/`.
+
+## Recepção por câmbio — 2026-12-06
+- Adiciona contagens passivas de entrada e estimativa de ausências para YSF, DMR e D-STAR ao quadro ao vivo. Usa o fluxo de atualização existente do painel. Instalação pelo módulo de observabilidade.
+
+- RX-001: o WebSocket principal publica a contagem durante o PTT. O coletor consolida as mudanças a cada 500 ms, e os navegadores aproveitam a transmissão existente.
