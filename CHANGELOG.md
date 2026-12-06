@@ -1,3 +1,7 @@
+## Unreleased — Pausa temporária de TX DMR
+
+- Nova opção para pausar por cinco minutos o TX DMR após dois episódios de reconexão com streams curtos da própria estação. Histórico de 24 horas mostra ⛔ e contagem local durante a pausa.
+
 ## Unreleased — Ranking V2: compatibilidade com journal XLXD (2026-12-03)
 
 - O coletor reconhece os formatos legado e atual de abertura de stream do XLXD, incluindo o token de sufixo opcional.

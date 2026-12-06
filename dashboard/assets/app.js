@@ -678,6 +678,39 @@ function historyRowMarkup(
  </tr>`;
 }
 
+let dmrPauseTimer = null;
+let dmrServerOffset = 0;
+function dmrPauseLabel(seconds) {
+ return '⛔ '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+function updateDmrPauseLabels() {
+ dmrPauseTimer=null;
+ if(document.hidden)return;
+ let active=false;
+ for(const badge of document.querySelectorAll('#historyRows [data-dmr-pause-until]')){
+  const seconds=Math.ceil(Number(badge.dataset.dmrPauseUntil)-(Date.now()+dmrServerOffset)/1000);
+  if(seconds<=0){
+   const fallback=badge.nextElementSibling;
+   if(fallback && fallback.hasAttribute('data-dmr-pause-fallback'))fallback.hidden=false;
+   badge.remove();
+  }else{
+   badge.textContent=dmrPauseLabel(Math.min(300,seconds));
+   active=true;
+  }
+ }
+ if(active)dmrPauseTimer=setTimeout(updateDmrPauseLabels,1000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(dmrPauseTimer!==null)clearTimeout(dmrPauseTimer);
+ updateDmrPauseLabels();
+});
+function dmrPauseMarkup(data,call,fallback){
+ const until=Number(data.dmr_tx_pauses?.[call]);
+ const seconds=Math.ceil(until-(Date.now()+dmrServerOffset)/1000);
+ if(!Number.isFinite(until)||seconds<=0)return fallback;
+ if(dmrPauseTimer===null&&!document.hidden)dmrPauseTimer=setTimeout(updateDmrPauseLabels,0);
+ return `<span class="state-pill" role="timer" aria-label="Transmissão DMR pausada" title="Transmissão DMR pausada" data-dmr-pause-until="${until}">${dmrPauseLabel(Math.min(300,seconds))}</span><span data-dmr-pause-fallback hidden>${fallback}</span>`;
+}
 function historyMarkup(d){
  const cutoff=
   Number(
@@ -723,7 +756,7 @@ function historyMarkup(d){
 
    const main=historyRowMarkup(
     latest,
-    historyStatusMarkup(latest),
+    dmrPauseMarkup(d, callKey, historyStatusMarkup(latest)),
     historyToggleMarkup(
      latest,
      callKey,
@@ -1083,6 +1116,8 @@ async function update(){
    ?(needFullHistory?'api/status.php?history_hours=24&ts=':'api/status.php?history=30&ts=')
    :'api/status.php?ts=';
   const r=await fetch(statusEndpoint+Date.now(),{cache:'no-store',signal:controller.signal});
+  const serverDate=Date.parse(r.headers.get('Date'));
+  if(Number.isFinite(serverDate))dmrServerOffset=serverDate-Date.now();
   const d=await r.json();
   if(!d.ok)throw Error();
   if(page==='ao-vivo'&&!needFullHistory&&lastData&&Array.isArray(lastData.history)){
