@@ -125,3 +125,7 @@ O coletor Ranking V2 reconhecia apenas o formato legado `Opening stream ... for 
 **Decisão:** manter os dois formatos no parser, preservar o SQLite e os IDs idempotentes, testar sufixos opcionais e ignorar formatos desconhecidos. Não alterar XLXD, protocolos, áudio, API ou layout para corrigir uma falha do coletor.
 
 O evento de fechamento disponível informa apenas o módulo, sem SID. Como há sobreposição de aberturas no mesmo módulo em parte do histórico, não inventar a associação por callsign/duração. Backfill de períodos sobrepostos só pode ser promovido quando a correlação for demonstrada; o período atual, sem sobreposição observada por módulo, pode ser recuperado separadamente após backup.
+
+## 2026-12-06 — Pausa de TX DMR após dois episódios de reconexão
+
+Somente um login novo de hotspot DMR com três streams próprios, distintos, abertos nos primeiros 15 segundos e encerrados em até dois segundos cada, caracteriza um episódio. Dois episódios da mesma estação em até 300 segundos suspendem o TX DMR por 300 segundos. Retransmissões de cabeçalho e tentativas durante a pausa não renovam o prazo. Escuta, outros operadores e protocolos continuam disponíveis.
