@@ -120,3 +120,5 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | TEST-064 | DATA-003 / UI-010 | Coletor Ranking V2 reconhece aberturas XLXD legadas e atuais, inclusive sufixo opcional, preservando a base persistente | SW WartyWallaby: 4/4 fixtures PASS; CI PR #123/head `cdb5c612`: Installer CI, Debian 12 runtime, Production parity e Stream identity PASS; PROD somente leitura: parser candidato reconstruiu 607 pares concluídos do journal de 03/12, sem gravar dados | PASS (SW/CI/PROD somente leitura) / PENDENTE (deploy e catch-up) |
 
 | RX-001 | Recepção por câmbio | tests/test-rx-quality.py e tests/test-rx-quality.php (zend.assertions=1). Sequência, atraso recuperado, duplicata, expiração, colisões e sete entradas UDP. | SW PASS. ENV recepção simultânea de três protocolos em namespace isolado. PROD página e serviços disponíveis. HW pendente. |
+
+| RX-001-WS | Contagem em tempo real por WebSocket | Seleção temporal e de protocolo, dados expirados, associação ambígua e regressão em Rust. | SW PASS (3 testes). PROD PASS para exibição progressiva YSF em navegador. DMR e D-STAR observados na API, confirmação visual individual pendente. |

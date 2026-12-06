@@ -127,7 +127,7 @@ def main():
                 temp.write_text(json.dumps(rows), encoding="utf-8")
                 os.replace(temp, STATE)
                 previous = rows
-            next_write = time.monotonic() + 1
+            next_write = time.monotonic() + 0.5
 
 
 if __name__ == "__main__":

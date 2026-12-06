@@ -334,3 +334,5 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 SW: regressões do analisador e layout multi-TX, lint PHP/JS, testes de pacotes e associação. ENV: três protocolos simultâneos por UDP em laboratório isolado. PROD XLX026: serviço, API pública, origem do hub e página Ao Vivo ativos; verificação inicial em repouso. Aguarda validação de câmbios reais nas três famílias.
 
 RX-001, conferência em produção de 06/12: API de origem do painel com contagem progressiva de PY3VVS (YSF, até 95 pacotes) e PU1TRD (D-STAR/DCS, até 112). Em ambos, zero ausentes estimados nessas amostras. A contagem do topo passou a seguir a fonte ao vivo após a inicialização. O quadro visto no navegador do PU2PNY e o DMR com rádio real ainda precisam de confirmação.
+
+RX-001, transporte principal: serviço WebSocket publicado com rollback. PROD: PR2CS/YSF mostrou 459 e depois 541 recebidos, zero ausentes estimados, no navegador. Na origem pública da API, PY2UYY/DMR apresentou 11 recebidos. A contagem de PU2PNY ainda não foi acompanhada no navegador após a correção.
