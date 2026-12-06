@@ -332,3 +332,5 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 
 ### RX-001 — 2026-12-06
 SW: regressões do analisador e layout multi-TX, lint PHP/JS, testes de pacotes e associação. ENV: três protocolos simultâneos por UDP em laboratório isolado. PROD XLX026: serviço, API pública, origem do hub e página Ao Vivo ativos; verificação inicial em repouso. Aguarda validação de câmbios reais nas três famílias.
+
+RX-001, conferência em produção de 06/12: API de origem do painel com contagem progressiva de PY3VVS (YSF, até 95 pacotes) e PU1TRD (D-STAR/DCS, até 112). Em ambos, zero ausentes estimados nessas amostras. A contagem do topo passou a seguir a fonte ao vivo após a inicialização. O quadro visto no navegador do PU2PNY e o DMR com rádio real ainda precisam de confirmação.
