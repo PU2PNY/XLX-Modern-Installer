@@ -139,7 +139,7 @@ expect 'Connected is a standalone navigation item' "'conectados' => 'Conectados'
 expect 'live visual is not rebuilt when the TX signature is unchanged' 'visualSignature!==lastLiveVisualSignature' "$ROOT/dashboard/assets/app.js"
 expect 'end beep occurs only when all simultaneous TX return to standby' 'const ended=previousCount>0 && currentCount===0;' "$ROOT/dashboard/assets/app.js"
 expect 'cached QRZ photo renders without returning to fallback GIF' 'data-qrz-state="photo"' "$ROOT/dashboard/assets/app.js"
-expect 'recent mobile visual corrections are shipped' 'mobile-visual-v1.css' "$ROOT/dashboard/index.php"
+expect 'recent mobile visual corrections are shipped' 'mobile-visual-v1.css' "$ROOT/scripts/css-bundles.manifest"
 expect 'legacy-browser fallback is shipped' 'safari9-test.html' "$ROOT/dashboard/index.php"
 expect 'accessibility opener uses capture phase for reliable mobile clicks' '  true' "$ROOT/dashboard/assets/xlxmodern-accessibility.js"
 

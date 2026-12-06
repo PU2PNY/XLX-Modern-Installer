@@ -10,8 +10,8 @@ CSS="$D/assets/header-layout-v5.css"
 [ -f "$CSS" ] || fail "header-layout-v5.css missing"
 if grep -Eq 'xlx-wa-support-float|callsign-lookup|lookup-table|xlx026-' "$CSS"; then fail "XLX026-specific selector in generic CSS"; fi
 ok "generic CSS has no XLX026-only selectors"
-last="$(grep -o 'assets/[A-Za-z0-9._-]*\.css?v=[A-Za-z0-9._-]*' "$D/index.php" | tail -1)"
-case "$last" in assets/header-layout-v5.css*) ok "header-layout-v5.css is loaded last";; *) fail "CSS not last: $last";; esac
+last="$(grep -vE '^[[:space:]]*#' "$ROOT/scripts/css-bundles.manifest" | awk 'NF>1{print $NF}' | sort -u)"
+case "$last" in assets/header-layout-v5.css) ok "header-layout-v5.css is loaded last";; *) fail "CSS not last (por página, no manifesto): $last";; esac
 
 if grep -Eq 'TG 6 \(voz\)|A=4001, B=4002|TG 4003' "$D/index.php" "$D/config.php" "$D/assets/app.js"; then fail "hardcoded XLX026 DMR TG text remains"; fi
 ok "no hardcoded DMR TG text"
