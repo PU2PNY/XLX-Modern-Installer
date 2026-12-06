@@ -190,7 +190,7 @@ function txCard(m){
     </div>
 
     <div class="tx-v30-protocol-box tx-v30-protocol-box-v2">
-     <small>Protocolo em uso</small>
+     <small><b>Módulo ${esc(m.module)}</b></small>
      <strong class="tx-v30-protocol-line tx-v30-protocol-line-v2">
       <span class="tx-v30-protocol-value tx-v30-protocol-value-v2">${esc(tx.protocol)}</span>
      </strong>
