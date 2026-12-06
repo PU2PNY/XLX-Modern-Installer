@@ -920,6 +920,12 @@ foreach ($active as $vuModule => $vuTx) {
 }
 /* /XLXMODERN_MULTI_AUDIO_VU_V3 */
 
+if ($active && is_readable('/run/xlx-rx-quality/active.json')) {
+    require_once __DIR__.'/rx-quality.php';
+    $samples = json_decode((string)@file_get_contents('/run/xlx-rx-quality/active.json'), true);
+    if (is_array($samples)) xlx_rx_attach($active, $samples, microtime(true));
+}
+
 $liveJson = json_encode(
     [
         'ok' => true,

@@ -125,3 +125,6 @@ O coletor Ranking V2 reconhecia apenas o formato legado `Opening stream ... for 
 **Decisão:** manter os dois formatos no parser, preservar o SQLite e os IDs idempotentes, testar sufixos opcionais e ignorar formatos desconhecidos. Não alterar XLXD, protocolos, áudio, API ou layout para corrigir uma falha do coletor.
 
 O evento de fechamento disponível informa apenas o módulo, sem SID. Como há sobreposição de aberturas no mesmo módulo em parte do histórico, não inventar a associação por callsign/duração. Backfill de períodos sobrepostos só pode ser promovido quando a correlação for demonstrada; o período atual, sem sobreposição observada por módulo, pode ser recuperado separadamente após backup.
+
+## DEC-RX-001 — Recepção no câmbio de entrada
+Medir continuidade dos datagramas recebidos em um observador passivo independente. Reutilizar o parser IPv4 do analisador. O processo separado preserva o histórico em memória do analisador YSF e permite rollback sem reiniciar o refletor. Publicar apenas contagens via transporte existente do painel.

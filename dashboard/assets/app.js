@@ -1992,6 +1992,21 @@ function renderLiveTxRxOnly(live){
   lastLiveVisualSignature=visualSignature;
  }
 
+ if(moduleGrid){
+  for(const label of moduleGrid.querySelectorAll('.rx-quality')){
+   const module = label.dataset.rxModule;
+   const tx = live.active?.[module];
+   const sample = tx?.rx_quality;
+   const current = tx && label.dataset.rxKey === [module, tx.stream_id || '', tx.started_at || ''].join(':');
+   const measured = current && sample && Math.abs(live.generated_at - sample.seen) < 5;
+   const name = sample?.family === 'DSTAR' ? 'D-STAR' : sample?.family;
+   const text = measured
+    ? 'RX ' + name + ' · ' + sample.received + ' recebidos · ' + sample.missing + ' ausentes (est. ' + (100*sample.missing/(sample.received+sample.missing)).toLocaleString('pt-BR',{maximumFractionDigits:2}) + '%)'
+    : 'Recepção do câmbio · aguardando dados';
+   if(label.textContent !== text) label.textContent = text;
+  }
+ }
+
  updateTitle(lastData);
  ensureTxRxSoundButton();
 }

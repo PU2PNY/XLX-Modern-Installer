@@ -329,3 +329,6 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - A correção em branch mantém compatibilidade com os dois formatos, ignora somente o token de sufixo separado por espaço e preserva o esquema, IDs idempotentes, banco, API e visual.
 - O journal de fechamento atual informa somente o módulo, sem SID. A inspeção encontrou sobreposição de aberturas no módulo C em parte do histórico de 30/11–02/12; não atribuir durações históricas por suposição. A recuperação deve priorizar períodos em que a correlação por módulo é inequívoca.
 - SW: quatro fixtures do parser passaram em WartyWallaby. CI no head `cdb5c612` da PR #123: Installer CI, Debian 12 runtime gate, Production parity e Stream identity = PASS (4/4). PROD somente leitura: a fonte candidata reconheceu e correlacionou 607 pares concluídos no journal de 03/12; nenhum arquivo, banco ou serviço foi alterado. Backup, catch-up e deploy continuam pendentes.
+
+### RX-001 — 2026-12-06
+SW: regressões do analisador e layout multi-TX, lint PHP/JS, testes de pacotes e associação. ENV: três protocolos simultâneos por UDP em laboratório isolado. PROD XLX026: serviço, API pública, origem do hub e página Ao Vivo ativos; verificação inicial em repouso. Aguarda validação de câmbios reais nas três famílias.
