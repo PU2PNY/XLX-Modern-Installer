@@ -368,6 +368,9 @@ SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem ren
 - Snapshot após reconexão: 101 conexões — 51 DMR, 31 C4FM/YSF, 18 D-STAR/DCS e 1 DP. Contagens são instantâneas e variam com a atividade.
 - Os marcadores de pausa DMR e de pausa YSF com link mantido estão presentes no binário final.
 
+### Versionamento
+- Correção e receita versionadas na branch `fix/xombe-v13-handshake-20261207`; PR #129 aberto para revisão, ainda não mesclado. `main` permaneceu inalterada.
+
 ### Limites e pendências
 - HW: a negociação AMBED e a abertura real de streams foram confirmadas em PROD; a escuta de áudio cruzado em rádios reais continua pendente de confirmação do operador.
 - O hash XOMBE V13 observado agora (`5675b6...`) difere do hash histórico registrado na seção de 2026-11-30 (`ef9f82...`). Esta divergência foi registrada, não presumida como resolvida; nenhum binário XOMBE foi alterado nesta correção.
