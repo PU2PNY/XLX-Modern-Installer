@@ -201,3 +201,7 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 - **XOMBE-003** — O perfil de recuperação V9 é explícito, isolado, reproduzível e sem instalação de serviço. O perfil V4 continua padrão do script experimental.
 
 - **DMR-PAUSE-001** — Aplicar a decisão de 2026-12-06 na admissão de voz DMR, com identificação do operador, liberação automática e status compacto ⛔ mm:ss no histórico de 24 horas.
+
+
+### XOMBE / XLX026 production transcoding
+- **XOMBE-004** — The XLX026 production profile using XOMBE V13 must preserve the legacy AMBEDOS open request at exactly 17 bytes: 7-byte `AMBEDOS` signature, 8-byte reflector callsign, one input-codec byte and one output-codec byte. The 18/19-byte multi-codec form is not accepted by this V13 endpoint. Every production XLXD rebuild must use the combined V13 profile and preserve the approved DMR pause and YSF keep-link pause patches, five modules and nine registered protocols. M17, NXDN and P25 remain disabled. An XLXD handshake repair must not rebuild or restart the XOMBE service.
