@@ -11,7 +11,7 @@ index e8bc820..d604254 100644
  
  ////////////////////////////////////////////////////////////////////////////////////////
  
-@@ -363,6 +365,11 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
+@@ -363,5 +365,10 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
  bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, uint32 frameCount, bool isPeer)
  {
 +    // Module E is reserved for tests/echo and is deliberately exempt
