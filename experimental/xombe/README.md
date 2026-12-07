@@ -133,6 +133,7 @@ The DMR reflector test writes the hard-coded runtime state path `/run/xlxd-tx-pa
 ```bash
 sudo unshare --mount --propagation private bash -c '
   set -Eeuo pipefail
+  mkdir -p /run/xlxd-tx-pause
   state="$(mktemp -d)"
   chmod 0777 "$state"
   mount --bind "$state" /run/xlxd-tx-pause
@@ -140,4 +141,4 @@ sudo unshare --mount --propagation private bash -c '
 '
 ```
 
-The command tests only the disposable checkout and private tmpfs-like directory. It must not be run on the active XLX026 production service.
+The command tests only the disposable checkout and private temporary directory. It must not be run on the active XLX026 production service.
