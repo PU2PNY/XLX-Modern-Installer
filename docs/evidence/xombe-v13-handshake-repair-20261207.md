@@ -23,3 +23,7 @@ The resulting profile retains five modules and nine registered protocols; M17/NX
 - HW: radio speaker/audio quality across protocols remains pending operator listening validation.
 
 A root-only backup and a V13+DMR-pause fallback were retained on the production host. Private backups, raw logs and credentials are not included here.
+
+
+## Versionamento
+Branch `fix/xombe-v13-handshake-20261207`; PR #129 aberto e não mesclado. O branch `main` permaneceu inalterado.
