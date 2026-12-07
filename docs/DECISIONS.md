@@ -129,3 +129,10 @@ O evento de fechamento disponível informa apenas o módulo, sem SID. Como há s
 ## 2026-12-06 — Pausa de TX DMR após dois episódios de reconexão
 
 Somente um login novo de hotspot DMR com três streams próprios, distintos, abertos nos primeiros 15 segundos e encerrados em até dois segundos cada, caracteriza um episódio. Dois episódios da mesma estação em até 300 segundos suspendem o TX DMR por 300 segundos. Retransmissões de cabeçalho e tentativas durante a pausa não renovam o prazo. Escuta, outros operadores e protocolos continuam disponíveis.
+
+
+## DEC-2026-12-07-001 — Fixar handshake AMBEDOS V13 e build combinado do XLXD
+
+A recompilação de pausa YSF a partir do checkout XLXD sem patches de perfil restaurou o pedido AMBEDOS multi-codec de 19 bytes, que o XOMBE V13 de produção não aceita. O serviço continuou ativo, mas o XLXD registrou timeout de abertura e transmitiu sem transcodificação.
+
+**Decisão:** o perfil de produção XLX026 deve ser reconstruído somente pelo script combinado `experimental/xombe/build-xlxd-g3-nat-v13-combined.sh`: base pinada, patch G3-NAT/V13, DMR TX pause e YSF keep-link pause. O contrato AMBEDOS legado de 17 bytes tem teste C++ dedicado. Não atualizar, substituir ou reiniciar o XOMBE para corrigir este handshake. Manter cinco módulos/nove protocolos e M17/NXDN/P25 desativados. Toda futura alteração do XLXD deve executar o build combinado e o teste de handshake antes de qualquer promoção.
