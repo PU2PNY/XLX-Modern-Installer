@@ -124,3 +124,20 @@ A receita aplica o patch G3-NAT/V13, DMR TX pause e YSF keep-link pause, fixa ci
 - HW: escuta de áudio cruzado em rádios reais continua pendente. Não converter negociação AMBED/abertura de stream em prova de qualidade auditiva.
 
 O hash XOMBE V13 acima difere do hash histórico citado na seção de 2026-11-30; a divergência foi registrada e não foi presumida como resolvida. Backup root-only e fallback foram mantidos somente no host de produção, nunca no Git.
+
+
+### DMR pause regression test isolation
+
+The DMR reflector test writes the hard-coded runtime state path `/run/xlxd-tx-pause`. Never run it directly on a production host or against the live XLXD runtime. In a disposable LAB checkout, isolate that path in a private mount namespace:
+
+```bash
+sudo unshare --mount --propagation private bash -c '
+  set -Eeuo pipefail
+  state="$(mktemp -d)"
+  chmod 0777 "$state"
+  mount --bind "$state" /run/xlxd-tx-pause
+  runuser -u nobody -- bash experimental/dmr-tx-pause/test-reflector.sh /tmp/xlxd-g3-nat-v13-combined
+'
+```
+
+The command tests only the disposable checkout and private tmpfs-like directory. It must not be run on the active XLX026 production service.
