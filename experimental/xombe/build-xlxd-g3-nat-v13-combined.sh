@@ -41,6 +41,7 @@ make -C "$out/src" -j"${JOBS:-2}"
 bash "$here/test-ambed-v13-handshake.sh" "$out"
 sha256sum "$out/src/xlxd"
 
-echo "PASS: five modules, nine protocols, legacy 17-byte XOMBE V13 handshake, DMR pause and YSF keep-link pause."
+echo "PASS: five modules, nine protocols and legacy 17-byte XOMBE V13 handshake; DMR pause and YSF keep-link code are included."
+echo "Run experimental/dmr-tx-pause/test-reflector.sh separately in an isolated mount namespace to test the DMR pause state file."
 echo "M17/NXDN/P25 remain disabled."
 echo "LAB BUILD ONLY — no install, service restart, XOMBE modification or production activation."
