@@ -1,6 +1,6 @@
-# Xombe V4 — produção aprovada pelo operador (2026-11-26)
+# XOMBE — histórico de versões e runtime XLX026
 
-**Estado:** V4 ativo em XLX026, com início automático habilitado. O operador autorizou a adoção. A validação auditiva final em rádios reais após V4 continua pendente; não declarar HW PASS sem essa escuta.
+**Runtime atual em 2026-12-07:** XOMBE V13 noise-gate ativo no XLX026. O bloco V4 abaixo registra a aprovação histórica de 2026-11-26 e não descreve o binário atualmente ativo. O perfil de produção XLXD/V13 e a receita combinada estão documentados mais abaixo.
 
 ## Direção e ganho
 
@@ -100,3 +100,45 @@ These checks establish the AMBEDOS negotiation and successful returned DMR frame
 ### Final ID52A Terminal Mode validation — 2026-11-30
 
 The operator tested the Icom ID-52A in Terminal Mode against XLX026 module E (Echo/Test): the radio transmitted and received the echo audio successfully. This confirms the end-to-end Terminal Mode transmit/receive path for the echo test. Cross-mode D-STAR ↔ DMR/YSF should still be validated with a second station on the corresponding protocol; the echo test alone does not prove that separate cross-mode RF path.
+
+
+## Runtime atual e recuperação da regressão — 2026-12-07
+
+A recompilação XLXD para pausa YSF usou o checkout base sem reaplicar o patch V13; o executável enviou AMBEDOS de 19 bytes e o XOMBE V13 recusou a abertura. A correção foi feita no XLXD, sem rebuild/restart do XOMBE.
+
+### Build obrigatório para produção
+
+```bash
+bash experimental/xombe/build-xlxd-g3-nat-v13-combined.sh /tmp/xlxd-g3-nat-v13-combined
+```
+
+A receita aplica o patch G3-NAT/V13, DMR TX pause e YSF keep-link pause, fixa cinco módulos/nove protocolos, mantém M17/NXDN/P25 desativados e executa o teste de handshake. O teste exige 17 bytes para AMBE+↔AMBE+2 e confirma que o formato multi-codec de 19 bytes só é usado condicionalmente.
+
+### Evidência PROD 2026-12-07
+
+- XLXD anterior: SHA-256 `0d69b85fd4f91b641c8f9c913ace56ccd0e39d74ee9afb150a0fd1dd58a0b76a` (formato 19 bytes, incompatível).
+- XLXD corrigido: SHA-256 `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
+- XOMBE V13 noise-gate: PID `2356478`, SHA-256 `5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48`; não foi reiniciado nem substituído.
+- XLXD iniciou com 13/13 portas UDP esperadas e `Transcoder connected at 127.0.0.1`; streams YSF e DMR abriram AMBED em portas dinâmicas 10188–10195. API: snapshot de 101 conexões (51 DMR, 31 YSF, 18 D-STAR/DCS, 1 DP).
+- SW: C++ handshake 17/19 bytes PASS; DMR reflector admission/pause PASS. DMR TX pause e YSF keep-link pause estão no binário final.
+- HW: escuta de áudio cruzado em rádios reais continua pendente. Não converter negociação AMBED/abertura de stream em prova de qualidade auditiva.
+
+O hash XOMBE V13 acima difere do hash histórico citado na seção de 2026-11-30; a divergência foi registrada e não foi presumida como resolvida. Backup root-only e fallback foram mantidos somente no host de produção, nunca no Git.
+
+
+### DMR pause regression test isolation
+
+The DMR reflector test writes the hard-coded runtime state path `/run/xlxd-tx-pause`. Never run it directly on a production host or against the live XLXD runtime. In a disposable LAB checkout, isolate that path in a private mount namespace:
+
+```bash
+sudo unshare --mount --propagation private bash -c '
+  set -Eeuo pipefail
+  mkdir -p /run/xlxd-tx-pause
+  state="$(mktemp -d)"
+  chmod 0777 "$state"
+  mount --bind "$state" /run/xlxd-tx-pause
+  runuser -u nobody -- bash experimental/dmr-tx-pause/test-reflector.sh /tmp/xlxd-g3-nat-v13-combined
+'
+```
+
+The command tests only the disposable checkout and private temporary directory. It must not be run on the active XLX026 production service.

@@ -1,3 +1,10 @@
+## Unreleased — Restaura compatibilidade de transcodificação XOMBE V13 (2026-12-07)
+
+- Corrige regressão causada por recompilação do XLXD sem reaplicar o perfil G3-NAT/XOMBE V13: o pedido AMBEDOS voltou de 17 para 19 bytes e era recusado pelo transcoder.
+- Adiciona build combinado e teste C++ que fixa o contrato legado de 17 bytes, preservando o formato multi-codec apenas quando explicitamente necessário.
+- Reaplica o DMR TX pause e o YSF keep-link pause no mesmo perfil de cinco módulos/nove protocolos. XOMBE V13 não foi substituído nem reiniciado.
+- Produção: XLXD SHA-256 `35a80151...`; AMBED ping e aberturas reais de stream confirmados. Validação auditiva em RF permanece pendente.
+
 ## Unreleased — Pausa temporária de TX DMR
 
 - Nova opção para pausar por cinco minutos o TX DMR após dois episódios de reconexão com streams curtos da própria estação. Histórico de 24 horas mostra ⛔ e contagem local durante a pausa.

@@ -135,3 +135,27 @@ Procedimento:
 **Importante:** não usar `cp -a BACKUP/xlxd /xlxd/xlxd` diretamente enquanto o ELF estiver em execução; o kernel pode retornar `ETXTBSY`. A cópia temporária seguida de rename evita sobrescrever o inode em uso.
 
 Evidência PROD 2026-12-06: backup e restore-to-temp por hash PASS; o primeiro script de rollback direto não foi aplicado por `ETXTBSY`. O script privado foi corrigido para rename atômico e passou na validação sintática. Restore completo de serviço continua PENDENTE.
+
+
+## Recuperação XLX026 — XLXD com XOMBE V13
+
+Não reconstruir o XLXD de produção diretamente a partir de `/usr/src/xlxd` sem reaplicar os patches do perfil. O checkout upstream isolado usa 10 módulos/12 protocolos e pode voltar a enviar AMBEDOS de 19 bytes, incompatível com o XOMBE V13 instalado.
+
+Build de laboratório reproduzível:
+
+```bash
+bash experimental/xombe/build-xlxd-g3-nat-v13-combined.sh /tmp/xlxd-g3-nat-v13-combined
+```
+
+O script fixa `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`, aplica perfil G3-NAT/V13, DMR TX pause e YSF keep-link pause, compila e executa o teste C++ do handshake. É LAB-only: não instala nem reinicia serviços.
+
+Antes de promover:
+1. registrar PID/hash do XLXD, PID/hash do XOMBE, versão, portas, API e streams ativos;
+2. criar backup root-only do binário atual, candidato e unit/drop-ins; preservar um fallback V13+DMR pause;
+3. aguardar janela sem TX e sem pausa ativa; a troca pode desconectar todas as estações;
+4. substituir `/xlxd/xlxd` por cópia temporária no mesmo filesystem + rename atômico;
+5. reiniciar somente `xlxd`; não reiniciar/substituir `xlx-softambe.service` para corrigir handshake;
+6. validar 13/13 portas, `Transcoder connected at 127.0.0.1`, API, cinco módulos/nove protocolos e pelo menos uma abertura AMBED real sem `ambed openstream timeout`;
+7. distinguir abertura de stream de validação de áudio: teste auditivo em rádio continua sendo gate HW separado.
+
+Em falha de inicialização, restaurar o fallback V13+DMR pause com cópia temporária e rename atômico; nunca sobrescrever o ELF em execução com `cp -a` (risco `ETXTBSY`). O XOMBE permanece intacto durante o rollback do XLXD.

@@ -344,3 +344,34 @@ SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem ren
 - A primeira leitura de sockets logo após o restart ocorreu cedo demais e indicou portas ausentes; a leitura após estabilização confirmou 13/13. A tentativa inicial de rollback com `cp -a` diretamente sobre o ELF em execução retornou `ETXTBSY` e não restaurou arquivos. Nenhum rollback foi aplicado; o `ROLLBACK.sh` privado foi corrigido para cópia temporária + substituição atômica e passou em `bash -n`.
 
 **Limites:** `dmr_tx_pauses` permaneceu vazio durante a verificação; nenhum bloqueio real foi observado em rádio no PROD. HW: teste com rádio DMR real, estação efetivamente pausada e escuta durante os cinco minutos permanece PENDENTE. Restore completo do serviço também permanece PENDENTE.
+
+
+## 2026-12-07 — Regressão e correção do handshake XOMBE V13
+
+### Causa observada (DOC / ENV)
+- A recompilação do XLXD para a correção de pausa YSF em 2026-12-07 usou o checkout `/usr/src/xlxd`, base `a79a3bf8d883bd35911a34648d71e6980726b4e8`, com alterações locais em `main.h` e `cgatekeeper.cpp`, mas sem reaplicar o patch de perfil XOMBE V13 nem o patch DMR TX pause.
+- O binário resultante `0d69b85fd4f91b641c8f9c913ace56ccd0e39d74ee9afb150a0fd1dd58a0b76a` voltou ao perfil 10 módulos/12 protocolos e enviava solicitação `AMBEDOS` de 19 bytes. A instância XOMBE V13 aceita o formato legado de 17 bytes. O journal registrava `ambed openstream timeout` e `stream opened without transcoding`.
+
+### Correção construída (SW)
+- Base pinada `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- Aplicados, nesta ordem: perfil G3-NAT/XOMBE V13, DMR TX pause (`core.patch` + `txpause.h`) e YSF keep-link pause (`ysf-loop-pause-keep-link.patch`).
+- Perfil resultante: cinco módulos, nove protocolos; M17/NXDN/P25 continuam desativados.
+- Novo XLXD SHA-256: `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
+- C++ regression test: AMBEDOS legado 17 bytes PASS; formato multi-codec 19 bytes permanece condicional PASS. DMR reflector admission/pause test PASS.
+
+### Produção (ENV / PROD)
+- Backup root-only criado antes da troca; executável anterior e fallback V13+DMR pause preservados fora do Git.
+- XLXD PID `372854 → 455636`; novo hash corresponde ao candidato `35a80151...`.
+- XOMBE V13 permaneceu sem reinício e sem substituição: PID `2356478`, SHA-256 `5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48` antes/depois.
+- `Transcoder connected at 127.0.0.1`; 13/13 portas UDP esperadas; API pública respondeu normalmente.
+- Foram observadas aberturas AMBED bem-sucedidas para streams YSF e DMR nas portas dinâmicas 10188–10195. Não foi observado novo `ambed openstream timeout` no trecho pós-deploy consultado.
+- Snapshot após reconexão: 101 conexões — 51 DMR, 31 C4FM/YSF, 18 D-STAR/DCS e 1 DP. Contagens são instantâneas e variam com a atividade.
+- Os marcadores de pausa DMR e de pausa YSF com link mantido estão presentes no binário final.
+
+### Versionamento
+- Correção e receita versionadas na branch `fix/xombe-v13-handshake-20261207`; PR #129 aberto para revisão, ainda não mesclado. `main` permaneceu inalterada.
+
+### Limites e pendências
+- HW: a negociação AMBED e a abertura real de streams foram confirmadas em PROD; a escuta de áudio cruzado em rádios reais continua pendente de confirmação do operador.
+- O hash XOMBE V13 observado agora (`5675b6...`) difere do hash histórico registrado na seção de 2026-11-30 (`ef9f82...`). Esta divergência foi registrada, não presumida como resolvida; nenhum binário XOMBE foi alterado nesta correção.
+- As variáveis systemd de TX Turn Guard foram preservadas sem alteração; a validação do código do guard não fez parte deste reparo.
