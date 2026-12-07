@@ -141,3 +141,8 @@ A rota observada atualmente é XLXD → AMBED com xombe direto experimental; sub
 
 ## Xombe V4 — runtime atual
 `xlx-softambe.service` executa AMBED com adaptador xombe V4 via drop-in persistente; `xlx-unified-voice.service` disabled para evitar conflito. Não inferir qualidade RF de ping/frames UDP. XLXD, dashboard e web stack não foram modificados. V3 não usar.
+
+
+## XLX026 — contrato de transcodificação XOMBE V13 (2026-12-07)
+
+No perfil de produção XLX026, XLXD 2.6.0 G3-NAT comunica com XOMBE V13 por UDP loopback em `127.0.0.1:10100`. O pacote de abertura compatível é o formato AMBEDOS legado de 17 bytes: assinatura de 7 bytes, callsign de 8 bytes e um byte para cada codec de entrada/saída. Não anexar os dois campos adicionais de codec no perfil V13; isso produz 18/19 bytes e causa timeout de abertura. O build de produção deve manter cinco módulos/nove protocolos, DMR TX pause e YSF keep-link pause. Receita única: `experimental/xombe/build-xlxd-g3-nat-v13-combined.sh`. O serviço/binário XOMBE não precisa ser reconstruído para corrigir o handshake do XLXD.
