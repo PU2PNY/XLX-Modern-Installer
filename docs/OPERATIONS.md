@@ -161,3 +161,11 @@ O backend direto está aprovado pelo operador e ativo. Ver `experimental/xombe/R
 - O coletor lê eventos de abertura/fechamento do journal do XLXD e grava SQLite persistente mais um JSON público atômico. Não apagar, recriar ou zerar o SQLite para corrigir um ranking vazio.
 - Se o XLXD registra atividade mas o ranking não cresce, compare o texto real de `Opening stream` com os formatos reconhecidos pelo parser. Mudanças de formato podem permitir que o serviço termine com código 0 sem inserir novas linhas.
 - Backfill exige preservar o banco, validar a correlação abertura/fechamento e criar backup consistente do SQLite (API `Connection.backup`, incluindo WAL) antes de alterar `meta.last_scan`. Como o fechamento atual informa apenas o módulo, não atribuir duração por indicativo quando há mais de uma abertura simultânea no mesmo módulo.
+
+## TOT180 — operação do limite de transmissão
+
+O limite TOT180 encerra o stream DV após 180 segundos contínuos, medidos desde a abertura efetiva do stream. O cliente permanece conectado ao refletor. Após o corte, o endpoint UDP continua temporariamente impedido de abrir outro stream enquanto ainda envia frames; EOT ou 1,6 segundo sem frames libera a estação.
+
+Sinal de log esperado na implementação: `TX time limit reached for stream ... after 180 seconds`, seguido do fechamento normal do stream do módulo. A validação deve confirmar que o card TX desaparece, a estação continua conectada e um novo PTT funciona depois de EOT/idle. Não confundir esse mecanismo com o indicador visual LIMIT 180s, o intervalo de câmbio ou a pausa DMR.
+
+Não testar TOT reiniciando o XLXD. Reproduzir primeiro em WartyWallaby com o teste sintético D-STAR/YSF/DMR. Em PROD, executar teste controlado apenas em janela sem outra TX crítica e observar o log real; não modificar SoftAMBE, normalizador DMR, Helix ou dashboard durante essa validação.
