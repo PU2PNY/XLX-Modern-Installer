@@ -8,6 +8,7 @@ index e8bc820..d604254 100644
  #include "cgatekeeper.h"
 +#include <fstream>
 +#include <ctime>
++#include <cstdlib>
  
  ////////////////////////////////////////////////////////////////////////////////////////
  
@@ -30,7 +31,10 @@ index e8bc820..d604254 100644
 +            // Keep the reflector link online. Suppression is enforced at
 +            // MayTransmit()/IsLoopSuppressed for each new TX header only.
 +            // Publish the expiry for the public panel countdown (tmpfs).
-+            std::ofstream pauseFile("/run/xlxd-tx-pause/loop-active", std::ios::app);
++            const char *statusPath = std::getenv("XLX_LOOP_PAUSE_STATUS_FILE");
++            if ( statusPath == NULL || *statusPath == '\0' )
++                statusPath = "/run/xlxd-tx-pause/loop-active";
++            std::ofstream pauseFile(statusPath, std::ios::app);
 +            char pauseCallsign[CALLSIGN_LEN + 1] = {0};
 +            myCallsign.GetCallsignString(pauseCallsign);
 +            if ( pauseFile.good() )
