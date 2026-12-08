@@ -75,7 +75,7 @@ assert(source.includes('xlx-vu-critical-alert-overlay'), 'center alert overlay C
 assert(source.includes('position:fixed'), 'alert must be viewport-centered');
 assert(source.includes('@media(max-width:720px)'), 'responsive mobile styles are missing');
 assert(source.includes('@media(prefers-reduced-motion:reduce)'), 'reduced-motion support is missing');
-assert(source.includes('nth-child(n+17)'), 'red VU segment range is missing');
+assert(source.includes('nth-of-type(n+17)'), 'red VU segment range is missing');
 assert(source.includes('readout.textContent=quality.text'), 'quality text must be shown beside the VU');
 
 console.log('VU thresholds: 10/10 PASS');
