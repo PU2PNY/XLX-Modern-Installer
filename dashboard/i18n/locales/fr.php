@@ -817,7 +817,7 @@ return [
     'live.vu.very_low_label' => 'TRÈS FAIBLE',
     'live.vu.very_low_text' => 'TRÈS FAIBLE · AUGMENTEZ',
     'live.vu.very_low_hint' => 'Augmentez le niveau audio du microphone.',
-    'live.vu.good' => 'BON',
+    'live.vu.good' => 'BON NIVEAU',
     'live.vu.optimal' => 'OPTIMAL',
     'live.vu.poor' => 'MAUVAIS',
     'live.vu.poor_hint' => 'Réduisez légèrement le niveau audio.',
