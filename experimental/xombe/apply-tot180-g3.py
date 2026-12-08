@@ -224,8 +224,8 @@ def main() -> None:
     )
     text = replace_once(
         text,
-        "bool CloseStream(CPacketStream *stream);",
-        "bool CloseStream(CPacketStream *stream);\n"
+        "bool CloseStream(CPacketStream *);",
+        "bool CloseStream(CPacketStream *);\n"
         "    void BlockTotEndpoint(uint16 streamId, const CIp *ip);\n"
         "    bool IsTotBlocked(const CIp *ip, bool touch = false);\n"
         "    void ReleaseTotBlock(const CIp *ip);",
@@ -233,22 +233,22 @@ def main() -> None:
     )
     text = replace_once(
         text,
-        "protected:\n\t// data",
-        "protected:\n"
-        "    struct CTotBlock\n"
-        "    {\n"
-        "        uint16      m_StreamId;\n"
-        "        CIp         m_Ip;\n"
-        "        CTimePoint  m_LastActivity;\n"
-        "\n"
-        "        CTotBlock(uint16 streamId, const CIp &ip)\n"
-        "            : m_StreamId(streamId), m_Ip(ip)\n"
-        "        {\n"
-        "            m_LastActivity.Now();\n"
-        "        }\n"
-        "    };\n"
-        "\n"
-        "\t// data",
+        "protected:\\n    // identity",
+        "protected:\\n"
+        "    struct CTotBlock\\n"
+        "    {\\n"
+        "        uint16      m_StreamId;\\n"
+        "        CIp         m_Ip;\\n"
+        "        CTimePoint  m_LastActivity;\\n"
+        "\\n"
+        "        CTotBlock(uint16 streamId, const CIp &ip)\\n"
+        "            : m_StreamId(streamId), m_Ip(ip)\\n"
+        "        {\\n"
+        "            m_LastActivity.Now();\\n"
+        "        }\\n"
+        "    };\\n"
+        "\\n"
+        "    // identity",
         "CReflector TOT block structure",
     )
     text = replace_once(
