@@ -151,7 +151,7 @@ Somente um login novo de hotspot DMR com três streams próprios, distintos, abe
 
 ## DEC-2026-12-08-029 — Classificação do VU e alerta de nível crítico
 
-O VU do box TX já fornece 18 segmentos alimentados por RMS. A classificação deve usar exatamente a contagem de segmentos acesos, não a categoria textual legada do backend: 0–4 azul = MUITO BAIXO; 5–6 azul = BOM; 7–13 verde = ÓTIMO; 14–16 amarelo = RUIM; 17–18 vermelho = PÉSSIMO. A faixa de 5–6 azul é classificada como BOM porque não alcançou a zona verde e não deve ser chamada de MUITO BAIXO.
+O VU do box TX já fornece 18 segmentos alimentados por RMS. A classificação deve usar exatamente a contagem de segmentos acesos, não a categoria textual legada do backend: 0–4 azul = MUITO BAIXO; 5–6 azul = BOM NÍVEL; 7–13 verde = ÓTIMO; 14–16 amarelo = RUIM; 17–18 vermelho = PÉSSIMO. A faixa de 5–6 azul é classificada como BOM porque não alcançou a zona verde e não deve ser chamada de MUITO BAIXO.
 
 O alerta central dispara somente quando o RMS acende um dos dois segmentos vermelhos (17–18), não apenas por um pico transitório marcado pelo peak-hold. Identifica a estação, módulo e protocolo; é exibido uma vez por stream, some após 7 segundos ou imediatamente no encerramento do TX. Streams simultâneos são agregados no mesmo aviso.
 
