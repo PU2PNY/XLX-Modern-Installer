@@ -70,6 +70,7 @@ assert.strictEqual(Number(duration[1]), 7000, 'alert duration must be exactly 7 
 assert(source.includes('setTimeout('), 'alert must use a finite timeout');
 assert(source.includes('xlxVuTrackStream(module,activeTx)'), 'TX lifecycle must be tracked');
 assert(source.includes('xlxVuClearCriticalAlert(previous)'), 'TX end must clear its alert immediately');
+assert(source.includes('if(!active[module])'), 'removed TX cards must also clear alerts immediately');
 assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey)'), 'red VU must trigger a station-specific alert');
 assert(source.includes('xlx-vu-critical-alert-overlay'), 'center alert overlay CSS is missing');
 assert(source.includes('position:fixed'), 'alert must be viewport-centered');
