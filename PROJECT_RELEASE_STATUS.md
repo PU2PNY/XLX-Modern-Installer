@@ -1,6 +1,6 @@
 # PROJECT_RELEASE_STATUS — fotografia atual
 
-Atualizado em: 2026-10-02
+Atualizado em: 2026-12-08
 
 ## Repositório
 - Repositório: `PU2PNY/XLX-Modern-Installer`
@@ -344,3 +344,28 @@ SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem ren
 - A primeira leitura de sockets logo após o restart ocorreu cedo demais e indicou portas ausentes; a leitura após estabilização confirmou 13/13. A tentativa inicial de rollback com `cp -a` diretamente sobre o ELF em execução retornou `ETXTBSY` e não restaurou arquivos. Nenhum rollback foi aplicado; o `ROLLBACK.sh` privado foi corrigido para cópia temporária + substituição atômica e passou em `bash -n`.
 
 **Limites:** `dmr_tx_pauses` permaneceu vazio durante a verificação; nenhum bloqueio real foi observado em rádio no PROD. HW: teste com rádio DMR real, estação efetivamente pausada e escuta durante os cinco minutos permanece PENDENTE. Restore completo do serviço também permanece PENDENTE.
+
+## Investigação TOT180 — 2026-12-08
+
+### Produção observada (PROD, somente leitura)
+- Serviço: `xlxd.service`, ativo; MainPID **455636**; início **2026-12-07 12:06:43 -03**.
+- Executável efetivo: `/xlxd/xlxd`.
+- SHA-256 do executável em execução: `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
+- A árvore-fonte de referência em `/var/tmp/xlx026-xombe-v13-ysf-merge-ehlphqk7/src/xlxd` tem o mesmo SHA-256.
+- Essa árvore não contém `STREAM_MAX_DURATION`, `IsMaxDurationReached`, `BlockTotEndpoint` ou o evento `TX time limit reached`. Portanto, o rótulo visual “LIMIT 180s” não comprova nem implementa o corte no core ativo.
+- Live Core V2 respondeu saudável; snapshot observado com `active_count=0` no instante da consulta.
+- Transcoder preservado: `xlx-softambe.service` ativo, MainPID **2356478**, executando `/opt/xlx-softambe/bin/ambed-xombe-v13-noise-gate-20261130 127.0.0.1`, com `AMBED_XOMBE_DIRECT=1`.
+- Normalizador DMR: `xlx-dmr-normalizer.service` ativo, MainPID **634429**.
+- A variável `XLX_DMR_TX_PAUSE=1` não aparece no ambiente do processo XLXD; o cabeçalho versionado `txpause.h` exige essa variável para habilitar a pausa. Não habilitar nem alterar essa função nesta correção TOT.
+
+### Diagnóstico
+O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT180. A inspeção não identificou evidência de que o XLXD encerre streams por duração absoluta de 180 segundos. O painel mostrar “LIMIT 180s” é somente evidência visual.
+
+### Mudança candidata
+- Branch: `fix/tot180-g3-xombe-v13-20261208`.
+- Implementação candidata em `experimental/xombe/apply-tot180-g3.py`.
+- Receita combinada reproduzível em `experimental/xombe/build-xlxd-g3-nat-v13-combined.sh`.
+- Teste sintético multiprotocolo em `experimental/xombe/test-tot180-protocol-env.sh`.
+- A receita preserva XOMBE V13, SoftAMBE externo, DMR TX Pause (código presente, sem ativar variável), YSF keep-link e os protocolos atuais. Ela não instala nem reinicia serviços.
+
+**Estado:** SW/ENV da candidata pendentes. Nenhuma alteração foi feita em produção; nenhum serviço foi reiniciado. Deploy exige build/testes aprovados, backup do executável e configuração, zero TX ativo, janela de reinício e rollback pronto.
