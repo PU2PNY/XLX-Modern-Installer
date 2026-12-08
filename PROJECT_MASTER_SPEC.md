@@ -201,3 +201,14 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 - **XOMBE-003** — O perfil de recuperação V9 é explícito, isolado, reproduzível e sem instalação de serviço. O perfil V4 continua padrão do script experimental.
 
 - **DMR-PAUSE-001** — Aplicar a decisão de 2026-12-06 na admissão de voz DMR, com identificação do operador, liberação automática e status compacto ⛔ mm:ss no histórico de 24 horas.
+
+## TOT-001 — Limite absoluto de transmissão contínua
+
+- Toda transmissão DV ativa em **D-STAR/DCS, DMR e YSF/C4FM** deve ser encerrada pelo servidor ao completar **180 segundos desde a abertura efetiva do stream** (CPacketStream::Open). O tempo não pode ser reiniciado por novos frames.
+- O limite é independente do intervalo de câmbio, da regra de espera de TX, da pausa DMR e do indicador visual de 180 segundos.
+- Ao atingir 180 segundos, o servidor fecha **somente o stream de voz**. A conexão do cliente/rádio com o refletor permanece online; keepalive e tráfego de controle não são desconectados.
+- Enquanto o mesmo endpoint UDP remoto continuar enviando frames, o servidor rejeita frames e novos headers desse endpoint, inclusive com novo stream ID e tentativa de late-entry. A trava é liberada por EOT do endpoint ou após **1,6 segundo sem frames DV**.
+- A identidade do bloqueio é o endpoint remoto exato (IP + porta UDP), evitando penalizar outro operador atrás do mesmo NAT que use outra porta.
+- O timeout normal de inatividade de 1,6 segundo permanece independente e inalterado.
+- O indicador visual “LIMIT 180s” não substitui a regra no XLXD; a aplicação do limite deve ser comprovada no core.
+- Aprovação exige testes em D-STAR, DMR e YSF, incluindo 179 s sem corte, 181 s com frames recentes e corte efetivo, troca de stream ID bloqueada, liberação por EOT, expiração por 1,6 s ocioso, endpoint diferente não afetado, cliente permanecendo conectado e timeout normal preservado. Evidências SW, ENV, HW e PROD devem permanecer separadas.
