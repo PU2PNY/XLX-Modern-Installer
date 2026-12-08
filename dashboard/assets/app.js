@@ -360,6 +360,12 @@ function xlxmodernUpdateTxVu(live){
  if(page!=='ao-vivo')return;
  xlxVuEnsureStyles();
  const active=live&&live.active?live.active:{};
+ for(const [module,key] of xlxVuActiveStreams.entries()){
+  if(!active[module]){
+   xlxVuClearCriticalAlert(key);
+   xlxVuActiveStreams.delete(module);
+  }
+ }
  const now=Date.now();
 
  document.querySelectorAll('#moduleGrid .tx-vu[data-vu-module]').forEach(vu=>{
