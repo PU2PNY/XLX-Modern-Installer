@@ -1,6 +1,6 @@
 ## Unreleased — XLX026 TOT180 multiprotocolo (2026-12-08)
 - Adiciona enforcement absoluto de 180 s no core XLXD compartilhado por DCS/D-STAR, YSF e DMR. Fecha somente o stream DV e mantém o cliente conectado; bloqueia frames do mesmo endpoint até EOT ou 1,6 s sem atividade.
-- Preserva o perfil G3/NAT + XOMBE V13, DMR TX Pause e YSF keep-link. Build limpo e testes sintéticos SW/ENV PASS; produção e validação RF permanecem pendentes até backup, deploy controlado e teste real.
+- Preserva o perfil G3/NAT + XOMBE V13, DMR TX Pause e YSF keep-link. Build limpo e testes sintéticos SW/ENV PASS. Promovido em PROD em 2026-12-08 com backup/rollback verificados; XOMBE V13 e normalizador DMR preservados. Teste RF real do corte de 180 s e soak continuam pendentes.
 
 ## Unreleased — Pausa temporária de TX DMR
 
