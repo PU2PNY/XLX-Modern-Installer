@@ -1,0 +1,240 @@
+# XLX026 G3/NAT + XOMBE V13 — absolute 180-second TX limit
+# Apply only after xlxd-g3-nat-xombe-v13.patch, dmr-tx-pause/core.patch,
+# txpause.h and ysf-pause-cgatekeeper.patch have been applied.
+# This patch closes the DV stream at 180 seconds while preserving the client link.
+diff --git a/src/cpacketstream.h b/src/cpacketstream.h
+--- a/src/cpacketstream.h
++++ b/src/cpacketstream.h
+@@
+ #define STREAM_TIMEOUT      (1.600)
++#ifndef STREAM_MAX_DURATION
++#define STREAM_MAX_DURATION (180.0)
++#endif
+@@
+     bool            IsExpired(void) const           { return (m_LastPacketTime.DurationSinceNow() > STREAM_TIMEOUT); }
++    bool            IsMaxDurationReached(void) const { return (m_OpenTime.DurationSinceNow() >= STREAM_MAX_DURATION); }
+@@
+     CIp                 m_CachedOwnerIp;
+     bool                m_bHasCachedOwnerIp;
+     CTimePoint          m_LastPacketTime;
++    CTimePoint          m_OpenTime;
+diff --git a/src/cpacketstream.cpp b/src/cpacketstream.cpp
+--- a/src/cpacketstream.cpp
++++ b/src/cpacketstream.cpp
+@@
+         m_CachedOwnerIp = client->GetIp();
+         m_bHasCachedOwnerIp = true;
++        m_OpenTime.Now();
+         m_LastPacketTime.Now();
+diff --git a/src/cprotocol.cpp b/src/cprotocol.cpp
+--- a/src/cprotocol.cpp
++++ b/src/cprotocol.cpp
+@@
+ #include "main.h"
+ #include <string.h>
+ #include <chrono>
+ #include <future>
+ #include <random>
++#include <iostream>
+ #include "cprotocol.h"
+@@
+ void CProtocol::OnDvFramePacketIn(CDvFramePacket *Frame, const CIp *Ip)
+ {
++    // After TOT, discard every further DV frame from the same UDP endpoint.
++    // This also prevents late-entry buffering from reopening the timed-out TX.
++    if ( g_Reflector.IsTotBlocked(Ip, true) )
++    {
++        delete Frame;
++        return;
++    }
++
+     CPacketStream *stream = GetStream(Frame->GetStreamId(), Ip);
+@@
+ void CProtocol::OnDvLastFramePacketIn(CDvLastFramePacket *Frame, const CIp *Ip)
+ {
++    // EOT releases the endpoint lock. The station itself stays connected.
++    if ( g_Reflector.IsTotBlocked(Ip, false) )
++    {
++        g_Reflector.ReleaseTotBlock(Ip);
++        delete Frame;
++        return;
++    }
++
+     CPacketStream *stream = GetStream(Frame->GetStreamId(), Ip);
+@@
+ void CProtocol::CheckStreamsTimeout(void)
+ {
+     for ( int i = 0; i < (int)m_Streams.size(); i++ )
+     {
+         m_Streams[i]->Lock();
+-        if ( m_Streams[i]->IsExpired() )
++        const bool expired = m_Streams[i]->IsExpired();
++        const bool maxDurationReached = m_Streams[i]->IsMaxDurationReached();
++        const uint16 streamId = m_Streams[i]->GetStreamId();
++        const CIp *ownerIp = m_Streams[i]->GetOwnerIp();
++
++        // Register the endpoint before unlocking/closing. This prevents a
++        // continuing PTT, including a late-entry/new-SID header, from
++        // immediately opening another stream on the same client connection.
++        if ( maxDurationReached && !expired && ownerIp != NULL )
++        {
++            g_Reflector.BlockTotEndpoint(streamId, ownerIp);
++        }
++
++        if ( expired || maxDurationReached )
+         {
+             m_Streams[i]->Unlock();
++            if ( maxDurationReached && !expired )
++            {
++                std::cout << "TX time limit reached for stream " << streamId
++                          << " after " << STREAM_MAX_DURATION
++                          << " seconds" << std::endl;
++            }
+             g_Reflector.CloseStream(m_Streams[i]);
+             m_Streams.erase(m_Streams.begin() + i);
+             i--;
+diff --git a/src/creflector.h b/src/creflector.h
+--- a/src/creflector.h
++++ b/src/creflector.h
+@@
+ #include "cpendingentry.h"
+ #include <mutex>
++#include <vector>
+@@
+     CPacketStream *OpenStream(CDvHeaderPacket *, CClient *);
+     bool CloseStream(CPacketStream *);
++    void BlockTotEndpoint(uint16 streamId, const CIp *ip);
++    bool IsTotBlocked(const CIp *ip, bool touch = false);
++    void ReleaseTotBlock(const CIp *ip);
+@@
+ protected:
++    struct CTotBlock
++    {
++        uint16      m_StreamId;
++        CIp         m_Ip;
++        CTimePoint  m_LastActivity;
++
++        CTotBlock(uint16 streamId, const CIp &ip)
++            : m_StreamId(streamId), m_Ip(ip)
++        {
++            m_LastActivity.Now();
++        }
++    };
++
+     // data
+@@
+     CNotificationQueue  m_Notifications;
++    std::vector<CTotBlock> m_TotBlocks;
++    std::mutex             m_TotBlocksMutex;
+diff --git a/src/creflector.cpp b/src/creflector.cpp
+--- a/src/creflector.cpp
++++ b/src/creflector.cpp
+@@
+         if (m_Clients.IsClient(client) && !client->IsAMaster())
+         {
++            if ( IsTotBlocked(&(client->GetIp()), true) )
++            {
++                return NULL;
++            }
++
+             if (pausedDmr(client, DvHeader->GetMyCallsign()))
+@@
+ CPacketStream *CReflector::OpenStream(CDvHeaderPacket *DvHeader, CClient *client)
+@@
+     return retStream;
+ }
+ 
++////////////////////////////////////////////////////////////////////////////////////////
++// Absolute TX time-over protection
++
++void CReflector::BlockTotEndpoint(uint16 streamId, const CIp *ip)
++{
++    if ( (streamId == 0) || (ip == NULL) )
++        return;
++
++    std::lock_guard<std::mutex> lock(m_TotBlocksMutex);
++
++    for ( auto it = m_TotBlocks.begin(); it != m_TotBlocks.end(); )
++    {
++        if ( it->m_LastActivity.DurationSinceNow() > STREAM_TIMEOUT )
++        {
++            it = m_TotBlocks.erase(it);
++            continue;
++        }
++
++        if ( it->m_Ip == *ip )
++        {
++            it->m_StreamId = streamId;
++            it->m_LastActivity.Now();
++            return;
++        }
++        ++it;
++    }
++
++    m_TotBlocks.push_back(CTotBlock(streamId, *ip));
++    std::cout << "TX TOT block started for stream " << streamId
++              << "; endpoint remains connected until EOT or "
++              << STREAM_TIMEOUT << " seconds idle" << std::endl;
++}
++
++bool CReflector::IsTotBlocked(const CIp *ip, bool touch)
++{
++    if ( ip == NULL )
++        return false;
++
++    std::lock_guard<std::mutex> lock(m_TotBlocksMutex);
++
++    for ( auto it = m_TotBlocks.begin(); it != m_TotBlocks.end(); )
++    {
++        if ( it->m_LastActivity.DurationSinceNow() > STREAM_TIMEOUT )
++        {
++            it = m_TotBlocks.erase(it);
++            continue;
++        }
++
++        // CIp equality includes the remote UDP port. Two operators behind
++        // the same public NAT are therefore not penalized as one endpoint.
++        if ( it->m_Ip == *ip )
++        {
++            if ( touch )
++                it->m_LastActivity.Now();
++            return true;
++        }
++        ++it;
++    }
++
++    return false;
++}
++
++void CReflector::ReleaseTotBlock(const CIp *ip)
++{
++    if ( ip == NULL )
++        return;
++
++    std::lock_guard<std::mutex> lock(m_TotBlocksMutex);
++
++    for ( auto it = m_TotBlocks.begin(); it != m_TotBlocks.end(); )
++    {
++        if ( it->m_Ip == *ip )
++            it = m_TotBlocks.erase(it);
++        else
++            ++it;
++    }
++}
++
+ bool CReflector::CloseStream(CPacketStream *stream)
+@@
+ bool CReflector::TryLateEntry(CDvHeaderPacket *DvHeader, CClient *client)
+ {
+     // clients MUST be locked by caller
++    if ( IsTotBlocked(&(client->GetIp()), true) )
++        return false;
++
+     if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;
+@@
+-    if ( !m_Clients.IsClient(client) || client->IsAMaster() || pausedDmr(client, pending.GetHeader()->GetMyCallsign()) )
++    if ( !m_Clients.IsClient(client) || client->IsAMaster() ||
++         pausedDmr(client, pending.GetHeader()->GetMyCallsign()) ||
++         IsTotBlocked(&(client->GetIp()), true) )
+     {
+         std::cout << "Late entry: client no longer valid on module " << GetModuleLetter(moduleIdx) << std::endl;
