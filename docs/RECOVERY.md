@@ -143,3 +143,13 @@ A promoção de TOT180 substitui somente o executável XLXD. Antes do deploy, re
 O rollback, se necessário, restaura o executável XLXD anterior e reinicia somente `xlxd.service`, após confirmar ausência de TX ativo. Não reiniciar nem substituir `xlx-softambe.service`, `xlx-dmr-normalizer.service`, `xlx-vu-tap`, Live Core, Live Hub, Nginx/PHP ou dashboard. Após a restauração, comparar o SHA-256 do processo/arquivo, confirmar `xlxd.service` ativo e validar conexão/protocolos. Backup não é considerado comprovado até restore test em laboratório.
 
 O candidato TOT180 fecha somente o stream DV e mantém o cliente online; portanto o rollback não deve alterar a configuração de keepalive nem introduzir desconexão de estação.
+
+
+### TOT180 — promoção PROD 2026-12-08
+- Backup root-only do XLXD anterior: `/opt/xlx026-backups/TOT180_PRE_20261208T141608Z/`.
+- SHA-256 anterior: `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
+- Binário TOT180 ativo: SHA-256 `6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`.
+- Verificação não destrutiva do backup: `sudo /opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh --check`.
+- Rollback, somente após confirmar `active_count=0`: `sudo /opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh --apply`. Restaura apenas `/xlxd/xlxd` e reinicia apenas `xlxd.service`.
+- XOMBE V13 e normalizador DMR não fazem parte do rollback TOT180 e não devem ser reiniciados por esse procedimento.
+- Deploy/integridade PROD verificados; validação RF do evento de corte permanece pendente.
