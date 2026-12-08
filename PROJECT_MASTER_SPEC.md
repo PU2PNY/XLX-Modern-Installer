@@ -224,5 +224,5 @@ O box TX da página Ao Vivo usa o VU/Meter existente de 18 segmentos e mostra, i
 
 Ao atingir vermelho (17 ou 18 segmentos RMS), mostrar um aviso flutuante central, responsivo e acessível, identificando indicativo, módulo e protocolo e recomendando reduzir o nível do microfone/áudio transmitido. O aviso dura no máximo 7 segundos e desaparece imediatamente quando o TX correspondente termina. Um único aviso por stream evita repetição; alertas simultâneos podem ser exibidos juntos.
 
-A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Não adiciona polling, não altera áudio, ganho, codec, VU Tap, XLXD, serviços, protocolos ou regras de transmissão. A classificação representa **nível recebido pelo servidor**, não uma medição completa de qualidade acústica, BER ou clipping.
+A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os rótulos e avisos usam os catálogos i18n das seis localidades suportadas (pt-BR, en, es, fr, de e it). Não adiciona polling, não altera áudio, ganho, codec, VU Tap, XLXD, serviços, protocolos ou regras de transmissão. A classificação representa **nível recebido pelo servidor**, não uma medição completa de qualidade acústica, BER ou clipping.
 
