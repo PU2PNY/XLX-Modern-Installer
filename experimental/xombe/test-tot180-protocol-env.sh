@@ -78,6 +78,23 @@ static void eot(CProtocol &protocol, CPacketStream *stream, const CIp &ip)
     protocol.m_Streams.clear();
 }
 
+static void check_timeout(CProtocol &protocol, CPacketStream *stream)
+{
+    std::atomic<bool> done(false);
+    std::thread router([&] {
+        while (!done)
+        {
+            drain(stream);
+            std::this_thread::yield();
+        }
+    });
+
+    protocol.CheckStreamsTimeout();
+
+    done = true;
+    router.join();
+}
+
 int main()
 {
     g_Reflector.SetCallsign(CCallsign("XLX026"));
@@ -145,7 +162,7 @@ int main()
         stream->m_LastPacketTime.Now();
         stream->Unlock();
 
-        base.CheckStreamsTimeout();
+        check_timeout(base, stream);
         assert(stream->IsOpen());
         assert(client->IsAMaster());
 
@@ -156,7 +173,7 @@ int main()
         stream->m_LastPacketTime.Now();
         stream->Unlock();
 
-        base.CheckStreamsTimeout();
+        check_timeout(base, stream);
         assert(!stream->IsOpen());
         assert(!client->IsAMaster());
         assert(client->IsAlive());
@@ -188,7 +205,7 @@ int main()
             std::chrono::steady_clock::now() - std::chrono::seconds(181);
         stream->m_LastPacketTime.Now();
         stream->Unlock();
-        base.CheckStreamsTimeout();
+        check_timeout(base, stream);
         assert(!stream->IsOpen());
         assert(g_Reflector.IsTotBlocked(&ip, false));
         assert(!g_Reflector.m_TotBlocks.empty());
@@ -207,7 +224,7 @@ int main()
         stream->m_LastPacketTime.m_TimePoint =
             std::chrono::steady_clock::now() - std::chrono::seconds(3);
         stream->Unlock();
-        base.CheckStreamsTimeout();
+        check_timeout(base, stream);
         assert(!stream->IsOpen());
         assert(!g_Reflector.IsTotBlocked(&ip, false));
         assert(client->IsAlive());
