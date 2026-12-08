@@ -43,8 +43,8 @@ vm.runInNewContext(
 const cases = [
   [0, 'very-low', 'MUITO BAIXO', 'MUITO BAIXO · AUMENTE'],
   [4, 'very-low', 'MUITO BAIXO', 'MUITO BAIXO · AUMENTE'],
-  [5, 'good', 'BOM', 'BOM'],
-  [6, 'good', 'BOM', 'BOM'],
+  [5, 'good', 'BOM NÍVEL', 'BOM NÍVEL'],
+  [6, 'good', 'BOM NÍVEL', 'BOM NÍVEL'],
   [7, 'optimal', 'ÓTIMO', 'ÓTIMO'],
   [13, 'optimal', 'ÓTIMO', 'ÓTIMO'],
   [14, 'poor', 'RUIM', 'RUIM'],
