@@ -155,5 +155,5 @@ O VU do box TX já fornece 18 segmentos alimentados por RMS. A classificação d
 
 O alerta central dispara somente quando o RMS acende um dos dois segmentos vermelhos (17–18), não apenas por um pico transitório marcado pelo peak-hold. Identifica a estação, módulo e protocolo; é exibido uma vez por stream, some após 7 segundos ou imediatamente no encerramento do TX. Streams simultâneos são agregados no mesmo aviso.
 
-A mudança é exclusivamente de apresentação. Não processa nem modifica áudio, não aplica bloqueio/penalidade, não cria polling e não altera XLXD, VU Tap, normalizador, transcoder, Helix ou serviços. Os rótulos descrevem nível recebido, não qualidade acústica completa.
+A mudança é exclusivamente de apresentação. Os textos são localizados pelos seis catálogos i18n. Não processa nem modifica áudio, não aplica bloqueio/penalidade, não cria polling e não altera XLXD, VU Tap, normalizador, transcoder, Helix ou serviços. Os rótulos descrevem nível recebido, não qualidade acústica completa.
 
