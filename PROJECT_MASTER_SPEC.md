@@ -217,7 +217,7 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 
 O box TX da página Ao Vivo usa o VU/Meter existente de 18 segmentos e mostra, imediatamente após a última luz, uma classificação visual derivada do mesmo nível RMS que acende os segmentos:
 - 0–4 segmentos azuis: **MUITO BAIXO**, com orientação para aumentar o áudio.
-- 5–6 segmentos azuis: **BOM** (faixa de transição, sem alerta).
+- 5–6 segmentos azuis: **BOM NÍVEL** (faixa de transição, sem alerta).
 - 7–13 segmentos verdes: **ÓTIMO**.
 - 14–16 segmentos amarelos: **RUIM**.
 - 17–18 segmentos vermelhos: **PÉSSIMO**.
