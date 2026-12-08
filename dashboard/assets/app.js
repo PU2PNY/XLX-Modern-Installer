@@ -393,7 +393,6 @@ function xlxmodernUpdateTxVu(live){
 
   const backendState=String(audio.level||'').toLowerCase();
   const state=['low','ideal','high'].includes(backendState)?backendState:(rms<-33?'low':(rms>-20?'high':'ideal'));
-  const label=state==='low'?'BAIXO':(state==='high'?'ALTO':'IDEAL');
   const lit=xlxmodernVuSegment(rms);
   const quality=xlxVuQualityFromSegments(lit);
   if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey);
