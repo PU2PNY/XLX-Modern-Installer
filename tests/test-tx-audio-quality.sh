@@ -63,7 +63,7 @@ assert.strictEqual(sandbox.shouldAlert(16), false, 'yellow must not trigger the 
 assert.strictEqual(sandbox.shouldAlert(17), true, 'first red segment must trigger the critical alert');
 assert.strictEqual(sandbox.shouldAlert(18), true, 'second red segment must trigger the critical alert');
 
-const duration = source.match(/const XLX_VU_ALERT_DURATION_MS\\s*=\\s*(\\d+)\\s*;/);
+const duration = source.match(/const XLX_VU_ALERT_DURATION_MS\s*=\s*(\d+)\s*;/);
 assert(duration, '7-second alert duration constant is missing');
 assert.strictEqual(Number(duration[1]), 7000, 'alert duration must be exactly 7 seconds');
 assert(source.includes('setTimeout('), 'alert must use a finite timeout');
