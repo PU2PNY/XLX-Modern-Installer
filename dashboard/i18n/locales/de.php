@@ -817,7 +817,7 @@ return [
     'live.vu.very_low_label' => 'SEHR NIEDRIG',
     'live.vu.very_low_text' => 'SEHR NIEDRIG · ERHÖHEN',
     'live.vu.very_low_hint' => 'Erhöhen Sie den Mikrofonpegel.',
-    'live.vu.good' => 'GUT',
+    'live.vu.good' => 'GUTER PEGEL',
     'live.vu.optimal' => 'OPTIMAL',
     'live.vu.poor' => 'SCHLECHT',
     'live.vu.poor_hint' => 'Senken Sie den Audiopegel etwas.',
