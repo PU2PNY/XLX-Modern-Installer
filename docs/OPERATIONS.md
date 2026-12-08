@@ -174,7 +174,7 @@ Não testar TOT reiniciando o XLXD. A receita sintética D-STAR/YSF/DMR foi apro
 
 O texto ao lado do VU indica o nível RMS recebido pelo servidor:
 - até 4 luzes azuis: MUITO BAIXO — orientar o operador a aumentar o nível de transmissão;
-- 5–6 azuis: BOM;
+- 5–6 azuis: BOM NÍVEL;
 - verde (7–13): ÓTIMO;
 - amarelo (14–16): RUIM;
 - vermelho (17–18): PÉSSIMO — o painel exibe alerta central para reduzir o nível do microfone/áudio.
