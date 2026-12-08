@@ -141,3 +141,13 @@ A rota observada atualmente é XLXD → AMBED com xombe direto experimental; sub
 
 ## Xombe V4 — runtime atual
 `xlx-softambe.service` executa AMBED com adaptador xombe V4 via drop-in persistente; `xlx-unified-voice.service` disabled para evitar conflito. Não inferir qualidade RF de ping/frames UDP. XLXD, dashboard e web stack não foram modificados. V3 não usar.
+
+## TOT180 — limite absoluto no ciclo de vida do stream
+
+O limite de 180 segundos pertence ao ciclo de vida comum de DV no XLXD, não ao dashboard nem ao transcoder. O instante inicial é registrado quando CPacketStream abre o stream; CProtocol::CheckStreamsTimeout compara a duração absoluta e o timeout normal de inatividade.
+
+Ao atingir 180 segundos, CProtocol fecha apenas o stream de voz. CReflector mantém a sessão do cliente online e registra temporariamente o endpoint UDP remoto exato (IP + porta). Enquanto houver frames desse endpoint, frames, novos headers, late-entry e promoção de entrada pendente são rejeitados, inclusive se o cliente tentar outro stream ID. EOT libera a trava; se EOT não chegar, 1,6 segundo sem frames DV também a libera.
+
+O caminho compartilhado atende D-STAR/DCS, DMR e YSF. Keepalive e tráfego de controle não são bloqueados. A pausa DMR, o loop-pause YSF, XOMBE/SoftAMBE e o normalizador de áudio são componentes independentes e não devem ser alterados por TOT180. O selo visual LIMIT 180s é apenas informativo; somente a regra no XLXD efetua o corte.
+
+A implementação G3/NAT + XOMBE V13 está em validação na branch `fix/tot180-g3-xombe-v13-20261208`; não considerar ativa em produção até SW/ENV e promoção PROD documentadas.
