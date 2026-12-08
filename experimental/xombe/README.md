@@ -100,3 +100,15 @@ These checks establish the AMBEDOS negotiation and successful returned DMR frame
 ### Final ID52A Terminal Mode validation — 2026-11-30
 
 The operator tested the Icom ID-52A in Terminal Mode against XLX026 module E (Echo/Test): the radio transmitted and received the echo audio successfully. This confirms the end-to-end Terminal Mode transmit/receive path for the echo test. Cross-mode D-STAR ↔ DMR/YSF should still be validated with a second station on the corresponding protocol; the echo test alone does not prove that separate cross-mode RF path.
+
+## Perfil combinado de produção — G3/NAT + XOMBE V13 + TOT180 (2026-12-08)
+
+A receita `build-xlxd-g3-nat-v13-combined.sh` reproduz o perfil XLXD G3/NAT usado pelo XLX026, incluindo XOMBE V13, o patch de DMR TX Pause, o patch YSF loop-pause keep-link e a implementação TOT180. O script fixa o upstream `ik4nzd/XLXD-2.6.0` no commit `a79a3bf8d883bd35911a34648d71e6980726b4e8`, compila e executa testes; não instala arquivos nem reinicia serviços.
+
+```bash
+bash experimental/xombe/build-xlxd-g3-nat-v13-combined.sh /tmp/xlxd-g3-tot180
+```
+
+O limite TOT180 é medido desde a abertura do stream e encerra somente a voz; o cliente permanece conectado. A trava temporária usa endpoint UDP exato, rejeita novo stream ID/late-entry enquanto ainda houver frames e libera por EOT ou 1,6 segundo sem frames. O teste `test-tot180-protocol-env.sh` cobre D-STAR, YSF e DMR, limite 179/181 segundos, endpoint alternativo, liberação e timeout de inatividade. O build também executa a regressão existente de DMR TX Pause.
+
+**Estado em 2026-12-08:** build combinado limpo PASS em WartyWallaby; SHA-256 candidato `6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`. Teste sintético TOT180 DCS/YSF/DMR e regressão DMR TX Pause PASS (SW/ENV). TOT180 ainda não está ativo em PROD até backup, deploy e validação real. Teste RF/soak permanecem pendentes. O serviço SoftAMBE e o normalizador DMR são externos ao escopo desta mudança e devem permanecer intactos.
