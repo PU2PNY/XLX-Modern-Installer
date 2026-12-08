@@ -153,3 +153,10 @@ O candidato TOT180 fecha somente o stream DV e mantém o cliente online; portant
 - Rollback, somente após confirmar `active_count=0`: `sudo /opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh --apply`. Restaura apenas `/xlxd/xlxd` e reinicia apenas `xlxd.service`.
 - XOMBE V13 e normalizador DMR não fazem parte do rollback TOT180 e não devem ser reiniciados por esse procedimento.
 - Deploy/integridade PROD verificados; validação RF do evento de corte permanece pendente.
+
+## Rollback UI-022 — classificação e alerta do VU no box TX
+
+A mudança UI-022 é limitada ao JavaScript do dashboard. Antes de publicar, copiar o `assets/app.js` ativo para diretório root-only sob `/opt/xlx026-backups/`, registrar SHA-256, tamanho e horário e validar a cópia por hash. Não incluir esse backup no GitHub.
+
+Para rollback, restaurar somente o `assets/app.js` anterior por cópia temporária seguida de rename atômico, conferir o SHA-256 restaurado e abrir a página Ao Vivo com recarga forçada. Não reiniciar XLXD, SoftAMBE/AMBED, normalizador DMR, VU Tap, Live Core/Hub, Nginx ou PHP-FPM: esta alteração não modifica nenhum desses serviços.
+
