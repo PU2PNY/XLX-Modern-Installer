@@ -51,7 +51,7 @@ trap 'rm -rf "$tmp"' EXIT
 # in the Portuguese catalog, but must not remain in any non-Portuguese build.
 PROHIBITED_PT=(
   'Sem transmissão recente' 'Nenhuma transmissão registrada nas últimas 24 horas.' 'Áudio do aplicativo'
-  'MUITO BAIXO' 'MUITO BAIXO · AUMENTE' 'ÓTIMO' 'RUIM' 'PÉSSIMO'
+  'MUITO BAIXO' 'MUITO BAIXO · AUMENTE' 'BOM NÍVEL' 'ÓTIMO' 'RUIM' 'PÉSSIMO'
   'ÁUDIO PÉSSIMO — VOLUME EXCESSIVO' 'Reduza o nível do microfone/áudio de transmissão.'
   'O aviso desaparece em até 7 segundos ou quando a transmissão termina.'
   'Aumente o nível de áudio do microfone.' 'Reduza um pouco o nível do áudio.'
