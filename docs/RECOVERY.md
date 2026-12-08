@@ -135,3 +135,11 @@ Procedimento:
 **Importante:** não usar `cp -a BACKUP/xlxd /xlxd/xlxd` diretamente enquanto o ELF estiver em execução; o kernel pode retornar `ETXTBSY`. A cópia temporária seguida de rename evita sobrescrever o inode em uso.
 
 Evidência PROD 2026-12-06: backup e restore-to-temp por hash PASS; o primeiro script de rollback direto não foi aplicado por `ETXTBSY`. O script privado foi corrigido para rename atômico e passou na validação sintática. Restore completo de serviço continua PENDENTE.
+
+## XLXD TOT180 — perfil G3/NAT + XOMBE V13
+
+A promoção de TOT180 substitui somente o executável XLXD. Antes do deploy, registrar o MainPID, caminho do executável, SHA-256, versão/fonte fixada e estado de TX; copiar o executável ativo e a configuração/unit necessárias para backup root-only em `/opt/xlx026-backups/`. Não incluir o backup no Git.
+
+O rollback, se necessário, restaura o executável XLXD anterior e reinicia somente `xlxd.service`, após confirmar ausência de TX ativo. Não reiniciar nem substituir `xlx-softambe.service`, `xlx-dmr-normalizer.service`, `xlx-vu-tap`, Live Core, Live Hub, Nginx/PHP ou dashboard. Após a restauração, comparar o SHA-256 do processo/arquivo, confirmar `xlxd.service` ativo e validar conexão/protocolos. Backup não é considerado comprovado até restore test em laboratório.
+
+O candidato TOT180 fecha somente o stream DV e mantém o cliente online; portanto o rollback não deve alterar a configuração de keepalive nem introduzir desconexão de estação.
