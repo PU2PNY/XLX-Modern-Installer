@@ -233,8 +233,8 @@ function xlxVuEnsureStyles(){
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live .tx-vu-readout{display:flex!important;align-items:center!important;justify-content:center!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i{flex:1 1 0!important;width:auto!important;min-width:2px!important;max-width:18px!important;height:6px!important;max-height:6px!important;opacity:.22!important;animation:none!important;background:#31505f!important;box-shadow:none!important;transition:opacity .12s linear,background .12s linear,box-shadow .12s linear!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(-n+6){opacity:.96!important;background:#4fa9c7!important}',
-  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+7):nth-child(-n+13){opacity:1!important;background:#21eaa0!important;box-shadow:0 0 5px rgba(33,234,160,.24)!important}',
-  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+14):nth-child(-n+16){opacity:1!important;background:#ffc857!important;box-shadow:0 0 5px rgba(255,200,87,.22)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+7):nth-of-type(-n+13){opacity:1!important;background:#21eaa0!important;box-shadow:0 0 5px rgba(33,234,160,.24)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+14):nth-of-type(-n+16){opacity:1!important;background:#ffc857!important;box-shadow:0 0 5px rgba(255,200,87,.22)!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+17){opacity:1!important;background:#ff315c!important;box-shadow:0 0 6px rgba(255,49,92,.25)!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-peak{outline:1px solid rgba(255,255,255,.92)!important;outline-offset:0!important;opacity:1!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-very-low .tx-vu-readout{color:#8bcbe2!important;background:rgba(79,169,199,.12)!important;border-color:rgba(79,169,199,.5)!important}',
@@ -341,7 +341,9 @@ function xlxVuShowCriticalAlert(module,tx,key){
   protocol:String(tx.protocol||'PROTOCOLO')
  });
  xlxVuRenderCriticalAlert();
- const timer=setTimeout(()=>{
+ let timer=null;
+ timer=setTimeout(()=>{
+  if(xlxVuAlertTimers.get(key)!==timer)return;
   xlxVuAlertTimers.delete(key);
   xlxVuAlertEntries.delete(key);
   xlxVuRenderCriticalAlert();
