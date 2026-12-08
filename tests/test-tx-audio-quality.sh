@@ -74,6 +74,8 @@ assert(source.includes('if(!active[module])'), 'removed TX cards must also clear
 assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey)'), 'red VU must trigger a station-specific alert');
 assert(source.includes('xlx-vu-critical-alert-overlay'), 'center alert overlay CSS is missing');
 assert(source.includes('position:fixed'), 'alert must be viewport-centered');
+assert(source.includes('position:static!important'), 'VU quality label must follow the final segment inline');
+assert(source.includes('display:inline-flex!important'), 'VU quality label must remain in the meter row');
 assert(source.includes('@media(max-width:720px)'), 'responsive mobile styles are missing');
 assert(source.includes('@media(prefers-reduced-motion:reduce)'), 'reduced-motion support is missing');
 assert(source.includes('nth-of-type(n+17)'), 'red VU segment range is missing');
