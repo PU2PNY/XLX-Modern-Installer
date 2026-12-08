@@ -273,10 +273,8 @@ def main() -> None:
     text = replace_once(
         text,
         "if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;",
-        "if ( !m_Clients.IsClient(client) || client->IsAMaster() ||\n"
-        "     IsTotBlocked(&(client->GetIp()), true) ||\n"
-        "     pausedDmr(client, DvHeader->GetMyCallsign()) )\n"
-        "    return false;",
+        "if ( IsTotBlocked(&(client->GetIp()), true) ) return false;\\n"
+        "    if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;",
         "CReflector::TryLateEntry TOT gate",
     )
     text = replace_once(
