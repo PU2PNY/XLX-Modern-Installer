@@ -61,7 +61,7 @@ bash "$here/test-tot180-protocol-env.sh" "$out"
 # Existing DMR pause regression must remain green.
 bash "$root/experimental/dmr-tx-pause/test-reflector.sh" "$out"
 
-strings "$out/src/xlxd" | grep -q 'TX time limit reached for stream'
+grep -a -q 'TX time limit reached for stream' "$out/src/xlxd"
 sha256sum "$out/src/xlxd"
 
 echo "BUILD_RESULT=PASS"
