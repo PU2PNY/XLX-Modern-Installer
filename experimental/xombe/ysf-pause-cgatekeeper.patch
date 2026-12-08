@@ -1,8 +1,8 @@
 diff --git a/src/cgatekeeper.cpp b/src/cgatekeeper.cpp
-index e8bc820..d604254 100644
+index e8bc820..b5ca9fa 100644
 --- a/src/cgatekeeper.cpp
 +++ b/src/cgatekeeper.cpp
-@@ -25,6 +25,8 @@
+@@ -25,6 +25,9 @@
  #include "main.h"
  #include "ctimepoint.h"
  #include "cgatekeeper.h"
@@ -12,7 +12,7 @@ index e8bc820..d604254 100644
  
  ////////////////////////////////////////////////////////////////////////////////////////
  
-@@ -363,6 +365,11 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
+@@ -363,6 +366,11 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
  
  bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, uint32 frameCount, bool isPeer)
  {
@@ -24,7 +24,7 @@ index e8bc820..d604254 100644
      std::lock_guard<std::mutex> lock(m_LoopMutex);
  
      int moduleIdx = module - 'A';
-@@ -445,16 +452,17 @@ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, ui
+@@ -445,16 +453,20 @@ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, ui
          else
          {
              penalty.m_BlockUntil.SetFutureSeconds(LOOP_BACKOFF_3_SEC);
@@ -53,4 +53,3 @@ index e8bc820..d604254 100644
 +                      << "s, link kept online" << std::endl;
          }
      }
- 
