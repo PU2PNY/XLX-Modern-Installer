@@ -414,8 +414,8 @@ function xlxmodernUpdateTxVu(live){
    vu.classList.add(`vu-quality-${quality.state}`);
    vu.dataset.vuQuality=quality.state;
   }
-  vu.title=`Nível recebido pelo servidor: ${rms.toFixed(1)} dBFS · pico ${peak.toFixed(1)} dBFS · ${quality.label}${quality.hint?' · '+quality.hint:''}`;
-  vu.setAttribute('aria-label',`Nível de áudio recebido: ${quality.label}${quality.hint?' — '+quality.hint:''}`);
+  vu.title='Nível recebido pelo servidor: '+rms.toFixed(1)+' dBFS · pico '+peak.toFixed(1)+' dBFS · '+quality.label+(quality.hint?' · '+quality.hint:'');
+  vu.setAttribute('aria-label','Nível de áudio recebido: '+quality.label+(quality.hint?' — '+quality.hint:''));
 
   bars.forEach((bar,index)=>{
    const n=index+1;
