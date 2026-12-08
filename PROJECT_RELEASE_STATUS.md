@@ -379,3 +379,12 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Backup root-only do executável anterior, SHA-256 `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`; restore-to-temp PASS; script de rollback `--check` PASS em `/opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh`.
 
 **Limite da evidência:** deploy e integridade PROD PASS; ainda não foi observado um corte TOT180 de 180 s em transmissão RF real. HW/RF e soak permanecem PENDENTES. Não classificar a implementação como validação RF completa até o evento real de timeout e a permanência do cliente conectado serem observados.
+
+### UI-022 — Feedback de nível do VU e alerta de TX crítico (2026-12-08)
+
+- **DOC:** requisito UI-022, decisão DEC-2026-12-08-029 e PR #132 registrados.
+- **SW:** `tests/test-tx-audio-quality.sh` aprovado; 10/10 limites de classificação e 3/3 limites de alerta. `tests/test-dashboard-i18n.sh`, paridade de chaves e builds nas seis localidades: PASS. XLX Modern Installer CI, Debian 12 runtime gate, Production parity regression e Stream identity regression: PASS.
+- **PROD — UI:** dashboard `/ao-vivo` abriu normalmente. O VU manteve 18 segmentos; o rótulo ficou imediatamente após o último LED, com distância medida de 10 px, sem corte. Teste sintético no navegador confirmou o alerta central com indicativo/módulo/protocolo, expiração após 7,2 s e remoção imediata quando `active` ficou vazio.
+- **PROD — runtime:** somente `/var/www/html/xlxd/assets/app.js` foi alterado; a adaptação preservou o bloco `tx-vu-tag` existente na variante ativa do painel. SHA-256 anterior: `dcab5e9467765fac3d11ddf76dd244a73b4a437f360d221719ae716896e5a44f`; novo: `a932c383f9a0b84e302f842260a0d6b17eb9a1816713935be45a4966b6cd6b44`. Backup root-only e teste de restauração para arquivo temporário: PASS. XLXD permaneceu PID 779305, ativo; SoftAMBE, normalizador DMR e VU Tap permaneceram ativos. Nenhum serviço foi reiniciado.
+- **Limite da evidência:** o alerta foi validado com dados sintéticos no navegador, não com uma estação real transmitindo áudio excessivo. A validação de áudio por rádio (HW) permanece pendente. O VU classifica nível RMS recebido, não BER, clipping ou qualidade acústica completa.
+

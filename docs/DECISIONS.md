@@ -148,3 +148,12 @@ Somente um login novo de hotspot DMR com três streams próprios, distintos, abe
 **Validação obrigatória:** compilar o perfil combinado reproduzível, executar o teste sintético nos três protocolos, executar a regressão DMR TX Pause, verificar os recursos preservados e só então considerar a troca do binário de produção. Antes do restart: registrar PID/hash, confirmar zero TX ativo, criar backup do executável/configuração e preparar rollback.
 
 **Rollback:** restaurar o binário XLXD anterior e reiniciar somente o serviço XLXD. Não alterar xuvd/AMBED, Helix, dashboard, banco ou configuração de protocolos.
+
+## DEC-2026-12-08-029 — Classificação do VU e alerta de nível crítico
+
+O VU do box TX já fornece 18 segmentos alimentados por RMS. A classificação deve usar exatamente a contagem de segmentos acesos, não a categoria textual legada do backend: 0–4 azul = MUITO BAIXO; 5–6 azul = BOM NÍVEL; 7–13 verde = ÓTIMO; 14–16 amarelo = RUIM; 17–18 vermelho = PÉSSIMO. A faixa de 5–6 azul é classificada como BOM porque não alcançou a zona verde e não deve ser chamada de MUITO BAIXO.
+
+O alerta central dispara somente quando o RMS acende um dos dois segmentos vermelhos (17–18), não apenas por um pico transitório marcado pelo peak-hold. Identifica a estação, módulo e protocolo; é exibido uma vez por stream, some após 7 segundos ou imediatamente no encerramento do TX. Streams simultâneos são agregados no mesmo aviso.
+
+A mudança é exclusivamente de apresentação. Os textos são localizados pelos seis catálogos i18n. Não processa nem modifica áudio, não aplica bloqueio/penalidade, não cria polling e não altera XLXD, VU Tap, normalizador, transcoder, Helix ou serviços. Os rótulos descrevem nível recebido, não qualidade acústica completa.
+

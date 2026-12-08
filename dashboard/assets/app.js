@@ -207,6 +207,150 @@ function txCard(m){
  </article>`
 }
 
+const XLX_VU_ALERT_DURATION_MS = 7000;
+const xlxVuActiveStreams = new Map();
+const xlxVuAlertedStreams = new Set();
+const xlxVuAlertEntries = new Map();
+const xlxVuAlertTimers = new Map();
+
+function xlxVuQualityFromSegments(lit){
+ const n=Math.max(0,Math.min(18,Math.floor(Number(lit)||0)));
+ if(n<=4)return {state:'very-low',label:'MUITO BAIXO',text:'MUITO BAIXO · AUMENTE',hint:'Aumente o nível de áudio do microfone.'};
+ if(n<=6)return {state:'good',label:'BOM NÍVEL',text:'BOM NÍVEL',hint:''};
+ if(n<=13)return {state:'optimal',label:'ÓTIMO',text:'ÓTIMO',hint:'Nível ideal.'};
+ if(n<=16)return {state:'poor',label:'RUIM',text:'RUIM',hint:'Reduza um pouco o nível de áudio.'};
+ return {state:'critical',label:'PÉSSIMO',text:'PÉSSIMO',hint:'Baixe o nível de áudio da transmissão.'};
+}
+function xlxVuShouldAlert(lit){return Number(lit)>=17;}
+
+function xlxVuEnsureStyles(){
+ if(document.getElementById('xlxVuQualityStyles'))return;
+ const style=document.createElement('style');
+ style.id='xlxVuQualityStyles';
+ style.textContent=[
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{position:relative!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:2px!important;padding:1px 0 0 0!important;overflow:visible!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{display:none!important;position:static!important;flex:0 0 auto!important;width:auto!important;min-width:116px!important;height:12px!important;line-height:12px!important;margin-left:8px!important;text-align:center!important;white-space:nowrap!important;overflow:visible!important;font-size:7px!important;font-weight:950!important;letter-spacing:.02em!important;padding:0 6px!important;border-radius:999px!important;border:1px solid transparent!important;box-sizing:border-box!important;text-shadow:0 0 5px currentColor!important;background:rgba(6,18,26,.92)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live .tx-vu-readout{display:inline-flex!important;align-items:center!important;justify-content:center!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i{flex:1 1 0!important;width:auto!important;min-width:2px!important;max-width:18px!important;height:6px!important;max-height:6px!important;opacity:.22!important;animation:none!important;background:#31505f!important;box-shadow:none!important;transition:opacity .12s linear,background .12s linear,box-shadow .12s linear!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(-n+6){opacity:.96!important;background:#4fa9c7!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+7):nth-of-type(-n+13){opacity:1!important;background:#21eaa0!important;box-shadow:0 0 5px rgba(33,234,160,.24)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+14):nth-of-type(-n+16){opacity:1!important;background:#ffc857!important;box-shadow:0 0 5px rgba(255,200,87,.22)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+17){opacity:1!important;background:#ff315c!important;box-shadow:0 0 6px rgba(255,49,92,.25)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-peak{outline:1px solid rgba(255,255,255,.92)!important;outline-offset:0!important;opacity:1!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-very-low .tx-vu-readout{color:#8bcbe2!important;background:rgba(79,169,199,.12)!important;border-color:rgba(79,169,199,.5)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-good .tx-vu-readout{color:#8bcbe2!important;background:rgba(79,169,199,.12)!important;border-color:rgba(79,169,199,.35)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-optimal .tx-vu-readout{color:#21eaa0!important;background:rgba(33,234,160,.1)!important;border-color:rgba(33,234,160,.42)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-poor .tx-vu-readout{color:#ffc857!important;background:rgba(255,200,87,.12)!important;border-color:rgba(255,200,87,.5)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-critical .tx-vu-readout{color:#ff315c!important;background:rgba(255,49,92,.15)!important;border-color:rgba(255,49,92,.65)!important;text-shadow:0 0 7px rgba(255,49,92,.7)!important}',
+  '.xlx-vu-critical-alert-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;box-sizing:border-box}',
+  '.xlx-vu-alert-card{width:min(460px,calc(100vw - 32px));max-width:100%;display:grid;gap:10px;padding:18px;border:1px solid rgba(255,49,92,.88);border-radius:18px;background:linear-gradient(145deg,rgba(35,10,18,.97),rgba(8,20,30,.98));box-shadow:0 0 0 1px rgba(255,49,92,.15),0 18px 65px rgba(0,0,0,.65),0 0 26px rgba(255,49,92,.35);color:#fff;text-align:center;box-sizing:border-box;animation:xlxVuAlertIn .18s ease-out both}',
+  '.xlx-vu-alert-heading{display:flex;align-items:center;justify-content:center;gap:10px}',
+  '.xlx-vu-alert-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,49,92,.14);color:#ff315c;font-size:22px;font-weight:900}',
+  '.xlx-vu-alert-heading strong{font-size:clamp(14px,3.2vw,19px);font-weight:950;letter-spacing:.04em;color:#ff5d79}',
+  '.xlx-vu-alert-stations{display:grid;gap:7px}',
+  '.xlx-vu-alert-station{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,49,92,.10);border:1px solid rgba(255,49,92,.32)}',
+  '.xlx-vu-alert-station strong{font-size:clamp(18px,4vw,24px);font-weight:950;letter-spacing:.03em;color:#fff}',
+  '.xlx-vu-alert-station span{font-size:11px;font-weight:800;color:#ffd7df}',
+  '.xlx-vu-alert-message{margin:0;font-size:13px;font-weight:850;color:#fff}',
+  '.xlx-vu-alert-note{margin:0;font-size:10px;color:#b6c7d0}',
+  '@keyframes xlxVuAlertIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}',
+  '@media(max-width:720px){html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{gap:1px!important}html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{min-width:100px!important;height:11px!important;line-height:11px!important;margin-left:6px!important;font-size:6px!important}.xlx-vu-alert-card{width:min(460px,calc(100vw - 24px));padding:14px;border-radius:14px;gap:8px}.xlx-vu-alert-message{font-size:12px}}',
+  '@media(prefers-reduced-motion:reduce){.xlx-vu-alert-card{animation:none!important}}'
+ ].join('');
+ document.head.appendChild(style);
+}
+
+function xlxVuRenderCriticalAlert(){
+ let overlay=document.getElementById('xlxVuCriticalAlert');
+ if(!xlxVuAlertEntries.size){
+  if(overlay)overlay.remove();
+  return;
+ }
+ if(!overlay){
+  overlay=document.createElement('div');
+  overlay.id='xlxVuCriticalAlert';
+  overlay.className='xlx-vu-critical-alert-overlay';
+  overlay.setAttribute('role','alert');
+  overlay.setAttribute('aria-live','assertive');
+  overlay.setAttribute('aria-atomic','true');
+  document.body.appendChild(overlay);
+ }
+ const card=document.createElement('section');
+ card.className='xlx-vu-alert-card';
+ const heading=document.createElement('div');
+ heading.className='xlx-vu-alert-heading';
+ const icon=document.createElement('span');
+ icon.className='xlx-vu-alert-icon';
+ icon.textContent='⚠';
+ const title=document.createElement('strong');
+ title.textContent='ÁUDIO PÉSSIMO — VOLUME EXCESSIVO';
+ heading.append(icon,title);
+ const stations=document.createElement('div');
+ stations.className='xlx-vu-alert-stations';
+ for(const item of xlxVuAlertEntries.values()){
+  const row=document.createElement('div');
+  row.className='xlx-vu-alert-station';
+  const callsign=document.createElement('strong');
+  callsign.textContent=item.callsign;
+  const details=document.createElement('span');
+  details.textContent='MÓDULO '+item.module+' · '+item.protocol;
+  row.append(callsign,details);
+  stations.append(row);
+ }
+ const message=document.createElement('p');
+ message.className='xlx-vu-alert-message';
+ message.textContent='Reduza o nível do microfone/áudio de transmissão.';
+ const note=document.createElement('small');
+ note.className='xlx-vu-alert-note';
+ note.textContent='O aviso desaparece em até 7 segundos ou quando a transmissão termina.';
+ card.append(heading,stations,message,note);
+ overlay.replaceChildren(card);
+}
+
+function xlxVuClearCriticalAlert(key){
+ if(!key)return;
+ const timer=xlxVuAlertTimers.get(key);
+ if(timer)clearTimeout(timer);
+ xlxVuAlertTimers.delete(key);
+ xlxVuAlertEntries.delete(key);
+ xlxVuAlertedStreams.delete(key);
+ xlxVuRenderCriticalAlert();
+}
+
+function xlxVuTrackStream(module,tx){
+ const previous=xlxVuActiveStreams.get(module);
+ if(!tx){
+  if(previous)xlxVuClearCriticalAlert(previous);
+  xlxVuActiveStreams.delete(module);
+  return null;
+ }
+ const callsign=String(tx.callsign||'ESTAÇÃO').trim().toUpperCase();
+ const identity=String(tx.stream_id||tx.sid||tx.started_at||'');
+ const key=module+'|'+callsign+'|'+identity;
+ if(previous&&previous!==key)xlxVuClearCriticalAlert(previous);
+ xlxVuActiveStreams.set(module,key);
+ return key;
+}
+
+function xlxVuShowCriticalAlert(module,tx,key){
+ if(!key||xlxVuAlertedStreams.has(key))return;
+ xlxVuAlertedStreams.add(key);
+ xlxVuAlertEntries.set(key,{
+  callsign:String(tx.callsign||'ESTAÇÃO').trim(),
+  module,
+  protocol:String(tx.protocol||'PROTOCOLO')
+ });
+ xlxVuRenderCriticalAlert();
+ let timer=null;
+ timer=setTimeout(()=>{
+  if(xlxVuAlertTimers.get(key)!==timer)return;
+  xlxVuAlertTimers.delete(key);
+  xlxVuAlertEntries.delete(key);
+  xlxVuRenderCriticalAlert();
+ },XLX_VU_ALERT_DURATION_MS);
+ xlxVuAlertTimers.set(key,timer);
+}
+
 const xlxmodernVuPeakHold=new Map();
 function xlxmodernVuSegment(value,min=-45,max=-10){
  const v=Math.max(min,Math.min(max,Number(value)));
@@ -214,12 +358,21 @@ function xlxmodernVuSegment(value,min=-45,max=-10){
 }
 function xlxmodernUpdateTxVu(live){
  if(page!=='ao-vivo')return;
+ xlxVuEnsureStyles();
  const active=live&&live.active?live.active:{};
+ for(const [module,key] of xlxVuActiveStreams.entries()){
+  if(!active[module]){
+   xlxVuClearCriticalAlert(key);
+   xlxVuActiveStreams.delete(module);
+  }
+ }
  const now=Date.now();
 
  document.querySelectorAll('#moduleGrid .tx-vu[data-vu-module]').forEach(vu=>{
   const module=String(vu.dataset.vuModule||'').toUpperCase();
-  const tx=active[module]||lastData?.modules?.[module]?.transmission||null;
+  const activeTx=active[module]||null;
+  const alertKey=xlxVuTrackStream(module,activeTx);
+  const tx=activeTx||lastData?.modules?.[module]?.transmission||null;
   const audio=tx&&tx.audio_vu?tx.audio_vu:null;
   const bars=[...vu.querySelectorAll('i')];
   const readout=vu.querySelector('.tx-vu-readout');
@@ -227,9 +380,10 @@ function xlxmodernUpdateTxVu(live){
   const fresh=audio&&Number.isFinite(ts)&&Math.abs(now-ts)<=1800;
 
   if(!fresh){
-   vu.classList.remove('is-live','vu-low','vu-ideal','vu-high');
+   vu.classList.remove('is-live','vu-low','vu-ideal','vu-high','vu-quality-very-low','vu-quality-good','vu-quality-optimal','vu-quality-poor','vu-quality-critical');
+   vu.dataset.vuQuality='';
    bars.forEach(bar=>bar.classList.remove('vu-lit','vu-peak'));
-   if(readout)readout.textContent='NÍVEL —';
+   if(readout){readout.textContent='NÍVEL —';readout.setAttribute('aria-hidden','true');}
    return;
   }
 
@@ -239,8 +393,9 @@ function xlxmodernUpdateTxVu(live){
 
   const backendState=String(audio.level||'').toLowerCase();
   const state=['low','ideal','high'].includes(backendState)?backendState:(rms<-33?'low':(rms>-20?'high':'ideal'));
-  const label=state==='low'?'BAIXO':(state==='high'?'ALTO':'IDEAL');
   const lit=xlxmodernVuSegment(rms);
+  const quality=xlxVuQualityFromSegments(lit);
+  if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey);
   const peakSeg=Math.max(1,xlxmodernVuSegment(peak));
   const holdKey=module||'_';
   const prev=xlxmodernVuPeakHold.get(holdKey);
@@ -254,7 +409,13 @@ function xlxmodernUpdateTxVu(live){
   vu.classList.add('is-live');
   vu.classList.remove('vu-low','vu-ideal','vu-high');
   vu.classList.add(`vu-${state}`);
-  vu.title=`Nível recebido pelo servidor: ${rms.toFixed(1)} dBFS · pico ${peak.toFixed(1)} dBFS · ${label}`;
+  if(vu.dataset.vuQuality!==quality.state){
+   vu.classList.remove('vu-quality-very-low','vu-quality-good','vu-quality-optimal','vu-quality-poor','vu-quality-critical');
+   vu.classList.add(`vu-quality-${quality.state}`);
+   vu.dataset.vuQuality=quality.state;
+  }
+  vu.title='Nível recebido pelo servidor: '+rms.toFixed(1)+' dBFS · pico '+peak.toFixed(1)+' dBFS · '+quality.label+(quality.hint?' · '+quality.hint:'');
+  vu.setAttribute('aria-label','Nível de áudio recebido: '+quality.label+(quality.hint?' — '+quality.hint:''));
 
   bars.forEach((bar,index)=>{
    const n=index+1;
@@ -263,7 +424,7 @@ function xlxmodernUpdateTxVu(live){
   });
 
   if(readout){
-   readout.textContent=`${label} ${Math.round(rms)} dB`;
+   readout.textContent=quality.text;
    readout.setAttribute('aria-hidden','false');
   }
  });

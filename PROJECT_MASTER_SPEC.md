@@ -212,3 +212,17 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 - O timeout normal de inatividade de 1,6 segundo permanece independente e inalterado.
 - O indicador visual “LIMIT 180s” não substitui a regra no XLXD; a aplicação do limite deve ser comprovada no core.
 - Aprovação exige testes em D-STAR, DMR e YSF, incluindo 179 s sem corte, 181 s com frames recentes e corte efetivo, troca de stream ID bloqueada, liberação por EOT, expiração por 1,6 s ocioso, endpoint diferente não afetado, cliente permanecendo conectado e timeout normal preservado. Evidências SW, ENV, HW e PROD devem permanecer separadas.
+
+### UI-022 — Classificação do nível de áudio no box TX
+
+O box TX da página Ao Vivo usa o VU/Meter existente de 18 segmentos e mostra, imediatamente após a última luz, uma classificação visual derivada do mesmo nível RMS que acende os segmentos:
+- 0–4 segmentos azuis: **MUITO BAIXO**, com orientação para aumentar o áudio.
+- 5–6 segmentos azuis: **BOM NÍVEL** (faixa de transição, sem alerta).
+- 7–13 segmentos verdes: **ÓTIMO**.
+- 14–16 segmentos amarelos: **RUIM**.
+- 17–18 segmentos vermelhos: **PÉSSIMO**.
+
+Ao atingir vermelho (17 ou 18 segmentos RMS), mostrar um aviso flutuante central, responsivo e acessível, identificando indicativo, módulo e protocolo e recomendando reduzir o nível do microfone/áudio transmitido. O aviso dura no máximo 7 segundos e desaparece imediatamente quando o TX correspondente termina. Um único aviso por stream evita repetição; alertas simultâneos podem ser exibidos juntos.
+
+A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os rótulos e avisos usam os catálogos i18n das seis localidades suportadas (pt-BR, en, es, fr, de e it). Não adiciona polling, não altera áudio, ganho, codec, VU Tap, XLXD, serviços, protocolos ou regras de transmissão. A classificação representa **nível recebido pelo servidor**, não uma medição completa de qualidade acústica, BER ou clipping.
+

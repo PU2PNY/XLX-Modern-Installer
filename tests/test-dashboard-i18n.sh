@@ -5,6 +5,10 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCALES=(pt-BR en es fr de it)
 REQUIRED_KEYS=(
   live.no_recent_transmission history.empty standby.dmr_advice standby.app_audio_advice footer.developed_by footer.community
+  live.vu.very_low_label live.vu.very_low_text live.vu.very_low_hint live.vu.good live.vu.optimal
+  live.vu.poor live.vu.poor_hint live.vu.critical live.vu.critical_hint live.vu.critical_title
+  live.vu.critical_advice live.vu.alert_note live.vu.station_fallback live.vu.protocol_fallback
+  live.vu.module_prefix live.vu.aria_prefix live.vu.title_prefix live.vu.title_peak_separator live.vu.title_quality_separator
   common.country_unidentified common.flag_of common.operator_unidentified common.awaiting_gateway_identification
   common.not_informed_masc common.not_informed_fem common.country_not_informed common.location_not_informed
   live.awaiting_transmission connected.by_protocol_module connected.module
@@ -47,6 +51,11 @@ trap 'rm -rf "$tmp"' EXIT
 # in the Portuguese catalog, but must not remain in any non-Portuguese build.
 PROHIBITED_PT=(
   'Sem transmissão recente' 'Nenhuma transmissão registrada nas últimas 24 horas.' 'Áudio do aplicativo'
+  'MUITO BAIXO' 'MUITO BAIXO · AUMENTE' 'BOM NÍVEL' 'ÓTIMO' 'RUIM' 'PÉSSIMO'
+  'ÁUDIO PÉSSIMO — VOLUME EXCESSIVO' 'Reduza o nível do microfone/áudio de transmissão.'
+  'O aviso desaparece em até 7 segundos ou quando a transmissão termina.'
+  'Aumente o nível de áudio do microfone.' 'Reduza um pouco o nível do áudio.'
+  'Baixe o nível do áudio da transmissão.' 'Nível de áudio recebido: ' 'Nível recebido pelo servidor: '
   'Desenvolvido por' 'para a comunidade radioamadora.' 'País não identificado' 'Bandeira de'
   'Operador não identificado' 'Aguardando identificação pelo gateway' 'Não informado' 'Não informada'
   'País não informado' 'Localização não informada' 'Aguardando transmissão' 'Conectou por'
