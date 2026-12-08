@@ -216,7 +216,7 @@ const xlxVuAlertTimers = new Map();
 function xlxVuQualityFromSegments(lit){
  const n=Math.max(0,Math.min(18,Math.floor(Number(lit)||0)));
  if(n<=4)return {state:'very-low',label:'MUITO BAIXO',text:'MUITO BAIXO · AUMENTE',hint:'Aumente o nível de áudio do microfone.'};
- if(n<=6)return {state:'good',label:'BOM',text:'BOM',hint:'Nível bom.'};
+ if(n<=6)return {state:'good',label:'BOM NÍVEL',text:'BOM NÍVEL',hint:''};
  if(n<=13)return {state:'optimal',label:'ÓTIMO',text:'ÓTIMO',hint:'Nível ideal.'};
  if(n<=16)return {state:'poor',label:'RUIM',text:'RUIM',hint:'Reduza um pouco o nível de áudio.'};
  return {state:'critical',label:'PÉSSIMO',text:'PÉSSIMO',hint:'Baixe o nível de áudio da transmissão.'};
