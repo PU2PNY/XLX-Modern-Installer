@@ -169,3 +169,15 @@ O limite TOT180 encerra o stream DV após 180 segundos contínuos, medidos desde
 Sinal de log esperado na implementação: `TX time limit reached for stream ... after 180 seconds`, seguido do fechamento normal do stream do módulo. A validação deve confirmar que o card TX desaparece, a estação continua conectada e um novo PTT funciona depois de EOT/idle. Não confundir esse mecanismo com o indicador visual LIMIT 180s, o intervalo de câmbio ou a pausa DMR.
 
 Não testar TOT reiniciando o XLXD. A receita sintética D-STAR/YSF/DMR foi aprovada em WartyWallaby e o binário TOT180 foi promovido em PROD em 2026-12-08. Para validar RF, executar uma transmissão controlada com duração superior a 180 s em janela sem outra TX crítica e observar `TX time limit reached for stream ... after 180 seconds`, fechamento do card TX e permanência do cliente conectado; depois testar novo PTT após EOT/idle. O evento RF e soak ainda estão pendentes. Não modificar SoftAMBE, normalizador DMR, Helix ou dashboard durante essa validação. Backup e rollback: `docs/RECOVERY.md`, seção TOT180 — promoção PROD 2026-12-08.
+
+## VU de áudio no box TX — interpretação
+
+O texto ao lado do VU indica o nível RMS recebido pelo servidor:
+- até 4 luzes azuis: MUITO BAIXO — orientar o operador a aumentar o nível de transmissão;
+- 5–6 azuis: BOM;
+- verde (7–13): ÓTIMO;
+- amarelo (14–16): RUIM;
+- vermelho (17–18): PÉSSIMO — o painel exibe alerta central para reduzir o nível do microfone/áudio.
+
+O alerta é apenas informativo: não bloqueia o operador, não reduz ganho automaticamente e não altera o áudio. Ele aparece uma vez por transmissão, permanece por até 7 segundos e é removido quando o TX termina. A medição indica nível recebido; não comprova BER, clipping ou qualidade subjetiva completa.
+
