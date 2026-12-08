@@ -233,21 +233,21 @@ def main() -> None:
     )
     text = replace_once(
         text,
-        "protected:\\n    // identity",
-        "protected:\\n"
-        "    struct CTotBlock\\n"
-        "    {\\n"
-        "        uint16      m_StreamId;\\n"
-        "        CIp         m_Ip;\\n"
-        "        CTimePoint  m_LastActivity;\\n"
-        "\\n"
-        "        CTotBlock(uint16 streamId, const CIp &ip)\\n"
-        "            : m_StreamId(streamId), m_Ip(ip)\\n"
-        "        {\\n"
-        "            m_LastActivity.Now();\\n"
-        "        }\\n"
-        "    };\\n"
-        "\\n"
+        "protected:\n    // identity",
+        "protected:\n"
+        "    struct CTotBlock\n"
+        "    {\n"
+        "        uint16      m_StreamId;\n"
+        "        CIp         m_Ip;\n"
+        "        CTimePoint  m_LastActivity;\n"
+        "\n"
+        "        CTotBlock(uint16 streamId, const CIp &ip)\n"
+        "            : m_StreamId(streamId), m_Ip(ip)\n"
+        "        {\n"
+        "            m_LastActivity.Now();\n"
+        "        }\n"
+        "    };\n"
+        "\n"
         "    // identity",
         "CReflector TOT block structure",
     )
