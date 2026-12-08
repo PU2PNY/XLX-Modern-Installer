@@ -423,4 +423,5 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Exibe a classificação ao lado do VU de 18 segmentos: MUITO BAIXO, BOM, ÓTIMO, RUIM e PÉSSIMO.
 - Ao acender vermelho (17–18 segmentos RMS), mostra aviso central com indicativo/módulo/protocolo e orientação para baixar o áudio; fecha em até 7 segundos ou imediatamente no fim do TX.
 - Reaproveita `audio_vu` e a atualização ao vivo existente; sem polling adicional, processamento de áudio ou alteração de serviços/protocolos.
+- Textos e alertas localizados nos seis idiomas suportados: pt-BR, en, es, fr, de e it.
 
