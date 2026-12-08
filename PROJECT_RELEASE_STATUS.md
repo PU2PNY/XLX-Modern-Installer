@@ -356,7 +356,7 @@ SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem ren
 - Live Core V2 respondeu saudável; snapshot observado com `active_count=0` no instante da consulta.
 - Transcoder preservado: `xlx-softambe.service` ativo, MainPID **2356478**, executando `/opt/xlx-softambe/bin/ambed-xombe-v13-noise-gate-20261130 127.0.0.1`, com `AMBED_XOMBE_DIRECT=1`.
 - Normalizador DMR: `xlx-dmr-normalizer.service` ativo, MainPID **634429**.
-- A variável `XLX_DMR_TX_PAUSE=1` não aparece no ambiente do processo XLXD; o cabeçalho versionado `txpause.h` exige essa variável para habilitar a pausa. Não habilitar nem alterar essa função nesta correção TOT.
+- O drop-in existente `/etc/systemd/system/xlxd.service.d/dmr-tx-pause.conf` define `XLX_DMR_TX_PAUSE=1`; o drop-in `tx-turn-wait.conf` mantém `XLX_TX_TURN_GUARD=1`. Ambos já estavam presentes na unit salva antes da promoção e foram preservados. A correção TOT não alterou esses parâmetros.
 
 ### Diagnóstico
 O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT180. A inspeção não identificou evidência de que o XLXD encerre streams por duração absoluta de 180 segundos. O painel mostrar “LIMIT 180s” é somente evidência visual.
@@ -368,4 +368,14 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Teste sintético multiprotocolo em `experimental/xombe/test-tot180-protocol-env.sh`.
 - A receita preserva XOMBE V13, SoftAMBE externo, DMR TX Pause (código presente, sem ativar variável), YSF keep-link e os protocolos atuais. Ela não instala nem reinicia serviços.
 
-**Estado após validação de laboratório (2026-12-08): SW/ENV PASS.** Em WartyWallaby, a receita combinada compilou do zero com `JOBS=1`; upstream fixado `a79a3bf8d883bd35911a34648d71e6980726b4e8`; binário candidato SHA-256 `6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`. `test-tot180-protocol-env.sh`: DCS/D-STAR, YSF e DMR PASS, incluindo 179/181 s, bloqueio por endpoint, EOT/1,6 s idle, cliente conectado e timeout normal. Regressão DMR TX Pause PASS com RuntimeDirectory de teste. Nenhuma alteração foi feita em produção até esta etapa. Promoção ainda exige backup root-only, zero TX ativo, janela de reinício e rollback pronto; teste RF real permanece pendente.
+**SW/ENV PASS e promoção PROD realizada em 2026-12-08.** Em WartyWallaby, build combinado limpo com upstream `a79a3bf8d883bd35911a34648d71e6980726b4e8`; binário SHA-256 `6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`. `test-tot180-protocol-env.sh`: DCS/D-STAR, YSF e DMR PASS, incluindo 179/181 s, bloqueio por endpoint, EOT/1,6 s idle, cliente conectado e timeout normal. Regressão DMR TX Pause PASS.
+
+### Promoção PROD — 2026-12-08
+- PR #130 mesclada em `main`, commit `ef9a3b629a95f6c113c288532f9e917a8a68097e`.
+- `xlxd.service` ativo; MainPID **779305**; executável `/xlxd/xlxd`; SHA-256 **`6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`**. O binário contém o marcador `TX time limit reached for stream`.
+- API Live respondeu `ok=true`; 13 portas UDP fixas do perfil permanecem presentes. Um socket UDP adicional observado durante stream foi classificado como dinâmico, não como porta fixa perdida.
+- XOMBE V13 permaneceu no PID **2356478**, SHA-256 `5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48`; normalizador DMR permaneceu no PID **634429**, SHA-256 `c44bd7114e2b65552fa5c4e4688335bad19d9a2453c8bb97643aa7dd449ece66`.
+- `XLX_DMR_TX_PAUSE=1` e `XLX_TX_TURN_GUARD=1` foram preservados; nenhum serviço de áudio foi reiniciado.
+- Backup root-only do executável anterior, SHA-256 `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`; restore-to-temp PASS; script de rollback `--check` PASS em `/opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh`.
+
+**Limite da evidência:** deploy e integridade PROD PASS; ainda não foi observado um corte TOT180 de 180 s em transmissão RF real. HW/RF e soak permanecem PENDENTES. Não classificar a implementação como validação RF completa até o evento real de timeout e a permanência do cliente conectado serem observados.
