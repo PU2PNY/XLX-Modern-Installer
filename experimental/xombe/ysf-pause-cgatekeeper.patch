@@ -24,7 +24,7 @@ index e8bc820..b5ca9fa 100644
      std::lock_guard<std::mutex> lock(m_LoopMutex);
  
      int moduleIdx = module - 'A';
-@@ -445,16 +453,20 @@ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, ui
+@@ -445,15 +453,19 @@ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, ui
          else
          {
              penalty.m_BlockUntil.SetFutureSeconds(LOOP_BACKOFF_3_SEC);
