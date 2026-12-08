@@ -129,3 +129,22 @@ O evento de fechamento disponível informa apenas o módulo, sem SID. Como há s
 ## 2026-12-06 — Pausa de TX DMR após dois episódios de reconexão
 
 Somente um login novo de hotspot DMR com três streams próprios, distintos, abertos nos primeiros 15 segundos e encerrados em até dois segundos cada, caracteriza um episódio. Dois episódios da mesma estação em até 300 segundos suspendem o TX DMR por 300 segundos. Retransmissões de cabeçalho e tentativas durante a pausa não renovam o prazo. Escuta, outros operadores e protocolos continuam disponíveis.
+
+## DEC-2026-12-08-028 — Aplicar TOT180 no core G3/NAT + XOMBE V13
+
+**Status:** aprovado para implementação; publicação condicionada a SW/ENV, backup e rollback.
+
+**Contexto:** a tela ao vivo já exibe “LIMIT 180s”, mas a árvore-fonte correspondente ao XLXD G3/NAT + XOMBE V13 em produção não contém temporizador absoluto no stream. O indicador visual, isoladamente, não encerra uma transmissão.
+
+**Decisão:**
+- Implementar o limite no caminho compartilhado de CProtocol/CPacketStream, aplicável a D-STAR, DMR e YSF.
+- Contar 180 segundos a partir da abertura do stream, sem renovar o relógio a cada frame.
+- Encerrar o stream de voz, sem derrubar a sessão do cliente.
+- Bloquear temporariamente o endpoint UDP exato enquanto ainda houver frames, impedindo reabertura imediata com outro stream ID ou por late-entry.
+- Liberar a trava por EOT ou após 1,6 segundo sem frames.
+- Preservar DMR TX Pause, YSF loop-pause keep-link, XOMBE V13/AMBED 17 bytes, módulos, portas e demais protocolos existentes.
+- Não incorporar nesta alteração a regra de espaço de câmbio/Turn Guard; são mecanismos independentes.
+
+**Validação obrigatória:** compilar o perfil combinado reproduzível, executar o teste sintético nos três protocolos, executar a regressão DMR TX Pause, verificar os recursos preservados e só então considerar a troca do binário de produção. Antes do restart: registrar PID/hash, confirmar zero TX ativo, criar backup do executável/configuração e preparar rollback.
+
+**Rollback:** restaurar o binário XLXD anterior e reiniciar somente o serviço XLXD. Não alterar xuvd/AMBED, Helix, dashboard, banco ou configuração de protocolos.
