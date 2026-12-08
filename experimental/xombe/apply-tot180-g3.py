@@ -264,26 +264,26 @@ def main() -> None:
     text = original[reflector_cpp]
     text = replace_once(
         text,
-        "if ( !m_Clients.IsClient(client) || client->IsAMaster() )\\n    {\\n        return NULL;\\n    }",
-        "if ( !m_Clients.IsClient(client) || client->IsAMaster() )\\n    {\\n        return NULL;\\n    }\\n"
-        "    if ( IsTotBlocked(&(client->GetIp()), true) )\\n"
+        "if ( !m_Clients.IsClient(client) || client->IsAMaster() )\n    {\n        return NULL;\n    }",
+        "if ( !m_Clients.IsClient(client) || client->IsAMaster() )\n    {\n        return NULL;\n    }\n"
+        "    if ( IsTotBlocked(&(client->GetIp()), true) )\n"
         "        return NULL;",
         "CReflector::OpenStream TOT gate",
     )
     text = replace_once(
         text,
         "if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;",
-        "if ( !m_Clients.IsClient(client) || client->IsAMaster() ||\\n"
-        "     IsTotBlocked(&(client->GetIp()), true) ||\\n"
-        "     pausedDmr(client, DvHeader->GetMyCallsign()) )\\n"
+        "if ( !m_Clients.IsClient(client) || client->IsAMaster() ||\n"
+        "     IsTotBlocked(&(client->GetIp()), true) ||\n"
+        "     pausedDmr(client, DvHeader->GetMyCallsign()) )\n"
         "    return false;",
         "CReflector::TryLateEntry TOT gate",
     )
     text = replace_once(
         text,
         "if ( !m_Clients.IsClient(client) || client->IsAMaster() || pausedDmr(client, pending.GetHeader()->GetMyCallsign()) )",
-        "if ( !m_Clients.IsClient(client) || client->IsAMaster() ||\\n"
-        "         pausedDmr(client, pending.GetHeader()->GetMyCallsign()) ||\\n"
+        "if ( !m_Clients.IsClient(client) || client->IsAMaster() ||\n"
+        "         pausedDmr(client, pending.GetHeader()->GetMyCallsign()) ||\n"
         "         IsTotBlocked(&(client->GetIp()), true) )",
         "CReflector::PromotePendingEntry TOT gate",
     )
