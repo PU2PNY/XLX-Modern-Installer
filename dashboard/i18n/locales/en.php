@@ -823,7 +823,7 @@ return [
     'live.vu.very_low_label' => 'VERY LOW',
     'live.vu.very_low_text' => 'VERY LOW · TURN UP',
     'live.vu.very_low_hint' => 'Increase the microphone audio level.',
-    'live.vu.good' => 'GOOD',
+    'live.vu.good' => 'GOOD LEVEL',
     'live.vu.optimal' => 'OPTIMAL',
     'live.vu.poor' => 'POOR',
     'live.vu.poor_hint' => 'Reduce the audio level slightly.',
