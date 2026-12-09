@@ -401,3 +401,14 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Serviços: XLXD ativo PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` antes/depois; nenhum serviço foi reiniciado.
 - HW: não houve evento amarelo real durante a inspeção. A retenção de 3.000 ms e a prioridade vermelha foram confirmadas por teste automatizado e simulação isolada da função publicada.
 - Sem mudanças em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, protocolos ou serviços.
+
+## UI-024 — Popup de áudio PÉSSIMO permanece até o fim do TX (2026-12-09)
+
+- Base: `main` em `5be72ab817b61a950fb7d2758c8ea26189925a9d`, versão declarada `1.4.6`.
+- Branch: `fix/vu-critical-popup-until-tx-end-20261209`; PR #135.
+- Escopo: somente `dashboard/assets/app.js`, `tests/test-tx-audio-quality.sh` e documentação. O popup deixa de usar timeout de 7 s e permanece enquanto houver uma estação alertada transmitindo; fim do TX remove apenas a entrada daquele stream.
+- SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` executado em workspace temporário isolado no host XLX026; `node --check`, limites VU, retenção amarela, persistência sem timeout, encerramento individual, streams simultâneos e troca de stream aprovados. Diretório temporário removido; nenhum arquivo/runtime de produção foi alterado durante o teste.
+- GitHub Actions: nenhum run foi observado para PR #135 até o registro; não declarar CI PASS.
+- PROD: pendente. No preflight, `/var/www/html/xlxd/assets/app.js` permanecia no SHA-256 `7394237e061ba00af7b8df8e5ed0170c392c642b95d4f53b9fa4a57f8d9464ab`; deploy desta alteração ainda não realizado.
+- Rollback: será criado backup root-only do arquivo ativo, com verificação SHA-256 e restore-to-temp, antes da promoção.
+- Sem alterações em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, serviços, protocolos ou caminho de áudio.
