@@ -2,7 +2,7 @@
 
 - Requisito UI-024, decisão DEC-2026-12-09-031 e teste TEST-068.
 - Remove a expiração automática de 7 segundos do popup **ÁUDIO PÉSSIMO**. O aviso permanece enquanto houver estação alertada transmitindo; cada entrada é removida quando o respectivo TX termina, preservando alertas simultâneos.
-- Teste direcionado SW/ENV PASS em workspace temporário isolado; deploy PROD pendente no momento deste registro.
+- Teste direcionado SW/ENV PASS em workspace temporário isolado; GitHub Actions CI #941, Debian 12 runtime #544, Production parity #289 e Stream identity #580 PASS; deploy PROD ainda pendente.
 
 ## Unreleased — VU: rótulo maior e aviso amarelo por 3 segundos (2026-12-09)
 
