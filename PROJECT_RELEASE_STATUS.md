@@ -391,7 +391,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## UI-023 — Aviso amarelo persistente e legibilidade do VU (2026-12-09)
 
 - Base: `main` em `3893cb3281956edb811f0f2b9e51ac7a31c6f79c`, versão declarada `1.4.6`.
-- Branch: `fix/vu-yellow-warning-hold-3s-ordered-20261209`.
+- Branch: `fix/vu-yellow-warning-hold-3s-ordered-20261209`; PR #134.
 - Escopo: somente `dashboard/assets/app.js` e teste de contrato; a cápsula mantém suas dimensões. O rótulo passa a 9 px desktop / 8 px mobile. O estado RUIM permanece por 3.000 ms após a transição de amarelo para azul/verde; vermelho crítico de 7 s permanece independente.
 - SW/CI: pendente de execução no branch/PR.
 - PROD: pendente; nenhuma alteração de produção nesta etapa.
