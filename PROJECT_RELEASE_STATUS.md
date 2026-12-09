@@ -388,3 +388,11 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **PROD — runtime:** somente `/var/www/html/xlxd/assets/app.js` foi alterado; a adaptação preservou o bloco `tx-vu-tag` existente na variante ativa do painel. SHA-256 anterior: `dcab5e9467765fac3d11ddf76dd244a73b4a437f360d221719ae716896e5a44f`; novo: `a932c383f9a0b84e302f842260a0d6b17eb9a1816713935be45a4966b6cd6b44`. Backup root-only e teste de restauração para arquivo temporário: PASS. XLXD permaneceu PID 779305, ativo; SoftAMBE, normalizador DMR e VU Tap permaneceram ativos. Nenhum serviço foi reiniciado.
 - **Limite da evidência:** o alerta foi validado com dados sintéticos no navegador, não com uma estação real transmitindo áudio excessivo. A validação de áudio por rádio (HW) permanece pendente. O VU classifica nível RMS recebido, não BER, clipping ou qualidade acústica completa.
 
+## UI-023 — Aviso amarelo persistente e legibilidade do VU (2026-12-09)
+
+- Base: `main` em `3893cb3281956edb811f0f2b9e51ac7a31c6f79c`, versão declarada `1.4.6`.
+- Branch: `fix/vu-yellow-warning-hold-3s-20261209`.
+- Escopo: somente `dashboard/assets/app.js` e teste de contrato; a cápsula mantém suas dimensões. O rótulo passa a 9 px desktop / 8 px mobile. O estado RUIM permanece por 3.000 ms após a transição de amarelo para azul/verde; vermelho crítico de 7 s permanece independente.
+- SW/CI: pendente de execução no branch/PR.
+- PROD: pendente; nenhuma alteração de produção nesta etapa.
+- Sem mudanças em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, protocolos ou serviços.
