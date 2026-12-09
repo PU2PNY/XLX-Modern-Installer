@@ -4,7 +4,7 @@
 
 - Aumenta somente a fonte do rótulo inline do VU para 9 px no desktop e 8 px no celular, preservando dimensões da cápsula e dos segmentos.
 - Mantém o aviso RUIM por 3.000 ms após o RMS sair da faixa amarela para azul/verde; nova entrada no amarelo reinicia a retenção e o vermelho crítico continua independente.
-- Os segmentos continuam acompanhando o RMS real; sem polling adicional, alteração de áudio, protocolos ou serviços. Validação SW/CI/PROD será registrada separadamente.
+- Os segmentos continuam acompanhando o RMS real; sem polling adicional, alteração de áudio, protocolos ou serviços. SW/CI e produção validados; desktop/mobile conferidos; backup e rollback disponíveis; nenhum serviço reiniciado.
 
 ## Unreleased — XLX026 TOT180 multiprotocolo (2026-12-08)
 - Adiciona enforcement absoluto de 180 s no core XLXD compartilhado por DCS/D-STAR, YSF e DMR. Fecha somente o stream DV e mantém o cliente conectado; bloqueia frames do mesmo endpoint até EOT ou 1,6 s sem atividade.
