@@ -33,10 +33,13 @@ function extractFunction(name) {
 
 const sandbox = {};
 vm.runInNewContext(
+  'const XLX_VU_POOR_HOLD_MS = 3000;' +
   extractFunction('xlxVuQualityFromSegments') +
   '\nthis.classify = xlxVuQualityFromSegments;' +
   extractFunction('xlxVuShouldAlert') +
-  '\nthis.shouldAlert = xlxVuShouldAlert;',
+  '\nthis.shouldAlert = xlxVuShouldAlert;' +
+  extractFunction('xlxVuApplyPoorHold') +
+  '\nthis.applyPoorHold = xlxVuApplyPoorHold;',
   sandbox
 );
 
@@ -83,13 +86,46 @@ assert(source.includes('nth-of-type(-n+13)'), 'green VU segment end is missing')
 assert(source.includes('nth-of-type(-n+16)'), 'yellow VU segment end is missing');
 assert(source.includes('readout.textContent=quality.text'), 'quality text must be shown beside the VU');
 
+const yellow = sandbox.classify(14);
+const green = sandbox.classify(13);
+const blue = sandbox.classify(6);
+let hold = sandbox.applyPoorHold(yellow, 'optimal', 0, 1000);
+assert.strictEqual(hold.quality.state, 'poor', 'yellow must display RUIM');
+assert.strictEqual(hold.holdUntil, 0, 'yellow state itself does not start the post-yellow hold');
+hold = sandbox.applyPoorHold(green, 'poor', 0, 2000);
+assert.strictEqual(hold.quality.state, 'poor', 'RUIM must remain after yellow clears');
+assert.strictEqual(hold.holdUntil, 5000, 'hold must start at the yellow-to-green transition');
+hold = sandbox.applyPoorHold(blue, 'optimal', hold.holdUntil, 4999);
+assert.strictEqual(hold.quality.state, 'poor', 'RUIM must remain until the 3000 ms deadline');
+hold = sandbox.applyPoorHold(green, 'very-low', hold.holdUntil, 5000);
+assert.strictEqual(hold.quality.state, 'optimal', 'green classification must return at the deadline');
+assert.strictEqual(hold.holdUntil, 0, 'expired hold must clear');
+hold = sandbox.applyPoorHold(yellow, 'optimal', 0, 6000);
+assert.strictEqual(hold.quality.state, 'poor', 'a new yellow event must display RUIM');
+hold = sandbox.applyPoorHold(green, 'poor', 0, 6100);
+assert.strictEqual(hold.holdUntil, 9100, 'a repeated yellow event must start a fresh 3000 ms hold');
+hold = sandbox.applyPoorHold(sandbox.classify(17), 'poor', 9100, 6200);
+assert.strictEqual(hold.quality.state, 'critical', 'red critical state must override yellow hold');
+assert.strictEqual(hold.holdUntil, 0, 'red critical state must clear yellow hold');
+
+assert(source.includes('const XLX_VU_POOR_HOLD_MS = 3000;'), '3-second yellow hold constant is missing');
+assert(source.includes('xlxVuSchedulePoorHoldRefresh(vu,streamKey,poorHold.holdUntil'), 'yellow hold expiry refresh is missing');
+assert(source.includes('xlxVuClearPoorHoldTimer(vu)'), 'yellow hold timer cleanup is missing');
+assert(source.includes('overflow:visible!important;font-size:9px!important;font-weight:950!important'), 'desktop VU label font must be 9px');
+assert(source.includes('margin-left:6px!important;font-size:8px!important'), 'mobile VU label font must be 8px');
+
 console.log('VU thresholds: 10/10 PASS');
 console.log('Critical alert boundaries: 3/3 PASS');
+console.log('Yellow warning hold transitions: PASS (3000 ms)');
+console.log('VU readout font sizes: PASS (9 px desktop / 8 px mobile)');
 console.log('7-second timeout, TX-end dismissal and responsive overlay: PASS');
 NODE
 else
   grep -Fq 'function xlxVuQualityFromSegments(lit)' "$APP" || fail "VU quality classifier is missing"
   grep -Fq 'XLX_VU_ALERT_DURATION_MS = 7000' "$APP" || fail "7-second alert duration is missing"
+  grep -Fq 'XLX_VU_POOR_HOLD_MS = 3000' "$APP" || fail "3-second yellow hold is missing"
+  grep -Fq 'font-size:9px!important' "$APP" || fail "desktop VU readout font size is missing"
+  grep -Fq 'font-size:8px!important' "$APP" || fail "mobile VU readout font size is missing"
   grep -Fq 'xlxVuShowCriticalAlert(module,activeTx,alertKey)' "$APP" || fail "critical alert trigger is missing"
   grep -Fq 'xlxVuClearCriticalAlert(previous)' "$APP" || fail "TX-end alert dismissal is missing"
   grep -Fq 'xlx-vu-critical-alert-overlay' "$APP" || fail "center alert overlay is missing"

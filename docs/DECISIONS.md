@@ -157,3 +157,6 @@ O alerta central dispara somente quando o RMS acende um dos dois segmentos verme
 
 A mudança é exclusivamente de apresentação. Os textos são localizados pelos seis catálogos i18n. Não processa nem modifica áudio, não aplica bloqueio/penalidade, não cria polling e não altera XLXD, VU Tap, normalizador, transcoder, Helix ou serviços. Os rótulos descrevem nível recebido, não qualidade acústica completa.
 
+## DEC-2026-12-09-030 — Legibilidade e retenção do aviso amarelo do VU
+
+O rótulo inline de nível de áudio deve ficar mais legível sem alterar as dimensões da cápsula ou do medidor: fonte de 9 px no desktop e 8 px no celular. Quando o RMS entra em amarelo (14–16 segmentos), o rótulo mostra RUIM enquanto a faixa permanece ativa. Na transição de amarelo para azul/verde, RUIM permanece por 3.000 ms e então volta à classificação atual. Reentrada no amarelo reinicia o ciclo; vermelho crítico prevalece e não herda o prazo amarelo. Fim do TX, troca de stream ou telemetria obsoleta limpam o estado. Os LEDs continuam refletindo o RMS real em tempo real. Mudança apenas de apresentação, sem polling, áudio, protocolos, serviços ou caminho de rádio.

@@ -388,3 +388,16 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **PROD — runtime:** somente `/var/www/html/xlxd/assets/app.js` foi alterado; a adaptação preservou o bloco `tx-vu-tag` existente na variante ativa do painel. SHA-256 anterior: `dcab5e9467765fac3d11ddf76dd244a73b4a437f360d221719ae716896e5a44f`; novo: `a932c383f9a0b84e302f842260a0d6b17eb9a1816713935be45a4966b6cd6b44`. Backup root-only e teste de restauração para arquivo temporário: PASS. XLXD permaneceu PID 779305, ativo; SoftAMBE, normalizador DMR e VU Tap permaneceram ativos. Nenhum serviço foi reiniciado.
 - **Limite da evidência:** o alerta foi validado com dados sintéticos no navegador, não com uma estação real transmitindo áudio excessivo. A validação de áudio por rádio (HW) permanece pendente. O VU classifica nível RMS recebido, não BER, clipping ou qualidade acústica completa.
 
+## UI-023 — Aviso amarelo persistente e legibilidade do VU (2026-12-09)
+
+- Base: `main` em `3893cb3281956edb811f0f2b9e51ac7a31c6f79c`, versão declarada `1.4.6`.
+- Branch: `fix/vu-yellow-warning-hold-3s-ordered-20261209`; PR #134.
+- Escopo: somente `dashboard/assets/app.js` e teste de contrato; a cápsula mantém suas dimensões. O rótulo passa a 9 px desktop / 8 px mobile. O estado RUIM permanece por 3.000 ms após a transição de amarelo para azul/verde; vermelho crítico de 7 s permanece independente.
+- SW/CI: **PASS** — `tests/test-tx-audio-quality.sh` confirmou limites e transições; GitHub Actions: XLX Modern Installer CI #934 PASS, Debian 12 runtime gate #537 PASS, Production parity #283 PASS e Stream identity #574 PASS. A primeira execução encontrou colisão do identificador local `hold`; foi corrigida para `poorHold` antes da execução aprovada.
+- PROD/ENV: **PASS** — somente `/var/www/html/xlxd/assets/app.js` foi alterado. SHA-256 anterior: `a932c383f9a0b84e302f842260a0d6b17eb9a1816713935be45a4966b6cd6b44`; novo: `7394237e061ba00af7b8df8e5ed0170c392c642b95d4f53b9fa4a57f8d9464ab`.
+- Backup/rollback: `/opt/xlx026-backups/TX_AUDIO_VU_HOLD_20261209_20261209_110009`; backup verificado por SHA-256, restore-to-temp PASS e `ROLLBACK.py` preparado.
+- JavaScript de produção: `node --check` PASS antes e depois da substituição; `asset_version()` gerou cache-buster novo e o `app.js` público respondeu HTTP 200.
+- Navegador: **PASS** — desktop 9 px / altura 12 px / line-height 12 px; mobile 8 px / altura 11 px / line-height 11 px. A cápsula manteve as dimensões.
+- Serviços: XLXD ativo PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` antes/depois; nenhum serviço foi reiniciado.
+- HW: não houve evento amarelo real durante a inspeção. A retenção de 3.000 ms e a prioridade vermelha foram confirmadas por teste automatizado e simulação isolada da função publicada.
+- Sem mudanças em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, protocolos ou serviços.
