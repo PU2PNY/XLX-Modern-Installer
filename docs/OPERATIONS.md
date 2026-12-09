@@ -21,6 +21,18 @@ Preferir mecanismos já existentes no projeto: health, status, logs, self-tests 
 - mudança de infraestrutura: plano + backup + janela + validação + rollback;
 - produção: somente após evidência compatível com risco.
 
+### XLX026 — app.js customizado de produção
+
+O arquivo ativo `/var/www/html/xlxd/assets/app.js` é um overlay customizado do XLX026 e não é byte a byte igual ao `dashboard/assets/app.js` genérico do instalador nem ao `assets/app.js` do repositório standalone. Ele contém recursos específicos do painel em produção. **Nunca substituir o arquivo inteiro por uma cópia genérica sem reconciliação e revisão do diff.**
+
+Antes de alterar:
+- registrar SHA-256, proprietário e modo do arquivo ativo;
+- criar backup root-only e validar o backup por restore-to-temp;
+- aplicar somente mudanças cirúrgicas sobre o arquivo ativo;
+- preservar `root:root` e modo `0644` (modo `0600` impede o Nginx de ler o JavaScript e causa HTTP 403);
+- executar `node --check`, confirmar HTTP 200 no HTML e no asset versionado e verificar o conteúdo servido;
+- manter rollback pronto. Alteração JavaScript estática não exige reinício de XLXD, Nginx ou PHP-FPM.
+
 ## Pós-mudança
 Registrar:
 - commit;
@@ -179,5 +191,5 @@ O texto ao lado do VU indica o nível RMS recebido pelo servidor:
 - amarelo (14–16): RUIM;
 - vermelho (17–18): PÉSSIMO — o painel exibe alerta central para reduzir o nível do microfone/áudio.
 
-O alerta é apenas informativo: não bloqueia o operador, não reduz ganho automaticamente e não altera o áudio. Ele aparece uma vez por transmissão, permanece por até 7 segundos e é removido quando o TX termina. A medição indica nível recebido; não comprova BER, clipping ou qualidade subjetiva completa.
+O alerta é apenas informativo: não bloqueia o operador, não reduz ganho automaticamente e não altera o áudio. Ele aparece uma vez por stream e permanece enquanto a estação correspondente transmitir, sendo removido quando o Live confirma o fim do TX. Não existe timeout automático. Em transmissões simultâneas, a entrada removida é somente a da estação que encerrou. A medição indica nível recebido; não comprova BER, clipping ou qualidade subjetiva completa.
 
