@@ -1,5 +1,7 @@
 ## Unreleased — VU: rótulo maior e aviso amarelo por 3 segundos (2026-12-09)
 
+- Requisito UI-023, decisão DEC-2026-12-09-030 e teste TEST-067 versionados na PR #134.
+
 - Aumenta somente a fonte do rótulo inline do VU para 9 px no desktop e 8 px no celular, preservando dimensões da cápsula e dos segmentos.
 - Mantém o aviso RUIM por 3.000 ms após o RMS sair da faixa amarela para azul/verde; nova entrada no amarelo reinicia a retenção e o vermelho crítico continua independente.
 - Os segmentos continuam acompanhando o RMS real; sem polling adicional, alteração de áudio, protocolos ou serviços. Validação SW/CI/PROD será registrada separadamente.
