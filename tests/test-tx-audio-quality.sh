@@ -109,7 +109,7 @@ assert.strictEqual(hold.quality.state, 'critical', 'red critical state must over
 assert.strictEqual(hold.holdUntil, 0, 'red critical state must clear yellow hold');
 
 assert(source.includes('const XLX_VU_POOR_HOLD_MS = 3000;'), '3-second yellow hold constant is missing');
-assert(source.includes('xlxVuSchedulePoorHoldRefresh(vu,streamKey,hold.holdUntil'), 'yellow hold expiry refresh is missing');
+assert(source.includes('xlxVuSchedulePoorHoldRefresh(vu,streamKey,poorHold.holdUntil'), 'yellow hold expiry refresh is missing');
 assert(source.includes('xlxVuClearPoorHoldTimer(vu)'), 'yellow hold timer cleanup is missing');
 assert(source.includes('overflow:visible!important;font-size:9px!important;font-weight:950!important'), 'desktop VU label font must be 9px');
 assert(source.includes('margin-left:6px!important;font-size:8px!important'), 'mobile VU label font must be 8px');
