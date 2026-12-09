@@ -431,11 +431,11 @@ function xlxmodernUpdateTxVu(live){
   const state=['low','ideal','high'].includes(backendState)?backendState:(rms<-33?'low':(rms>-20?'high':'ideal'));
   const lit=xlxmodernVuSegment(rms);
   const actualQuality=xlxVuQualityFromSegments(lit);
-  const hold=xlxVuApplyPoorHold(actualQuality,String(vu.dataset.vuActualQuality||''),Number(vu.dataset.vuPoorHoldUntil||0),now);
-  const quality=hold.quality;
+  const poorHold=xlxVuApplyPoorHold(actualQuality,String(vu.dataset.vuActualQuality||''),Number(vu.dataset.vuPoorHoldUntil||0),now);
+  const quality=poorHold.quality;
   vu.dataset.vuActualQuality=actualQuality.state;
-  vu.dataset.vuPoorHoldUntil=String(hold.holdUntil||0);
-  if(hold.holdUntil>now)xlxVuSchedulePoorHoldRefresh(vu,streamKey,hold.holdUntil,()=>xlxmodernUpdateTxVu(lastData));
+  vu.dataset.vuPoorHoldUntil=String(poorHold.holdUntil||0);
+  if(poorHold.holdUntil>now)xlxVuSchedulePoorHoldRefresh(vu,streamKey,poorHold.holdUntil,()=>xlxmodernUpdateTxVu(lastData));
   else xlxVuClearPoorHoldTimer(vu);
   if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey);
   const peakSeg=Math.max(1,xlxmodernVuSegment(peak));
