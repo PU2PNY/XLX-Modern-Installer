@@ -208,10 +208,12 @@ function txCard(m){
 }
 
 const XLX_VU_ALERT_DURATION_MS = 7000;
+const XLX_VU_POOR_HOLD_MS = 3000;
 const xlxVuActiveStreams = new Map();
 const xlxVuAlertedStreams = new Set();
 const xlxVuAlertEntries = new Map();
 const xlxVuAlertTimers = new Map();
+const xlxVuPoorHoldTimers = new WeakMap();
 
 function xlxVuQualityFromSegments(lit){
  const n=Math.max(0,Math.min(18,Math.floor(Number(lit)||0)));
@@ -222,6 +224,30 @@ function xlxVuQualityFromSegments(lit){
  return {state:'critical',label:'PÉSSIMO',text:'PÉSSIMO',hint:'Baixe o nível de áudio da transmissão.'};
 }
 function xlxVuShouldAlert(lit){return Number(lit)>=17;}
+function xlxVuApplyPoorHold(quality,previousState,holdUntil,now){
+ let until=Number(holdUntil)||0;
+ if(quality.state==='critical')return {quality,holdUntil:0};
+ if(quality.state==='poor')return {quality,holdUntil:0};
+ if(previousState==='poor')until=now+XLX_VU_POOR_HOLD_MS;
+ if(until>now)return {quality:xlxVuQualityFromSegments(14),holdUntil:until};
+ return {quality,holdUntil:0};
+}
+function xlxVuClearPoorHoldTimer(vu){
+ const timer=xlxVuPoorHoldTimers.get(vu);
+ if(timer)clearTimeout(timer);
+ xlxVuPoorHoldTimers.delete(vu);
+}
+function xlxVuSchedulePoorHoldRefresh(vu,streamKey,until,refresh){
+ xlxVuClearPoorHoldTimer(vu);
+ let timer=null;
+ timer=setTimeout(()=>{
+  if(xlxVuPoorHoldTimers.get(vu)!==timer)return;
+  xlxVuPoorHoldTimers.delete(vu);
+  if(!document.documentElement.contains(vu)||vu.dataset.vuStreamKey!==streamKey)return;
+  if(typeof refresh==='function')refresh();
+ },Math.max(0,Number(until)-Date.now()));
+ xlxVuPoorHoldTimers.set(vu,timer);
+}
 
 function xlxVuEnsureStyles(){
  if(document.getElementById('xlxVuQualityStyles'))return;
@@ -229,7 +255,7 @@ function xlxVuEnsureStyles(){
  style.id='xlxVuQualityStyles';
  style.textContent=[
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{position:relative!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:2px!important;padding:1px 0 0 0!important;overflow:visible!important}',
-  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{display:none!important;position:static!important;flex:0 0 auto!important;width:auto!important;min-width:116px!important;height:12px!important;line-height:12px!important;margin-left:8px!important;text-align:center!important;white-space:nowrap!important;overflow:visible!important;font-size:7px!important;font-weight:950!important;letter-spacing:.02em!important;padding:0 6px!important;border-radius:999px!important;border:1px solid transparent!important;box-sizing:border-box!important;text-shadow:0 0 5px currentColor!important;background:rgba(6,18,26,.92)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{display:none!important;position:static!important;flex:0 0 auto!important;width:auto!important;min-width:116px!important;height:12px!important;line-height:12px!important;margin-left:8px!important;text-align:center!important;white-space:nowrap!important;overflow:visible!important;font-size:9px!important;font-weight:950!important;letter-spacing:.02em!important;padding:0 6px!important;border-radius:999px!important;border:1px solid transparent!important;box-sizing:border-box!important;text-shadow:0 0 5px currentColor!important;background:rgba(6,18,26,.92)!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live .tx-vu-readout{display:inline-flex!important;align-items:center!important;justify-content:center!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i{flex:1 1 0!important;width:auto!important;min-width:2px!important;max-width:18px!important;height:6px!important;max-height:6px!important;opacity:.22!important;animation:none!important;background:#31505f!important;box-shadow:none!important;transition:opacity .12s linear,background .12s linear,box-shadow .12s linear!important}',
   'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(-n+6){opacity:.96!important;background:#4fa9c7!important}',
@@ -254,7 +280,7 @@ function xlxVuEnsureStyles(){
   '.xlx-vu-alert-message{margin:0;font-size:13px;font-weight:850;color:#fff}',
   '.xlx-vu-alert-note{margin:0;font-size:10px;color:#b6c7d0}',
   '@keyframes xlxVuAlertIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}',
-  '@media(max-width:720px){html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{gap:1px!important}html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{min-width:100px!important;height:11px!important;line-height:11px!important;margin-left:6px!important;font-size:6px!important}.xlx-vu-alert-card{width:min(460px,calc(100vw - 24px));padding:14px;border-radius:14px;gap:8px}.xlx-vu-alert-message{font-size:12px}}',
+  '@media(max-width:720px){html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{gap:1px!important}html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{min-width:100px!important;height:11px!important;line-height:11px!important;margin-left:6px!important;font-size:8px!important}.xlx-vu-alert-card{width:min(460px,calc(100vw - 24px));padding:14px;border-radius:14px;gap:8px}.xlx-vu-alert-message{font-size:12px}}',
   '@media(prefers-reduced-motion:reduce){.xlx-vu-alert-card{animation:none!important}}'
  ].join('');
  document.head.appendChild(style);
@@ -376,10 +402,20 @@ function xlxmodernUpdateTxVu(live){
   const audio=tx&&tx.audio_vu?tx.audio_vu:null;
   const bars=[...vu.querySelectorAll('i')];
   const readout=vu.querySelector('.tx-vu-readout');
+  const streamKey=String(alertKey||'');
+  if(vu.dataset.vuStreamKey!==streamKey){
+   vu.dataset.vuStreamKey=streamKey;
+   vu.dataset.vuActualQuality='';
+   vu.dataset.vuPoorHoldUntil='0';
+   xlxVuClearPoorHoldTimer(vu);
+  }
   const ts=Number(audio?.ts_ms||0);
   const fresh=audio&&Number.isFinite(ts)&&Math.abs(now-ts)<=1800;
 
   if(!fresh){
+   vu.dataset.vuActualQuality='';
+   vu.dataset.vuPoorHoldUntil='0';
+   xlxVuClearPoorHoldTimer(vu);
    vu.classList.remove('is-live','vu-low','vu-ideal','vu-high','vu-quality-very-low','vu-quality-good','vu-quality-optimal','vu-quality-poor','vu-quality-critical');
    vu.dataset.vuQuality='';
    bars.forEach(bar=>bar.classList.remove('vu-lit','vu-peak'));
@@ -394,7 +430,13 @@ function xlxmodernUpdateTxVu(live){
   const backendState=String(audio.level||'').toLowerCase();
   const state=['low','ideal','high'].includes(backendState)?backendState:(rms<-33?'low':(rms>-20?'high':'ideal'));
   const lit=xlxmodernVuSegment(rms);
-  const quality=xlxVuQualityFromSegments(lit);
+  const actualQuality=xlxVuQualityFromSegments(lit);
+  const hold=xlxVuApplyPoorHold(actualQuality,String(vu.dataset.vuActualQuality||''),Number(vu.dataset.vuPoorHoldUntil||0),now);
+  const quality=hold.quality;
+  vu.dataset.vuActualQuality=actualQuality.state;
+  vu.dataset.vuPoorHoldUntil=String(hold.holdUntil||0);
+  if(hold.holdUntil>now)xlxVuSchedulePoorHoldRefresh(vu,streamKey,hold.holdUntil,()=>xlxmodernUpdateTxVu(lastData));
+  else xlxVuClearPoorHoldTimer(vu);
   if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey);
   const peakSeg=Math.max(1,xlxmodernVuSegment(peak));
   const holdKey=module||'_';
