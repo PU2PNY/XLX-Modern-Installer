@@ -234,3 +234,11 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Fim do TX, troca de stream ou amostra VU obsoleta limpam a retenção. Os segmentos continuam representando o RMS atual em tempo real; somente o rótulo mantém temporariamente o aviso.
 - Não adicionar polling, chamadas de rede, processamento de áudio, alteração de ganho/codec, VU Tap, XLXD, transcoder, Helix, serviços ou regras de transmissão.
 
+### UI-024 — Popup de áudio PÉSSIMO permanece até o fim do TX
+
+- O popup central acionado quando o RMS atinge 17–18 segmentos vermelhos permanece visível enquanto a estação identificada continuar transmitindo; não existe timeout de 7 segundos nem outro prazo automático.
+- O popup é removido imediatamente quando o ciclo de vida do Live confirma o encerramento do TX correspondente.
+- Se houver alertas simultâneos, remover somente a estação cujo TX terminou; manter o popup enquanto existir pelo menos uma estação alertada ainda transmitindo.
+- Uma troca de stream no mesmo módulo encerra a entrada do stream anterior. Continua valendo um único alerta por stream.
+- Este requisito substitui exclusivamente o limite máximo de 7 segundos descrito em UI-022. Os demais critérios de UI-022 permanecem válidos.
+- Não adicionar polling, timers de expiração, chamadas de rede ou processamento de áudio; não alterar VU, ganho, codec, XLXD, VU Tap, transcoder, Helix, protocolos ou serviços.

@@ -207,12 +207,10 @@ function txCard(m){
  </article>`
 }
 
-const XLX_VU_ALERT_DURATION_MS = 7000;
 const XLX_VU_POOR_HOLD_MS = 3000;
 const xlxVuActiveStreams = new Map();
 const xlxVuAlertedStreams = new Set();
 const xlxVuAlertEntries = new Map();
-const xlxVuAlertTimers = new Map();
 const xlxVuPoorHoldTimers = new WeakMap();
 
 function xlxVuQualityFromSegments(lit){
@@ -328,16 +326,13 @@ function xlxVuRenderCriticalAlert(){
  message.textContent='Reduza o nível do microfone/áudio de transmissão.';
  const note=document.createElement('small');
  note.className='xlx-vu-alert-note';
- note.textContent='O aviso desaparece em até 7 segundos ou quando a transmissão termina.';
+ note.textContent='O aviso permanece enquanto houver uma estação listada transmitindo.';
  card.append(heading,stations,message,note);
  overlay.replaceChildren(card);
 }
 
 function xlxVuClearCriticalAlert(key){
  if(!key)return;
- const timer=xlxVuAlertTimers.get(key);
- if(timer)clearTimeout(timer);
- xlxVuAlertTimers.delete(key);
  xlxVuAlertEntries.delete(key);
  xlxVuAlertedStreams.delete(key);
  xlxVuRenderCriticalAlert();
@@ -367,14 +362,6 @@ function xlxVuShowCriticalAlert(module,tx,key){
   protocol:String(tx.protocol||'PROTOCOLO')
  });
  xlxVuRenderCriticalAlert();
- let timer=null;
- timer=setTimeout(()=>{
-  if(xlxVuAlertTimers.get(key)!==timer)return;
-  xlxVuAlertTimers.delete(key);
-  xlxVuAlertEntries.delete(key);
-  xlxVuRenderCriticalAlert();
- },XLX_VU_ALERT_DURATION_MS);
- xlxVuAlertTimers.set(key,timer);
 }
 
 const xlxmodernVuPeakHold=new Map();

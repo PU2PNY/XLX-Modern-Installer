@@ -31,7 +31,13 @@ function extractFunction(name) {
   throw new Error(name + ' has unbalanced braces');
 }
 
-const sandbox = {};
+let alertRenderCount = 0;
+const sandbox = {
+  xlxVuActiveStreams: new Map(),
+  xlxVuAlertedStreams: new Set(),
+  xlxVuAlertEntries: new Map(),
+  xlxVuRenderCriticalAlert: () => { alertRenderCount++; }
+};
 vm.runInNewContext(
   'const XLX_VU_POOR_HOLD_MS = 3000;' +
   extractFunction('xlxVuQualityFromSegments') +
@@ -39,7 +45,13 @@ vm.runInNewContext(
   extractFunction('xlxVuShouldAlert') +
   '\nthis.shouldAlert = xlxVuShouldAlert;' +
   extractFunction('xlxVuApplyPoorHold') +
-  '\nthis.applyPoorHold = xlxVuApplyPoorHold;',
+  '\nthis.applyPoorHold = xlxVuApplyPoorHold;' +
+  extractFunction('xlxVuClearCriticalAlert') +
+  '\nthis.clearCriticalAlert = xlxVuClearCriticalAlert;' +
+  extractFunction('xlxVuTrackStream') +
+  '\nthis.trackStream = xlxVuTrackStream;' +
+  extractFunction('xlxVuShowCriticalAlert') +
+  '\nthis.showCriticalAlert = xlxVuShowCriticalAlert;',
   sandbox
 );
 
@@ -67,10 +79,11 @@ assert.strictEqual(sandbox.shouldAlert(16), false, 'yellow must not trigger the 
 assert.strictEqual(sandbox.shouldAlert(17), true, 'first red segment must trigger the critical alert');
 assert.strictEqual(sandbox.shouldAlert(18), true, 'second red segment must trigger the critical alert');
 
-const duration = source.match(/const XLX_VU_ALERT_DURATION_MS\s*=\s*(\d+)\s*;/);
-assert(duration, '7-second alert duration constant is missing');
-assert.strictEqual(Number(duration[1]), 7000, 'alert duration must be exactly 7 seconds');
-assert(source.includes('setTimeout('), 'alert must use a finite timeout');
+assert(!source.includes('XLX_VU_ALERT_DURATION_MS'), 'critical popup must not have a 7-second duration');
+assert(!source.includes('xlxVuAlertTimers'), 'critical popup must not use an expiry timer');
+const showAlertFunction = extractFunction('xlxVuShowCriticalAlert');
+assert(!showAlertFunction.includes('setTimeout('), 'critical popup must not expire automatically');
+assert(source.includes("note.textContent='O aviso permanece enquanto houver uma estação listada transmitindo.'"), 'popup note must explain TX-end dismissal');
 assert(source.includes('xlxVuTrackStream(module,activeTx)'), 'TX lifecycle must be tracked');
 assert(source.includes('xlxVuClearCriticalAlert(previous)'), 'TX end must clear its alert immediately');
 assert(source.includes('if(!active[module])'), 'removed TX cards must also clear alerts immediately');
@@ -114,15 +127,43 @@ assert(source.includes('xlxVuClearPoorHoldTimer(vu)'), 'yellow hold timer cleanu
 assert(source.includes('overflow:visible!important;font-size:9px!important;font-weight:950!important'), 'desktop VU label font must be 9px');
 assert(source.includes('margin-left:6px!important;font-size:8px!important'), 'mobile VU label font must be 8px');
 
+const txA = {callsign:'PU2PNY', protocol:'YSF', stream_id:'A1'};
+const keyA = sandbox.trackStream('C', txA);
+sandbox.showCriticalAlert('C', txA, keyA);
+sandbox.showCriticalAlert('C', txA, keyA);
+assert.strictEqual(sandbox.xlxVuAlertEntries.size, 1, 'only one alert per stream');
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyA), true, 'alert must remain while TX is active');
+
+const txB = {callsign:'PY2ABC', protocol:'DMR', stream_id:'B1'};
+const keyB = sandbox.trackStream('D', txB);
+sandbox.showCriticalAlert('D', txB, keyB);
+assert.strictEqual(sandbox.xlxVuAlertEntries.size, 2, 'simultaneous alerts must be aggregated');
+
+sandbox.trackStream('C', null);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyA), false, 'ending station A must remove its alert');
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), true, 'station B alert must remain visible');
+
+const txB2 = {callsign:'PY2ABC', protocol:'DMR', stream_id:'B2'};
+const keyB2 = sandbox.trackStream('D', txB2);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'new stream must clear the previous stream alert');
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB2), false, 'new stream must not inherit the previous alert');
+sandbox.showCriticalAlert('D', txB2, keyB2);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB2), true, 'new critical stream can create its own alert');
+sandbox.trackStream('D', null);
+assert.strictEqual(sandbox.xlxVuAlertEntries.size, 0, 'popup must disappear after all TX streams end');
+assert(alertRenderCount >= 5, 'popup must re-render as individual streams end');
+
 console.log('VU thresholds: 10/10 PASS');
 console.log('Critical alert boundaries: 3/3 PASS');
 console.log('Yellow warning hold transitions: PASS (3000 ms)');
 console.log('VU readout font sizes: PASS (9 px desktop / 8 px mobile)');
-console.log('7-second timeout, TX-end dismissal and responsive overlay: PASS');
+console.log('Critical popup lifecycle: PASS (no timeout; per-stream TX-end dismissal; concurrent streams)');
 NODE
 else
   grep -Fq 'function xlxVuQualityFromSegments(lit)' "$APP" || fail "VU quality classifier is missing"
-  grep -Fq 'XLX_VU_ALERT_DURATION_MS = 7000' "$APP" || fail "7-second alert duration is missing"
+  if grep -Fq 'XLX_VU_ALERT_DURATION_MS' "$APP"; then fail "critical popup still has an automatic duration"; fi
+  if grep -Fq 'xlxVuAlertTimers' "$APP"; then fail "critical popup still has an expiry timer"; fi
+  grep -Fq "note.textContent='O aviso permanece enquanto houver uma estação listada transmitindo.'" "$APP" || fail "TX-end popup note is missing"
   grep -Fq 'XLX_VU_POOR_HOLD_MS = 3000' "$APP" || fail "3-second yellow hold is missing"
   grep -Fq 'font-size:9px!important' "$APP" || fail "desktop VU readout font size is missing"
   grep -Fq 'font-size:8px!important' "$APP" || fail "mobile VU readout font size is missing"
