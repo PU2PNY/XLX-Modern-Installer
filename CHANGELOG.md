@@ -1,3 +1,9 @@
+## Unreleased — Popup crítico de áudio permanece até o fim do TX (2026-12-09)
+
+- Requisito UI-024, decisão DEC-2026-12-09-031 e teste TEST-068.
+- Remove a expiração automática de 7 segundos do popup **ÁUDIO PÉSSIMO**. O aviso permanece enquanto houver estação alertada transmitindo; cada entrada é removida quando o respectivo TX termina, preservando alertas simultâneos.
+- Teste direcionado SW/ENV PASS em workspace temporário isolado; deploy PROD pendente no momento deste registro.
+
 ## Unreleased — VU: rótulo maior e aviso amarelo por 3 segundos (2026-12-09)
 
 - Requisito UI-023, decisão DEC-2026-12-09-030 e teste TEST-067 versionados na PR #134.
