@@ -226,3 +226,11 @@ Ao atingir vermelho (17 ou 18 segmentos RMS), mostrar um aviso flutuante central
 
 A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os rótulos e avisos usam os catálogos i18n das seis localidades suportadas (pt-BR, en, es, fr, de e it). Não adiciona polling, não altera áudio, ganho, codec, VU Tap, XLXD, serviços, protocolos ou regras de transmissão. A classificação representa **nível recebido pelo servidor**, não uma medição completa de qualidade acústica, BER ou clipping.
 
+### UI-023 — Aviso amarelo persistente e legibilidade do VU
+
+- O rótulo inline do VU usa fonte de 9 px no desktop e 8 px no celular. A alteração não aumenta a cápsula, não muda a altura/largura dos segmentos e não desloca os demais elementos.
+- Quando o RMS entra na faixa amarela (14–16 segmentos), o rótulo mostra **RUIM** enquanto a faixa amarela estiver ativa. Ao retornar para azul ou verde, mantém **RUIM por 3.000 ms contados da transição**, depois retorna à classificação atual do RMS.
+- Uma nova entrada na faixa amarela cancela a retenção anterior; vermelho (17–18) sempre prevalece e mantém o alerta crítico independente de 7 segundos.
+- Fim do TX, troca de stream ou amostra VU obsoleta limpam a retenção. Os segmentos continuam representando o RMS atual em tempo real; somente o rótulo mantém temporariamente o aviso.
+- Não adicionar polling, chamadas de rede, processamento de áudio, alteração de ganho/codec, VU Tap, XLXD, transcoder, Helix, serviços ou regras de transmissão.
+
