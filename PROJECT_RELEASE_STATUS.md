@@ -409,6 +409,12 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Escopo: somente `dashboard/assets/app.js`, `tests/test-tx-audio-quality.sh` e documentação. O popup deixa de usar timeout de 7 s e permanece enquanto houver uma estação alertada transmitindo; fim do TX remove apenas a entrada daquele stream.
 - SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` executado em workspace temporário isolado no host XLX026; `node --check`, limites VU, retenção amarela, persistência sem timeout, encerramento individual, streams simultâneos e troca de stream aprovados. Diretório temporário removido; nenhum arquivo/runtime de produção foi alterado durante o teste.
 - GitHub Actions: **PASS** — XLX Modern Installer CI #941, Debian 12 runtime gate #544, Production parity regression #289 e Stream identity regression #580; todos concluídos com sucesso para o HEAD `5bd0a33d8f0aecf0cd6ca5492d65897add9c64db`.
-- PROD: pendente. No preflight, `/var/www/html/xlxd/assets/app.js` permanecia no SHA-256 `7394237e061ba00af7b8df8e5ed0170c392c642b95d4f53b9fa4a57f8d9464ab`; deploy desta alteração ainda não realizado.
-- Rollback: será criado backup root-only do arquivo ativo, com verificação SHA-256 e restore-to-temp, antes da promoção.
+- PROD/ENV: **PASS** — alteração cirúrgica somente em `/var/www/html/xlxd/assets/app.js`; o arquivo de produção foi preservado como overlay customizado, sem substituição integral pelo asset genérico do instalador.
+- SHA-256 anterior: `7394237e061ba00af7b8df8e5ed0170c392c642b95d4f53b9fa4a57f8d9464ab`; SHA-256 publicado: `5b587ffc0c6f4800cf318d2a19d4b4f9ebce9ced2383115427ef5a33e1b95b72`.
+- Backup root-only: `/opt/xlx026-backups/TX_AUDIO_POPUP_UNTIL_TX_END_20261209_PR135/app.js`; SHA-256 conferido e restore-to-temp **PASS**. Rollback: `sudo python3 /opt/xlx026-backups/TX_AUDIO_POPUP_UNTIL_TX_END_20261209_PR135/ROLLBACK.py`.
+- Validação de produção: `node --check` PASS; teste Node isolado da versão customizada PASS (sem timeout, múltiplas estações e remoção individual no fim do TX). Página pública e asset versionado responderam HTTP 200; o JavaScript servido contém o novo aviso e não contém `XLX_VU_ALERT_DURATION_MS` nem `xlxVuAlertTimers`.
+- Permissões: `root:root`, modo `0644`. O editor seguro inicialmente deixou modo `0600`, causando HTTP 403; corrigido para `0644` e confirmado HTTP 200.
+- Integridade: XLXD PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` permaneceram iguais; nenhum serviço foi reiniciado.
+- Nota de reconciliação: o asset genérico do instalador não contém todos os recursos exclusivos do XLX026. A substituição integral foi interrompida e o arquivo baseline foi restaurado antes da alteração cirúrgica final.
+- HW: não houve transmissão real com áudio PÉSSIMO durante a janela de verificação; o ciclo de vida foi validado por teste isolado.
 - Sem alterações em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, serviços, protocolos ou caminho de áudio.
