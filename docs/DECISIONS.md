@@ -160,3 +160,7 @@ A mudança é exclusivamente de apresentação. Os textos são localizados pelos
 ## DEC-2026-12-09-030 — Legibilidade e retenção do aviso amarelo do VU
 
 O rótulo inline de nível de áudio deve ficar mais legível sem alterar as dimensões da cápsula ou do medidor: fonte de 9 px no desktop e 8 px no celular. Quando o RMS entra em amarelo (14–16 segmentos), o rótulo mostra RUIM enquanto a faixa permanece ativa. Na transição de amarelo para azul/verde, RUIM permanece por 3.000 ms e então volta à classificação atual. Reentrada no amarelo reinicia o ciclo; vermelho crítico prevalece e não herda o prazo amarelo. Fim do TX, troca de stream ou telemetria obsoleta limpam o estado. Os LEDs continuam refletindo o RMS real em tempo real. Mudança apenas de apresentação, sem polling, áudio, protocolos, serviços ou caminho de rádio.
+
+## DEC-2026-12-09-031 — Popup crítico permanece até o fim do TX
+
+O popup central de áudio PÉSSIMO (RMS em 17–18 segmentos vermelhos) não deve expirar por tempo. Depois de aparecer para um stream, permanece visível até o ciclo de vida do dashboard confirmar o encerramento daquele TX. Em transmissões simultâneas, a entrada da estação que encerrou é removida individualmente; o popup continua enquanto houver outra estação listada transmitindo. Um novo stream no mesmo módulo encerra a entrada do stream anterior. Preservar uma notificação por stream, identificação, acessibilidade e a regra de disparo; remover apenas o timer de 7 segundos. Nenhuma mudança no áudio, VU, protocolos, XLXD, polling ou serviços.
