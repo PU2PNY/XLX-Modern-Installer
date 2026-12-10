@@ -101,7 +101,6 @@ assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)'), '
 assert(source.includes('xlxVuTrackStream(module,activeTx)'), 'TX lifecycle must be tracked');
 assert(source.includes('xlxVuClearCriticalAlert(previous)'), 'TX end must clear its alert immediately');
 assert(source.includes('if(!active[module])'), 'removed TX cards must also clear alerts immediately');
-assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)'), 'red VU must trigger a station-specific alert with the fresh sample timestamp');
 assert(source.includes('xlx-vu-critical-alert-overlay'), 'center alert overlay CSS is missing');
 assert(source.includes('position:fixed'), 'alert must be viewport-centered');
 assert(source.includes('position:static!important'), 'VU quality label must follow the final segment inline');
@@ -205,7 +204,7 @@ else
   grep -Fq 'XLX_VU_POOR_HOLD_MS = 3000' "$APP" || fail "3-second yellow hold is missing"
   grep -Fq 'font-size:9px!important' "$APP" || fail "desktop VU readout font size is missing"
   grep -Fq 'font-size:8px!important' "$APP" || fail "mobile VU readout font size is missing"
-  grep -Fq 'xlxVuShowCriticalAlert(module,activeTx,alertKey)' "$APP" || fail "critical alert trigger is missing"
+  grep -Fq 'xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)' "$APP" || fail "critical alert trigger with sample timestamp is missing"
   grep -Fq 'xlxVuClearCriticalAlert(previous)' "$APP" || fail "TX-end alert dismissal is missing"
   grep -Fq 'xlx-vu-critical-alert-overlay' "$APP" || fail "center alert overlay is missing"
   grep -Fq 'readout.textContent=quality.text' "$APP" || fail "quality readout is missing"
