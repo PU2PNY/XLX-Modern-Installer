@@ -169,10 +169,16 @@ fakeTimers.delete(timerB);
 expireB();
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'station B must expire after 7 seconds without a new red sample');
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyA), true, 'station B expiry must leave station A visible');
+sandbox.showCriticalAlert('D', txB, keyB, 2250);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), true, 'a new red peak must reopen the alert for the same active stream after expiry');
+const timerBReopened = sandbox.xlxVuAlertTimers.get(keyB);
+assert.strictEqual(fakeTimers.get(timerBReopened).delay, 7000, 'reopened alert must start a fresh 7000 ms window');
 
 const txB2 = {callsign:'PY2ABC', protocol:'DMR', stream_id:'B2'};
 const keyB2 = sandbox.trackStream('D', txB2);
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'new stream must clear previous stream alert');
+assert.strictEqual(sandbox.xlxVuAlertTimers.has(keyB), false, 'stream replacement must cancel the previous stream timer');
+assert.strictEqual(fakeTimers.has(timerBReopened), false, 'stream replacement must cancel the previous scheduled callback');
 sandbox.showCriticalAlert('D', txB2, keyB2, 3000);
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB2), true, 'a later red peak must open a fresh alert');
 
