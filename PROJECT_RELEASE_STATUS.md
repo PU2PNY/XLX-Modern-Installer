@@ -422,10 +422,10 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## UI-025 — Popup crítico por 7 segundos após o último pico vermelho (2026-12-10)
 
 - Base: `main` em `9c46b5cc1c7ba004ba21fe0dc383c57bcbf6a0c0`, versão declarada `1.4.6`.
-- Branch: `fix/vu-critical-popup-sliding-7s-20261210`; PR pendente.
+- Branch: `fix/vu-critical-popup-sliding-7s-20261210`; PR #137 (CI em andamento).
 - Escopo: `dashboard/assets/app.js`, `tests/test-tx-audio-quality.sh` e documentação. Cada amostra RMS fresca e distinta em 17–18 segmentos reinicia o prazo de 7.000 ms do stream. Timestamp repetido não renova; novo pico após expiração reabre; fim de TX/troca de stream cancela imediatamente. Timers são independentes por stream.
 - SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` executado em workspace temporário isolado no host XLX026: limites VU 10/10, disparo crítico 3/3, retenção amarela 3.000 ms, tipografia e ciclo de vida sliding 7 s (deduplicação de timestamp, reset, expiração por stream, reabertura, TX-end e simultaneidade) aprovados. Workspace removido.
-- GitHub Actions: pendente de PR.
+- GitHub Actions: PR #137 em execução; gates especializados de Production parity e Stream identity já PASS.
 - PROD: pendente. Não alterar produção antes de PR/CI aprovado, backup/restore-to-temp, patch cirúrgico no overlay customizado e validação HTTP/browser.
 - HW: transmissão real não observada; aguarda próxima ocorrência de pico RMS vermelho.
 - Sem mudanças em XLXD, VU Tap, áudio, ganho, codec, transcoder XOMBE, normalizador DMR, Helix, protocolos ou serviços.
