@@ -1,4 +1,10 @@
-## Unreleased — Popup crítico de áudio permanece até o fim do TX (2026-12-09)
+## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
+
+- Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
+- Cada nova amostra RMS vermelha (17–18 segmentos) reinicia os 7 segundos; timestamp repetido não renova. Sem novo pico, o aviso expira; TX encerrado remove imediatamente. Timers independentes por stream.
+- SW/ENV PASS no teste isolado; GitHub Actions e promoção PROD pendentes.
+
+# Unreleased — Popup crítico de áudio permanece até o fim do TX (2026-12-09)
 
 - Requisito UI-024, decisão DEC-2026-12-09-031 e teste TEST-068.
 - Remove a expiração automática de 7 segundos do popup **ÁUDIO PÉSSIMO**. O aviso permanece enquanto houver estação alertada transmitindo; cada entrada é removida quando o respectivo TX termina, preservando alertas simultâneos.
