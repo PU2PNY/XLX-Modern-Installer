@@ -2,7 +2,7 @@
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
 - Cada nova amostra RMS vermelha (17–18 segmentos) reinicia os 7 segundos; timestamp repetido não renova. Sem novo pico, o aviso expira; TX encerrado remove imediatamente. Timers independentes por stream.
-- SW/ENV PASS no teste isolado; GitHub Actions e promoção PROD pendentes.
+- SW/ENV/PROD PASS: suíte direcionada, teste do overlay customizado, 7 s deslizantes, reset por amostra distinta, deduplicação, reabertura, encerramento TX, simultaneidade; HTML e JS públicos HTTP 200. CI #950, Debian #553, Stream identity #589 e Production parity #296 PASS. Backup/rollback verificados; nenhum serviço reiniciado. HW real vermelho pendente.
 
 ## Unreleased — Popup crítico de áudio permanece até o fim do TX (2026-12-09)
 
