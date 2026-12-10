@@ -168,3 +168,18 @@ O popup central de áudio PÉSSIMO (RMS em 17–18 segmentos vermelhos) não dev
 ## DEC-2026-12-09-032 — Preservar o overlay customizado do app.js de produção
 
 O arquivo ativo `/var/www/html/xlxd/assets/app.js` do XLX026 contém personalizações de produção que não são byte a byte iguais ao asset genérico `dashboard/assets/app.js` do instalador nem ao `assets/app.js` do repositório standalone `PU2PNY/XLX-Modern-Dashboard`. A substituição integral por qualquer um desses arquivos genéricos pode remover recursos específicos do XLX026 (incluindo monitor IA, espera de câmbio, suporte e integrações visuais do painel). Mudanças futuras nesse arquivo devem partir do arquivo ativo, com hash, backup/restore test, diff e alteração cirúrgica. Preservar proprietário `root:root` e modo `0644`; validar `node --check`, HTTP 200 do HTML e do asset JS e o conteúdo público. Não reiniciar serviços para uma alteração JavaScript estática.
+
+## DEC-2026-12-10-033 — Popup crítico com janela deslizante de 7 segundos
+
+O operador confirmou que o popup sem timeout funcionou até o fim do TX, mas solicitou retornar ao prazo de 7 segundos com reinício a cada novo pico vermelho.
+
+**Decisão:**
+- Cada nova amostra `audio_vu` fresca cujo RMS acenda 17–18 segmentos vermelhos abre ou mantém uma única entrada de alerta para aquele stream e reinicia seu prazo de 7.000 ms.
+- Releituras/polling do mesmo `audio_vu.ts_ms` não reiniciam o prazo; somente uma amostra nova e distinta.
+- Sem nova amostra RMS vermelha por 7 segundos, remover somente a entrada daquele stream. Se surgir novo pico vermelho após o aviso expirar, reabrir o aviso para o mesmo stream.
+- Encerramento do TX ou troca de stream remove imediatamente a entrada e cancela o timer correspondente.
+- Cada stream mantém timer independente; a expiração de uma estação não pode remover o aviso de outra transmissão simultânea.
+- O disparo continua baseado no RMS (17–18 segmentos), não apenas no marcador peak-hold de `peak_dbfs`.
+- Manter um único card/linha por stream e não reconstruir o overlay a cada amostra, evitando animação repetida/flicker.
+
+UI-025 supersede o comportamento sem timeout de UI-024. Preservar UI-022 (limiares, acessibilidade, i18n) e UI-023 (retenção amarela de 3.000 ms e tipografia). Mudança exclusivamente visual: sem áudio, ganho, codec, polling adicional, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.

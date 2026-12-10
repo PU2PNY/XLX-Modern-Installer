@@ -234,7 +234,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Fim do TX, troca de stream ou amostra VU obsoleta limpam a retenção. Os segmentos continuam representando o RMS atual em tempo real; somente o rótulo mantém temporariamente o aviso.
 - Não adicionar polling, chamadas de rede, processamento de áudio, alteração de ganho/codec, VU Tap, XLXD, transcoder, Helix, serviços ou regras de transmissão.
 
-### UI-024 — Popup de áudio PÉSSIMO permanece até o fim do TX
+### UI-024 — Popup de áudio PÉSSIMO permanece até o fim do TX (histórico; supersedido por UI-025)
 
 - O popup central acionado quando o RMS atinge 17–18 segmentos vermelhos permanece visível enquanto a estação identificada continuar transmitindo; não existe timeout de 7 segundos nem outro prazo automático.
 - O popup é removido imediatamente quando o ciclo de vida do Live confirma o encerramento do TX correspondente.
@@ -242,3 +242,16 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Uma troca de stream no mesmo módulo encerra a entrada do stream anterior. Continua valendo um único alerta por stream.
 - Este requisito substitui exclusivamente o limite máximo de 7 segundos descrito em UI-022. Os demais critérios de UI-022 permanecem válidos.
 - Não adicionar polling, timers de expiração, chamadas de rede ou processamento de áudio; não alterar VU, ganho, codec, XLXD, VU Tap, transcoder, Helix, protocolos ou serviços.
+
+
+### UI-025 — Popup crítico por 7 segundos após o último pico vermelho
+
+- O popup central é acionado por uma amostra `audio_vu` fresca cujo RMS alcance 17–18 segmentos vermelhos.
+- Cada nova amostra RMS vermelha, identificada por um `audio_vu.ts_ms` distinto, reinicia o prazo de 7.000 ms daquela estação/stream. Releituras do mesmo timestamp não renovam o prazo.
+- Sem nova amostra RMS vermelha por 7 segundos, remover somente a entrada daquele stream. Se outro pico vermelho ocorrer depois que o aviso expirou, o popup pode aparecer novamente para o mesmo TX.
+- O fim do TX ou a troca de stream remove imediatamente a entrada e cancela seu timer, mesmo que ainda não tenham transcorrido os 7 segundos.
+- Transmissões simultâneas têm timers independentes: expirar/encerrar uma estação não remove o aviso de outra.
+- Manter uma única entrada por stream; a atualização do prazo não deve recriar o card nem reiniciar a animação a cada amostra.
+- O disparo continua baseado no RMS (17–18 segmentos); o marcador peak-hold de `peak_dbfs` isolado não dispara o popup.
+- Este requisito supersede exclusivamente o comportamento sem timeout de UI-024. Permanecem os limiares, layout, acessibilidade, i18n e encerramento imediato de TX de UI-022, além da retenção amarela de UI-023.
+- Não adicionar polling, chamadas de rede ou processamento de áudio; não alterar ganho, codec, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
