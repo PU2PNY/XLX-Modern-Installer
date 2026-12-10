@@ -208,9 +208,12 @@ function txCard(m){
 }
 
 const XLX_VU_POOR_HOLD_MS = 3000;
+const XLX_VU_ALERT_DURATION_MS = 7000;
 const xlxVuActiveStreams = new Map();
 const xlxVuAlertedStreams = new Set();
 const xlxVuAlertEntries = new Map();
+const xlxVuAlertTimers = new Map();
+const xlxVuAlertLastPeak = new Map();
 const xlxVuPoorHoldTimers = new WeakMap();
 
 function xlxVuQualityFromSegments(lit){
@@ -326,13 +329,17 @@ function xlxVuRenderCriticalAlert(){
  message.textContent='Reduza o nível do microfone/áudio de transmissão.';
  const note=document.createElement('small');
  note.className='xlx-vu-alert-note';
- note.textContent='O aviso permanece enquanto houver uma estação listada transmitindo.';
+ note.textContent='O aviso some 7 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.';
  card.append(heading,stations,message,note);
  overlay.replaceChildren(card);
 }
 
 function xlxVuClearCriticalAlert(key){
  if(!key)return;
+ const timer=xlxVuAlertTimers.get(key);
+ if(timer!==undefined)clearTimeout(timer);
+ xlxVuAlertTimers.delete(key);
+ xlxVuAlertLastPeak.delete(key);
  xlxVuAlertEntries.delete(key);
  xlxVuAlertedStreams.delete(key);
  xlxVuRenderCriticalAlert();
@@ -353,15 +360,33 @@ function xlxVuTrackStream(module,tx){
  return key;
 }
 
-function xlxVuShowCriticalAlert(module,tx,key){
- if(!key||xlxVuAlertedStreams.has(key))return;
- xlxVuAlertedStreams.add(key);
- xlxVuAlertEntries.set(key,{
-  callsign:String(tx.callsign||'ESTAÇÃO').trim(),
-  module,
-  protocol:String(tx.protocol||'PROTOCOLO')
- });
- xlxVuRenderCriticalAlert();
+function xlxVuShowCriticalAlert(module,tx,key,sampleTs){
+ if(!key)return;
+ const sample=Number(sampleTs);
+ if(!Number.isFinite(sample)||sample<=0)return;
+ if(xlxVuAlertLastPeak.get(key)===sample)return;
+ xlxVuAlertLastPeak.set(key,sample);
+ if(!xlxVuAlertEntries.has(key)){
+  xlxVuAlertedStreams.add(key);
+  xlxVuAlertEntries.set(key,{
+   callsign:String(tx.callsign||'ESTAÇÃO').trim(),
+   module,
+   protocol:String(tx.protocol||'PROTOCOLO')
+  });
+  xlxVuRenderCriticalAlert();
+ }
+ const previous=xlxVuAlertTimers.get(key);
+ if(previous!==undefined)clearTimeout(previous);
+ let timer=null;
+ timer=setTimeout(()=>{
+  if(xlxVuAlertTimers.get(key)!==timer)return;
+  xlxVuAlertTimers.delete(key);
+  xlxVuAlertLastPeak.delete(key);
+  xlxVuAlertEntries.delete(key);
+  xlxVuAlertedStreams.delete(key);
+  xlxVuRenderCriticalAlert();
+ },XLX_VU_ALERT_DURATION_MS);
+ xlxVuAlertTimers.set(key,timer);
 }
 
 const xlxmodernVuPeakHold=new Map();
@@ -424,7 +449,7 @@ function xlxmodernUpdateTxVu(live){
   vu.dataset.vuPoorHoldUntil=String(poorHold.holdUntil||0);
   if(poorHold.holdUntil>now)xlxVuSchedulePoorHoldRefresh(vu,streamKey,poorHold.holdUntil,()=>xlxmodernUpdateTxVu(lastData));
   else xlxVuClearPoorHoldTimer(vu);
-  if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey);
+  if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey,ts);
   const peakSeg=Math.max(1,xlxmodernVuSegment(peak));
   const holdKey=module||'_';
   const prev=xlxmodernVuPeakHold.get(holdKey);
