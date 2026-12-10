@@ -101,7 +101,7 @@ assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)'), '
 assert(source.includes('xlxVuTrackStream(module,activeTx)'), 'TX lifecycle must be tracked');
 assert(source.includes('xlxVuClearCriticalAlert(previous)'), 'TX end must clear its alert immediately');
 assert(source.includes('if(!active[module])'), 'removed TX cards must also clear alerts immediately');
-assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey)'), 'red VU must trigger a station-specific alert');
+assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)'), 'red VU must trigger a station-specific alert with the fresh sample timestamp');
 assert(source.includes('xlx-vu-critical-alert-overlay'), 'center alert overlay CSS is missing');
 assert(source.includes('position:fixed'), 'alert must be viewport-centered');
 assert(source.includes('position:static!important'), 'VU quality label must follow the final segment inline');
