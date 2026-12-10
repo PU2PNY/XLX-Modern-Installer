@@ -422,10 +422,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## UI-025 — Popup crítico por 7 segundos após o último pico vermelho (2026-12-10)
 
 - Base: `main` em `9c46b5cc1c7ba004ba21fe0dc383c57bcbf6a0c0`, versão declarada `1.4.6`.
-- Branch: `fix/vu-critical-popup-sliding-7s-20261210`; PR #137 (CI em andamento).
+- Branch: `fix/vu-critical-popup-sliding-7s-20261210`; PR #137.
 - Escopo: `dashboard/assets/app.js`, `tests/test-tx-audio-quality.sh` e documentação. Cada amostra RMS fresca e distinta em 17–18 segmentos reinicia o prazo de 7.000 ms do stream. Timestamp repetido não renova; novo pico após expiração reabre; fim de TX/troca de stream cancela imediatamente. Timers são independentes por stream.
-- SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` executado em workspace temporário isolado no host XLX026: limites VU 10/10, disparo crítico 3/3, retenção amarela 3.000 ms, tipografia e ciclo de vida sliding 7 s (deduplicação de timestamp, reset, expiração por stream, reabertura, TX-end e simultaneidade) aprovados. Workspace removido.
-- GitHub Actions: PR #137 em execução; gates especializados de Production parity e Stream identity já PASS.
-- PROD: pendente. Não alterar produção antes de PR/CI aprovado, backup/restore-to-temp, patch cirúrgico no overlay customizado e validação HTTP/browser.
-- HW: transmissão real não observada; aguarda próxima ocorrência de pico RMS vermelho.
+- SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` em workspace temporário isolado: limites VU 10/10, disparo crítico 3/3, retenção amarela 3.000 ms, tipografia e ciclo de vida sliding 7 s aprovados (deduplicação, reset, expiração individual, reabertura no mesmo TX, TX-end e simultaneidade).
+- GitHub Actions: **PASS** — XLX Modern Installer CI #950, Debian 12 runtime gate #553, Stream identity regression #589 e Production parity regression #296.
+- PROD: **PASS** — patch cirúrgico aplicado somente em `/var/www/html/xlxd/assets/app.js`, preservando o overlay customizado. SHA-256 anterior `5b587ffc0c6f4800cf318d2a19d4b4f9ebce9ced2383115427ef5a33e1b95b72`; novo `081b45598cb0d1fbb02710d0c130e97e4e186fd1a2ec7706346374f69b74dbe1`.
+- Backup root-only: `/opt/xlx026-backups/TX_AUDIO_POPUP_SLIDING_7S_20261210_PR137/app.js`; SHA-256 conferido e restore-to-temp **PASS**. Rollback: `sudo python3 /opt/xlx026-backups/TX_AUDIO_POPUP_SLIDING_7S_20261210_PR137/ROLLBACK.py`.
+- Validação PROD: `node --check` e teste Node do arquivo ativo PASS; 7 s deslizantes, timestamp repetido, reabertura do mesmo stream, timers independentes, fim de TX e troca de stream aprovados. Página Ao Vivo e JS versionado públicos HTTP 200; texto novo e chamada com `ts_ms` confirmados.
+- Permissões: `root:root`, modo `0644`. XLXD PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` permaneceram iguais; nenhum serviço foi reiniciado.
+- HW: não foi observada uma transmissão real com RMS em 17–18 segmentos durante a janela de validação; a confirmação de campo permanece pendente.
 - Sem mudanças em XLXD, VU Tap, áudio, ganho, codec, transcoder XOMBE, normalizador DMR, Helix, protocolos ou serviços.
