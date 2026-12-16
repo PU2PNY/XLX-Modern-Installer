@@ -456,4 +456,5 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ### UI-027 — Correção de contraste do tema claro e RX/MTR (2026-12-16)
 - Corrige cores dos menus e ícones nos dois temas, links de indicativo e hover, cápsulas de numeração/expansão e caixa RX/MTR verde clara.
-- Apenas camada CSS de apresentação; layout e comportamento permanecem intactos. Rollback por restauração do index e do CSS.
+- Publicado em produção após backup; PHP lint e HTTP 200 para página/CSS. Sem reiniciar serviços. Rollback por restauração do index e remoção do CSS.
+- QA visual independente em navegador desktop/mobile permanece pendente por indisponibilidade de créditos do navegador.
