@@ -444,3 +444,10 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+## UI-030 — Contraste claro V5 do XLX026 (2026-12-16)
+
+- DOC: overlay do painel de produção em `production/xlx026/theme/xlx026-theme-contrast-v5.css` e patch `production/xlx026/light-contrast-v5-index.patch`. Corrige superfícies/textos das sete páginas indicadas pelo operador, cabeçalho e literal `\\n`. Tema escuro/alto contraste independente excluídos; sem alteração de JS, APIs, protocolos ou áudio.
+- SW: teste estático PASS, cálculo de cores de referência >=4.5:1. PROD: lint PHP, dez rotas HTTP 200, CSS servido hash-exato, restore-to-temp e rollback --check PASS; nenhum serviço reiniciado. Browser de produção 1363 px: as sete páginas verificadas via cores computadas e telas selecionadas, tema escuro/claro alternado no Ranking. Mobile real e CI pendentes; não declarar certificação WCAG integral.
+- Base Git `7ea62d28c23a9da0480efcb62760dd405170d697`, VERSION 1.4.6; index antes `8da32d60d9af43cb66e677860d4cfc7737b41ba0b84dd58ec7ce06ac23655de1`, final `d3d8bbcb89541ddde2ec174f13fa935bc12f908da276ed7b61092bbd50285c50`; CSS `47d21492a17c89da77033e79e5b8c4851b8b1cd57fec2fccc364c6992ccfc6c8`.
+- Backup final: `/opt/xlx026-backups/LIGHT_CONTRAST_V5_FINAL_20261216T212935Z/`; `ROLLBACK.py --check` PASS. PIDs XLXD/Nginx/PHP-FPM inalterados. Evidência detalhada/procedimento em `production/xlx026/light-contrast-v5.md`.
