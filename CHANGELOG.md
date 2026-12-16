@@ -468,4 +468,4 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### UI-029 — Legibilidade do box TX ativo (2026-12-16)
 - Corrige os seletores específicos do card TX V30 para deixar callsign, nome, localização e país escuros e legíveis no tema claro.
 - Clareia as caixas de gateway/repetidora, protocolo e tempo transmitido; reforça borda e halo vermelho do TX ativo.
-- Overlay CSS isolado; tema escuro, foto, VU/MTR, áudio, protocolos, dados e serviços preservados.
+- Overlay CSS isolado publicado em produção; PHP lint, CSS estático e dez rotas HTTP 200. Tema escuro, foto, VU/MTR, áudio, protocolos, dados e serviços preservados. QA visual independente pendente por indisponibilidade do navegador.
