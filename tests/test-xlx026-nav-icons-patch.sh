@@ -16,3 +16,17 @@ if grep -Eiq '^[+][^+].*(fetch[(]|setInterval|setTimeout|systemctl|audio|polling
   fail 'overlay unexpectedly adds runtime or radio behavior'
 fi
 printf 'OK | XLX026 production overlay has 10 inline icons and presentation-only CSS\n'
+
+CONTRAST="$ROOT/production/xlx026/theme-contrast-v2.css"
+CONTRAST_PATCH="$ROOT/production/xlx026/theme-contrast-v2.patch"
+[ -s "$CONTRAST" ] || fail 'production theme contrast overlay missing'
+[ -s "$CONTRAST_PATCH" ] || fail 'production theme contrast index patch missing'
+grep -Fq 'html[data-theme="light"] body section.universal-header > .universal-nav > a' "$CONTRAST" || fail 'light menu contrast rule missing'
+grep -Fq 'html[data-theme="dark"] .xlx026-nav-icon' "$CONTRAST" || fail 'dark menu icon color rule missing'
+grep -Fq 'table.home-history td.history-callsign-cell > a' "$CONTRAST" || fail 'history callsign link contrast rule missing'
+grep -Fq '.history-row-number' "$CONTRAST" || fail 'history number chip contrast rule missing'
+grep -Fq '.tx-v30-mtr-wrap .mtr-mini' "$CONTRAST" || fail 'light RX/MTR surface rule missing'
+grep -Fq 'assets/xlx026-theme-contrast-v2.css?v=20261216-2' "$CONTRAST_PATCH" || fail 'production index stylesheet hook missing'
+if grep -Eiq 'fetch[(]|setInterval|setTimeout|addEventListener|systemctl|xlxd|api/' "$CONTRAST"; then
+  fail 'theme contrast overlay unexpectedly adds runtime behavior'
+fi
