@@ -452,3 +452,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
 - Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 - Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+
+### Fechamento UI-026 — 2026-12-16
+- PR #139 integrado ao `main` (`7ea62d28c23a9da0480efcb62760dd405170d697`).
+- CI completo PASS: Installer CI, Debian 12 runtime gate e Stream identity regression.
+- Patch reproduzível a partir do backup, PHP lint PASS, dez rotas HTTP 200, dez ícones presentes em todas as rotas, serviços ativos e rollback verificado.
+- QA visual independente em desktop/mobile continua pendente; nenhuma aprovação visual foi presumida.
