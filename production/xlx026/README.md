@@ -13,7 +13,6 @@ This is a production-specific overlay for the active XLX026 dashboard. It is int
 
 ## Production evidence — 2026-12-16
 
-- Host: XLX026 production host `host_c79ebf2fc42c4d3b`.
 - Active file: `/var/www/html/xlxd/index.php`.
 - Before SHA-256: `b314dc9b2fb2bbcd2dc65456b9ebf1a31d3d667b738241addb6bc3eacf8343e1`.
 - After SHA-256: `552b79956cc4550621699412a05865776ee90f649860425765f0db8ebefbd982`.
