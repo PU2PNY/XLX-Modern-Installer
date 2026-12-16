@@ -160,3 +160,8 @@ A mudança UI-022 é limitada ao JavaScript do dashboard. Antes de publicar, cop
 
 Para rollback, restaurar somente o `assets/app.js` anterior por cópia temporária seguida de rename atômico, conferir o SHA-256 restaurado e abrir a página Ao Vivo com recarga forçada. Não reiniciar XLXD, SoftAMBE/AMBED, normalizador DMR, VU Tap, Live Core/Hub, Nginx ou PHP-FPM: esta alteração não modifica nenhum desses serviços.
 
+
+
+## Rollback UI-027 — GIF de fundo dos cartões TX
+
+A alteração é exclusivamente estática (link CSS no `dashboard/index.php` e uma folha CSS nova), sem mudanças em serviços, APIs, JavaScript ou XLXD. Para rollback, remover o link `assets/ao-vivo-tx-speaking-bg-v1.css` do `dashboard/index.php` e retirar `dashboard/assets/ao-vivo-tx-speaking-bg-v1.css`; alternativamente restaurar ambos do commit anterior. Não reiniciar serviços. Após rollback, recarregar `/ao-vivo` sem cache e confirmar que os cartões TX voltaram ao fundo anterior. O asset `talking-radio.gif` não deve ser removido porque já é usado pelos cartões em espera.

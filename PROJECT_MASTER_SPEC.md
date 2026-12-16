@@ -265,3 +265,12 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Preservar rótulos, ordem, rotas, estado ativo, cabeçalho, dimensões e comportamento do menu fixo/mobile. O menu fixo clonado deve conservar os ícones presentes na navegação original.
 - Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, dados, APIs, polling, áudio, XLXD, protocolos ou serviços.
 - O painel de produção XLX026 possui overlay próprio com dez itens; não substituir seu `index.php` pelo template genérico de oito itens. Toda promoção deve partir do arquivo de produção atual, com hash, backup e rollback verificados.
+
+
+### UI-027 — Fundo animado nos cartões TX ativos
+
+- Cada cartão de transmissão ativa no Ao Vivo (`.tx-card.live.tx-v30`) exibe o GIF local `talking-radio.gif` como camada de fundo, preenchendo toda a área do cartão em desktop, celular e layouts com múltiplas transmissões.
+- A animação fica atrás do conteúdo; indicativo, foto, protocolo/módulo, MTR, VU, estado e duração permanecem acima e legíveis. Cada cartão TX ativo recebe a própria camada, sem limite artificial de quantidade.
+- Reutilizar o GIF existente; não duplicar assets, não adicionar JavaScript, timers, polling, chamadas externas ou dependências.
+- Respeitar `prefers-reduced-motion`, substituindo a animação por um fundo estático discreto.
+- Mudança exclusivamente visual. Não alterar lógica de TX/RX, identidade de streams, VU, MTR, áudio, APIs, XLXD, protocolos, serviços ou layout responsivo multi-TX.

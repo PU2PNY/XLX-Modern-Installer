@@ -444,3 +444,10 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+
+### UI-027 — Fundo animado nos cartões TX ativos (2026-12-16)
+- Implementação proposta em branch: reutiliza `dashboard/assets/talking-radio.gif` como camada `::after` dos cartões TX ativos, com `background-size:100% 100%`, conteúdo acima e alternativa estática para `prefers-reduced-motion`.
+- Escopo visual isolado; sem alteração de app.js, APIs, polling, MTR, VU, áudio, XLXD ou serviços.
+- GitHub PR #142 em revisão (draft). CI observado no commit `26216c170ac41a45c648467a517d22cc2a280e50`: Bash/PHP/JS syntax PASS, regression PASS (inclui o teste UI-027) e parity PASS; `validate` ainda estava em execução na última leitura. Debian 12 runtime gate falhou em `Initialize containers`, antes de checkout/testes, portanto não atribuir a falha ao patch nem declará-la irrelevante.
+- Validação visual desktop/mobile com 1 e múltiplos TX e produção permanecem pendentes. Não classificar como PROD PASS.

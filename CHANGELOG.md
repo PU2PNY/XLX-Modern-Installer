@@ -452,3 +452,9 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
 - Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 - Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+
+## 2026-12-16 — UI-027: GIF de fala nos cartões TX
+- Reutiliza o GIF local `talking-radio.gif` como fundo animado de cada cartão TX ativo, preenchendo o cartão em layouts individuais e simultâneos.
+- Mantém identidade, foto, VU, MTR e demais informações em camada superior; respeita `prefers-reduced-motion`.
+- Mudança apenas CSS/HTML de carregamento; sem JavaScript, polling, chamadas externas, áudio, protocolos, XLXD ou serviços.
