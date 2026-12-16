@@ -1,0 +1,117 @@
+/* XLX026 UI-026 — menu icons, readable activity hover and station numbers.
+   Presentation only. Does not touch TX/RX data, polling, audio or protocol logic. */
+.universal-nav a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.universal-nav .nav-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 15px;
+  width:15px;
+  height:15px;
+  color:currentColor;
+  opacity:.92;
+}
+.universal-nav .nav-icon svg{
+  display:block;
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.universal-nav a.active .nav-icon{opacity:1}
+@media(max-width:820px){
+  .universal-nav a{justify-content:flex-start;min-height:40px}
+  .universal-nav .nav-icon,.universal-nav .nav-icon svg{width:17px;height:17px;flex-basis:17px}
+}
+
+/* Últimas atividades: texto sempre legível no hover, nos dois temas. */
+@media (hover:hover) and (pointer:fine){
+  html body[data-page="ao-vivo"] table.home-history tbody tr:hover > td{
+    background:#123b4c !important;
+    color:#f2fbff !important;
+    border-color:rgba(0,216,255,.34) !important;
+    box-shadow:inset 0 1px 0 rgba(0,216,255,.14),inset 0 -1px 0 rgba(0,216,255,.14) !important;
+  }
+  html body[data-page="ao-vivo"] table.home-history tbody tr:hover a,
+  html body[data-page="ao-vivo"] table.home-history tbody tr:hover .history-link-badge{
+    color:#9beeff !important;
+    text-shadow:none !important;
+  }
+  html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:hover > td{
+    background:#dceff5 !important;
+    color:#17384a !important;
+    border-color:#9bcbd9 !important;
+    box-shadow:inset 0 1px 0 rgba(0,113,145,.10),inset 0 -1px 0 rgba(0,113,145,.10) !important;
+  }
+  html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:hover a,
+  html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:hover .history-link-badge{
+    color:#005c78 !important;
+    text-shadow:none !important;
+  }
+  html body[data-page="ao-vivo"] table.home-history tbody tr:hover .history-row-number{
+    background:#174d60 !important;
+    color:#d8f8ff !important;
+    border-color:#4b9caf !important;
+  }
+  html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:hover .history-row-number{
+    background:#c2e4ed !important;
+    color:#06465d !important;
+    border-color:#79b8c9 !important;
+  }
+}
+
+/* Cápsula de numeração mais limpa e legível. */
+html body[data-page="ao-vivo"] table.home-history .history-row-number{
+  box-sizing:border-box !important;
+  width:auto !important;
+  min-width:22px !important;
+  height:19px !important;
+  padding:0 5px !important;
+  flex:0 0 auto !important;
+  border:1px solid #397184 !important;
+  border-radius:6px !important;
+  background:#123545 !important;
+  color:#bcefff !important;
+  font-size:9px !important;
+  font-weight:800 !important;
+  line-height:17px !important;
+  text-align:center !important;
+  font-variant-numeric:tabular-nums !important;
+  opacity:1 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 3px rgba(0,0,0,.14) !important;
+}
+html body[data-page="ao-vivo"] table.home-history .history-previous-row .history-row-number{
+  background:#1b3c4a !important;
+  color:#a9d8e6 !important;
+  opacity:.9 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-row-number{
+  background:#e2f0f5 !important;
+  color:#07536b !important;
+  border-color:#9dbdca !important;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(30,60,80,.08) !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-previous-row .history-row-number{
+  background:#edf4f7 !important;
+  color:#416a7a !important;
+}
+html body[data-page="ao-vivo"] table.home-history .history-toggle{
+  width:19px !important;
+  min-width:19px !important;
+  height:19px !important;
+  flex:0 0 19px !important;
+  border-radius:6px !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-toggle{
+  background:#eaf4f7 !important;
+  color:#075c77 !important;
+  border-color:#a5c4cf !important;
+}
