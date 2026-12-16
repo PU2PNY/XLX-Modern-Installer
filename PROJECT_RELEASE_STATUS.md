@@ -485,4 +485,11 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Solução: overlay `production/xlx026/theme-contrast-v4.css` após V3. No tema claro, texto escuro para identidade completa e detalhes, superfícies internas claras, protocolo em azul legível, borda vermelha de 2px e halo vermelho mais evidente.
 - Escopo CSS somente. Não altera markup, dimensões planejadas, foto, VU, MTR, temporização, estado TX/RX, áudio, protocolo, dados, polling, API, XLXD ou serviços. Tema escuro permanece inalterado.
 - Backup root-only e rollback devem restaurar somente o index e remover V4, preservando V2/V3. Nenhum serviço precisa reiniciar.
-- SW/PROD/visual: pendentes até executar os testes após a publicação e conferir a renderização pública; não inferir legibilidade por PHP lint/HTTP 200.
+- Produção publicada em `/var/www/html/xlxd/assets/xlx026-theme-contrast-v4.css`; hook incluído após V3 no index.
+- SHA-256 index publicado: `8da32d60d9af43cb66e677860d4cfc7737b41ba0b84dd58ec7ce06ac23655de1`.
+- SHA-256 CSS V4 publicado: `ec0b4329acb837fa904f5274b167f510a1f16a9458d0f8839b74a237a2b9e57a`.
+- Backup root-only: `/opt/xlx026-backups/TX_CARD_CONTRAST_UI029_20261216/index.php`, hash original `b911f0e998a8897592eb3bfaf75d23fbe695f0de0e4c109accf114e8171832b6`; restore-to-temp PASS.
+- Rollback: `sudo /opt/xlx026-backups/TX_CARD_CONTRAST_UI029_20261216/ROLLBACK.sh`; restaura o index anterior e remove somente V4, preservando V2/V3. Sem reinício de serviços.
+- PHP lint PASS; CSS estático PASS (chaves/seletores, sem JS/polling/rede); 10/10 rotas públicas HTTP 200 com serviços Nginx/PHP-FPM/XLXD ativos.
+- CI no commit do patch: Installer CI #967 e Debian 12 runtime gate #570 ainda em execução no último check; Stream identity regression #606 PASS. Não classificar CI completo como PASS.
+- Browser visual QA: não executado; Browser Use indisponível por saldo de créditos insuficiente. A captura OPERATOR demonstra o problema anterior; legibilidade final renderizada desktop/mobile permanece pendente.
