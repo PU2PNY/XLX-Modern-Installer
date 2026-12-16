@@ -265,3 +265,9 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Preservar rótulos, ordem, rotas, estado ativo, cabeçalho, dimensões e comportamento do menu fixo/mobile. O menu fixo clonado deve conservar os ícones presentes na navegação original.
 - Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, dados, APIs, polling, áudio, XLXD, protocolos ou serviços.
 - O painel de produção XLX026 possui overlay próprio com dez itens; não substituir seu `index.php` pelo template genérico de oito itens. Toda promoção deve partir do arquivo de produção atual, com hash, backup e rollback verificados.
+
+### UI-030 — Contraste claro integral do XLX026
+
+- Cabeçalho e menu, histórico 24h e respectivos estados/links, métricas MTR/VU, módulos, conectados, ranking, refletores, consulta de indicativo e simulado devem apresentar fundo claro com texto escuro no modo claro; superfícies intencionalmente escuras devem manter texto claro. Eliminar mistura aleatória de fundos escuros e células claras.
+- Preservar destaque do TX, sem alterar medição/semântica do VU, estado dos badges, informações, links e responsividade. Verde online, vermelho offline e amarelo de atenção continuam distintos, sem depender exclusivamente da cor.
+- O modo escuro e modos independentes de alto contraste permanecem disponíveis; V5 não altera seus estilos. Nenhuma alteração de layout estrutural, JS, dados, APIs, polling, áudio, protocolos ou serviços. Versionar CSS e patch do índice com hash/backup/restore.
