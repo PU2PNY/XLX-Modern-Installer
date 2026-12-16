@@ -190,3 +190,8 @@ UI-025 supersede o comportamento sem timeout de UI-024. Preservar UI-022 (limiar
 Adicionar ícones SVG inline, pequenos e monocromáticos, aos dez links já existentes do menu do XLX026. Os ícones são decorativos para acessibilidade e usam `currentColor`, sem assets externos. A navegação fixa copia a estrutura original; o menu mobile reutiliza os mesmos links. Preservar exatamente rótulos, ordem, rotas, estado ativo, dimensões gerais do cabeçalho e todos os comportamentos existentes. Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 
 O arquivo ativo de produção tem customizações que não correspondem ao template genérico do instalador. A promoção deve ser cirúrgica no `render_nav()`, com backup root-only, hash e rollback testados. A produção de 2026-12-16 passou PHP lint, validação do HTML 10/10 e HTTP 200 nas dez rotas; QA visual independente permanece pendente por indisponibilidade do navegador automatizado. Patch e evidência ficam em `production/xlx026/`.
+
+
+## DEC-2026-12-16-035 — GIF de fala em cada cartão TX ativo
+
+Adicionar o GIF local `talking-radio.gif` ao fundo de cada cartão TX ativo no Ao Vivo, reaproveitando o asset já utilizado nos cartões em espera. A imagem deve preencher a área do cartão em qualquer largura e quantidade de transmissões simultâneas, sem cobrir texto, foto, VU, MTR ou status. Usar camada CSS atrás do conteúdo, sem JavaScript, timers, polling, requests externas ou alterações na lógica de rádio. Respeitar `prefers-reduced-motion` com alternativa estática. Escopo exclusivamente visual; preservar o tema e o layout atual.
