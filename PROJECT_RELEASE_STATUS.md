@@ -462,3 +462,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - PHP lint PASS; página Ao Vivo HTTP 200 com stylesheet referenciado; CSS público HTTP 200 e seletores esperados confirmados. Nginx/PHP-FPM/XLXD não foram reiniciados.
 - Browser QA não executado: serviço de navegador informou créditos insuficientes. Capturas/legibilidade visual desktop e mobile continuam pendentes de confirmação do operador.
 - Escopo: somente cores/contraste de menu e ícones, indicativos e hover da tabela, cápsulas de numeração e RX/MTR verde claro. Nenhuma alteração de layout, estrutura, dimensões, fonte, conteúdo, links, dados, foto, VU, TX/RX, simultaneidade, polling, APIs, XLXD, protocolos ou serviços.
+
+
+## UI-028 — Consistência do tema claro em todas as páginas (2026-12-16)
+
+- Evidência OPERATOR: capturas mostram “Brasil” quase invisível no título, cards TX/RX escuros apesar do restante da página claro, indicativos pouco visíveis em Conectados e textos APRS/D-PRS com contraste baixo.
+- Evidência DOC: `header-brasil-refino-v3.css` fixa “Brasil” em branco azulado; `digital-lab.css` e `digital-lab-operator.css` definem textos claros e fundos escuros diretamente; regras do tema claro existentes não cobrem todos esses componentes. A tabela Conectados é preenchida dinamicamente pelo `assets/app.js` e precisa de regra CSS para o terceiro campo.
+- Solução: overlay `production/xlx026/theme-contrast-v3.css` carregado depois dos estilos anteriores. Em tema claro, dá contraste ao nome completo XLX026 Brasil; cards TX ativo/standby em tons claros; RX/MTR em verde claro com valores legíveis; indicativos Conectados em azul escuro; APRS/D-PRS com paleta clara, tipografia herdada do padrão global do Ao Vivo, formulários legíveis e bolhas de chat preservadas em cores escuras para contraste.
+- Escopo exclusivamente CSS: sem alteração de estrutura, tamanhos/layout, JS, conteúdo, dados, links, API, estado de TX/RX, VU, áudio, simultaneidade, polling, XLXD, protocolos ou serviços.
+- Produção: aguardando backup e publicação cirúrgica. Rollback deve restaurar o index anterior e remover apenas o CSS V3; manter UI-027 V2 intacta.
+- QA visual desktop/mobile independente permanece pendente; CI/PROD serão registrados após evidência.
