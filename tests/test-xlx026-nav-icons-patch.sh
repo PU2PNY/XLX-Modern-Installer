@@ -45,3 +45,20 @@ grep -Fq 'assets/xlx026-theme-contrast-v3.css?v=20261216-3' "$CONTRAST_V3_PATCH"
 if grep -Eiq 'fetch[(]|setInterval|setTimeout|addEventListener|systemctl|xlxd|api/' "$CONTRAST_V3"; then
   fail 'global theme contrast v3 unexpectedly adds runtime behavior'
 fi
+
+CONTRAST_V4="$ROOT/production/xlx026/theme-contrast-v4.css"
+CONTRAST_V4_PATCH="$ROOT/production/xlx026/theme-contrast-v4.patch"
+[ -s "$CONTRAST_V4" ] || fail 'TX contrast v4 overlay missing'
+[ -s "$CONTRAST_V4_PATCH" ] || fail 'TX contrast v4 index patch missing'
+grep -Fq '.tx-card.live.tx-v30{' "$CONTRAST_V4" || fail 'active TX stronger red border rule missing'
+grep -Fq '0 0 46px rgba(225,29,72,.20)' "$CONTRAST_V4" || fail 'active TX red edge glow missing'
+grep -Fq '.tx-v30-callsign' "$CONTRAST_V4" || fail 'TX callsign readable color rule missing'
+grep -Fq '.tx-v30-name' "$CONTRAST_V4" || fail 'TX operator name readable color rule missing'
+grep -Fq '.tx-v30-location' "$CONTRAST_V4" || fail 'TX operator location readable color rule missing'
+grep -Fq '.tx-v30-country' "$CONTRAST_V4" || fail 'TX country readable color rule missing'
+grep -Fq '.tx-v30-details > div' "$CONTRAST_V4" || fail 'TX gateway/time detail surface rule missing'
+grep -Fq '.tx-v30-protocol-value' "$CONTRAST_V4" || fail 'TX protocol readable value rule missing'
+grep -Fq 'assets/xlx026-theme-contrast-v4.css?v=20261216-4' "$CONTRAST_V4_PATCH" || fail 'TX contrast v4 production hook missing'
+if grep -Eiq 'fetch[(]|setInterval|setTimeout|addEventListener|systemctl|xlxd|api/' "$CONTRAST_V4"; then
+  fail 'TX contrast v4 unexpectedly adds runtime behavior'
+fi
