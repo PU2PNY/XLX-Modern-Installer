@@ -445,3 +445,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Reaproveita `audio_vu` e a atualização ao vivo existente; sem polling adicional, processamento de áudio ou alteração de serviços/protocolos.
 - Textos e alertas localizados nos seis idiomas suportados: pt-BR, en, es, fr, de e it.
 
+
+
+## Unreleased — UI-026 menu icons and activity readability (2026-12-16)
+- Adds consistent inline SVG icons to the existing generic dashboard navigation items.
+- Adds an isolated visual stylesheet for readable activity-row hover in light/dark themes and clearer station-number capsules.
+- Adds a regression contract test. No TX/RX, history data, API, polling, audio, XLXD or protocol behavior changes.
+- Production deployment is pending visual validation and preservation of XLX026-specific menu entries/overlays.
