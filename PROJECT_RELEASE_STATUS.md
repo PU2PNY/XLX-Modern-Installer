@@ -475,5 +475,5 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - SHA-256 CSS publicado: `fae44ea5087ed445c9ee09b433c15647a6aca2414c76a2f3f1d2f8f47db758a1`.
 - Backup root-only: `/opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/`; index original SHA-256 `d9f5028f96cee5498828b9eebd18188d232526ed810c3c7803b771074b23df79`; restore-to-temp PASS.
 - Rollback: `sudo /opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/ROLLBACK.sh`. Reverte somente UI-028 e preserva a folha V2 UI-027; sem reinício de serviços.
-- PHP lint PASS; Ao Vivo, Conectados, APRS/D-PRS, Módulos e Ranking HTTP 200; CSS público HTTP 200 e seletores críticos confirmados.
+- PHP lint PASS; 10/10 rotas públicas do menu HTTP 200, todas incluindo a folha V3; CSS público HTTP 200 e seletores críticos confirmados.
 - Navegador local permitiu leitura do conteúdo da página APRS/D-PRS, mas não captura visual/DOM calculado; QA visual desktop/mobile continua pendente. Não declarar legibilidade visual PASS sem essa confirmação.
