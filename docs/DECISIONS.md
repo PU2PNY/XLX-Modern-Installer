@@ -183,3 +183,10 @@ O operador confirmou que o popup sem timeout funcionou até o fim do TX, mas sol
 - Manter um único card/linha por stream e não reconstruir o overlay a cada amostra, evitando animação repetida/flicker.
 
 UI-025 supersede o comportamento sem timeout de UI-024. Preservar UI-022 (limiares, acessibilidade, i18n) e UI-023 (retenção amarela de 3.000 ms e tipografia). Mudança exclusivamente visual: sem áudio, ganho, codec, polling adicional, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
+
+
+## DEC-2026-12-16-034 — Ícones de menu e contraste do histórico ao vivo
+
+A navegação deve exibir pequenos ícones SVG inline, consistentes e acessíveis, mantendo rótulos e rotas. O hover da tabela de atividade deve preservar contraste real entre fundo e texto/link tanto no tema escuro quanto no claro. A cápsula numérica deve ser legível e visualmente mais limpa. Não alterar ordem/quantidade de menus da instalação, dados, links, expansão do histórico ou conteúdo TX/RX. A mudança não toca áudio, VU, polling, APIs, XLXD, serviços ou protocolos.
+
+A produção XLX026 possui dez itens de menu e customizações próprias que não existem no template público genérico. Não substituir o painel de produção pelo template genérico; a integração precisa incluir Suporte e Simulado ANATEL e preservar todos os overlays ativos. Aprovação exige testes automatizados e inspeção visual nos dois temas antes do deploy.
