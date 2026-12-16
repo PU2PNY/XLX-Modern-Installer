@@ -255,3 +255,14 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - O disparo continua baseado no RMS (17–18 segmentos); o marcador peak-hold de `peak_dbfs` isolado não dispara o popup.
 - Este requisito supersede exclusivamente o comportamento sem timeout de UI-024. Permanecem os limiares, layout, acessibilidade, i18n e encerramento imediato de TX de UI-022, além da retenção amarela de UI-023.
 - Não adicionar polling, chamadas de rede ou processamento de áudio; não alterar ganho, codec, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
+
+
+### UI-026 — Ícones de navegação e legibilidade do histórico ao vivo
+
+- Exibir ícones vetoriais inline correspondentes aos menus principais, alinhados ao texto, com dimensões consistentes e cores herdadas do tema ativo. Os ícones não substituem rótulos, links, rotas nem acessibilidade.
+- Preservar integralmente a quantidade e a ordem dos itens de menu de cada instalação; não adicionar/remover páginas como parte desta mudança visual.
+- Na tabela “Atividade das últimas 24 horas”, o texto de todas as células e links deve permanecer legível no hover, nos temas claro e escuro. O fundo de destaque precisa ter contraste suficiente com indicativos, nomes, gateway, protocolo e demais dados.
+- Refinar a cápsula de numeração das estações para leitura clara e aparência consistente, sem alterar a numeração, botões de expansão ou relações de histórico.
+- Preservar todos os dados, links de indicativo/QRZ, sufixo, gateway/repetidora, cidade, protocolo, módulo, horário, duração, submenus e estados online/offline.
+- Não alterar box TX/RX, áudio, VU, TX/RX lifecycle, polling, APIs, XLXD, serviços ou protocolos. Escopo exclusivamente visual.
+- Aprovação exige contrato automatizado, PHP lint, regressões do dashboard, inspeção visual nos dois temas e hover desktop/mobile; deploy somente após backup e rollback verificável.
