@@ -464,3 +464,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Torna “XLX026 Brasil” legível, clareia os cards TX/RX, destaca indicativos em Conectados e corrige a paleta/legibilidade da página APRS/D-PRS.
 - APRS/D-PRS herda a família tipográfica padrão do painel; formulários ficam legíveis e as bolhas de mensagens preservam contraste.
 - Overlay CSS isolado publicado em produção; PHP lint e HTTP 200 nas cinco rotas principais. Sem mudanças funcionais ou de layout. QA visual desktop/mobile ainda pendente.
+
+### UI-029 — Legibilidade do box TX ativo (2026-12-16)
+- Corrige os seletores específicos do card TX V30 para deixar callsign, nome, localização e país escuros e legíveis no tema claro.
+- Clareia as caixas de gateway/repetidora, protocolo e tempo transmitido; reforça borda e halo vermelho do TX ativo.
+- Overlay CSS isolado; tema escuro, foto, VU/MTR, áudio, protocolos, dados e serviços preservados.
