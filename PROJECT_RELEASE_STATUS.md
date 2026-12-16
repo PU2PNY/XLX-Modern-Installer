@@ -491,5 +491,5 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Backup root-only: `/opt/xlx026-backups/TX_CARD_CONTRAST_UI029_20261216/index.php`, hash original `b911f0e998a8897592eb3bfaf75d23fbe695f0de0e4c109accf114e8171832b6`; restore-to-temp PASS.
 - Rollback: `sudo /opt/xlx026-backups/TX_CARD_CONTRAST_UI029_20261216/ROLLBACK.sh`; restaura o index anterior e remove somente V4, preservando V2/V3. Sem reinício de serviços.
 - PHP lint PASS; CSS estático PASS (chaves/seletores, sem JS/polling/rede); 10/10 rotas públicas HTTP 200 com serviços Nginx/PHP-FPM/XLXD ativos.
-- CI no commit do patch: Installer CI #967 e Debian 12 runtime gate #570 ainda em execução no último check; Stream identity regression #606 PASS. Não classificar CI completo como PASS.
+- CI no commit do patch: Debian 12 runtime gate #570 PASS; Stream identity regression #606 PASS; Installer CI #967 ainda em execução no último check. Não classificar CI completo como PASS.
 - Browser visual QA: não executado; Browser Use indisponível por saldo de créditos insuficiente. A captura OPERATOR demonstra o problema anterior; legibilidade final renderizada desktop/mobile permanece pendente.
