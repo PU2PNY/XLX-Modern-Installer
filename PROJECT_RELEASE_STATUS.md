@@ -444,3 +444,11 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+
+## UI-027 — Correção de contraste dos temas, histórico e painel RX (2026-12-16)
+
+- Escopo: overlay CSS exclusivo do XLX026 em `production/xlx026/theme-contrast-v2.css` e inclusão por patch localizado no index de produção. Corrige contraste dos dez botões/ícones do menu no tema claro, hover/ativo, links de indicativo e hover das linhas, cápsulas de numeração/expansão e superfície RX/MTR verde clara. Tema escuro preserva superfícies existentes e garante ícones claros.
+- Nenhuma alteração de layout, estrutura DOM, dimensões, fonte, conteúdo, links, dados, foto, VU, TX/RX logic, múltiplas transmissões, polling, APIs, XLXD, protocolos ou serviços.
+- Backup e rollback devem incluir o index.php e o CSS novo; restaurar somente esses dois arquivos e remover a referência CSS do index por restore exato. Nenhum serviço precisa reiniciar.
+- Status desta revisão: patch e teste versionados; produção aguardando deploy após validação estática e backup. QA visual browser desktop/mobile ainda não declarado PASS.
