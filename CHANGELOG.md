@@ -452,3 +452,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
 - Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 - Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+## 2026-12-16 — UI-030: contraste claro integral XLX026
+- Camada V5 exclusivamente visual: fundos claros consistentes, links legíveis, títulos, números e estados corrigidos em Ao Vivo, módulos, conectados, ranking, refletores, consulta de indicativo e simulado.
+- Corrigido literal `\\n` no topo; protocolo e menu com contraste apropriado; rótulos MTR/VU legíveis. Modo escuro e alto contraste independente preservados.
+- Produção: PHP lint, HTTP 10/10, CSS hash-exato, restore/rollback check e navegador desktop aprovados; validação mobile real ainda pendente. Nenhum restart ou alteração de rádio.
