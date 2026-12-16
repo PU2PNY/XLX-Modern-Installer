@@ -21,19 +21,19 @@ function page_url(string $p): string {
 }
 function render_nav(string $page): string {
   $items = [
-    'ao-vivo' => 'Ao vivo',
-    'modulos' => 'Módulos',
-    'conectados' => 'Conectados',
-    'digital-lab' => 'APRS / D-PRS',
-    'certificado' => 'Certificado',
-    'ranking' => 'Ranking',
-    'consulta-indicativo' => 'Consulta de indicativo',
-    'refletores' => 'Lista de refletores XLX',
+    'ao-vivo' => ['Ao vivo', '<path d="M3 10a9 9 0 0 1 18 0"/><path d="M6 10a6 6 0 0 1 12 0"/><path d="M9 10a3 3 0 0 1 6 0"/><path d="M12 10v10"/><path d="M8 20h8"/>'],
+    'modulos' => ['Módulos', '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>'],
+    'conectados' => ['Conectados', '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 14a5 5 0 0 1 3 5"/>'],
+    'digital-lab' => ['APRS / D-PRS', '<path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2"/>'],
+    'certificado' => ['Certificado', '<circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-2.5 4.5 2.5-1-9"/>'],
+    'ranking' => ['Ranking', '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4"/><path d="M16 6h4v2a4 4 0 0 1-4 4"/><path d="M12 13v5"/><path d="M8 21h8"/><path d="M9 18h6"/>'],
+    'consulta-indicativo' => ['Consulta de indicativo', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>'],
+    'refletores' => ['Lista de refletores XLX', '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.2-4.5 8.5M13.2 7.2l4.5 8.5M7.5 18h9"/>'],
   ];
   $html = '';
-  foreach ($items as $slug => $label) {
-    $cls = $slug === $page ? ' class="active"' : '';
-    $html .= '<a' . $cls . ' href="' . htmlspecialchars(page_url($slug), ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+  foreach ($items as $slug => [$label, $icon]) {
+    $cls = $slug === $page ? ' class="active" aria-current="page"' : '';
+    $html .= '<a' . $cls . ' href="' . htmlspecialchars(page_url($slug), ENT_QUOTES, 'UTF-8') . '"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' . $icon . '</svg></span><span class="nav-label">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span></a>';
   }
   return $html;
 }
@@ -180,6 +180,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <?php endif; ?>
 <?php if ($page === 'consulta-indicativo'): ?><link rel="stylesheet" href="assets/consulta-indicativo.css?v=20261021"><?php endif; ?>
 <link rel="stylesheet" href="assets/header-layout-v5.css?v=20261124-1">
+<link rel="stylesheet" href="assets/xlx026-ui-026-menu-activity-v1.css?v=20261216-1">
 </head>
 <body data-page="<?=htmlspecialchars($page, ENT_QUOTES, 'UTF-8')?>" data-reflector="{{REFLECTOR_NAME}}">
 <main>
