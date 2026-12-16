@@ -452,3 +452,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
 - Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 - Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+
+### UI-027 — Correção de contraste do tema claro e RX/MTR (2026-12-16)
+- Corrige cores dos menus e ícones nos dois temas, links de indicativo e hover, cápsulas de numeração/expansão e caixa RX/MTR verde clara.
+- Apenas camada CSS de apresentação; layout e comportamento permanecem intactos. Rollback por restauração do index e do CSS.
