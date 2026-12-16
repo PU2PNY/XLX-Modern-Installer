@@ -470,5 +470,10 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Evidência DOC: `header-brasil-refino-v3.css` fixa “Brasil” em branco azulado; `digital-lab.css` e `digital-lab-operator.css` definem textos claros e fundos escuros diretamente; regras do tema claro existentes não cobrem todos esses componentes. A tabela Conectados é preenchida dinamicamente pelo `assets/app.js` e precisa de regra CSS para o terceiro campo.
 - Solução: overlay `production/xlx026/theme-contrast-v3.css` carregado depois dos estilos anteriores. Em tema claro, dá contraste ao nome completo XLX026 Brasil; cards TX ativo/standby em tons claros; RX/MTR em verde claro com valores legíveis; indicativos Conectados em azul escuro; APRS/D-PRS com paleta clara, tipografia herdada do padrão global do Ao Vivo, formulários legíveis e bolhas de chat preservadas em cores escuras para contraste.
 - Escopo exclusivamente CSS: sem alteração de estrutura, tamanhos/layout, JS, conteúdo, dados, links, API, estado de TX/RX, VU, áudio, simultaneidade, polling, XLXD, protocolos ou serviços.
-- Produção: aguardando backup e publicação cirúrgica. Rollback deve restaurar o index anterior e remover apenas o CSS V3; manter UI-027 V2 intacta.
-- QA visual desktop/mobile independente permanece pendente; CI/PROD serão registrados após evidência.
+- Produção publicada em `/var/www/html/xlxd/assets/xlx026-theme-contrast-v3.css`; inclusão localizada no `index.php` após a folha V2.
+- SHA-256 index publicado: `b911f0e998a8897592eb3bfaf75d23fbe695f0de0e4c109accf114e8171832b6`.
+- SHA-256 CSS publicado: `fae44ea5087ed445c9ee09b433c15647a6aca2414c76a2f3f1d2f8f47db758a1`.
+- Backup root-only: `/opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/`; index original SHA-256 `d9f5028f96cee5498828b9eebd18188d232526ed810c3c7803b771074b23df79`; restore-to-temp PASS.
+- Rollback: `sudo /opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/ROLLBACK.sh`. Reverte somente UI-028 e preserva a folha V2 UI-027; sem reinício de serviços.
+- PHP lint PASS; Ao Vivo, Conectados, APRS/D-PRS, Módulos e Ranking HTTP 200; CSS público HTTP 200 e seletores críticos confirmados.
+- Navegador local permitiu leitura do conteúdo da página APRS/D-PRS, mas não captura visual/DOM calculado; QA visual desktop/mobile continua pendente. Não declarar legibilidade visual PASS sem essa confirmação.
