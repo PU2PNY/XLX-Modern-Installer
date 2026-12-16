@@ -446,9 +446,19 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
 
 
+## UI-026 — Fechamento de publicação dos ícones do menu (2026-12-16)
+
+- PR #139 integrada ao `main` por squash: `7ea62d28c23a9da0480efcb62760dd405170d697`.
+- GitHub Actions no commit da PR: Installer CI #955, Debian 12 runtime gate #558 e Stream identity regression #594 — todos PASS.
+- Produção: patch reproduzível sobre backup; PHP lint PASS; dez rotas HTTP 200 e dez ícones em todas; serviços ativos; rollback check PASS. QA visual browser independente permanece pendente.
+
 ## UI-027 — Correção de contraste dos temas, histórico e painel RX (2026-12-16)
 
-- Escopo: overlay CSS exclusivo do XLX026 em `production/xlx026/theme-contrast-v2.css` e inclusão por patch localizado no index de produção. Corrige contraste dos dez botões/ícones do menu no tema claro, hover/ativo, links de indicativo e hover das linhas, cápsulas de numeração/expansão e superfície RX/MTR verde clara. Tema escuro preserva superfícies existentes e garante ícones claros.
-- Nenhuma alteração de layout, estrutura DOM, dimensões, fonte, conteúdo, links, dados, foto, VU, TX/RX logic, múltiplas transmissões, polling, APIs, XLXD, protocolos ou serviços.
-- Backup e rollback devem incluir o index.php e o CSS novo; restaurar somente esses dois arquivos e remover a referência CSS do index por restore exato. Nenhum serviço precisa reiniciar.
-- Status desta revisão: patch e teste versionados; produção aguardando deploy após validação estática e backup. QA visual browser desktop/mobile ainda não declarado PASS.
+- Produção publicada em `/var/www/html/xlxd/assets/xlx026-theme-contrast-v2.css`; inclusão CSS localizada em `index.php`.
+- SHA-256 index publicado: `d9f5028f96cee5498828b9eebd18188d232526ed810c3c7803b771074b23df79`.
+- SHA-256 CSS publicado: `5cd84b3b1d1f838c5ea6a1051db94119a1fac948a52563598f8f9e545e18e272`.
+- Backup root-only: `/opt/xlx026-backups/THEME_CONTRAST_UI027_20261216/`; index original SHA-256 `552b79956cc4550621699412a05865776ee90f649860425765f0db8ebefbd982`; restore-to-temp PASS.
+- Rollback: `sudo /opt/xlx026-backups/THEME_CONTRAST_UI027_20261216/ROLLBACK.sh`. Restaura index original e remove o CSS novo, sem reiniciar serviços.
+- PHP lint PASS; página Ao Vivo HTTP 200 com stylesheet referenciado; CSS público HTTP 200 e seletores esperados confirmados. Nginx/PHP-FPM/XLXD não foram reiniciados.
+- Browser QA não executado: serviço de navegador informou créditos insuficientes. Capturas/legibilidade visual desktop e mobile continuam pendentes de confirmação do operador.
+- Escopo: somente cores/contraste de menu e ícones, indicativos e hover da tabela, cápsulas de numeração e RX/MTR verde claro. Nenhuma alteração de layout, estrutura, dimensões, fonte, conteúdo, links, dados, foto, VU, TX/RX, simultaneidade, polling, APIs, XLXD, protocolos ou serviços.
