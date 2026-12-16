@@ -444,3 +444,12 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+
+### Fechamento de validação UI-026 — 2026-12-16
+
+- PR #139 foi integrado por squash ao `main`: merge commit `7ea62d28c23a9da0480efcb62760dd405170d697`.
+- GitHub Actions no commit da PR: `XLX Modern Installer CI` PASS; `Debian 12 runtime gate` PASS; `Stream identity regression` PASS.
+- O teste do overlay `tests/test-xlx026-nav-icons-patch.sh` passou no CI. No host, o patch foi reaplicado em cópia limpa do backup e produziu exatamente o SHA-256 de produção `552b79956cc4550621699412a05865776ee90f649860425765f0db8ebefbd982`; PHP lint PASS.
+- Revalidação final: as dez rotas responderam HTTP 200 e cada página continha os dez ícones; `xlxd`, Nginx e PHP-FPM ativos. Backup/rollback check PASS.
+- **Único item ainda não comprovado:** screenshot/QA visual independente em navegador desktop/mobile e confirmação visual do operador. Não declarar isso como PASS sem evidência. A funcionalidade publicada e os testes automatizados permanecem ativos.
