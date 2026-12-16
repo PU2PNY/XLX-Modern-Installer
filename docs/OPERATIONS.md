@@ -193,3 +193,8 @@ O texto ao lado do VU indica o nível RMS recebido pelo servidor:
 
 O alerta é apenas informativo: não bloqueia o operador, não reduz ganho automaticamente e não altera o áudio. O popup abre quando uma amostra `audio_vu` fresca atinge 17–18 segmentos RMS vermelhos e permanece por até 7.000 ms após a última amostra vermelha distinta; cada nova amostra vermelha reinicia o prazo. Releituras do mesmo `ts_ms` não renovam a contagem. Sem novo pico por 7 segundos, remove somente a entrada daquele stream; novo pico após a expiração pode reabrir o aviso. Fim do TX ou troca de stream remove imediatamente e cancela o timer. Transmissões simultâneas têm timers independentes. O marcador peak-hold de `peak_dbfs` isolado não dispara o popup. A medição indica nível recebido, não comprova BER, clipping ou qualidade subjetiva completa.
 
+
+
+## Fundo animado dos cartões TX — UI-027
+
+O Ao Vivo reutiliza `dashboard/assets/talking-radio.gif` como fundo de cada cartão TX ativo. A camada é CSS-only, dimensionada para preencher o cartão e mantida atrás dos elementos de identidade/telemetria. Em `prefers-reduced-motion`, o GIF é substituído por um fundo estático. O GIF já existia para os cartões em espera; não há novo coletor, polling, chamada externa ou processo. Validação visual em navegador deve cobrir 1 TX, múltiplos TX, desktop e mobile antes de promoção PROD.
