@@ -30,3 +30,18 @@ grep -Fq 'assets/xlx026-theme-contrast-v2.css?v=20261216-2' "$CONTRAST_PATCH" ||
 if grep -Eiq 'fetch[(]|setInterval|setTimeout|addEventListener|systemctl|xlxd|api/' "$CONTRAST"; then
   fail 'theme contrast overlay unexpectedly adds runtime behavior'
 fi
+
+CONTRAST_V3="$ROOT/production/xlx026/theme-contrast-v3.css"
+CONTRAST_V3_PATCH="$ROOT/production/xlx026/theme-contrast-v3.patch"
+[ -s "$CONTRAST_V3" ] || fail 'global theme contrast v3 overlay missing'
+[ -s "$CONTRAST_V3_PATCH" ] || fail 'global theme contrast v3 index patch missing'
+grep -Fq '.xlx026-title-country' "$CONTRAST_V3" || fail 'XLX026 Brasil title contrast rule missing'
+grep -Fq '#moduleGrid .tx-card.live' "$CONTRAST_V3" || fail 'active TX light card rule missing'
+grep -Fq '#moduleGrid .tx-v30-mtr-wrap' "$CONTRAST_V3" || fail 'RX/MTR light card rule missing'
+grep -Fq '#connectedRows td:nth-child(3) a' "$CONTRAST_V3" || fail 'connected callsign contrast rule missing'
+grep -Fq 'body[data-page="digital-lab"] .dlab-page' "$CONTRAST_V3" || fail 'APRS/D-PRS light theme typography rule missing'
+grep -Fq 'font-family:inherit !important' "$CONTRAST_V3" || fail 'APRS/D-PRS font inheritance rule missing'
+grep -Fq 'assets/xlx026-theme-contrast-v3.css?v=20261216-3' "$CONTRAST_V3_PATCH" || fail 'global theme contrast v3 production hook missing'
+if grep -Eiq 'fetch[(]|setInterval|setTimeout|addEventListener|systemctl|xlxd|api/' "$CONTRAST_V3"; then
+  fail 'global theme contrast v3 unexpectedly adds runtime behavior'
+fi
