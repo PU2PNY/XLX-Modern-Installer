@@ -1,0 +1,5 @@
+--- a/var/www/html/xlxd/index.php
++++ b/var/www/html/xlxd/index.php
+@@ -315,6 +315,7 @@
+ <link rel="stylesheet" href="assets/xlx026-theme-contrast-v3.css?v=20261216-3">
++<link rel="stylesheet" href="assets/xlx026-theme-contrast-v4.css?v=20261216-4">

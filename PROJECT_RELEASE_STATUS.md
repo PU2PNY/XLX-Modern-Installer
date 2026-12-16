@@ -444,3 +444,52 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+
+## UI-026 — Fechamento de publicação dos ícones do menu (2026-12-16)
+
+- PR #139 integrada ao `main` por squash: `7ea62d28c23a9da0480efcb62760dd405170d697`.
+- GitHub Actions no commit da PR: Installer CI #955, Debian 12 runtime gate #558 e Stream identity regression #594 — todos PASS.
+- Produção: patch reproduzível sobre backup; PHP lint PASS; dez rotas HTTP 200 e dez ícones em todas; serviços ativos; rollback check PASS. QA visual browser independente permanece pendente.
+
+## UI-027 — Correção de contraste dos temas, histórico e painel RX (2026-12-16)
+
+- Produção publicada em `/var/www/html/xlxd/assets/xlx026-theme-contrast-v2.css`; inclusão CSS localizada em `index.php`.
+- SHA-256 index publicado: `d9f5028f96cee5498828b9eebd18188d232526ed810c3c7803b771074b23df79`.
+- SHA-256 CSS publicado: `5cd84b3b1d1f838c5ea6a1051db94119a1fac948a52563598f8f9e545e18e272`.
+- Backup root-only: `/opt/xlx026-backups/THEME_CONTRAST_UI027_20261216/`; index original SHA-256 `552b79956cc4550621699412a05865776ee90f649860425765f0db8ebefbd982`; restore-to-temp PASS.
+- Rollback: `sudo /opt/xlx026-backups/THEME_CONTRAST_UI027_20261216/ROLLBACK.sh`. Restaura index original e remove o CSS novo, sem reiniciar serviços.
+- PHP lint PASS; página Ao Vivo HTTP 200 com stylesheet referenciado; CSS público HTTP 200 e seletores esperados confirmados. Nginx/PHP-FPM/XLXD não foram reiniciados.
+- Browser QA não executado: serviço de navegador informou créditos insuficientes. Capturas/legibilidade visual desktop e mobile continuam pendentes de confirmação do operador.
+- Escopo: somente cores/contraste de menu e ícones, indicativos e hover da tabela, cápsulas de numeração e RX/MTR verde claro. Nenhuma alteração de layout, estrutura, dimensões, fonte, conteúdo, links, dados, foto, VU, TX/RX, simultaneidade, polling, APIs, XLXD, protocolos ou serviços.
+
+
+## UI-028 — Consistência do tema claro em todas as páginas (2026-12-16)
+
+- Evidência OPERATOR: capturas mostram “Brasil” quase invisível no título, cards TX/RX escuros apesar do restante da página claro, indicativos pouco visíveis em Conectados e textos APRS/D-PRS com contraste baixo.
+- Evidência DOC: `header-brasil-refino-v3.css` fixa “Brasil” em branco azulado; `digital-lab.css` e `digital-lab-operator.css` definem textos claros e fundos escuros diretamente; regras do tema claro existentes não cobrem todos esses componentes. A tabela Conectados é preenchida dinamicamente pelo `assets/app.js` e precisa de regra CSS para o terceiro campo.
+- Solução: overlay `production/xlx026/theme-contrast-v3.css` carregado depois dos estilos anteriores. Em tema claro, dá contraste ao nome completo XLX026 Brasil; cards TX ativo/standby em tons claros; RX/MTR em verde claro com valores legíveis; indicativos Conectados em azul escuro; APRS/D-PRS com paleta clara, tipografia herdada do padrão global do Ao Vivo, formulários legíveis e bolhas de chat preservadas em cores escuras para contraste.
+- Escopo exclusivamente CSS: sem alteração de estrutura, tamanhos/layout, JS, conteúdo, dados, links, API, estado de TX/RX, VU, áudio, simultaneidade, polling, XLXD, protocolos ou serviços.
+- Produção publicada em `/var/www/html/xlxd/assets/xlx026-theme-contrast-v3.css`; inclusão localizada no `index.php` após a folha V2.
+- SHA-256 index publicado: `b911f0e998a8897592eb3bfaf75d23fbe695f0de0e4c109accf114e8171832b6`.
+- SHA-256 CSS publicado: `fae44ea5087ed445c9ee09b433c15647a6aca2414c76a2f3f1d2f8f47db758a1`.
+- Backup root-only: `/opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/`; index original SHA-256 `d9f5028f96cee5498828b9eebd18188d232526ed810c3c7803b771074b23df79`; restore-to-temp PASS.
+- Rollback: `sudo /opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/ROLLBACK.sh`. Reverte somente UI-028 e preserva a folha V2 UI-027; sem reinício de serviços.
+- PHP lint PASS; 10/10 rotas públicas do menu HTTP 200, todas incluindo a folha V3; CSS público HTTP 200 e seletores críticos confirmados.
+- Navegador local permitiu leitura do conteúdo da página APRS/D-PRS, mas não captura visual/DOM calculado; QA visual desktop/mobile continua pendente. Não declarar legibilidade visual PASS sem essa confirmação.
+
+## UI-029 — Contraste do box TX ativo no tema claro (2026-12-16)
+
+- Evidência OPERATOR: captura do Ao Vivo mostra callsign, nome, cidade e país brancos sobre fundo rosa claro; Gateway/Repetidora, protocolo e duração também herdam texto claro e perdem legibilidade. A borda vermelha do TX ativo está discreta.
+- Evidência DOC/PROD: o markup real de `assets/app.js` usa `.tx-v30-callsign`, `.tx-v30-name`, `.tx-v30-location`, `.tx-v30-country` e `.tx-v30-details`; regras anteriores usavam seletores genéricos inexistentes para parte desses elementos. As caixas internas definem texto branco no CSS base.
+- Solução: overlay `production/xlx026/theme-contrast-v4.css` após V3. No tema claro, texto escuro para identidade completa e detalhes, superfícies internas claras, protocolo em azul legível, borda vermelha de 2px e halo vermelho mais evidente.
+- Escopo CSS somente. Não altera markup, dimensões planejadas, foto, VU, MTR, temporização, estado TX/RX, áudio, protocolo, dados, polling, API, XLXD ou serviços. Tema escuro permanece inalterado.
+- Backup root-only e rollback devem restaurar somente o index e remover V4, preservando V2/V3. Nenhum serviço precisa reiniciar.
+- Produção publicada em `/var/www/html/xlxd/assets/xlx026-theme-contrast-v4.css`; hook incluído após V3 no index.
+- SHA-256 index publicado: `8da32d60d9af43cb66e677860d4cfc7737b41ba0b84dd58ec7ce06ac23655de1`.
+- SHA-256 CSS V4 publicado: `ec0b4329acb837fa904f5274b167f510a1f16a9458d0f8839b74a237a2b9e57a`.
+- Backup root-only: `/opt/xlx026-backups/TX_CARD_CONTRAST_UI029_20261216/index.php`, hash original `b911f0e998a8897592eb3bfaf75d23fbe695f0de0e4c109accf114e8171832b6`; restore-to-temp PASS.
+- Rollback: `sudo /opt/xlx026-backups/TX_CARD_CONTRAST_UI029_20261216/ROLLBACK.sh`; restaura o index anterior e remove somente V4, preservando V2/V3. Sem reinício de serviços.
+- PHP lint PASS; CSS estático PASS (chaves/seletores, sem JS/polling/rede); 10/10 rotas públicas HTTP 200 com serviços Nginx/PHP-FPM/XLXD ativos.
+- CI no commit do patch: Debian 12 runtime gate #570 PASS; Stream identity regression #606 PASS; Installer CI #967 ainda em execução no último check. Não classificar CI completo como PASS.
+- Browser visual QA: não executado; Browser Use indisponível por saldo de créditos insuficiente. A captura OPERATOR demonstra o problema anterior; legibilidade final renderizada desktop/mobile permanece pendente.

@@ -1,0 +1,253 @@
+/* XLX026_THEME_CONTRAST_V3 — acabamento global do tema claro.
+   Somente apresentação. Preserva DOM, dados, links, APIs, áudio, TX/RX e polling. */
+
+/* Marca: "Brasil" deve ter contraste equivalente ao nome XLX026. */
+html[data-theme="light"] body section.universal-header .xlx026-title-country{
+  color:#14566d !important;
+  -webkit-text-fill-color:#14566d !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  opacity:1 !important;
+  filter:none !important;
+  text-shadow:none !important;
+  font-weight:900 !important;
+}
+html[data-theme="light"] body section.universal-header .xlx026-brasil-title::before,
+html[data-theme="light"] body section.universal-header .xlx026-brasil-title::after{
+  content:none !important;
+  display:none !important;
+  animation:none !important;
+  opacity:0 !important;
+}
+
+/* Ao Vivo — TX ativo claro e TX em espera verde suave. */
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card{
+  color:#183548 !important;
+  border-color:#b8cbd5 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card:not(.live){
+  background:linear-gradient(145deg,#f2fbf6,#e4f4eb) !important;
+  box-shadow:0 8px 24px rgba(24,65,48,.10) !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card:not(.live)::before{
+  opacity:.10 !important;
+  filter:saturate(.75) contrast(.92) !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live{
+  background:linear-gradient(145deg,#fff7f8,#fcecef) !important;
+  border-color:#cf3454 !important;
+  box-shadow:0 0 0 1px rgba(207,52,84,.16) inset,0 8px 26px rgba(130,35,57,.10) !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live::before{
+  opacity:.08 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .tx-top h3,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .callsign,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .operator-name,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .operator-location,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .identity,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .identity strong,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .identity>span,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .standby-main h4,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .tx-subtitle{
+  color:#17384b !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .module-badge,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .meta b,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .protocol{
+  color:#07536d !important;
+  background:#e2f1f6 !important;
+  border-color:#9bbbc9 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live .on-air{
+  color:#a51f3c !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .ready{
+  color:#087348 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .operator-location small,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card .country-line{
+  color:#35566a !important;
+}
+
+/* RX/MTR — caixa e métricas em verde claro, sem esconder BER, perda ou latência. */
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-v30-mtr-wrap,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-mtr-stack{
+  background:#e8f7ee !important;
+  border-color:#83bd99 !important;
+  color:#174b32 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-v30-mtr-wrap .mtr-mini,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-mtr-stack .mtr-mini{
+  color:#174b32 !important;
+  background:#f4fbf6 !important;
+  border-color:#9bcbaa !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-v30-mtr-wrap .mtr-mini *,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-mtr-stack .mtr-mini *{
+  color:#174b32 !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-v30-mtr-wrap .mtr-label,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-mtr-stack .mtr-label{
+  background:#d9f0e1 !important;
+  border-color:#75ae8b !important;
+  color:#145333 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-v30-mtr-wrap .mtr-mini.mtr-warning,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-mtr-stack .mtr-mini.mtr-warning{
+  background:#fff7df !important;
+  border-color:#d7b65d !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-v30-mtr-wrap .mtr-mini.mtr-bad,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-mtr-stack .mtr-mini.mtr-bad{
+  background:#fff0f1 !important;
+  border-color:#d98a96 !important;
+}
+
+/* Conectados — indicativo sempre legível, inclusive após renderização dinâmica. */
+html[data-theme="light"] body[data-page="conectados"] .connected-table tbody td:nth-child(3),
+html[data-theme="light"] body[data-page="conectados"] #connectedRows td:nth-child(3){
+  color:#07577a !important;
+  font-weight:800 !important;
+}
+html[data-theme="light"] body[data-page="conectados"] .connected-table tbody td:nth-child(3) a,
+html[data-theme="light"] body[data-page="conectados"] #connectedRows td:nth-child(3) a{
+  color:#07577a !important;
+  -webkit-text-fill-color:#07577a !important;
+  font-weight:900 !important;
+  text-decoration:underline !important;
+  text-decoration-color:rgba(7,87,122,.42) !important;
+  text-underline-offset:2px !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] body[data-page="conectados"] .connected-table tbody tr:hover td:nth-child(3) a,
+html[data-theme="light"] body[data-page="conectados"] #connectedRows tr:hover td:nth-child(3) a{
+  color:#003f60 !important;
+  -webkit-text-fill-color:#003f60 !important;
+}
+
+/* APRS/D-PRS — mesma família tipográfica do Ao Vivo e paleta clara coerente. */
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page *{
+  font-family:inherit !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page{
+  --dlab-cyan:#006b86;
+  --dlab-blue:#1764a0;
+  --dlab-green:#087b55;
+  --dlab-red:#b4233b;
+  --dlab-amber:#865900;
+  --dlab-muted:#526777;
+  color:#172533 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-hero{
+  background:linear-gradient(135deg,#f4fbfd,#eaf4f8) !important;
+  border-color:#cbd6e0 !important;
+  color:#172533 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-hero h1,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-card-heading h2,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page strong,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page label,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page summary{
+  color:#172f40 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-lead,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-test-card>p,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-message-intro,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-fineprint,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-steps p,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page span,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page small,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-page time{
+  color:#455d6e !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-tags span,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-live-pill,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-service-pill,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-counter{
+  color:#07536d !important;
+  background:#e2f1f6 !important;
+  border-color:#a9c7d3 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-status-card,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-test-card,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-learn-card,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-stations-card,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-map-card,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-message-card,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-architecture,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-knowledge,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-knowledge details{
+  background:#fff !important;
+  color:#172f40 !important;
+  border-color:#cbd6e0 !important;
+  box-shadow:0 5px 20px rgba(25,45,65,.06) !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-steps li,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-command-action,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-command-grid article,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-command-row,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-station-row,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-note,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-test-state{
+  background:#f3f7fa !important;
+  color:#263f50 !important;
+  border-color:#cbd6e0 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-command-action code,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-command-grid code,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-command-row code{
+  color:#07536d !important;
+  background:#e5f3f7 !important;
+  border-color:#b2ccd6 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-input-row input,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-message-form input,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-message-form textarea,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-account-form input,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-account-form textarea,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-account-form select{
+  background:#fff !important;
+  color:#172f40 !important;
+  border-color:#9fb5c4 !important;
+  caret-color:#07536d !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-input-row input::placeholder,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-message-form input::placeholder,
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-message-form textarea::placeholder{
+  color:#657b89 !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-operator-shell{
+  background:#f1f6f9 !important;
+  color:#172f40 !important;
+  border-color:#c2d2dc !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-lock-badge{
+  color:#755000 !important;
+  background:#fff5d9 !important;
+  border-color:#d9bd70 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] .dlab-source-badge{
+  color:#145333 !important;
+  background:#e5f5eb !important;
+  border-color:#a5cfb4 !important;
+}
+/* Chat bubbles intentionally retain dark, high-contrast incoming/outgoing colors. */
+html[data-theme="light"] body[data-page="digital-lab"] #dlabOperatorMessages .dlab-private-message,
+html[data-theme="light"] body[data-page="digital-lab"] #dlabOperatorMessages .dlab-private-message *{
+  color:#f5fbff !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] #dlabPrivateHistory{
+  background:#edf3f7 !important;
+  border-color:#cbd6e0 !important;
+}
+html[data-theme="light"] body[data-page="digital-lab"] #dlabPrivateHistory .dlab-feed-title{
+  background:#edf3f7 !important;
+  color:#172f40 !important;
+}

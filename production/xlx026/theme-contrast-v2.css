@@ -1,0 +1,104 @@
+/* XLX026_THEME_CONTRAST_V2 — correção de legibilidade; sem mudanças de layout ou lógica. */
+html[data-theme="light"] body section.universal-header > .universal-nav > a,
+html[data-theme="light"] body .xlx026-fixed-nav-v2 > a{
+  color:#17384b !important;
+  background:linear-gradient(180deg,#f8fbfd,#eaf1f6) !important;
+  border-color:#9fb5c4 !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] body section.universal-header > .universal-nav > a:hover,
+html[data-theme="light"] body .xlx026-fixed-nav-v2 > a:hover{
+  color:#082f43 !important;
+  background:#dceef4 !important;
+  border-color:#438ca5 !important;
+}
+html[data-theme="light"] body section.universal-header > .universal-nav > a.active,
+html[data-theme="light"] body section.universal-header > .universal-nav > a[aria-current="page"],
+html[data-theme="light"] body .xlx026-fixed-nav-v2 > a.active,
+html[data-theme="light"] body .xlx026-fixed-nav-v2 > a[aria-current="page"]{
+  color:#06384a !important;
+  background:linear-gradient(180deg,#d9f4fa,#bfe8f1) !important;
+  border-color:#2585a0 !important;
+}
+html[data-theme="light"] body section.universal-header > .universal-nav > a:hover .xlx026-nav-icon,
+html[data-theme="light"] body .xlx026-fixed-nav-v2 > a:hover .xlx026-nav-icon{
+  color:inherit !important;
+  opacity:1 !important;
+}
+html[data-theme="dark"] .xlx026-nav-icon{color:#d9f3fb !important;opacity:1 !important}
+html[data-theme="dark"] .universal-nav > a,
+html[data-theme="dark"] .xlx026-fixed-nav-v2 > a{color:#d5e8f0}
+.xlx026-nav-icon svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Histórico: callsigns são links de consulta e precisam continuar evidentes. */
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history td.history-callsign-cell > a{
+  color:#07577a !important;
+  font-weight:850 !important;
+  text-decoration:underline !important;
+  text-decoration-color:rgba(7,87,122,.42) !important;
+  text-underline-offset:2px !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:hover td,
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:focus-within td{
+  color:#18384b !important;
+  background:#e7f3f8 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:hover td.history-callsign-cell > a,
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history tbody tr:focus-within td.history-callsign-cell > a{
+  color:#003f60 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-row-number{
+  color:#16445a !important;
+  background:#e6f0f5 !important;
+  border-color:#8caaba !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-toggle{
+  color:#07506b !important;
+  background:#f0f7fa !important;
+  border-color:#8caaba !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-toggle:hover,
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-toggle:focus-visible,
+html[data-theme="light"] body[data-page="ao-vivo"] table.home-history .history-toggle[aria-expanded="true"]{
+  color:#06384a !important;
+  background:#d9edf4 !important;
+  border-color:#3986a0 !important;
+}
+
+/* RX/MTR: superfície verde clara, texto escuro e métricas legíveis. */
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap{
+  background:#e8f7ee !important;
+  border-color:#82bd99 !important;
+  color:#174b32 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-mini{
+  --mtr-color:#17643e;
+  color:#174b32 !important;
+  background:#effaf3 !important;
+  border-color:#91c6a4 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-gateway,
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-latency,
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-loss,
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-quality{
+  color:#145333 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-label{
+  color:#145333 !important;
+  background:#d9f0e1 !important;
+  border-color:#75ae8b !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-mini.mtr-warning{
+  --mtr-color:#815400;
+  color:#684500 !important;
+  background:#fff7df !important;
+  border-color:#d7b65d !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-v30-mtr-wrap .mtr-mini.mtr-bad{
+  --mtr-color:#a51f36;
+  color:#8a1d32 !important;
+  background:#fff0f1 !important;
+  border-color:#d98a96 !important;
+}

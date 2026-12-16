@@ -1,0 +1,77 @@
+/* UI-029 / XLX026 TX active card contrast refinement.
+   Presentation-only. Correct production-specific TX v30 selectors, not legacy class guesses. */
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30{
+  border:2px solid #e11d48 !important;
+  border-color:#e11d48 !important;
+  box-shadow:
+    0 0 0 1px rgba(225,29,72,.82) inset,
+    0 0 0 2px rgba(225,29,72,.28),
+    0 0 22px rgba(225,29,72,.42),
+    0 0 46px rgba(225,29,72,.20) !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-person-data,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-person-data *{
+  text-shadow:none !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-callsign,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-callsign:visited{
+  color:#103c54 !important;
+  -webkit-text-fill-color:#103c54 !important;
+  font-weight:950 !important;
+  text-decoration-color:rgba(16,60,84,.48) !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-name{
+  color:#17384b !important;
+  -webkit-text-fill-color:#17384b !important;
+  font-weight:900 !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-location{
+  color:#35566a !important;
+  -webkit-text-fill-color:#35566a !important;
+  font-weight:750 !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-country{
+  color:#35566a !important;
+  -webkit-text-fill-color:#35566a !important;
+  font-weight:700 !important;
+  opacity:1 !important;
+}
+/* Gateway, módulo/protocolo e duração também precisam ser legíveis. */
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-details > div{
+  background:linear-gradient(145deg,#f7fbfd,#eaf3f7) !important;
+  border:1px solid #b9cdd8 !important;
+  color:#17384b !important;
+  box-shadow:0 2px 8px rgba(23,56,75,.06) !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-details small{
+  color:#526f80 !important;
+  -webkit-text-fill-color:#526f80 !important;
+  font-weight:900 !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-details strong,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-details .tx-hotspot-repeater{
+  color:#17384b !important;
+  -webkit-text-fill-color:#17384b !important;
+  text-shadow:none !important;
+  opacity:1 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-protocol-box{
+  background:linear-gradient(145deg,#e8f6fb,#d8edf4) !important;
+  border-color:#83b7c9 !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-protocol-box > small,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-protocol-box > small b{
+  color:#24586d !important;
+  -webkit-text-fill-color:#24586d !important;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .tx-v30-protocol-value{
+  color:#07536d !important;
+  -webkit-text-fill-color:#07536d !important;
+  background:#f5fcff !important;
+  border-color:#75b7ca !important;
+  text-shadow:none !important;
+}
