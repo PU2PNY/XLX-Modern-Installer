@@ -445,3 +445,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Reaproveita `audio_vu` e a atualização ao vivo existente; sem polling adicional, processamento de áudio ou alteração de serviços/protocolos.
 - Textos e alertas localizados nos seis idiomas suportados: pt-BR, en, es, fr, de e it.
 
+
+
+## 2026-12-16 — UI-026: ícones no menu do XLX026
+- Adiciona ícones SVG inline, discretos e temáticos aos dez links existentes do menu de produção.
+- Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
+- Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
+- Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
