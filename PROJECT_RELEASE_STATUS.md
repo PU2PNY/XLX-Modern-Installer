@@ -432,3 +432,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Permissões: `root:root`, modo `0644`. XLXD PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` permaneceram iguais; nenhum serviço foi reiniciado.
 - HW: não foi observada uma transmissão real com RMS em 17–18 segmentos durante a janela de validação; a confirmação de campo permanece pendente.
 - Sem mudanças em XLXD, VU Tap, áudio, ganho, codec, transcoder XOMBE, normalizador DMR, Helix, protocolos ou serviços.
+
+
+## UI-026 — Ícones de menu e legibilidade da atividade ao vivo (2026-12-16)
+
+- DOC: requisito UI-026 e decisão DEC-2026-12-16-034 registrados nesta branch.
+- Branch: `fix/xlx026-menu-icons-activity-contrast-20261216`.
+- Escopo candidato: ícones SVG inline para os oito itens existentes no template genérico; CSS isolado para contraste do hover claro/escuro e cápsulas de numeração; teste de contrato incluído em `tests/run-all.sh`.
+- Não alterado: conteúdo TX/RX, histórico/dados/links, APIs, polling, áudio, VU, XLXD, serviços e protocolos.
+- SW/CI/ENV/PROD/visual: PENDENTE. Nenhuma alteração foi implantada em produção nesta etapa.
+- A produção XLX026 tem menu de dez itens e overlays CSS/PHP específicos; a integração final deve preservar os dois itens adicionais (Suporte e Simulado ANATEL) e partir dos arquivos ativos de produção, não substituir o painel pelo template genérico.
