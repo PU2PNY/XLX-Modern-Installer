@@ -477,3 +477,12 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Rollback: `sudo /opt/xlx026-backups/THEME_CONTRAST_UI028_20261216/ROLLBACK.sh`. Reverte somente UI-028 e preserva a folha V2 UI-027; sem reinício de serviços.
 - PHP lint PASS; 10/10 rotas públicas do menu HTTP 200, todas incluindo a folha V3; CSS público HTTP 200 e seletores críticos confirmados.
 - Navegador local permitiu leitura do conteúdo da página APRS/D-PRS, mas não captura visual/DOM calculado; QA visual desktop/mobile continua pendente. Não declarar legibilidade visual PASS sem essa confirmação.
+
+## UI-029 — Contraste do box TX ativo no tema claro (2026-12-16)
+
+- Evidência OPERATOR: captura do Ao Vivo mostra callsign, nome, cidade e país brancos sobre fundo rosa claro; Gateway/Repetidora, protocolo e duração também herdam texto claro e perdem legibilidade. A borda vermelha do TX ativo está discreta.
+- Evidência DOC/PROD: o markup real de `assets/app.js` usa `.tx-v30-callsign`, `.tx-v30-name`, `.tx-v30-location`, `.tx-v30-country` e `.tx-v30-details`; regras anteriores usavam seletores genéricos inexistentes para parte desses elementos. As caixas internas definem texto branco no CSS base.
+- Solução: overlay `production/xlx026/theme-contrast-v4.css` após V3. No tema claro, texto escuro para identidade completa e detalhes, superfícies internas claras, protocolo em azul legível, borda vermelha de 2px e halo vermelho mais evidente.
+- Escopo CSS somente. Não altera markup, dimensões planejadas, foto, VU, MTR, temporização, estado TX/RX, áudio, protocolo, dados, polling, API, XLXD ou serviços. Tema escuro permanece inalterado.
+- Backup root-only e rollback devem restaurar somente o index e remover V4, preservando V2/V3. Nenhum serviço precisa reiniciar.
+- SW/PROD/visual: pendentes até executar os testes após a publicação e conferir a renderização pública; não inferir legibilidade por PHP lint/HTTP 200.
