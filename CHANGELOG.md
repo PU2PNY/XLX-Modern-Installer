@@ -458,3 +458,9 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Corrige cores dos menus e ícones nos dois temas, links de indicativo e hover, cápsulas de numeração/expansão e caixa RX/MTR verde clara.
 - Publicado em produção após backup; PHP lint e HTTP 200 para página/CSS. Sem reiniciar serviços. Rollback por restauração do index e remoção do CSS.
 - QA visual independente em navegador desktop/mobile permanece pendente por indisponibilidade de créditos do navegador.
+
+
+### UI-028 — Consistência do tema claro em todo o painel (2026-12-16)
+- Torna “XLX026 Brasil” legível, clareia os cards TX/RX, destaca indicativos em Conectados e corrige a paleta/legibilidade da página APRS/D-PRS.
+- APRS/D-PRS herda a família tipográfica padrão do painel; formulários ficam legíveis e as bolhas de mensagens preservam contraste.
+- Overlay CSS isolado; sem mudanças funcionais ou de layout.
