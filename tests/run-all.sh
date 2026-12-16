@@ -41,6 +41,8 @@ echo "[admin password storage contract]"
 bash "$ROOT/tests/test-admin-password-storage-contract.sh" || failures=$((failures+1))
 echo "[canonical navigation]"
 bash "$ROOT/tests/test-canonical-navigation.sh" || failures=$((failures+1))
+echo "[UI-026 menu/activity visual contract]"
+bash "$ROOT/tests/test-ui-026-menu-activity.sh" || failures=$((failures+1))
 echo "[vendored installer]"
 bash "$ROOT/tests/test-vendored-installer.sh" || failures=$((failures+1))
 echo "[native i18n]"
