@@ -183,3 +183,10 @@ O operador confirmou que o popup sem timeout funcionou até o fim do TX, mas sol
 - Manter um único card/linha por stream e não reconstruir o overlay a cada amostra, evitando animação repetida/flicker.
 
 UI-025 supersede o comportamento sem timeout de UI-024. Preservar UI-022 (limiares, acessibilidade, i18n) e UI-023 (retenção amarela de 3.000 ms e tipografia). Mudança exclusivamente visual: sem áudio, ganho, codec, polling adicional, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
+
+
+## DEC-2026-12-16-034 — Ícones vetoriais no menu do XLX026
+
+Adicionar ícones SVG inline, pequenos e monocromáticos, aos dez links já existentes do menu do XLX026. Os ícones são decorativos para acessibilidade e usam `currentColor`, sem assets externos. A navegação fixa copia a estrutura original; o menu mobile reutiliza os mesmos links. Preservar exatamente rótulos, ordem, rotas, estado ativo, dimensões gerais do cabeçalho e todos os comportamentos existentes. Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
+
+O arquivo ativo de produção tem customizações que não correspondem ao template genérico do instalador. A promoção deve ser cirúrgica no `render_nav()`, com backup root-only, hash e rollback testados. A produção de 2026-12-16 passou PHP lint, validação do HTML 10/10 e HTTP 200 nas dez rotas; QA visual independente permanece pendente por indisponibilidade do navegador automatizado. Patch e evidência ficam em `production/xlx026/`.

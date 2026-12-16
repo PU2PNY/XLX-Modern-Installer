@@ -432,3 +432,15 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Permissões: `root:root`, modo `0644`. XLXD PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` permaneceram iguais; nenhum serviço foi reiniciado.
 - HW: não foi observada uma transmissão real com RMS em 17–18 segmentos durante a janela de validação; a confirmação de campo permanece pendente.
 - Sem mudanças em XLXD, VU Tap, áudio, ganho, codec, transcoder XOMBE, normalizador DMR, Helix, protocolos ou serviços.
+
+
+## UI-026 — Ícones SVG no menu principal do XLX026 (2026-12-16)
+
+- **Base de produção:** `/var/www/html/xlxd/index.php`, hash anterior `b314dc9b2fb2bbcd2dc65456b9ebf1a31d3d667b738241addb6bc3eacf8343e1`.
+- **Produção:** patch cirúrgico somente no renderizador `render_nav()` e no CSS inline dos ícones. Hash publicado `552b79956cc4550621699412a05865776ee90f649860425765f0db8ebefbd982`; proprietário `root:www-data`, modo `0640`.
+- **Comportamento:** 10 ícones SVG inline, 11 px, traço `currentColor`; rótulos, hrefs, ordem, estado ativo e menus mobile/fixo preservados. Nenhum asset externo ou JavaScript novo.
+- **Backup/rollback:** `/opt/xlx026-backups/NAV_MENU_ICONS_20261216T144718-0300/`; backup root-only SHA-256 verificado; restore-to-temp e `ROLLBACK.sh --check` PASS. Restauração: `sudo /opt/xlx026-backups/NAV_MENU_ICONS_20261216T144718-0300/ROLLBACK.sh`.
+- **PROD/ENV:** PHP 8.2 lint PASS; HTML público HTTP 200; contrato de menu 10/10 (rótulos e hrefs idênticos, um link ativo, 10 SVG); as dez rotas do menu HTTP 200. Nginx e PHP-FPM ativos (MainPID 1025 e 992 na verificação); nenhum serviço reiniciado.
+- **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
+- **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
+- **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.

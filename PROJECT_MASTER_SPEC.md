@@ -255,3 +255,13 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - O disparo continua baseado no RMS (17–18 segmentos); o marcador peak-hold de `peak_dbfs` isolado não dispara o popup.
 - Este requisito supersede exclusivamente o comportamento sem timeout de UI-024. Permanecem os limiares, layout, acessibilidade, i18n e encerramento imediato de TX de UI-022, além da retenção amarela de UI-023.
 - Não adicionar polling, chamadas de rede ou processamento de áudio; não alterar ganho, codec, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
+
+
+### UI-026 — Ícones discretos nos menus do XLX026
+
+- Os dez links já existentes no menu principal do XLX026 devem exibir um ícone vetorial pequeno e semanticamente correspondente: Ao vivo, Módulos, Conectados, Suporte, APRS / D-PRS, Ranking, Certificado, Simulado ANATEL, Consulta de indicativo e Lista de refletores XLX.
+- Ícones são SVG inline, decorativos para leitores de tela (`aria-hidden=true`), sem fontes externas, imagens remotas, dependências, JavaScript adicional ou requisições.
+- A cor dos traços herda `currentColor`, acompanhando automaticamente o tema claro/escuro e os estados normal/hover/ativo.
+- Preservar rótulos, ordem, rotas, estado ativo, cabeçalho, dimensões e comportamento do menu fixo/mobile. O menu fixo clonado deve conservar os ícones presentes na navegação original.
+- Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, dados, APIs, polling, áudio, XLXD, protocolos ou serviços.
+- O painel de produção XLX026 possui overlay próprio com dez itens; não substituir seu `index.php` pelo template genérico de oito itens. Toda promoção deve partir do arquivo de produção atual, com hash, backup e rollback verificados.
