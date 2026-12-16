@@ -12,7 +12,7 @@ grep -Fq '+    $icon = ' "$PATCH" || fail 'icon wrapper missing'
 grep -Fq '+.universal-nav .xlx026-nav-icon{' "$PATCH" || fail 'icon CSS missing'
 grep -Fq '+  color:currentColor;' "$PATCH" || fail 'theme-aware currentColor missing'
 grep -Fq 'aria-hidden="true"' "$PATCH" || fail 'decorative icon accessibility attribute missing'
-if grep -Eiq '^\\+[^+].*(fetch\\(|setInterval|setTimeout|systemctl|audio|polling)' "$PATCH"; then
+if grep -Eiq '^[+][^+].*(fetch[(]|setInterval|setTimeout|systemctl|audio|polling)' "$PATCH"; then
   fail 'overlay unexpectedly adds runtime or radio behavior'
 fi
 printf 'OK | XLX026 production overlay has 10 inline icons and presentation-only CSS\n'
