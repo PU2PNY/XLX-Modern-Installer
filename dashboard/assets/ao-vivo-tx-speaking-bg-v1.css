@@ -1,0 +1,39 @@
+/* UI-027 — animated talking-radio background for each active TX card.
+ * Reuses the existing local GIF. Presentation only: no JS, polling or radio-path changes.
+ */
+body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30::after{
+    content:"" !important;
+    position:absolute !important;
+    inset:0 !important;
+    z-index:0 !important;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,.05),
+            rgba(0,0,0,.12)
+        ),
+        url("talking-radio.gif") center center / 100% 100% no-repeat !important;
+    opacity:.28 !important;
+    pointer-events:none !important;
+}
+
+/* Direct children already use z-index:1 in the TX card contract.
+ * Keep every identity, photo, VU, MTR and status item above the animation.
+ */
+body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 > *{
+    position:relative !important;
+    z-index:1 !important;
+}
+
+/* Respect users who request reduced motion. */
+@media (prefers-reduced-motion: reduce){
+    body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30::after{
+        background:
+            radial-gradient(
+                circle at 50% 50%,
+                rgba(0,216,255,.10),
+                rgba(0,0,0,0) 68%
+            ) !important;
+        opacity:.10 !important;
+    }
+}
