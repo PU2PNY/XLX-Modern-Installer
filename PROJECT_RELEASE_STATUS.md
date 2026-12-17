@@ -444,3 +444,9 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+
+## LIVE-027 — Correção do coletor de TX (2026-12-17)
+- PROD diagnóstico: journal contém segundo fechamento de módulo no mesmo segundo; o coletor o descartou e o painel exibiu TX fantasma. Sem alteração do core de rádio.
+- SW/ENV PASS: fixture sintética dos três protocolos reproduziu 7/13 eventos preservados no código anterior e 13/13 no corrigido; teste ampliado de expirações e mensagens ordinárias PASS no template genérico e no script publicado.
+- PROD PASS operacional: publicado apenas `/usr/local/bin/xlx_log.sh`; reiniciado somente `xlx_log`, API pública OK e zero TX/zero eventos de ciclo durante corte. PIDs XLXD, SoftAMBE, normalizador, Live Core/Hub, Nginx e PHP-FPM preservados. Backup privado com restauração temporária por SHA-256 verificada; script anterior 6ac65c840650da8153594d67ee675d5d4490a49ee37140d7283271d9eca1e27d, atual ae73a073ef0df85b52a95f79f6b08b726cbb2d4631a745d52a52f4006abb5247. Observação HW/soak e CI pendentes.
