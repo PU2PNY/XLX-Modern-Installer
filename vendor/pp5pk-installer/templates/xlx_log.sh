@@ -18,8 +18,8 @@ touch $TEMP_FILE || { echo "ERROR: Failed to create $TEMP_FILE" >&2; exit 1; }
 write_log() {
     local log_line="$1"
     if [ -n "$log_line" ]; then
-        # Checks for duplicates before saving
-        if ! grep -Fx "$log_line" $TEMP_FILE > /dev/null; then
+        # Preserve every stream lifecycle event, even identical events in the same second.
+        if [[ "$log_line" == *"Opening stream on module "* || "$log_line" == *"Closing stream of module "* || "$log_line" == *"closed expired stream on module "* ]] || ! grep -Fx "$log_line" "$TEMP_FILE" > /dev/null; then
             echo "DEBUG: Writing to $LOG_FILE: $log_line" >&2
             echo "$log_line" >> $LOG_FILE
             echo "$log_line" >> $TEMP_FILE
@@ -37,7 +37,7 @@ trap 'echo "DEBUG: Script finished" >&2; exit 0' EXIT SIGINT SIGTERM
 
 # Capture journalctl logs for xlxd service
 echo "DEBUG: Starting journalctl for $SERVICE_NAME" >&2
-journalctl -u $SERVICE_NAME -f | while IFS= read -r line; do
+journalctl -u "$SERVICE_NAME" -n 0 -f | while IFS= read -r line; do
     echo "DEBUG: Processing line: $line" >&2
     # Check if the line matches the expected log format
     if [[ $line =~ ^([A-Za-z]{3})\ ([0-9]{2})\ ([0-9]{2}:[0-9]{2}:[0-9]{2}).*:[[:space:]]*(.*)$ ]]; then
