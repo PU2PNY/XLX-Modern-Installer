@@ -452,3 +452,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
 - Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 - Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+
+## 2026-12-17 — LIVE-027: evitar TX fantasma por deduplicação de log
+- Eventos de ciclo TX idênticos no mesmo segundo passam sem descarte; mensagens ordinárias mantêm deduplicação. Template genérico não reprocessa a cauda ao reiniciar.
+- Teste de regressão DCS/DMR/YSF, reabertura e fechamento no mesmo segundo, expiração e ordem: SW/ENV PASS. Produção: coletor ativo, API OK, PIDs protegidos preservados, backup e restore-to-temp verificados; replay real em RF e CI pendentes.
