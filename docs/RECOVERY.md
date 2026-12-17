@@ -160,3 +160,7 @@ A mudança UI-022 é limitada ao JavaScript do dashboard. Antes de publicar, cop
 
 Para rollback, restaurar somente o `assets/app.js` anterior por cópia temporária seguida de rename atômico, conferir o SHA-256 restaurado e abrir a página Ao Vivo com recarga forçada. Não reiniciar XLXD, SoftAMBE/AMBED, normalizador DMR, VU Tap, Live Core/Hub, Nginx ou PHP-FPM: esta alteração não modifica nenhum desses serviços.
 
+
+
+## LIVE-027 — rollback do coletor
+Restaurar somente `/usr/local/bin/xlx_log.sh` do backup privado root-only criado antes da publicação (prefixo `LOG_TX_LIFECYCLE_` em `/opt/xlx026-backups/`), validar hash e sintaxe, publicar por rename atômico e reiniciar somente `xlx_log` em janela sem TX. Manter permissões anteriores de /var/log/xlx.log, verificar API ao vivo e PIDs dos serviços protegidos. Não reiniciar XLXD ou o transcoder. Restore-to-temp por SHA-256 aprovado; rollback de serviço não executado.

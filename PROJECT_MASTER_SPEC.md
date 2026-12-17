@@ -265,3 +265,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Preservar rótulos, ordem, rotas, estado ativo, cabeçalho, dimensões e comportamento do menu fixo/mobile. O menu fixo clonado deve conservar os ícones presentes na navegação original.
 - Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, dados, APIs, polling, áudio, XLXD, protocolos ou serviços.
 - O painel de produção XLX026 possui overlay próprio com dez itens; não substituir seu `index.php` pelo template genérico de oito itens. Toda promoção deve partir do arquivo de produção atual, com hash, backup e rollback verificados.
+
+
+### LIVE-027 — Preservação do ciclo de vida dos streams
+O coletor deve preservar todas as aberturas, encerramentos e expirações de TX, inclusive eventos textualmente idênticos no mesmo segundo, para todos os protocolos e módulos, sem alterar a ordem. A deduplicação de mensagens ordinárias deve continuar. Reinício do coletor deve evitar replay da cauda; teste de regressão e rollback isolado obrigatórios.
