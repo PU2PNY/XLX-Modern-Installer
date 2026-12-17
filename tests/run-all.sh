@@ -43,6 +43,8 @@ echo "[canonical navigation]"
 bash "$ROOT/tests/test-canonical-navigation.sh" || failures=$((failures+1))
 echo "[XLX026 production menu icons overlay]"
 bash "$ROOT/tests/test-xlx026-nav-icons-patch.sh" || failures=$((failures+1))
+echo "[TX journal lifecycle]"
+python3 "$ROOT/tests/test-log-stream-lifecycle.py" || failures=$((failures+1))
 echo "[vendored installer]"
 bash "$ROOT/tests/test-vendored-installer.sh" || failures=$((failures+1))
 echo "[native i18n]"
