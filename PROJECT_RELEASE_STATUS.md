@@ -472,7 +472,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **UI:** widget existente é reposicionado para o cartão standby; fica estacionado durante TX. O cartão TX recebe distância apenas quando há posição APRS/D-PRS única, válida e com até 15 minutos, além da localização do visitante. Snapshot reutilizado em memória por 30 s e atualização limitada a 15 s. IP do transmissor nunca é geolocalizado.
 - **RadioID:** somente gateways elegíveis são consultados; detalhes de repetidora só são exibidos quando RadioID confirma o gateway exato. LINK é amarelo para operador online; uma estação offline continua Offline.
 - **Hashes finais PROD:** `api/common.php f502f0f9b928d8b8709b130bce13d9f1f4fbd49c60b66e09b2f20aa2da63a1f7`; `assets/app.js e03eafd37e4c2b11ac6afc8229c80444d0a77a3830dbaea14c637dd35278f5ed`; `index.php 3f4fdc0176a364fcce1a8da3f13b9492cc658c226f468ba2d6c17a904f3b2ec4`; `assets/ham-weather-widget.js 8c129c71359ccf6c2b55a62fef328478e8850fae596c54a3a4f5fdd8caabe7d6`; `assets/live-gateway-weather-distance-v1.css 637f89b694fcd1923782ae27dc8fd053dc2ac77caeb2df2c08f20f422269411e`.
-- **CI:** primeiro ciclo do PR passou Stream identity, Production parity e Debian runtime; CI principal estava em execução. Após correção do contrato LINK/offline e documentação, nova execução fica pendente. Não converter esse estado em CI PASS.
+- **CI final:** GitHub Actions 4/4 PASS no commit `c3ca3785bea31983695d5e09d956d9a4b79c5b8c`: XLX Modern Installer CI, Debian 12 runtime gate, Stream identity regression e Production parity regression. PR #145 squash-merged em `e897761231350716bc025ac2f45038c4f28c04f8` na `main`.
 - **Visual/HW:** navegador Playwright não está instalado no host e Browser plugin não está disponível nesta sessão; portanto screenshot/visual QA e teste RF real não foram executados. A validação é SW + PROD HTTP/API, não HW.
 
 
@@ -482,6 +482,6 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **DOC:** requisito UI-032, decisão DEC-2026-12-18-037 e TEST-074 registrados.
 - **Código:** API PHP de clima aceita busca por cidade/CEP via Open-Meteo Geocoding; apresenta até oito candidatos e não escolhe resultado ambíguo automaticamente. Geocoding cache 24 h. JS passa a renderizar somente clima local, com busca, seleção, atribuição e opção de localização precisa. CSS compacta o widget dentro do cartão RX/standby. Coordenadas de geocodificação não são emitidas como localização válida para distância APRS.
 - **SW/CI:** teste estático dedicado adicionado a tests/run-all.sh; PHP lint/Node syntax e workflows ainda precisam executar na PR.
-- **ENV/PROD:** nenhuma implantação ou escrita no servidor foi realizada nesta mudança. O overlay de produção UI-031 permanece no estado anterior; promoção exige revisão do diff de produção, backup/restore e validação visual após CI.
+- **ENV/PROD:** nenhuma implantação ou escrita no servidor foi realizada nesta mudança. O overlay de produção UI-031 permanece no estado anterior; promoção exige revisão do overlay específico do XLX026, backup/restore e validação visual após CI.
 - **Limite de uso:** Open-Meteo gratuito sem chave é para uso não comercial, com política de uso justo/10.000 chamadas diárias e atribuição CC BY-NC 4.0; não declarar adequado para uso comercial sem licença.
 
