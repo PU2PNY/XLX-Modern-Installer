@@ -483,6 +483,8 @@ out([
         'city'=>$loc['city'],
         'region'=>$loc['region'],
         'country'=>$loc['country'],
+        'postal_code'=>$loc['postal_code']??'',
+        'neighborhood'=>$loc['neighborhood']??'',
         'latitude'=>$loc['lat'],
         'longitude'=>$loc['lon'],
         'source'=>$source,
