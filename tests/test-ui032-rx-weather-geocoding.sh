@@ -26,6 +26,7 @@ grep -Fq 'api/ham-weather.php?search=' "$JS"
 grep -Fq 'hamwx-local-card' "$JS"
 grep -Fq 'open-meteo.com' "$JS"
 grep -Fq 'www.geonames.org' "$JS"
+grep -Fq 'viacep.com.br/' "$JS"
 grep -Fq 'hamwx-local-details' "$JS"
 render_block="$(sed -n '/function render(data){/,/async function load(params=/p' "$JS")"
 if grep -Eq 'PROPAGAÇÃO HF|HF PROPAGATION|VHF / UHF TROPO|hamwx-grid|hamwx-big' <<<"$render_block"; then
