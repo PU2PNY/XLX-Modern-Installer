@@ -128,3 +128,18 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | TEST-069 | UI-025 | Amostra RMS vermelha nova abre/renova popup por 7.000 ms; timestamp repetido não renova; sem novo vermelho expira apenas o stream; novo vermelho após expiração reabre; fim de TX/troca de stream cancela imediatamente; streams simultâneos têm timers independentes; peak-hold isolado não dispara | `tests/test-tx-audio-quality.sh` + teste Node com relógio/timers falsos + teste isolado do app.js de produção + validação pública/browser | SW/ENV/PROD PASS; GitHub Actions CI #950, Debian runtime #553, Stream identity #589 e Production parity #296 PASS; navegador público HTML/JS HTTP 200; HW real vermelho não observado |
 
 | TEST-070 | UI-026 | 10 ícones SVG inline nos links existentes do menu de produção; `currentColor` nos temas; rótulos, hrefs, ordem e estado ativo preservados; nenhum comportamento de rádio/runtime adicionado | `tests/test-xlx026-nav-icons-patch.sh`; PHP lint e verificação HTTP/DOM em produção; validação visual desktop/mobile nos dois temas | PASS (DOC/PROD HTML/rotas); PENDENTE (CI/visual browser) |
+
+## TEST-072 — LIVE-028: identidade de operador, link e repetidora
+- Fixture com operador PY1RCM via gateway PY4RWC B; validar operador e gateway separados, protocolo, módulo, sufixo e janela de 2 s.
+- Rejeitar indicativo/módulo/protocolo incorreto, registro fora da janela e associações igualmente válidas com gateways diferentes.
+- Validar status LINK amarelo para operador online via gateway externo; operador offline permanece Offline. RadioID só pode acrescentar REPETIDORA, cidade/UF, frequência, offset, rede e color code quando o gateway exato for confirmado.
+- SW/PROD PASS 2026-12-18: PHP fixture + histórico real PY1RCM→PY4RWC B; lint PASS. CI do PR atualizado pendente.
+
+## TEST-073 — UI-031: clima local e distância segura
+- Validar Haversine, coordenadas fora de faixa, timestamp futuro, beacon com mais de 15 minutos, SSID único, SSID ambíguo e correspondência exata.
+- Validar localização aproximada por IP versus localização precisa autorizada pelo navegador; nenhuma geolocalização do IP do transmissor.
+- Validar widget movido para o standby e estacionado quando houver TX; sem IDs duplicados, sem chamadas repetidas e com grid responsivo desktop/mobile.
+- SW/PROD PASS 2026-12-18: Node Haversine, coordenadas inválidas, SSID ambíguo e posição expirada; HTTP 200; backup restore-test PASS. Distância real em navegador e screenshot visual pendentes; CI do PR atualizado pendente.
+
+- `tests/test-live-weather-distance.js`: verifies recent/unique APRS matching, distance calculation, Link/repeater eligibility, RadioID network/color-code exposure and six-language network/offset labels.
+- `tests/test-live-gateway-weather-distance.sh`: PHP lint, production overlay Python AST syntax, PHP identity fixture, Node tests when available; Debian 12 runtime skips only Node execution because Node is absent, while Node-enabled CI runs it.

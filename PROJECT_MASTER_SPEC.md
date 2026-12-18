@@ -265,3 +265,24 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Preservar rótulos, ordem, rotas, estado ativo, cabeçalho, dimensões e comportamento do menu fixo/mobile. O menu fixo clonado deve conservar os ícones presentes na navegação original.
 - Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, dados, APIs, polling, áudio, XLXD, protocolos ou serviços.
 - O painel de produção XLX026 possui overlay próprio com dez itens; não substituir seu `index.php` pelo template genérico de oito itens. Toda promoção deve partir do arquivo de produção atual, com hash, backup e rollback verificados.
+
+### LIVE-028 — Identidade de operador, link externo e repetidora
+
+- Para DMR e YSF/C4FM, separar o indicativo do operador do gateway de rede. Associar o evento Opening stream ao registro STATION por indicativo do operador, módulo, protocolo quando disponível e LastHeardTime com tolerância máxima de 2 segundos.
+- O gateway deve vir exclusivamente do campo Via node do registro STATION correspondente, incluindo seu sufixo/módulo de origem. Não substituir o gateway pelo indicativo do operador quando a associação falhar.
+- Se houver mais de uma associação igualmente válida, rejeitar a associação como ambígua e não inventar gateway.
+- Quando o gateway confirmado for diferente do operador, exibir LINK em amarelo no cartão TX e no status do histórico enquanto o operador estiver online. Uma estação offline permanece Offline; LINK nunca deve mascarar desconexão.
+- Consultar RadioID somente para gateways com identidade de estação comprovada ou repetidor local explicitamente elegível. Exibir REPETIDORA, cidade/UF, frequência, offset, rede e color code somente quando o RadioID confirmar exatamente o gateway. Um link externo sem cadastro de repetidora continua identificado como LINK, nunca como repetidora presumida.
+- Preservar operador, gateway, sufixo do gateway e protocolo como campos distintos. Não usar geolocalização de IP para classificar operador, link ou repetidora.
+- Não alterar XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas, CallingHome, regras de TX ou serviços de rádio.
+
+### UI-031 — Clima local no standby e distância condicionada a GPS/APRS
+
+- Reposicionar o widget de clima e propagação já existente para dentro do cartão verde Aguardando transmissão. O widget só fica visível nesse estado; durante TX fica estacionado em um contêiner oculto, sem duplicar IDs, inicializações ou chamadas.
+- Reutilizar a API de clima existente: geolocalização aproximada por IP como padrão e localização mais precisa pelo navegador somente após ação/permissão do visitante. Identificar claramente quando a localização for aproximada.
+- No cartão TX, calcular a distância em linha reta entre a posição pública APRS/D-PRS recente do operador e a localização do visitante, usando Haversine no navegador.
+- A posição do operador só pode ser usada quando o indicativo/SSID corresponder sem ambiguidade, as coordenadas forem válidas e o último beacon tiver até 15 minutos. Posições antigas, futuras, inválidas ou com múltiplos SSIDs candidatos não podem produzir distância.
+- Se não houver GPS/APRS recente ou a localização do visitante estiver indisponível, exibir o motivo e não estimar a posição do operador por cidade, RadioID ou IP.
+- Nunca geolocalizar o IP de transmissão: esse IP pertence ao hotspot, gateway ou peer de rede, não necessariamente ao operador de RF. Não exibir nem armazenar coordenadas exatas do visitante ou do operador.
+- Reutilizar o snapshot público APRS/D-PRS existente, com cache local de 30 segundos e atualização limitada; não criar polling agressivo nem chamadas externas adicionais para a distância.
+- Preservar responsividade, acessibilidade, seis idiomas, temas claro/escuro e funcionamento de TX/RX, histórico e múltiplas transmissões. Nenhuma alteração no core de rádio ou nos serviços.

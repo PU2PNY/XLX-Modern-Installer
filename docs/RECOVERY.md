@@ -160,3 +160,14 @@ A mudança UI-022 é limitada ao JavaScript do dashboard. Antes de publicar, cop
 
 Para rollback, restaurar somente o `assets/app.js` anterior por cópia temporária seguida de rename atômico, conferir o SHA-256 restaurado e abrir a página Ao Vivo com recarga forçada. Não reiniciar XLXD, SoftAMBE/AMBED, normalizador DMR, VU Tap, Live Core/Hub, Nginx ou PHP-FPM: esta alteração não modifica nenhum desses serviços.
 
+## Rollback LIVE-028 / UI-031 — dashboard e identidade
+
+A mudança não altera XLXD, transcoder, Helix, áudio, portas ou serviços de rádio. Para rollback, restaurar somente os arquivos do dashboard alterados nesta entrega: dashboard/api/common.php, dashboard/assets/app.js, dashboard/index.php e dashboard/assets/ham-weather-widget.js; remover dashboard/assets/live-gateway-weather-distance-v1.css. Restaurar a partir do backup root-only criado imediatamente antes da publicação, conferir SHA-256 e executar php -l nos arquivos PHP e node --check nos JavaScript. Validar HTTP 200 em /ao-vivo, /api/status.php e /api/digital-lab.php, além da presença do widget apenas no standby. Não reiniciar XLXD, transcoder, Helix, Nginx ou PHP-FPM para uma alteração estática/API do dashboard; só considerar reload de PHP-FPM se houver evidência objetiva de OPcache desatualizado e após rollback testado.
+
+### LIVE-028 / UI-031 — backup e rollback realmente verificados em produção (2026-12-18)
+
+- Backup root-only: `/root/xlx026-live-028-20261218/`.
+- Manifesto SHA-256: `b69a60b76fc331b7d8c8629c731c5ad3dd133e6b6a39426f4547b59e3d55b5fa`.
+- Cinco arquivos originais copiados e comparados por SHA-256; restore test em diretório temporário passou, incluindo PHP lint e Node syntax dos backups.
+- Rollback: restaurar atomicamente os cinco arquivos originais do diretório de backup e remover `assets/live-gateway-weather-distance-v1.css`. Confirmar hashes contra `manifest.json`, executar PHP lint/Node syntax e HTTP 200.
+- Não reiniciar XLXD, Nginx, PHP-FPM, Helix, transcoder ou áudio. Se necessário, apenas aguardar a expiração normal do OPcache; reload de PHP-FPM somente com evidência objetiva de cache incorreto e autorização operacional específica.

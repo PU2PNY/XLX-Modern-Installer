@@ -26,6 +26,11 @@
 
   function render(data){
     const w=data.weather,s=data.space||{},l=data.location,scales=s.scales||{R:0,S:0,G:0};
+    const latitude=Number(l?.latitude),longitude=Number(l?.longitude);
+    const viewerLocation=l&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180
+      ?{available:true,latitude,longitude,city:String(l.city||''),region:String(l.region||''),approximate:Boolean(l.approximate)}
+      :{available:false};
+    window.dispatchEvent(new CustomEvent('xlx026:viewer-location',{detail:viewerLocation}));
     let loc=tr('Localização não identificada','Location unavailable');
     if(l){
       const named=[l.city,l.region,l.country].filter(Boolean).join(' · ');
