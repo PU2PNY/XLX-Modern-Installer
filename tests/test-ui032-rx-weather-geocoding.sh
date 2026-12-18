@@ -13,6 +13,9 @@ grep -Fq 'https://geocoding-api.open-meteo.com/v1/search?' "$API"
 grep -Fq "'name'=>\$query" "$API"
 grep -Fq "==='geocoding'?'geocoding':'browser'" "$API"
 if grep -Fq '$space=spaceWeather();' "$API"; then echo "[FAIL] unused NOAA propagation calls remain in local weather endpoint"; exit 1; fi
+if grep -Fq "'tropo'=>" "$API"; then echo "[FAIL] derived VHF/UHF tropo data remains in local weather payload"; exit 1; fi
+grep -Fq "array_intersect_key(\$cached,array_flip(" "$API"
+if grep -Fq "'daily'=>" "$API"; then echo "[FAIL] unused daily/solar forecast fields remain in local weather request"; exit 1; fi
 grep -Fq 'name="search"' "$JS"
 grep -Fq 'id="hamWxSearchForm" hidden' "$JS"
 grep -Fq 'id="hamWxSearchToggle"' "$JS"
