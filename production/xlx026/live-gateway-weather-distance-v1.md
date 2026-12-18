@@ -36,3 +36,6 @@ Captured read-only from SentinelX on 2026-12-18:
 - Rollback restores only the five original files and removes the new CSS asset; do not restart XLXD, audio, Helix, Nginx or PHP-FPM.
 
 **ENV dry-run PASS (2026-12-18):** the hash-guarded script matched the exact active baseline, staged all changes in a temporary directory, passed PHP lint for common.php/index.php, passed Node syntax checks for app.js/weather widget JS, and passed CSS brace validation. The temporary directory was removed. **No production file was changed.** Actual publication remains pending PR/CI approval and a visual/function check.
+
+
+**Precisão da informação de rede:** o campo `network` do RadioID lista as redes cadastradas/suportadas pela repetidora; não prova sozinho qual rede transportou uma sessão específica. A rota observada da sessão continua sendo o `Via node` registrado pelo XLXD.
