@@ -206,3 +206,10 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+
+## DEC-2026-12-18-038 — CEP brasileiro e payload meteorológico estritamente local
+
+Open-Meteo Geocoding não retornou CEPs brasileiros nos testes. Para suportar CEP sem inferir coordenadas, a API consulta BrasilAPI CEP v2 (coordenadas derivadas de OpenStreetMap) e mantém ViaCEP como fallback para município/UF, resolvendo então o centro aproximado via Open-Meteo. Ambas as rotas são HTTPS com allowlist exata, timeout e limite de resposta; o CEP é validado como oito dígitos e o resultado fica em cache por 24 h. O operador escolhe explicitamente o resultado. Coordenadas do CEP são aproximadas e nunca são emitidas como localização GPS do visitante para distância APRS.
+
+O endpoint de clima devolve apenas os campos consumidos pelo cartão RX. Cálculo tropo, dados solares e variáveis sem consumidor foram removidos; caches legados são filtrados antes de responder. O forecast permanece com cache de 10 min. Nenhuma alteração no caminho de rádio.
