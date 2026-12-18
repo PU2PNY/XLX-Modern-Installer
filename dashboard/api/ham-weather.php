@@ -130,6 +130,9 @@ function dashboardLocale(): string {
 function geocodeSearch(string $query): array {
     $query=cleanText($query,100);
     if (mb_strlen($query,'UTF-8')<2) return [];
+    $cacheFile=CACHE_DIR.'/geocode_'.hash('sha256',mb_strtolower($query,'UTF-8')).'.json';
+    $cached=cacheRead($cacheFile,86400);
+    if($cached!==null&&is_array($cached['locations']??null)) return $cached['locations'];
     $params=http_build_query([
         'name'=>$query,
         'count'=>8,
@@ -159,6 +162,7 @@ function geocodeSearch(string $query): array {
             'timezone'=>cleanText($row['timezone']??'',64)
         ];
     }
+    cacheWrite($cacheFile,['locations'=>$out]);
     return $out;
 }
 function ipFallback(): ?array {
