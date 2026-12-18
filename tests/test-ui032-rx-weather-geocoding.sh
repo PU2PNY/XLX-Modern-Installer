@@ -14,6 +14,8 @@ grep -Fq "'name'=>\$query" "$API"
 grep -Fq "==='geocoding'?'geocoding':'browser'" "$API"
 if grep -Fq '$space=spaceWeather();' "$API"; then echo "[FAIL] unused NOAA propagation calls remain in local weather endpoint"; exit 1; fi
 grep -Fq 'name="search"' "$JS"
+grep -Fq 'id="hamWxSearchForm" hidden' "$JS"
+grep -Fq 'id="hamWxSearchToggle"' "$JS"
 grep -Fq 'api/ham-weather.php?search=' "$JS"
 grep -Fq 'hamwx-local-card' "$JS"
 grep -Fq 'open-meteo.com' "$JS"
@@ -25,6 +27,8 @@ if grep -Eq 'PROPAGAÇÃO HF|HF PROPAGATION|VHF / UHF TROPO|hamwx-grid|hamwx-big
   exit 1
 fi
 grep -Fq 'hamwx-local-card' "$CSS"
+grep -Fq 'hamwx-search[hidden]' "$CSS"
+grep -Fq 'hamwx-action-buttons' "$CSS"
 grep -Fq 'standby-v30-weather-mount' "$CSS"
 grep -Fq 'hamwx-grid' "$PLACEMENT"
 echo "[PASS] UI-032 compact RX local weather, city/postal geocoding and attribution"
