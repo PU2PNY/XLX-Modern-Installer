@@ -35,7 +35,7 @@ Captured read-only from SentinelX on 2026-12-18:
 - Publish by atomic file replacement; verify HTTP 200 and protected service PIDs. No service restart is expected.
 - Rollback restores only the five original files and removes the new CSS asset; do not restart XLXD, audio, Helix, Nginx or PHP-FPM.
 
-**ENV dry-run PASS (2026-12-18):** the hash-guarded script matched the exact active baseline, staged all changes in a temporary directory, passed PHP lint for common.php/index.php, passed Node syntax checks for app.js/weather widget JS, and passed CSS brace validation. The temporary directory was removed. **No production file was changed.** Actual publication remains pending PR/CI approval and a visual/function check.
+**Historical pre-deploy dry-run PASS (2026-12-18):** the hash-guarded script matched the exact active baseline and validated temporary copies. This was followed by the production publication documented below; the statement that no production file changed applied only to the earlier dry-run stage.
 
 
 **Precisão da informação de rede:** o campo `network` do RadioID lista as redes cadastradas/suportadas pela repetidora; não prova sozinho qual rede transportou uma sessão específica. A rota observada da sessão continua sendo o `Via node` registrado pelo XLXD.
@@ -52,7 +52,8 @@ Captured read-only from SentinelX on 2026-12-18:
 
 - Backup manifest SHA-256: `b69a60b76fc331b7d8c8629c731c5ad3dd133e6b6a39426f4547b59e3d55b5fa`.
 - PHP synthetic and production-history tests PASS; Node distance/freshness tests PASS; PHP and Node syntax PASS.
-- Production `/api/status.php?history_hours=24` returned `ok=true`, 1,304 history records and PY1RCM → PY4RWC B / C4FM-YSF / module C / station-strict.
+- Production `/api/status.php?history_hours=24` returned `ok=true`, 1,307 history records and PY1RCM → PY4RWC B / C4FM-YSF / module C / station-strict.
 - HTTP 200: `/ao-vivo`, `/api/status.php`, `/api/digital-lab.php`. Services xlxd, nginx and php8.2-fpm remained active.
 - Distance is intentionally absent when visitor location or fresh unique APRS/D-PRS position is missing. This is not a failure; no coordinates are inferred from the transmitter IP.
+- GitHub Actions PR #145: 4/4 PASS; squash merge commit `e897761231350716bc025ac2f45038c4f28c04f8` on `main`.
 - No Playwright/browser runtime available in this session; visual screenshot and RF/HW validation are not claimed.
