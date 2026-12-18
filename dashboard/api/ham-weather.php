@@ -419,7 +419,6 @@ if($search!==''){
 }
 
 $loc=location();
-$space=spaceWeather();
 
 if(!($loc['ok']??false)){
     out([
@@ -427,7 +426,6 @@ if(!($loc['ok']??false)){
         'needs_location'=>true,
         'location'=>null,
         'weather'=>null,
-        'space'=>$space,
         'location_debug'=>['ip_source'=>$loc['ip_source']??'unavailable'],
         'privacy'=>'Nao foi possivel obter local aproximado automaticamente. A localizacao precisa continua opcional.'
     ]);
@@ -457,7 +455,6 @@ out([
         'approximate'=>$source!=='browser'
     ],
     'weather'=>$w,
-    'space'=>$space,
     'privacy'=>$source==='ip_fallback'
         ?'O IP foi usado somente para obter uma localizacao aproximada e nao e gravado pelo widget.'
         :'O IP nao e armazenado pelo widget.'
