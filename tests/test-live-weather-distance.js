@@ -48,8 +48,9 @@ assert(exact && exact.callsign === 'PY1RCM-10', 'an exact SSID match may disambi
 const statusStart = source.indexOf('function historyStatusMarkup(x){');
 const statusEnd = source.indexOf('function historyToggleMarkup(', statusStart);
 const status = source.slice(statusStart, statusEnd);
-assert(status.indexOf('if(viaLink)') >= 0, 'history must detect verified external links');
-assert(status.indexOf('if(viaLink)') < status.indexOf('return onlineBadge'), 'LINK must take priority over Online/Offline status');
+assert(status.indexOf('if(online&&viaLink)') >= 0, 'history must detect verified external links only while online');
+assert(status.indexOf('if(online&&viaLink)') < status.indexOf('return onlineBadge(online)'), 'LINK must replace Online only, never Offline');
+assert(status.includes('return onlineBadge(online)'), 'offline historical stations must remain Offline');
 assert(source.includes('data-repeater-eligible'), 'RadioID lookups must be gated by verified station identity');
 assert(source.includes('info.network'), 'RadioID network must be exposed');
 assert(source.includes('info.color_code'), 'DMR color code must be exposed');
