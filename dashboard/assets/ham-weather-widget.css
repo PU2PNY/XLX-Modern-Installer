@@ -68,3 +68,10 @@ html[data-theme='light'] .hamwx-search-result,body[data-theme='light'] .hamwx-se
 html[data-theme='light'] .hamwx-local-reading .hamwx-condition,body[data-theme='light'] .hamwx-local-reading .hamwx-condition{color:#274653}
 html[data-theme='light'] .hamwx-local-details .hamwx-item strong,body[data-theme='light'] .hamwx-local-details .hamwx-item strong{color:#17313b}
 html[data-theme='light'] .hamwx-local-actions .hamwx-location-btn,body[data-theme='light'] .hamwx-local-actions .hamwx-location-btn{color:#0d5368;background:#e8f8fc;border-color:#1687a5}
+
+.hamwx-action-buttons{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.hamwx-search-toggle{padding:7px 9px;border:1px solid rgba(0,216,255,.38);border-radius:9px;background:rgba(0,216,255,.07);color:var(--text);font-size:9px;font-weight:800;cursor:pointer}
+.hamwx-search-toggle:hover{background:rgba(0,216,255,.14);border-color:var(--cyan)}
+.hamwx-search[hidden]{display:none!important}
+html[data-theme='light'] .hamwx-search-toggle,body[data-theme='light'] .hamwx-search-toggle{color:#0d5368;background:#e8f8fc;border-color:#1687a5}
+@media(max-width:760px){.hamwx-action-buttons{justify-content:flex-start}}
