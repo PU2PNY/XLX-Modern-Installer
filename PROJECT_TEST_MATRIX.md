@@ -154,3 +154,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+## TEST-075 — UI-032-BR: CEP brasileiro via ViaCEP + Open-Meteo
+
+- PHP lint e Node syntax; allowlist inclui viacep.com.br e geocoding-api.open-meteo.com.
+- Validar formato de CEP de oito dígitos, rejeitar inválidos e tratar ViaCEP erro=true/sem município.
+- Validar consulta ViaCEP -> município/UF -> Open-Meteo countryCode=BR; seleção explícita; mostrar CEP e município.
+- Validar CEP 01001-000 (São Paulo/SP) e 07500-000 (Santa Isabel/SP); weather source=geocoding, approximate=true.
+- Confirmar cache 24 h por CEP, sem varredura em massa; manter city search normal.
+- CI, ENV staging e PROD pós-implantação ainda pendentes nesta alteração.
+

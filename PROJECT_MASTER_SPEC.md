@@ -293,10 +293,18 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - O cartão RX/standby deve exibir somente o clima local; não renderizar propagação HF, dados solares, Kp, VHF/UHF tropo ou painéis meteorológicos independentes abaixo do cartão.
 - O clima deve permanecer dentro do cartão standby, em layout compacto e responsivo, sem alterar a estrutura/estado de TX, multi-TX, histórico, protocolos ou áudio.
 - Manter temperatura, sensação térmica, condição, umidade, pressão, vento, rajadas, probabilidade de precipitação e visibilidade quando disponíveis.
-- Oferecer busca explícita por nome de cidade ou código postal/CEP usando Open-Meteo Geocoding API; apresentar os candidatos e exigir seleção quando houver ambiguidade. Nunca selecionar silenciosamente o primeiro resultado.
+- Oferecer busca explícita por nome de cidade ou código postal/CEP usando Open-Meteo Geocoding API; apresentar os candidatos e exigir seleção quando houver ambiguidade. Para CEP brasileiro de oito dígitos, usar ViaCEP para resolver município/UF e depois Open-Meteo com countryCode=BR, pois a cobertura postal direta pode ser incompleta. Coordenadas são municipais/aproximadas, não endereço exato.
 - A busca geográfica e a previsão devem ocorrer no backend PHP por HTTPS, com host allowlist, validação de coordenadas, limites de tamanho/tempo de resposta e cache. Não expor chaves (a API pública não exige chave para uso não comercial).
 - Localização automática por IP aproximado e localização precisa via navegador mediante ação/permissão continuam disponíveis. Coordenadas selecionadas por cidade/CEP são aproximadas e não podem ser usadas como localização GPS do visitante no cálculo de distância APRS.
 - Não consultar NOAA/SWPC no endpoint do widget local; não gerar chamadas de propagação sem interface/consumidor ativo.
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
+
+
+### UI-032-BR — cobertura de CEP brasileiro
+
+- Para CEP brasileiro de oito dígitos, consultar ViaCEP no backend para resolver município/UF e depois Open-Meteo Geocoding com filtro countryCode=BR para obter coordenadas municipais.
+- Não depender exclusivamente da cobertura postal do GeoNames/Open-Meteo, que pode não reconhecer CEPs brasileiros válidos.
+- A coordenada retornada representa o município, não o endereço ou bairro exato; exibir o CEP escolhido e manter o aviso de localização aproximada.
+- Consultas ViaCEP são somente sob ação explícita do operador, com cache de 24 h; não realizar varredura/mass validation de CEPs.
 

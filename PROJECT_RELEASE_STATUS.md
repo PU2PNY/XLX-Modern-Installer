@@ -489,3 +489,11 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## UI-032-BR — fallback de CEP brasileiro (2026-12-18)
+
+- **Evidência:** busca direta Open-Meteo para 01001000 retornou zero resultados. ViaCEP retornou São Paulo/SP; Open-Meteo com cidade/UF e countryCode=BR retornou coordenadas municipais. Santa Isabel/SP também foi testada com CEP 07500-000 e retornou município.
+- **Implementação em andamento:** branch fix/ui032-brazil-cep-via-cep-20261218. ViaCEP resolve CEP brasileiro; Open-Meteo retorna coordenadas do município. CEP e bairro são apresentados como metadados; a localização permanece aproximada.
+- **SW/CI/ENV/PROD:** código estático e integração pendentes de CI e implantação. A versão atualmente ativa ainda tem busca direta Open-Meteo para CEP; não declarar CEP brasileiro homologado até TEST-075 passar em produção.
+- **Proteção de serviço:** ViaCEP será chamado somente quando o operador pesquisar um CEP; cache de 24 h; não executar varreduras de bases de CEP.
+

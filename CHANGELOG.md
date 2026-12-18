@@ -473,4 +473,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Geocodificação com cache de 24 h; forecast com cache de 10 min; crédito Open-Meteo e GeoNames visível.
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
+## Unreleased — UI-032-BR: fallback de CEP brasileiro (2026-12-18)
+
+- Adiciona ViaCEP para resolver CEP brasileiro em município/UF e usa Open-Meteo para obter coordenadas municipais.
+- Mostra o CEP selecionado; localização continua aproximada, não sendo coordenada exata do endereço.
+- Consultas sob ação explícita e cache de 24 h; sem varredura em massa de CEPs.
+- Implementação em branch fix/ui032-brazil-cep-via-cep-20261218; CI/ENV/PROD pendentes.
 

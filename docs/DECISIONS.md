@@ -206,3 +206,8 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## DEC-2026-12-18-038 — fallback ViaCEP para CEP brasileiro no clima local
+
+O teste real mostrou que o Open-Meteo Geocoding pode não localizar CEP brasileiro válido (ex.: 01001-000), embora a documentação aceite códigos postais. Para CEP brasileiro de oito dígitos, o backend consulta ViaCEP, obtém município/UF e solicita coordenadas municipais ao Open-Meteo com countryCode=BR. A UI mostra o CEP e município selecionados; a coordenada é aproximada, nunca endereço exato nem GPS do visitante. Consultas somente sob ação explícita, cache de 24 h e sem varredura de bases de CEP, respeitando o aviso do ViaCEP contra uso massivo.
+
