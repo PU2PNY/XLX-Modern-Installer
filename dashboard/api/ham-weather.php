@@ -229,16 +229,21 @@ function weather(array $loc): ?array {
     $key=str_replace(['-','.'],['m','_'],(string)$loc['cache_lat']).'_'.str_replace(['-','.'],['m','_'],(string)$loc['cache_lon']);
     $file=CACHE_DIR.'/weather_'.$key.'.json';
     $cached=cacheRead($file,WEATHER_TTL);
-    if($cached!==null) return $cached;
+    if($cached!==null) {
+        return array_intersect_key($cached,array_flip([
+            'updated_at','timezone','temperature','apparent_temperature','humidity',
+            'pressure','wind_speed','wind_direction','wind_gust',
+            'precipitation_probability','visibility_km','weather_code'
+        ]));
+    }
 
     $params=http_build_query([
         'latitude'=>$loc['lat'],
         'longitude'=>$loc['lon'],
-        'current'=>'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-        'hourly'=>'temperature_2m,relative_humidity_2m,dew_point_2m,surface_pressure,wind_speed_10m,wind_direction_10m,precipitation_probability,visibility',
-        'daily'=>'sunrise,sunset,uv_index_max,precipitation_probability_max',
+        'current'=>'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+        'hourly'=>'precipitation_probability,visibility',
         'timezone'=>'auto',
-        'forecast_days'=>2,
+        'forecast_days'=>1,
         'wind_speed_unit'=>'kmh'
     ]);
     $data=httpJson('https://api.open-meteo.com/v1/forecast?'.$params);
@@ -246,7 +251,6 @@ function weather(array $loc): ?array {
 
     $c=$data['current'];
     $h=is_array($data['hourly']??null)?$data['hourly']:[];
-    $d=is_array($data['daily']??null)?$data['daily']:[];
     $idx=0;
     if(isset($h['time'])&&is_array($h['time'])){
         $now=strtotime((string)($c['time']??''))?:time();
@@ -258,27 +262,10 @@ function weather(array $loc): ?array {
     }
     $hv=static fn(string $n)=>$h[$n][$idx]??null;
     $temp=finiteFloat($c['temperature_2m']??null);
-    $dew=finiteFloat($hv('dew_point_2m'));
     $rh=finiteFloat($c['relative_humidity_2m']??null);
     $pressure=finiteFloat($c['surface_pressure']??null);
     $wind=finiteFloat($c['wind_speed_10m']??null);
     $gust=finiteFloat($c['wind_gusts_10m']??null);
-    $prec=finiteFloat($c['precipitation']??null);
-
-    $score=0;
-    if($temp!==null&&$dew!==null){
-        $spread=$temp-$dew;
-        if($spread<=2.5)$score+=2;
-        elseif($spread<=5)$score+=1;
-    }
-    if($rh!==null&&$rh>=85)$score+=2;
-    elseif($rh!==null&&$rh>=70)$score+=1;
-    if($pressure!==null&&$pressure>=1018)$score+=2;
-    elseif($pressure!==null&&$pressure>=1012)$score+=1;
-    if($wind!==null&&$wind<=10)$score+=1;
-    if($gust!==null&&$gust>=35)$score-=1;
-    if($prec!==null&&$prec>0.5)$score-=2;
-    $tropo=$score>=5?['level'=>'elevado','score'=>$score]:($score>=3?['level'=>'moderado','score'=>$score]:['level'=>'baixo','score'=>$score]);
 
     $res=[
         'updated_at'=>$c['time']??null,
@@ -286,20 +273,13 @@ function weather(array $loc): ?array {
         'temperature'=>$temp,
         'apparent_temperature'=>finiteFloat($c['apparent_temperature']??null),
         'humidity'=>$rh,
-        'dew_point'=>$dew,
         'pressure'=>$pressure,
         'wind_speed'=>$wind,
         'wind_direction'=>finiteFloat($c['wind_direction_10m']??null),
         'wind_gust'=>$gust,
-        'precipitation'=>$prec,
         'precipitation_probability'=>finiteFloat($hv('precipitation_probability')),
-        'cloud_cover'=>finiteFloat($c['cloud_cover']??null),
         'visibility_km'=>(($vv=finiteFloat($hv('visibility')))!==null?round($vv/1000,1):null),
-        'weather_code'=>(int)($c['weather_code']??-1),
-        'sunrise'=>$d['sunrise'][0]??null,
-        'sunset'=>$d['sunset'][0]??null,
-        'uv_max'=>finiteFloat($d['uv_index_max'][0]??null),
-        'tropo'=>$tropo
+        'weather_code'=>(int)($c['weather_code']??-1)
     ];
     cacheWrite($file,$res);
     return $res;
