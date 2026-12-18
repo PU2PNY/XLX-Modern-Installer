@@ -478,10 +478,14 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 ## UI-032 — clima local compacto no RX e busca por cidade/CEP (2026-12-18)
 
-- **Branch:** feat/ui-032-rx-weather-geocoding-20261218, baseada no main observado em 9f094f6441985273f863173b2abe91029a665aca.
+- **Branch de implementação:** feat/ui-032-rx-weather-geocoding-20261218. **PR #148:** merged em 9169eec40294e1e2b7b5fdaa00078ff8cb457647.
 - **DOC:** requisito UI-032, decisão DEC-2026-12-18-037 e TEST-074 registrados.
-- **Código:** API PHP de clima aceita busca por cidade/CEP via Open-Meteo Geocoding; apresenta até oito candidatos e não escolhe resultado ambíguo automaticamente. Geocoding cache 24 h; o endpoint não consulta NOAA/SWPC para dados de propagação sem uso. JS passa a renderizar somente clima local, com busca, seleção, atribuição e opção de localização precisa. CSS compacta o widget dentro do cartão RX/standby. Coordenadas de geocodificação não são emitidas como localização válida para distância APRS.
-- **SW/CI:** teste estático dedicado adicionado a tests/run-all.sh; PHP lint/Node syntax e workflows ainda precisam executar na PR.
-- **ENV/PROD:** nenhuma implantação ou escrita no servidor foi realizada nesta mudança. O overlay de produção UI-031 permanece no estado anterior; promoção exige revisão do overlay específico do XLX026, backup/restore e validação visual após CI.
-- **Limite de uso:** Open-Meteo gratuito sem chave é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia; sem SLA). Dados meteorológicos: CC BY 4.0; dados de geocodificação baseados em GeoNames: licença de dados CC BY-NC 4.0 conforme repositório geocoding-api. Atribuição visível implementada; não usar comercialmente sem licença.
+- **Código:** o RX renderiza somente o clima local. A busca por cidade/CEP fica recolhida até o operador clicar em “Alterar local”; Open-Meteo Geocoding apresenta até oito candidatos e exige seleção. Coordenadas selecionadas são aproximadas e não alimentam a distância APRS. Atribuição Open-Meteo/GeoNames visível. O endpoint do widget não consulta NOAA/SWPC; geocodificação usa cache de 24 h e forecast mantém cache de 10 min.
+- **SW:** PHP lint PASS; Node syntax PASS; teste dedicado UI-032 e regressões de fallback/i18n PASS.
+- **CI:** 4/4 PASS no commit 9125f303dc9bb2e2b2946feaed3275e9378eb49b: validate, regression, parity e Debian 12 runtime.
+- **ENV:** cópia temporária no VPS passou em PHP lint, Node check, busca por “Santa Isabel” (8 resultados) e consulta de previsão. O cache foi isolado durante o teste.
+- **PROD:** implantado em 2026-12-18 com hash guard do baseline, backup dos cinco arquivos, teste de integridade/restauração por cópia e substituição atômica. Busca e forecast foram testados pelo Nginx/PHP-FPM local; HTML e assets versionados responderam HTTP 200. xlxd, nginx e php8.2-fpm permaneceram active; nenhum serviço reiniciado.
+- **Backup:** /root/xlx026-ui032-backup-20261218T203615Z. Verificação de integridade e restauração de cópias PASS; restore completo do servidor não foi executado.
+- **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
+- **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
