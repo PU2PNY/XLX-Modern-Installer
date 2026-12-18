@@ -5,21 +5,14 @@ const vm = require('vm');
 
 const appPath = process.argv[2];
 const source = fs.readFileSync(appPath, 'utf8');
+const baseStart = source.indexOf('function xlxmodernBaseCall(value){');
+const baseEnd = source.indexOf('\nfunction xlxmodernLiveIdentityKey(', baseStart);
 const start = source.indexOf('function xlxmodernTimestampMs(');
 const end = source.indexOf('let xlxmodernAprsPositionSnapshot', start);
-assert(start >= 0 && end > start, 'distance helpers must exist in app.js');
+assert(baseStart >= 0 && baseEnd > baseStart && start >= 0 && end > start, 'base-call and distance helpers must exist in app.js');
 
-const sandbox = {
-  Date,
-  Number,
-  Math,
-  String,
-  Array,
-  xlxmodernBaseCall(value) {
-    return String(value || '').trim().toUpperCase().replace(/-[0-9]{1,2}$/, '');
-  }
-};
-vm.runInNewContext(source.slice(start, end), sandbox);
+const sandbox = { Date, Number, Math, String, Array };
+vm.runInNewContext(source.slice(baseStart, baseEnd) + '\n' + source.slice(start, end), sandbox);
 
 const km = sandbox.xlxmodernHaversineKm(0, 0, 0, 1);
 assert(Math.abs(km - 111.195) < 0.02, 'Haversine must return about 111.195 km for one longitude degree');
