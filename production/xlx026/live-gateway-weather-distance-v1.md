@@ -35,4 +35,4 @@ Captured read-only from SentinelX on 2026-12-18:
 - Publish by atomic file replacement; verify HTTP 200 and protected service PIDs. No service restart is expected.
 - Rollback restores only the five original files and removes the new CSS asset; do not restart XLXD, audio, Helix, Nginx or PHP-FPM.
 
-**No production file has been changed by this preparation.** The production-specific patch still requires a dry-run against the exact active overlay before promotion.
+**ENV dry-run PASS (2026-12-18):** the hash-guarded script matched the exact active baseline, staged all changes in a temporary directory, passed PHP lint for common.php/index.php, passed Node syntax checks for app.js/weather widget JS, and passed CSS brace validation. The temporary directory was removed. **No production file was changed.** Actual publication remains pending PR/CI approval and a visual/function check.
