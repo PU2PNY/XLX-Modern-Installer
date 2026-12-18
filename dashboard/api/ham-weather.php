@@ -38,6 +38,7 @@ function allowedHost(string $url): bool {
     return in_array(strtolower((string)($p['host']??'')), [
         'api.open-meteo.com',
         'geocoding-api.open-meteo.com',
+        'viacep.com.br',
         'services.swpc.noaa.gov',
         'ipwho.is'
     ], true);
@@ -130,16 +131,42 @@ function dashboardLocale(): string {
 function geocodeSearch(string $query): array {
     $query=cleanText($query,100);
     if (mb_strlen($query,'UTF-8')<2) return [];
+    $isCep=preg_match('/^\\d{5}-?\\d{3}$/',$query)===1;
+    $digits=$isCep?preg_replace('/\\D/','',$query):'';
     $cacheFile=CACHE_DIR.'/geocode_'.hash('sha256',mb_strtolower($query,'UTF-8')).'.json';
     $cached=cacheRead($cacheFile,86400);
     if($cached!==null&&is_array($cached['locations']??null)) return $cached['locations'];
-    $params=http_build_query([
-        'name'=>$query,
+
+    $postalCode='';
+    $neighborhood='';
+    $countryCode=null;
+    $searchTerm=$query;
+    if($isCep){
+        $via=httpJson('https://viacep.com.br/ws/'.$digits.'/json/');
+        if(!is_array($via)||!empty($via['erro'])){
+            cacheWrite($cacheFile,['locations'=>[]]);
+            return [];
+        }
+        $city=cleanText($via['localidade']??'',80);
+        $state=cleanText($via['uf']??'',2);
+        $postalCode=cleanText($via['cep']??$query,9);
+        $neighborhood=cleanText($via['bairro']??'',60);
+        if($city===''||$state===''){
+            cacheWrite($cacheFile,['locations'=>[]]);
+            return [];
+        }
+        $searchTerm=$city.', '.$state;
+        $countryCode='BR';
+    }
+
+    $params=[
+        'name'=>$searchTerm,
         'count'=>8,
         'language'=>strtolower(substr(dashboardLocale(),0,2)),
         'format'=>'json'
-    ]);
-    $data=httpJson('https://geocoding-api.open-meteo.com/v1/search?'.$params);
+    ];
+    if($isCep)$params['countryCode']='BR';
+    $data=httpJson('https://geocoding-api.open-meteo.com/v1/search?'.http_build_query($params));
     $rows=is_array($data['results']??null)?$data['results']:[];
     $out=[];
     foreach($rows as $row){
@@ -151,16 +178,25 @@ function geocodeSearch(string $query): array {
         if($name==='') continue;
         $admin=cleanText($row['admin1']??'',60);
         $country=cleanText($row['country']??'',60);
-        $countryCode=cleanText($row['country_code']??'',2);
+        $code=cleanText($row['country_code']??'',2);
+        if($isCep){
+            if(mb_strtolower($name,'UTF-8')!==mb_strtolower($city,'UTF-8')||$code!=='BR') continue;
+            if($state!==''&&mb_strtolower($admin,'UTF-8')!==mb_strtolower(cleanText($via['estado']??$admin,60),'UTF-8')) continue;
+            $feature=cleanText($row['feature_code']??'',8);
+            if(!in_array($feature,['PPLA','PPL'],true)) continue;
+        }
         $out[]=[
             'name'=>$name,
             'admin1'=>$admin,
             'country'=>$country,
-            'country_code'=>$countryCode,
+            'country_code'=>$code,
+            'postal_code'=>$postalCode,
+            'neighborhood'=>$neighborhood,
             'latitude'=>$lat,
             'longitude'=>$lon,
             'timezone'=>cleanText($row['timezone']??'',64)
         ];
+        if($isCep) break;
     }
     cacheWrite($cacheFile,['locations'=>$out]);
     return $out;
@@ -194,6 +230,7 @@ function location(): array {
             'city'=>cleanText($_GET['city']??''),
             'region'=>cleanText($_GET['region']??'',60),
             'country'=>cleanText($_GET['country']??'',60),
+            'postal_code'=>((string)($_GET['source']??'')==='geocoding'?cleanText($_GET['postal_code']??'',9):''),
             'source'=>((string)($_GET['source']??'')==='geocoding'?'geocoding':'browser'),
             'ip_source'=>null
         ];
