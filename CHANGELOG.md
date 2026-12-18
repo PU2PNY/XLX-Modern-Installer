@@ -458,3 +458,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Exibe LINK amarelo para acesso externo; detalhes de repetidora (cidade/UF, frequência, offset, rede e color code) somente quando RadioID confirma o gateway exato.
 - Move o widget existente de clima/propagação para o cartão standby. Distância condicional usa posição APRS/D-PRS recente e localização do visitante; nunca usa IP do transmissor.
 - Testes TEST-072/073 adicionados. Branch/CI pendentes; nenhuma alteração em produção nesta etapa.
+
+## 2026-12-18 — LIVE-028/UI-031: overlay XLX026 implantado
+- Corrigida associação não-D-STAR por operador, protocolo, módulo, horário e Via node; caso real PY1RCM → PY4RWC B confirmado pelo endpoint de histórico em produção.
+- LINK amarelo somente quando o operador está online via gateway externo; offline permanece Offline. RadioID só classifica repetidora após confirmação exata.
+- Widget de clima/propagação movido para o cartão standby; distância condicional baseada em APRS/D-PRS recente e localização do visitante, sem geolocalizar IP do transmissor.
+- Backup root-only, restore-test, PHP/Node lint, testes sintéticos e HTTP 200 passaram. Nenhum serviço de rádio reiniciado.
+- Visual browser e RF real permanecem pendentes; CI atualizado do PR permanece em execução.
