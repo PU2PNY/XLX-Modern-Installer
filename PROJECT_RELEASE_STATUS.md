@@ -489,3 +489,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+
+## UI-032 follow-up — CEP brasileiro e payload local mínimo (PR #151)
+
+- **Branch:** `fix/ui032-weather-payload-local-only-20261218`.
+- **DOC:** DEC-2026-12-18-038 e TEST-075 registrados nesta branch.
+- **Código:** CEP brasileiro via BrasilAPI CEP v2; fallback ViaCEP + Open-Meteo; cache CEP 24 h; resultados selecionáveis; atribuição de fontes. Removidos cálculo/payload de tropo e campos solares/dew point não consumidos; cache legado filtrado.
+- **ENV:** PHP lint PASS; CEP 07500-000 → Santa Isabel/SP; previsão PASS; busca por nome PASS; payload mínimo validado.
+- **CI:** regression e parity PASS; validate e Debian 12 runtime pendentes no head atual.
+- **PROD:** a versão complementar ainda não foi promovida. A implementação UI-032 base permanece em produção e validada; deploy do follow-up exige CI completo, backup/restore-to-temp e teste via Nginx/PHP-FPM.
