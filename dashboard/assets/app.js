@@ -916,17 +916,18 @@ function hotspotRepeaterMarkup(x){
 }
 
 function historyStatusMarkup(x){
+ const online=Boolean(x&&x.online);
  const call=xlxmodernBaseCall((x&&x.callsign)||'');
  const gatewayRaw=String((x&&x.gateway)||'').trim();
  const gateway=xlxmodernBaseCall(gatewayRaw);
  const gatewayKnown=gateway!==''&&!/NÃO\s+IDENTIFICADO/i.test(gatewayRaw)&&!xlxmodernIsUnknownLabel(gatewayRaw);
  const stationConfirmed=xlxmodernStationProvesGateway(x);
  const viaLink=call!==''&&gatewayKnown&&gateway!==call&&stationConfirmed;
- if(viaLink){
+ if(online&&viaLink){
   const label=xlxmodernDistanceText('link');
   return '<span class="history-link-badge" title="'+esc(label)+' — '+esc(gateway)+'" aria-label="'+esc(label)+' — '+esc(gateway)+'">LINK</span>';
  }
- return onlineBadge(Boolean(x&&x.online));
+ return onlineBadge(online);
 }
 
 function historyToggleMarkup(x,callKey,previousIds){
