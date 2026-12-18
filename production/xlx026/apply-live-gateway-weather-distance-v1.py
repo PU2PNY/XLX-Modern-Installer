@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT=Path("/var/www/html/xlxd")
 BACKUP_ROOT=Path("/opt/xlx026-backups")
 FILES={"common":ROOT/"api/common.php","app":ROOT/"assets/app.js","index":ROOT/"index.php","weather_js":ROOT/"assets/ham-weather-widget.js","weather_css":ROOT/"assets/ham-weather-widget.css"}
-NEW_CSS=ROOT/"assets/live-gateway-weather-distance-v1.css"
+NEW_CSS_PATH=ROOT/"assets/live-gateway-weather-distance-v1.css"
 BASELINE={
  "common":"b0ab768ecbb207c401814cc72ed0e596fa95e9aa41cc50b99c090ae4011e7d6e",
  "app":"081b45598cb0d1fbb02710d0c130e97e4e186fd1a2ec7706346374f69b74dbe1",
@@ -175,7 +175,7 @@ window.addEventListener('xlx026:viewer-location',event=>{
 if(page==='ao-vivo')xlx026InstallWeatherPlacement();
 """
 
-NEW_CSS=r"""/* LIVE-028 / UI-031 — verified gateway identity, distance and standby weather placement */
+NEW_CSS_CONTENT=r"""/* LIVE-028 / UI-031 — verified gateway identity, distance and standby weather placement */
 body[data-page="ao-vivo"] .tx-link-badge,body[data-page="ao-vivo"] .history-link-badge{display:inline-flex;align-items:center;justify-content:center;margin-right:6px;padding:2px 7px;border-radius:999px;color:#ffe3a0;background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.62);font-size:9px;font-weight:900;letter-spacing:.06em;vertical-align:middle}
 body[data-page="ao-vivo"] .history-status-wrap .history-link-badge{flex:0 0 auto;min-width:38px;padding:3px 5px;font-size:8px;line-height:1}
 body[data-page="ao-vivo"] .gateway-repeater-badge{display:inline-flex;align-items:center;justify-content:center;margin-right:6px;padding:2px 7px;border-radius:999px;color:#b8f5ff;background:rgba(0,216,255,.10);border:1px solid rgba(0,216,255,.48);font-size:8px;font-weight:900;letter-spacing:.04em;vertical-align:middle}
@@ -330,7 +330,7 @@ def validate_baseline():
         actual=hashlib.sha256(path.read_bytes()).hexdigest()
         if actual!=BASELINE[key]:raise RuntimeError("Baseline mismatch "+key+": "+actual)
         inputs[key]=path.read_text(encoding="utf-8")
-    if NEW_CSS.exists():raise RuntimeError("New CSS already exists; refusing overwrite")
+    if NEW_CSS_PATH.exists():raise RuntimeError("New CSS already exists; refusing overwrite")
     return inputs
 
 def run_command(args):
@@ -375,7 +375,7 @@ def restore_backup(folder):
         source=folder/BACKUP_NAMES[key]
         if not source.is_file():raise RuntimeError("Missing backup "+str(source))
         shutil.copy2(source,path)
-    if NEW_CSS.exists():NEW_CSS.unlink()
+    if NEW_CSS_PATH.exists():NEW_CSS_PATH.unlink()
     print("ROLLBACK PASS — original files restored; new CSS removed.")
     print("Backup:",folder)
 
@@ -399,7 +399,7 @@ def main():
         if not args.backup_dir:raise SystemExit("--rollback requires --backup-dir")
         restore_backup(Path(args.backup_dir));return
     inputs=validate_baseline()
-    outputs={"common":patch_common(inputs["common"]),"app":patch_app(inputs["app"]),"index":patch_index(inputs["index"]),"weather_js":patch_weather_js(inputs["weather_js"]),"new_css":NEW_CSS}
+    outputs={"common":patch_common(inputs["common"]),"app":patch_app(inputs["app"]),"index":patch_index(inputs["index"]),"weather_js":patch_weather_js(inputs["weather_js"]),"new_css":NEW_CSS_CONTENT}
     staged=stage_and_lint(outputs)
     print("DRY-RUN PASS — exact active baseline matched; temporary PHP/JS/CSS checks passed.")
     print("Staged SHA-256:",json.dumps(staged,sort_keys=True))
@@ -415,10 +415,10 @@ def main():
         atomic_write(FILES["app"],outputs["app"],FILES["app"])
         atomic_write(FILES["index"],outputs["index"],FILES["index"])
         atomic_write(FILES["weather_js"],outputs["weather_js"],FILES["weather_js"])
-        atomic_write(NEW_CSS,outputs["new_css"])
+        atomic_write(NEW_CSS_PATH,outputs["new_css"])
         with tempfile.TemporaryDirectory(prefix="xlx026-live028-verify-",dir=str(BACKUP_ROOT)) as tmp:
             folder=Path(tmp)
-            for name,path in [("api-common.php",FILES["common"]),("assets-app.js",FILES["app"]),("index.php",FILES["index"]),("ham-weather-widget.js",FILES["weather_js"]),("live-gateway-weather-distance-v1.css",NEW_CSS)]:
+            for name,path in [("api-common.php",FILES["common"]),("assets-app.js",FILES["app"]),("index.php",FILES["index"]),("ham-weather-widget.js",FILES["weather_js"]),("live-gateway-weather-distance-v1.css",NEW_CSS_PATH)]:
                 shutil.copy2(path,folder/name)
             run_command(["php","-l",str(folder/"api-common.php")]);run_command(["php","-l",str(folder/"index.php")])
             if shutil.which("node"):
