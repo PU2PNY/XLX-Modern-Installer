@@ -492,12 +492,12 @@ function xlxmodernUpdateTxVu(live){
 function xlxmodernDistanceText(key){
  const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
  const labels={
-  pt:{pending:'Distância: aguardando localização',viewer:'Localização deste painel indisponível',position:'Sem posição GPS/APRS recente do operador',unavailable:'Distância indisponível',straight:'Distância em linha reta',approx:'Distância aproximada',repeater:'REPETIDORA'},
-  en:{pending:'Distance: waiting for location',viewer:'This panel location is unavailable',position:'No recent operator GPS/APRS position',unavailable:'Distance unavailable',straight:'Straight-line distance',approx:'Approximate distance',repeater:'REPEATER'},
-  es:{pending:'Distancia: esperando ubicación',viewer:'Ubicación de este panel no disponible',position:'Sin posición GPS/APRS reciente del operador',unavailable:'Distancia no disponible',straight:'Distancia en línea recta',approx:'Distancia aproximada',repeater:'REPETIDORA'},
-  fr:{pending:'Distance : localisation en attente',viewer:'Localisation de ce panneau indisponible',position:'Aucune position GPS/APRS récente de l’opérateur',unavailable:'Distance indisponible',straight:'Distance à vol d’oiseau',approx:'Distance approximative',repeater:'RÉPÉTEUR'},
-  de:{pending:'Entfernung: Standort wird ermittelt',viewer:'Standort dieses Panels nicht verfügbar',position:'Keine aktuelle GPS/APRS-Position des Operators',unavailable:'Entfernung nicht verfügbar',straight:'Luftlinienentfernung',approx:'Ungefähre Entfernung',repeater:'REPEATER'},
-  it:{pending:'Distanza: in attesa della posizione',viewer:'Posizione di questo pannello non disponibile',position:'Nessuna posizione GPS/APRS recente dell’operatore',unavailable:'Distanza non disponibile',straight:'Distanza in linea retta',approx:'Distanza approssimativa',repeater:'RIPETITORE'}
+  pt:{pending:'Distância: aguardando localização',viewer:'Localização deste painel indisponível',position:'Sem posição GPS/APRS recente do operador',unavailable:'Distância indisponível',straight:'Distância em linha reta',approx:'Distância aproximada',repeater:'REPETIDORA',link:'Acesso por link externo'},
+  en:{pending:'Distance: waiting for location',viewer:'This panel location is unavailable',position:'No recent operator GPS/APRS position',unavailable:'Distance unavailable',straight:'Straight-line distance',approx:'Approximate distance',repeater:'REPEATER',link:'External link access'},
+  es:{pending:'Distancia: esperando ubicación',viewer:'Ubicación de este panel no disponible',position:'Sin posición GPS/APRS reciente del operador',unavailable:'Distancia no disponible',straight:'Distancia en línea recta',approx:'Distancia aproximada',repeater:'REPETIDORA',link:'Acceso por enlace externo'},
+  fr:{pending:'Distance : localisation en attente',viewer:'Localisation de ce panneau indisponible',position:'Aucune position GPS/APRS récente de l’opérateur',unavailable:'Distance indisponible',straight:'Distance à vol d’oiseau',approx:'Distance approximative',repeater:'RÉPÉTEUR',link:'Accès par lien externe'},
+  de:{pending:'Entfernung: Standort wird ermittelt',viewer:'Standort dieses Panels nicht verfügbar',position:'Keine aktuelle GPS/APRS-Position des Operators',unavailable:'Entfernung nicht verfügbar',straight:'Luftlinienentfernung',approx:'Ungefähre Entfernung',repeater:'REPEATER',link:'Zugriff über externen Link'},
+  it:{pending:'Distanza: in attesa della posizione',viewer:'Posizione di questo pannello non disponibile',position:'Nessuna posizione GPS/APRS recente dell’operatore',unavailable:'Distanza non disponibile',straight:'Distanza in linea retta',approx:'Distanza approssimativa',repeater:'RIPETITORE',link:'Accesso tramite link esterno'}
  };
  return (labels[lang]||labels.en)[key]||labels.en[key]||key;
 }
@@ -546,7 +546,7 @@ async function xlxmodernLoadAprsPositionSnapshot(){
  if(xlxmodernAprsPositionSnapshotPromise)return xlxmodernAprsPositionSnapshotPromise;
  xlxmodernAprsPositionSnapshotPromise=(async()=>{
   try{
-   const response=await fetch('/aprs-dprs/api/digital-lab.php?distance='+now,{cache:'no-store',credentials:'same-origin'});
+   const response=await fetch('/api/digital-lab.php?distance='+now,{cache:'no-store',credentials:'same-origin'});
    if(!response.ok)throw new Error('APRS snapshot HTTP '+response.status);
    const data=await response.json();
    if(!data||data.ok!==true||data.stale===true||!Array.isArray(data.stations))throw new Error('APRS snapshot unavailable');
@@ -906,7 +906,8 @@ function hotspotRepeaterMarkup(x){
  const suffixAlreadyPresent=gatewaySuffix&&rawParts.length>1&&rawParts[1].toUpperCase()===gatewaySuffix;
  const displayed=[gatewayCall||raw,gatewaySuffix&&!suffixAlreadyPresent?gatewaySuffix:''].filter(Boolean).join(' ');
  const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'"':'';
- const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="Acesso por link externo" aria-label="Link externo">LINK</span>':'';
+ const linkLabel=xlxmodernDistanceText('link');
+ const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="'+esc(linkLabel)+'" aria-label="'+esc(linkLabel)+'">LINK</span>':'';
  return '<span class="gateway-display'+(different?' gateway-different':'')+'"'+repAttr+'>'+linkBadge+'<span class="gateway-value">'+esc(displayed)+'</span></span>';
 }
 
@@ -914,12 +915,12 @@ function historyStatusMarkup(x){
  const call=xlxmodernBaseCall((x&&x.callsign)||'');
  const gatewayRaw=String((x&&x.gateway)||'').trim();
  const gateway=xlxmodernBaseCall(gatewayRaw);
- const source=String((x&&x.identity_source)||'');
  const gatewayKnown=gateway!==''&&!/NÃO\s+IDENTIFICADO/i.test(gatewayRaw)&&!xlxmodernIsUnknownLabel(gatewayRaw);
- const stationConfirmed=source.indexOf('xlxd-station')===0;
+ const stationConfirmed=xlxmodernStationProvesGateway(x);
  const viaLink=call!==''&&gatewayKnown&&gateway!==call&&stationConfirmed;
  if(viaLink){
-  return '<span class="history-link-badge" title="Operador ouvido através de '+esc(gateway)+'" aria-label="Link através de '+esc(gateway)+'">LINK</span>';
+  const label=xlxmodernDistanceText('link');
+  return '<span class="history-link-badge" title="'+esc(label)+' — '+esc(gateway)+'" aria-label="'+esc(label)+' — '+esc(gateway)+'">LINK</span>';
  }
  return onlineBadge(Boolean(x&&x.online));
 }
