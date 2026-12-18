@@ -21,11 +21,19 @@ $gatewayIndex = [
 ];
 
 $operatorIndex = xlxmodern_station_operator_index($gatewayIndex);
-$match = xlxmodern_find_stream_station_by_operator($operatorIndex, 'PY1RCM', 'C', $ts, 'C4FM/YSF');
+$match = xlxmodern_find_stream_station_by_operator($operatorIndex, 'PY1RCM', 'C', $ts, 'C4FM/YSF', 'PY4RWC', 'B');
 expect_true(is_array($match), 'operator PY1RCM must resolve to its unique STATION record');
 expect_true(($match['gateway'] ?? '') === 'PY4RWC', 'gateway must remain PY4RWC, not operator PY1RCM');
 expect_true(($match['gateway_suffix'] ?? '') === 'B', 'gateway suffix B must be preserved');
 expect_true(($match['radio_suffix'] ?? '') === 'YSF', 'protocol suffix YSF must be preserved');
+expect_true(
+    xlxmodern_find_stream_station_by_operator($operatorIndex, 'PY1RCM', 'C', $ts, 'C4FM/YSF', 'PY8RWC', 'A') === null,
+    'observed Via gateway mismatch must not match another STATION record'
+);
+expect_true(
+    xlxmodern_find_stream_station_by_operator($operatorIndex, 'PY1RCM', 'C', $ts, 'C4FM/YSF', 'PY4RWC', 'A') === null,
+    'observed Via suffix mismatch must not match'
+);
 
 $sameGateway = xlxmodern_find_stream_station_by_operator($operatorIndex, 'PU1MAV', 'C', $ts, 'DMR');
 expect_true(is_array($sameGateway) && ($sameGateway['gateway'] ?? '') === 'PU1MAV', 'same-call repeater/operator identity must remain valid');
