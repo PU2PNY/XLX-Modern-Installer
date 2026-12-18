@@ -460,4 +460,4 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **PROD:** não implantado. **HW:** não aplicável nesta fase. Não declarar publicação concluída até CI atualizado, dry-run visual e validação HTTP/visual pós-deploy.
 
 
-- **ENV follow-up 2026-12-18:** after the first production overlay dry-run PASS, added display of RadioID network and color code and included /api/live.php in post-deploy health checks. The XLX026 SentinelX host disconnected during a hub reconnect at 19:32 UTC, so the final dry-run was deferred. No production writes were made; re-run the hash-guarded dry-run and only then consider --apply.
+- **ENV final dry-run PASS 2026-12-18:** after adding localized RadioID network/offset labels and /api/live.php health validation, reran the production overlay script against the exact active baseline. PHP lint, Node syntax and CSS validation passed in temporary copies. Staged hashes: common `9505a5e8…`, app `c3e9d7cb…`, index `89bd8f01…`, weather JS `bdc17b10…`, CSS `f68438e7…`. No production file was written.
