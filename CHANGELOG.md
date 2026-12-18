@@ -452,3 +452,9 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
 - Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
 - Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+## 2026-12-18 — LIVE-028 / UI-031: gateway, clima local e distância segura
+- Corrige a associação de STATION não-D-STAR pelo operador, módulo, protocolo e horário; gateway permanece derivado de Via node e associações ambíguas são rejeitadas.
+- Exibe LINK amarelo para acesso externo; detalhes de repetidora somente quando RadioID confirma o gateway exato.
+- Move o widget existente de clima/propagação para o cartão standby. Distância condicional usa posição APRS/D-PRS recente e localização do visitante; nunca usa IP do transmissor.
+- Testes TEST-072/073 adicionados. Branch/CI pendentes; nenhuma alteração em produção nesta etapa.
