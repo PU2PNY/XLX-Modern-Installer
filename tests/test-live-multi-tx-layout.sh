@@ -25,6 +25,6 @@ grep -Fq "grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr))
 grep -Fq "grid-auto-flow: row !important;" "$CSS" || fail "TX cards must flow by row"
 grep -Fq "max-width: 1720px !important;" "$CSS" || fail "desktop grid must remain bounded"
 grep -Fq "grid-template-columns: minmax(0, 1fr) !important;" "$CSS" || fail "mobile must use one column"
-grep -Fq "assets/ao-vivo-multi-tx-layout-v1.css?v=20261116-1" "$INDEX" || fail "multi-TX stylesheet is not loaded"
+grep -Eq '^ao-vivo( .*)? assets/ao-vivo-multi-tx-layout-v1\.css( |$)' "$ROOT/scripts/css-bundles.manifest" || fail "multi-TX stylesheet is not loaded"
 
 echo "[PASS] live multi-TX layout contract (1–5+ cards, responsive rows, MTR <= 3 concurrent)"
