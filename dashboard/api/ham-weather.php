@@ -162,7 +162,7 @@ function geocodeSearch(string $query): array {
     $params=[
         'name'=>$searchTerm,
         'count'=>8,
-        'language'=>strtolower(substr(dashboardLocale(),0,2)),
+        'language'=>$isCep?'pt':strtolower(substr(dashboardLocale(),0,2)),
         'format'=>'json'
     ];
     if($isCep)$params['countryCode']='BR';
