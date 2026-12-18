@@ -7,7 +7,7 @@ CSS="$ROOT/dashboard/assets/ham-weather-widget.css"
 PLACEMENT="$ROOT/dashboard/assets/live-gateway-weather-distance-v1.css"
 
 php -l "$API" >/dev/null
-node --check "$JS"
+if command -v node >/dev/null 2>&1; then node --check "$JS"; else echo "[SKIP] Node unavailable; JavaScript syntax is validated by the Node-enabled CI job."; fi
 grep -Fq "'geocoding-api.open-meteo.com'" "$API"
 grep -Fq 'https://geocoding-api.open-meteo.com/v1/search?' "$API"
 grep -Fq "'name'=>\$query" "$API"
