@@ -40,7 +40,7 @@
       ?{available:true,latitude,longitude,city:String(l.city||''),region:String(l.region||''),approximate:Boolean(l.approximate)}
       :{available:false};
     window.dispatchEvent(new CustomEvent('xlx026:viewer-location',{detail:viewerLocation}));
-    const place=[l?.city,l?.region,l?.country].filter(Boolean).join(' · ');
+    const place=[l?.city,l?.region,l?.country,l?.postal_code?('CEP '+l.postal_code):''].filter(Boolean).join(' · ');
     const loc=place+(l?.approximate?' · '+tr('aproximada','approximate'):'');
     root.innerHTML=`<section class="hamwx-card hamwx-local-card" aria-label="${tr('Clima local','Local weather')}">
       <div class="hamwx-local-main">
@@ -95,7 +95,7 @@
     if(message){box.textContent=message;return;}
     if(!Array.isArray(locations)||!locations.length){box.textContent=tr('Nenhum local encontrado','No locations found');return;}
     box.innerHTML='<p class="hamwx-search-hint">'+esc(tr('Escolha o local correto','Choose a location'))+'</p>'+locations.map((x,i)=>{
-      const label=[x.name,x.admin1,x.country].filter(Boolean).join(' · ');
+      const label=[x.postal_code?('CEP '+x.postal_code):'',x.neighborhood,x.name,x.admin1,x.country].filter(Boolean).join(' · ');
       return '<button type="button" class="hamwx-search-result" data-index="'+i+'">'+esc(label)+'</button>';
     }).join('');
     box.querySelectorAll('.hamwx-search-result').forEach((button,i)=>{
@@ -103,7 +103,7 @@
         const x=locations[i];
         const params='?lat='+encodeURIComponent(x.latitude)+'&lon='+encodeURIComponent(x.longitude)
           +'&city='+encodeURIComponent(x.name)+'&region='+encodeURIComponent(x.admin1||'')
-          +'&country='+encodeURIComponent(x.country||'')+'&source=geocoding';
+          +'&country='+encodeURIComponent(x.country||'')+'&postal_code='+encodeURIComponent(x.postal_code||'')+'&neighborhood='+encodeURIComponent(x.neighborhood||'')+'&source=geocoding';
         load(params);
       });
     });
