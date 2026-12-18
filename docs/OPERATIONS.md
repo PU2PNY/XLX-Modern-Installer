@@ -193,3 +193,12 @@ O texto ao lado do VU indica o nível RMS recebido pelo servidor:
 
 O alerta é apenas informativo: não bloqueia o operador, não reduz ganho automaticamente e não altera o áudio. O popup abre quando uma amostra `audio_vu` fresca atinge 17–18 segmentos RMS vermelhos e permanece por até 7.000 ms após a última amostra vermelha distinta; cada nova amostra vermelha reinicia o prazo. Releituras do mesmo `ts_ms` não renovam a contagem. Sem novo pico por 7 segundos, remove somente a entrada daquele stream; novo pico após a expiração pode reabrir o aviso. Fim do TX ou troca de stream remove imediatamente e cancela o timer. Transmissões simultâneas têm timers independentes. O marcador peak-hold de `peak_dbfs` isolado não dispara o popup. A medição indica nível recebido, não comprova BER, clipping ou qualidade subjetiva completa.
 
+## Identidade de gateway e distância no Ao Vivo — LIVE-028 / UI-031
+
+A identidade exibida deve seguir a evidência do XLXD: indicativo do operador no evento de stream e gateway no campo Via node do registro STATION correspondente. Para DMR/YSF, a associação exige indicativo, módulo, protocolo quando disponível e horário compatível em até dois segundos. Mais de um candidato igualmente válido significa identidade ambígua; não preencher gateway por suposição.
+
+O rótulo LINK indica acesso por outro gateway/rede. O rótulo REPETIDORA e os detalhes de frequência, offset e cidade/UF só aparecem depois de uma correspondência exata com RadioID. Um link externo não é automaticamente uma repetidora.
+
+O clima local reutiliza api/ham-weather.php e o widget atual. O IP do visitante fornece localização aproximada; a localização do navegador só é usada quando o próprio visitante concede permissão. O widget aparece no cartão standby e fica oculto durante TX.
+
+A distância usa o snapshot público /aprs-dprs/api/digital-lab.php e apenas uma posição APRS/D-PRS válida, única e com last_seen de até 15 minutos. O cálculo Haversine ocorre no navegador. O snapshot é armazenado em memória por até 30 segundos. Não usar o IP do transmissor, localização municipal do RadioID ou posição antiga para estimar a distância. Ausência de posição deve ser apresentada como indisponibilidade, não como zero quilômetro.
