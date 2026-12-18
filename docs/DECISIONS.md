@@ -196,3 +196,13 @@ O arquivo ativo de produção tem customizações que não correspondem ao templ
 A identidade do operador e a do gateway são entidades distintas. Para DMR/YSF, associar o operador do evento de abertura a um registro STATION único por indicativo, módulo, protocolo e horário; obter o gateway somente do Via node desse registro. Se a associação for ambígua, não inferir gateway. Um gateway diferente e comprovado deve ser exibido como LINK amarelo enquanto a estação estiver online; se estiver offline, preservar Offline. Somente uma resposta exata do RadioID autoriza classificá-lo como repetidora e mostrar configuração.
 
 A distância entre operador e visitante não pode ser inferida pelo IP do transmissor, pois o IP representa o hotspot/gateway/peer de rede. Usar somente posição GPS/APRS/D-PRS pública recente e não ambígua do próprio operador, combinada com a localização do visitante fornecida pela API de clima existente (aproximada por IP ou precisa mediante permissão do navegador). Se qualquer lado não tiver coordenadas válidas, ocultar a distância e informar a indisponibilidade. Nenhuma coordenada exata deve ser armazenada ou publicada pelo painel.
+
+
+## DEC-2026-12-18-037 — Clima local compacto no RX com geocodificação explícita
+
+A UI-031 moveu o widget completo para o cartão standby, mas o resultado visual manteve três painéis (clima local, HF e tropo), contrariando a intenção de mostrar apenas o clima local no RX. A interface deve ser compacta e conter somente o clima local; os painéis de propagação HF e VHF/UHF não serão renderizados nessa posição.
+
+A localização continua automática por IP aproximado ou navegador autorizado. Acrescenta-se busca manual de cidade ou CEP pela Geocoding API do Open-Meteo, mostrando candidatos para seleção explícita. Resultados de cidade/CEP são coordenadas aproximadas e não alimentam a distância visitante↔operador, que continua exigindo localização real do visitante e posição APRS/D-PRS recente. O backend mantém allowlist HTTPS, validação de coordenadas, timeout e cache de 24 h para geocodificação; o clima permanece no cache já existente.
+
+Atribuição Open-Meteo fica visível. O uso sem chave é restrito a fins não comerciais e sujeito aos termos/limite de uso justo; não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
+
