@@ -37,6 +37,7 @@ function allowedHost(string $url): bool {
     if (!is_array($p)||($p['scheme']??'')!=='https') return false;
     return in_array(strtolower((string)($p['host']??'')), [
         'api.open-meteo.com',
+        'geocoding-api.open-meteo.com',
         'services.swpc.noaa.gov',
         'ipwho.is'
     ], true);
@@ -126,6 +127,44 @@ function dashboardLocale(): string {
         default => 'en',
     };
 }
+function geocodeSearch(string $query): array {
+    $query=cleanText($query,100);
+    if (mb_strlen($query,'UTF-8')<2) return [];
+    $cacheFile=CACHE_DIR.'/geocode_'.hash('sha256',mb_strtolower($query,'UTF-8')).'.json';
+    $cached=cacheRead($cacheFile,86400);
+    if($cached!==null&&is_array($cached['locations']??null)) return $cached['locations'];
+    $params=http_build_query([
+        'name'=>$query,
+        'count'=>8,
+        'language'=>strtolower(substr(dashboardLocale(),0,2)),
+        'format'=>'json'
+    ]);
+    $data=httpJson('https://geocoding-api.open-meteo.com/v1/search?'.$params);
+    $rows=is_array($data['results']??null)?$data['results']:[];
+    $out=[];
+    foreach($rows as $row){
+        if(!is_array($row)) continue;
+        $lat=finiteFloat($row['latitude']??null);
+        $lon=finiteFloat($row['longitude']??null);
+        if($lat===null||$lon===null||$lat < -90||$lat > 90||$lon < -180||$lon > 180) continue;
+        $name=cleanText($row['name']??'',80);
+        if($name==='') continue;
+        $admin=cleanText($row['admin1']??'',60);
+        $country=cleanText($row['country']??'',60);
+        $countryCode=cleanText($row['country_code']??'',2);
+        $out[]=[
+            'name'=>$name,
+            'admin1'=>$admin,
+            'country'=>$country,
+            'country_code'=>$countryCode,
+            'latitude'=>$lat,
+            'longitude'=>$lon,
+            'timezone'=>cleanText($row['timezone']??'',64)
+        ];
+    }
+    cacheWrite($cacheFile,['locations'=>$out]);
+    return $out;
+}
 function ipFallback(): ?array {
     $v=publicVisitorIp();
     if (!is_string($v['ip']??null)) return null;
@@ -152,8 +191,11 @@ function location(): array {
         return [
             'ok'=>true,'lat'=>round($lat,4),'lon'=>round($lon,4),
             'cache_lat'=>round($lat,1),'cache_lon'=>round($lon,1),
-            'city'=>'','region'=>'','country'=>'',
-            'source'=>'browser','ip_source'=>null
+            'city'=>cleanText($_GET['city']??''),
+            'region'=>cleanText($_GET['region']??'',60),
+            'country'=>cleanText($_GET['country']??'',60),
+            'source'=>((string)($_GET['source']??'')==='geocoding'?'geocoding':'browser'),
+            'ip_source'=>null
         ];
     }
 
@@ -367,8 +409,16 @@ function spaceWeather(): array {
     return $res;
 }
 
+$search=cleanText($_GET['search']??'',100);
+if($search!==''){
+    if(mb_strlen($search,'UTF-8')<2){
+        out(['ok'=>false,'locations'=>[],'error'=>'Informe pelo menos 2 caracteres.'],400);
+    }
+    $locations=geocodeSearch($search);
+    out(['ok'=>true,'locations'=>$locations,'query'=>$search]);
+}
+
 $loc=location();
-$space=spaceWeather();
 
 if(!($loc['ok']??false)){
     out([
@@ -376,7 +426,6 @@ if(!($loc['ok']??false)){
         'needs_location'=>true,
         'location'=>null,
         'weather'=>null,
-        'space'=>$space,
         'location_debug'=>['ip_source'=>$loc['ip_source']??'unavailable'],
         'privacy'=>'Nao foi possivel obter local aproximado automaticamente. A localizacao precisa continua opcional.'
     ]);
@@ -384,9 +433,12 @@ if(!($loc['ok']??false)){
 
 $w=weather($loc);
 $source=$loc['source'];
-$sourceLabel=$source==='browser'
-    ?'localizacao precisa do navegador'
-    :($source==='cloudflare_ip'?'Cloudflare IP':'IP aproximado');
+$sourceLabel=match($source){
+    'browser'=>'localizacao precisa do navegador',
+    'geocoding'=>'cidade ou CEP selecionado (coordenada aproximada)',
+    'cloudflare_ip'=>'Cloudflare IP',
+    default=>'IP aproximado'
+};
 
 out([
     'ok'=>$w!==null,
@@ -403,7 +455,6 @@ out([
         'approximate'=>$source!=='browser'
     ],
     'weather'=>$w,
-    'space'=>$space,
     'privacy'=>$source==='ip_fallback'
         ?'O IP foi usado somente para obter uma localizacao aproximada e nao e gravado pelo widget.'
         :'O IP nao e armazenado pelo widget.'

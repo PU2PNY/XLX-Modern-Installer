@@ -53,3 +53,8 @@ body[data-theme="light"][data-page="ao-vivo"] .gateway-repeater-badge{
  body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-grid{grid-template-columns:1fr}
  body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-panel{padding:9px}
 }
+
+/* UI-032: the standby card contains only compact local weather, never HF/tropo panels */
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-grid,
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-head{display:none!important}
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}

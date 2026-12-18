@@ -29,6 +29,8 @@ echo "[live multi-TX layout]"
 bash "$ROOT/tests/test-live-multi-tx-layout.sh" || failures=$((failures+1))
 echo "[live gateway identity and visitor distance]"
 bash "$ROOT/tests/test-live-gateway-weather-distance.sh" || failures=$((failures+1))
+echo "[UI-032 RX local weather and geocoding]"
+bash "$ROOT/tests/test-ui032-rx-weather-geocoding.sh" || failures=$((failures+1))
 echo "[live TX audio quality]"
 bash "$ROOT/tests/test-tx-audio-quality.sh" || failures=$((failures+1))
 echo "[generic replica labels/layout]"

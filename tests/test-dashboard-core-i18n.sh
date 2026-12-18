@@ -82,8 +82,10 @@ if command -v node >/dev/null 2>&1; then
 const src=require('fs').readFileSync(process.argv[2],'utf8');
 const m=src.match(/const T=(\{.*?\});\n/s); if(!m) throw new Error('T table missing');
 const T=JSON.parse(m[1]);
+const em=src.match(/const extraTranslations=(\{.*?\});\n  Object.keys/s);
+const extra=em?JSON.parse(em[1]):{};
 const en=[...src.matchAll(/tr\((?:'[^']*'|"[^"]*")\s*,\s*('([^']*)'|"([^"]*)")\)/g)].map(x=>x[2]??x[3]);
-for(const l of ['es','fr','de','it']) for(const k of en){ if(!(k in T[l])) throw new Error(`${l} missing: ${k}`); }
+for(const l of ['es','fr','de','it']) for(const k of en){ if(!(k in {...T[l],...(extra[l]||{})})) throw new Error(`${l} missing: ${k}`); }
 JS
   ok 'weather widget has es/fr/de/it text for every visible label'
 fi

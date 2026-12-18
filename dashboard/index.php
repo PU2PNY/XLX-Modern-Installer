@@ -128,7 +128,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <title><?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?></title>
 
-<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script> 
+<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script>
 
 <!-- XLXMODERN_HISTORY_MOBILE_FIT_V2 -->
 
@@ -176,8 +176,8 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
  </section>
 <!-- XLXMODERN HAM WEATHER WIDGET V1 -->
  <div id="hamWeatherParking" hidden>
-  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
-   <div class="hamwx-skeleton">Carregando clima e propagação...</div>
+  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima local">
+   <div class="hamwx-skeleton">Carregando clima local...</div>
   </section>
  </div>
 <!-- /XLXMODERN HAM WEATHER WIDGET V1 -->
@@ -309,7 +309,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
     </div>
 </div>
 <!-- /XLXMODERN INSTALL APP V33 -->
-<script src="assets/install-app.js?v=33"></script><script src="assets/ham-weather-widget.js?v=5" defer></script>
+<script src="assets/install-app.js?v=33"></script><script src="assets/ham-weather-widget.js?v=6" defer></script>
 <!-- XLXMODERN_MOBILE_MENU_V4_JS -->
 <script src="assets/mobile-menu-v4.js?v=20260807_022733"></script>
 

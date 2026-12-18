@@ -91,8 +91,9 @@ ok 'Health bootstrap reports each non-OK check without failing expected warning 
 if grep -Fq 'root.innerHTML='"'"'<div class="hamwx-skeleton">${tr(' "$ROOT/dashboard/assets/ham-weather-widget.js"; then
   fail 'weather fallback still prints ${tr(...)} literally'
 fi
-grep -Fq "esc(tr('Não foi possível carregar clima e propagação agora.'" "$ROOT/dashboard/assets/ham-weather-widget.js" || fail 'safe translated weather fallback missing'
-ok 'weather failure renders a translated visitor message'
+grep -Fq "tr('Clima indisponível','Weather unavailable')" "$ROOT/dashboard/assets/ham-weather-widget.js" || fail 'safe translated local-weather fallback missing'
+grep -Fq 'id="hamWxSearchForm"' "$ROOT/dashboard/assets/ham-weather-widget.js" || fail 'manual location search unavailable after weather failure'
+ok 'weather failure renders a translated visitor message and keeps location search available'
 
 # The old main-menu Bip proxy was removed from current production. Audio
 # features remain in accessibility/Ao Vivo; the compatibility JS must not

@@ -133,13 +133,25 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Fixture com operador PY1RCM via gateway PY4RWC B; validar operador e gateway separados, protocolo, módulo, sufixo e janela de 2 s.
 - Rejeitar indicativo/módulo/protocolo incorreto, registro fora da janela e associações igualmente válidas com gateways diferentes.
 - Validar status LINK amarelo para operador online via gateway externo; operador offline permanece Offline. RadioID só pode acrescentar REPETIDORA, cidade/UF, frequência, offset, rede e color code quando o gateway exato for confirmado.
-- SW/PROD PASS 2026-12-18: PHP fixture + histórico real PY1RCM→PY4RWC B; lint PASS. CI do PR atualizado pendente.
+- SW/PROD PASS 2026-12-18: PHP fixture + histórico real PY1RCM→PY4RWC B; lint PASS. GitHub Actions PR #145: 4/4 PASS (CI principal, Debian 12 runtime, Stream identity e Production parity); PR merge commit `e897761231350716bc025ac2f45038c4f28c04f8`.
 
 ## TEST-073 — UI-031: clima local e distância segura
 - Validar Haversine, coordenadas fora de faixa, timestamp futuro, beacon com mais de 15 minutos, SSID único, SSID ambíguo e correspondência exata.
 - Validar localização aproximada por IP versus localização precisa autorizada pelo navegador; nenhuma geolocalização do IP do transmissor.
 - Validar widget movido para o standby e estacionado quando houver TX; sem IDs duplicados, sem chamadas repetidas e com grid responsivo desktop/mobile.
-- SW/PROD PASS 2026-12-18: Node Haversine, coordenadas inválidas, SSID ambíguo e posição expirada; HTTP 200; backup restore-test PASS. Distância real em navegador e screenshot visual pendentes; CI do PR atualizado pendente.
+- SW/PROD PASS 2026-12-18: Node Haversine, coordenadas inválidas, SSID ambíguo e posição expirada; HTTP 200; backup restore-test PASS. Distância real em navegador e screenshot visual pendentes; GitHub Actions PR #145: 4/4 PASS (CI principal, Debian 12 runtime, Stream identity e Production parity); PR merge commit `e897761231350716bc025ac2f45038c4f28f8`.
 
 - `tests/test-live-weather-distance.js`: verifies recent/unique APRS matching, distance calculation, Link/repeater eligibility, RadioID network/color-code exposure and six-language network/offset labels.
 - `tests/test-live-gateway-weather-distance.sh`: PHP lint, production overlay Python AST syntax, PHP identity fixture, Node tests when available; Debian 12 runtime skips only Node execution because Node is absent, while Node-enabled CI runs it.
+
+
+## TEST-074 — UI-032: clima compacto no RX e busca de cidade/CEP
+
+- PHP lint em dashboard/api/ham-weather.php; Node syntax em dashboard/assets/ham-weather-widget.js.
+- Confirmar que o widget renderiza somente clima local e não inclui HF, Kp, SFI, blackout, tropo ou painel separado.
+- Confirmar busca de cidade e CEP via Open-Meteo Geocoding, validação de coordenadas, seleção explícita entre candidatos e estado sem resultados/erro.
+- Confirmar que geocodificação usa HTTPS/allowlist, limite de 8 resultados e cache de 24 h; forecast mantém cache de 10 min.
+- Confirmar que seleção cidade/CEP não dispara xlx026:viewer-location como localização válida para cálculo Haversine; browser/IP continuam seguindo os contratos UI-031.
+- Confirmar atribuição Open-Meteo e apresentação PT-BR/EN/ES/FR/DE/IT; desktop/mobile e temas claro/escuro.
+- Evidência inicial desta branch: código e teste estático adicionados. Execução CI/visual/PROD ainda pendente; não classificar como PASS antes dos workflows.
+
