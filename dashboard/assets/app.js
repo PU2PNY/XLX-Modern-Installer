@@ -492,12 +492,12 @@ function xlxmodernUpdateTxVu(live){
 function xlxmodernDistanceText(key){
  const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
  const labels={
-  pt:{pending:'Distância: aguardando localização',viewer:'Localização deste painel indisponível',position:'Sem posição GPS/APRS recente do operador',unavailable:'Distância indisponível',straight:'Distância em linha reta',approx:'Distância aproximada',repeater:'REPETIDORA',link:'Acesso por link externo'},
-  en:{pending:'Distance: waiting for location',viewer:'This panel location is unavailable',position:'No recent operator GPS/APRS position',unavailable:'Distance unavailable',straight:'Straight-line distance',approx:'Approximate distance',repeater:'REPEATER',link:'External link access'},
-  es:{pending:'Distancia: esperando ubicación',viewer:'Ubicación de este panel no disponible',position:'Sin posición GPS/APRS reciente del operador',unavailable:'Distancia no disponible',straight:'Distancia en línea recta',approx:'Distancia aproximada',repeater:'REPETIDORA',link:'Acceso por enlace externo'},
-  fr:{pending:'Distance : localisation en attente',viewer:'Localisation de ce panneau indisponible',position:'Aucune position GPS/APRS récente de l’opérateur',unavailable:'Distance indisponible',straight:'Distance à vol d’oiseau',approx:'Distance approximative',repeater:'RÉPÉTEUR',link:'Accès par lien externe'},
-  de:{pending:'Entfernung: Standort wird ermittelt',viewer:'Standort dieses Panels nicht verfügbar',position:'Keine aktuelle GPS/APRS-Position des Operators',unavailable:'Entfernung nicht verfügbar',straight:'Luftlinienentfernung',approx:'Ungefähre Entfernung',repeater:'REPEATER',link:'Zugriff über externen Link'},
-  it:{pending:'Distanza: in attesa della posizione',viewer:'Posizione di questo pannello non disponibile',position:'Nessuna posizione GPS/APRS recente dell’operatore',unavailable:'Distanza non disponibile',straight:'Distanza in linea retta',approx:'Distanza approssimativa',repeater:'RIPETITORE',link:'Accesso tramite link esterno'}
+  pt:{pending:'Distância: aguardando localização',viewer:'Localização deste painel indisponível',position:'Sem posição GPS/APRS recente do operador',unavailable:'Distância indisponível',straight:'Distância em linha reta',approx:'Distância aproximada',repeater:'REPETIDORA',network:'Redes cadastradas',offset:'Offset',link:'Acesso por link externo'},
+  en:{pending:'Distance: waiting for location',viewer:'This panel location is unavailable',position:'No recent operator GPS/APRS position',unavailable:'Distance unavailable',straight:'Straight-line distance',approx:'Approximate distance',repeater:'REPEATER',network:'Registered networks',offset:'Offset',link:'External link access'},
+  es:{pending:'Distancia: esperando ubicación',viewer:'Ubicación de este panel no disponible',position:'Sin posición GPS/APRS reciente del operador',unavailable:'Distancia no disponible',straight:'Distancia en línea recta',approx:'Distancia aproximada',repeater:'REPETIDORA',network:'Redes registradas',offset:'Desplazamiento',link:'Acceso por enlace externo'},
+  fr:{pending:'Distance : localisation en attente',viewer:'Localisation de ce panneau indisponible',position:'Aucune position GPS/APRS récente de l’opérateur',unavailable:'Distance indisponible',straight:'Distance à vol d’oiseau',approx:'Distance approximative',repeater:'RÉPÉTEUR',network:'Réseaux enregistrés',offset:'Décalage',link:'Accès par lien externe'},
+  de:{pending:'Entfernung: Standort wird ermittelt',viewer:'Standort dieses Panels nicht verfügbar',position:'Keine aktuelle GPS/APRS-Position des Operators',unavailable:'Entfernung nicht verfügbar',straight:'Luftlinienentfernung',approx:'Ungefähre Entfernung',repeater:'REPEATER',network:'Registrierte Netze',offset:'Offset',link:'Zugriff über externen Link'},
+  it:{pending:'Distanza: in attesa della posizione',viewer:'Posizione di questo pannello non disponibile',position:'Nessuna posizione GPS/APRS recente dell’operatore',unavailable:'Distanza non disponibile',straight:'Distanza in linea retta',approx:'Distanza approssimativa',repeater:'RIPETITORE',network:'Reti registrate',offset:'Offset',link:'Accesso tramite link esterno'}
  };
  return (labels[lang]||labels.en)[key]||labels.en[key]||key;
 }
@@ -859,7 +859,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   const place=[city,state].filter(Boolean).join(', ');
   const meta=n.closest('.tx-v30-details')?.querySelector('[data-gateway-meta]');
   if(meta){
-   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?'Offset '+String(info.offset)+' MHz':'',info.network?'Rede '+String(info.network):'',info.color_code?'CC '+String(info.color_code):''].filter(Boolean);
+   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?xlxmodernDistanceText('offset')+' '+String(info.offset)+' MHz':'',info.network?xlxmodernDistanceText('network')+': '+String(info.network):'',info.color_code?'CC '+String(info.color_code):''].filter(Boolean);
    meta.textContent=details.join(' · ');
    n.title='Repetidora confirmada no RadioID.net — '+details.join(' · ');
   }
