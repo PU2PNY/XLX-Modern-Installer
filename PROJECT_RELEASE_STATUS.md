@@ -458,3 +458,6 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **ENV dry-run PASS:** script hash-guarded executado sobre cópias temporárias da produção; hashes baseline conferidos, PHP lint (common/index), Node syntax (app/weather JS) e CSS balance passaram. Nenhum arquivo ativo foi escrito.
 - **SW/CI:** testes adicionados; primeiro ciclo: CI principal, production parity e stream identity passaram; Debian 12 runtime falhou somente porque Node não está instalado nesse job. O wrapper foi ajustado para pular apenas a execução Node nesse ambiente e manter as verificações Node no CI principal; novo ciclo pendente.
 - **PROD:** não implantado. **HW:** não aplicável nesta fase. Não declarar publicação concluída até CI atualizado, dry-run visual e validação HTTP/visual pós-deploy.
+
+
+- **ENV follow-up 2026-12-18:** after the first production overlay dry-run PASS, added display of RadioID network and color code and included /api/live.php in post-deploy health checks. The XLX026 SentinelX host disconnected during a hub reconnect at 19:32 UTC, so the final dry-run was deferred. No production writes were made; re-run the hash-guarded dry-run and only then consider --apply.
