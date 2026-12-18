@@ -202,3 +202,5 @@ O rótulo LINK indica acesso por outro gateway/rede. O rótulo REPETIDORA e os d
 O clima local reutiliza api/ham-weather.php e o widget atual. O IP do visitante fornece localização aproximada; a localização do navegador só é usada quando o próprio visitante concede permissão. O widget aparece no cartão standby e fica oculto durante TX.
 
 A distância usa o snapshot público /api/digital-lab.php e apenas uma posição APRS/D-PRS válida, única e com last_seen de até 15 minutos. O cálculo Haversine ocorre no navegador. O snapshot é armazenado em memória por até 30 segundos. Não usar o IP do transmissor, localização municipal do RadioID ou posição antiga para estimar a distância. Ausência de posição deve ser apresentada como indisponibilidade, não como zero quilômetro.
+
+O campo de redes do RadioID representa redes cadastradas/suportadas pela repetidora, não a rota efetivamente usada por uma sessão. Para a rota da sessão, usar somente o `Via node` observado no XLXD.
