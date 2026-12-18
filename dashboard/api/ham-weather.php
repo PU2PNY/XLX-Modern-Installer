@@ -38,6 +38,8 @@ function allowedHost(string $url): bool {
     return in_array(strtolower((string)($p['host']??'')), [
         'api.open-meteo.com',
         'geocoding-api.open-meteo.com',
+        'brasilapi.com.br',
+        'viacep.com.br',
         'services.swpc.noaa.gov',
         'ipwho.is'
     ], true);
@@ -127,9 +129,70 @@ function dashboardLocale(): string {
         default => 'en',
     };
 }
+function cepSearch(string $cep): array {
+    $digits=preg_replace('/\\D+/','',$cep)??'';
+    if(!preg_match('/^\\d{8}$/',$digits)) return [];
+    $cacheFile=CACHE_DIR.'/cep_'.hash('sha256',$digits).'.json';
+    $cached=cacheRead($cacheFile,86400);
+    if($cached!==null&&is_array($cached['locations']??null)) return $cached['locations'];
+
+    $data=httpJson('https://brasilapi.com.br/api/cep/v2/'.$digits);
+    $lat=finiteFloat($data['location']['coordinates']['latitude']??null);
+    $lon=finiteFloat($data['location']['coordinates']['longitude']??null);
+    $city=cleanText($data['city']??'',80);
+    $state=cleanText($data['state']??'',40);
+    $out=[];
+
+    if($city!==''&&$state!==''&&$lat!==null&&$lon!==null&&$lat>=-90&&$lat<=90&&$lon>=-180&&$lon<=180){
+        $out[]=[
+            'name'=>$city,
+            'admin1'=>$state,
+            'country'=>'Brasil',
+            'country_code'=>'BR',
+            'latitude'=>$lat,
+            'longitude'=>$lon,
+            'timezone'=>cleanText($data['timezoneName']??'America/Sao_Paulo',64),
+            'postal_code'=>substr($digits,0,5).'-'.substr($digits,5,3)
+        ];
+    } else {
+        // Fallback sem coordenadas: ViaCEP identifica município/UF e o Open-Meteo resolve o centro aproximado.
+        $via=httpJson('https://viacep.com.br/ws/'.$digits.'/json/');
+        $city=cleanText($via['localidade']??'',80);
+        $state=cleanText($via['uf']??'',2);
+        if($city!==''&&$state!==''&&empty($via['erro'])){
+            $params=http_build_query([
+                'name'=>$city.', '.$state,
+                'count'=>8,
+                'language'=>strtolower(substr(dashboardLocale(),0,2)),
+                'format'=>'json',
+                'countryCode'=>'BR'
+            ]);
+            $geo=httpJson('https://geocoding-api.open-meteo.com/v1/search?'.$params);
+            foreach(($geo['results']??[]) as $row){
+                if(!is_array($row)) continue;
+                $gLat=finiteFloat($row['latitude']??null);
+                $gLon=finiteFloat($row['longitude']??null);
+                if($gLat===null||$gLon===null||$gLat < -90||$gLat > 90||$gLon < -180||$gLon > 180) continue;
+                $out[]=[
+                    'name'=>cleanText($row['name']??$city,80),
+                    'admin1'=>cleanText($row['admin1']??$state,60),
+                    'country'=>cleanText($row['country']??'Brasil',60),
+                    'country_code'=>'BR',
+                    'latitude'=>$gLat,
+                    'longitude'=>$gLon,
+                    'timezone'=>cleanText($row['timezone']??'America/Sao_Paulo',64),
+                    'postal_code'=>substr($digits,0,5).'-'.substr($digits,5,3)
+                ];
+            }
+        }
+    }
+    cacheWrite($cacheFile,['locations'=>$out]);
+    return $out;
+}
 function geocodeSearch(string $query): array {
     $query=cleanText($query,100);
     if (mb_strlen($query,'UTF-8')<2) return [];
+    if(preg_match('/^\\d{5}-?\\d{3}$/',$query)) return cepSearch($query);
     $cacheFile=CACHE_DIR.'/geocode_'.hash('sha256',mb_strtolower($query,'UTF-8')).'.json';
     $cached=cacheRead($cacheFile,86400);
     if($cached!==null&&is_array($cached['locations']??null)) return $cached['locations'];
