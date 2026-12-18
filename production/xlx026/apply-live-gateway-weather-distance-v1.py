@@ -291,7 +291,7 @@ def patch_app(text):
 """
     text,count=pattern.subn(new_block,text)
     if count!=1:raise RuntimeError(f"RadioID detail block expected 1, got {count}")
-    text=replace_once(text,"  xlxVuEnsureStyles();\n  const active=live&&live.active?live.active:{};","  xlxVuEnsureStyles();\n  xlx026RefreshTxDistances();\n  const active=live&&live.active?live.active:{};","refresh distance in live cycle")
+    text=replace_once(text," xlxVuEnsureStyles();\n const active=live&&live.active?live.active:{};"," xlxVuEnsureStyles();\n xlx026RefreshTxDistances();\n const active=live&&live.active?live.active:{};","refresh distance in live cycle")
     return text
 
 def patch_index(text):
