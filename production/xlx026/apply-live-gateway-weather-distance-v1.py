@@ -280,8 +280,9 @@ def patch_app(text):
   const place=[city,state].filter(Boolean).join(', ');
   const meta=n.closest('.tx-v30-details')?.querySelector('[data-gateway-meta]');
   if(meta){
-   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?'Offset '+String(info.offset)+' MHz':''].filter(Boolean);
+   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?'Offset '+String(info.offset)+' MHz':'',info.network?'Rede '+String(info.network):'',info.color_code?'CC '+String(info.color_code):''].filter(Boolean);
    meta.textContent=details.join(' · ');
+   n.title='Repetidora confirmada no RadioID.net — '+details.join(' · ');
   }
   const row=n.closest('tr');
   if(row){
@@ -391,7 +392,7 @@ def restore_backup(folder):
     print("Backup:",folder)
 
 def http_health():
-    for url in ["https://xlx026.net/ao-vivo","https://xlx026.net/api/status.php","https://xlx026.net/api/digital-lab.php"]:
+    for url in ["https://xlx026.net/ao-vivo","https://xlx026.net/api/status.php","https://xlx026.net/api/live.php?ts=1","https://xlx026.net/api/digital-lab.php"]:
         req=urllib.request.Request(url,headers={"User-Agent":"XLX026 guarded deployment health check"})
         with urllib.request.urlopen(req,timeout=10) as response:
             if response.status!=200:raise RuntimeError("HTTP health check failed "+url)
