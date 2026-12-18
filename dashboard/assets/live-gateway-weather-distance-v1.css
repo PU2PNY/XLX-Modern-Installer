@@ -35,10 +35,14 @@ body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-grid{
  grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
 }
 #hamWeatherParking[hidden]{display:none!important}
-html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .gateway-repeater-badge{
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .gateway-repeater-badge,
+body[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .gateway-repeater-badge{
  color:#075577;background:#eaf2f6;border-color:#80b8c8;
 }
-html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-link-badge{
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-link-badge,
+body[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .tx-link-badge,
+html[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .history-link-badge,
+body[data-theme="light"] body[data-page="ao-vivo"] #moduleGrid .history-link-badge{
  color:#755000;background:#fff3d5;border-color:#d4a13a;
 }
 @media(max-width:900px){
