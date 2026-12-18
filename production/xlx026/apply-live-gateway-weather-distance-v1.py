@@ -295,8 +295,8 @@ def patch_app(text):
     return text
 
 def patch_index(text):
-    marker='<?php if ($page === \\'ao-vivo\\'): ?><link rel="stylesheet" href="assets/ao-vivo-final-bundle-v1.css?v=<?=asset_version(\\'assets/ao-vivo-final-bundle-v1.css\\')?>"><?php endif; ?>'
-    addition=marker+'\n<?php if ($page === \\'ao-vivo\\'): ?><link rel="stylesheet" href="assets/live-gateway-weather-distance-v1.css?v=<?=asset_version(\\'assets/live-gateway-weather-distance-v1.css\\')?>"><?php endif; ?>'
+    marker="<?php if ($page === 'ao-vivo'): ?><link rel=\"stylesheet\" href=\"assets/ao-vivo-final-bundle-v1.css?v=<?=asset_version('assets/ao-vivo-final-bundle-v1.css')?>\"><?php endif; ?>"
+    addition=marker+"\n<?php if ($page === 'ao-vivo'): ?><link rel=\"stylesheet\" href=\"assets/live-gateway-weather-distance-v1.css?v=<?=asset_version('assets/live-gateway-weather-distance-v1.css')?>\"><?php endif; ?>"
     text=replace_once(text,marker,addition,"load scoped CSS")
     old=""" <!-- XLX026 HAM WEATHER WIDGET V1 -->
   <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
