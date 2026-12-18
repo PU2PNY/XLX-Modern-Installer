@@ -444,3 +444,14 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
 - **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
 - **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+## LIVE-028 / UI-031 — Gateway, clima local e distância (2026-12-18)
+
+- **DOC:** requisitos LIVE-028/UI-031, decisões e matriz TEST-072/073 versionados nesta branch.
+- **DOC baseline:** GitHub main consultado no commit 7ea62d28c23a9da0480efcb62760dd405170d697; VERSION declarada 1.4.6. Divergência histórica entre VERSION/README e Release v1.2.14 permanece sem resolução nesta mudança.
+- **PROD diagnóstico:** o registro XLXD/XML observado para PY1RCM mostrou YSF, módulo C, Via node PY4RWC B. A associação atual procura o registro STATION usando o indicativo do operador, não o operador dentro do registro STATION; por isso não recupera o gateway externo. A correção proposta exige associação única por operador/módulo/horário.
+- **PROD diagnóstico:** o widget de clima/propagação já existe e usa a API atual de visitante; está posicionado no final da página. A proposta apenas o move para o cartão standby.
+- **Distância:** não usar IP do transmissor. O IP observado no XLXD é do endpoint de rede/hotspot/peer. A distância só será exibida com posição APRS/D-PRS válida e recente do mesmo operador e localização do visitante; PY1RCM não tinha posição APRS/D-PRS correspondente no snapshot consultado.
+- **Produção permanece intacta:** nenhuma escrita, reinicialização ou alteração de serviço foi feita. O webroot tem overlay próprio; não substituir os arquivos de produção pelos templates genéricos.
+- **Baseline de arquivos ativos (SHA-256):** api/common.php b0ab768ecbb207c401814cc72ed0e596fa95e9aa41cc50b99c090ae4011e7d6e; assets/app.js 081b45598cb0d1fbb02710d0c130e97e4e186fd1a2ec7706346374f69b74dbe1; index.php d3d8bbcb89541ddde2ec174f13fa935bc12f908da276ed7b61092bbd50285c50; assets/ham-weather-widget.js 056ccb9e7da1cf78fc99d5bff7f26df8b0b04dcb7c0253c43769d629aa392da5; assets/ham-weather-widget.css 7c934676997fd158a31cd3e24e47b9c93c7ad1202f9346a60b352fa81e1c4103.
+- **SW/CI:** testes adicionados; resultados pendentes. **ENV/HW/PROD:** pendentes. Não declarar implantação concluída até validar o overlay exato, lint, HTTP, status e rollback.
