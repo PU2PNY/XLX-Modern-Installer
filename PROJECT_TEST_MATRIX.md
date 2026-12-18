@@ -147,11 +147,20 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 ## TEST-074 — UI-032: clima compacto no RX e busca de cidade/CEP
 
-- PHP lint em dashboard/api/ham-weather.php; Node syntax em dashboard/assets/ham-weather-widget.js.
-- Confirmar que o widget renderiza somente clima local e não inclui HF, Kp, SFI, blackout, tropo ou painel separado.
-- Confirmar busca de cidade e CEP via Open-Meteo Geocoding, validação de coordenadas, seleção explícita entre candidatos e estado sem resultados/erro.
-- Confirmar que geocodificação usa HTTPS/allowlist, limite de 8 resultados e cache de 24 h; forecast mantém cache de 10 min.
-- Confirmar que seleção cidade/CEP não dispara xlx026:viewer-location como localização válida para cálculo Haversine; browser/IP continuam seguindo os contratos UI-031.
-- Confirmar atribuição Open-Meteo e apresentação PT-BR/EN/ES/FR/DE/IT; desktop/mobile e temas claro/escuro.
-- Evidência inicial desta branch: código e teste estático adicionados. Execução CI/visual/PROD ainda pendente; não classificar como PASS antes dos workflows.
+- **SW PASS:** PHP lint e Node syntax; teste estático verifica widget somente local, formulário recolhido, seleção explícita, allowlist, cache e ausência de chamadas NOAA.
+- **CI PASS:** 4/4 workflows aprovados no commit 9125f303dc9bb2e2b2946feaed3275e9378eb49b (validate, regression, parity e Debian 12 runtime).
+- **ENV PASS:** cópia temporária no VPS; geocoding “Santa Isabel” retornou oito candidatos e a consulta de previsão retornou dados. Cache isolado; nenhum arquivo ativo alterado durante o teste.
+- **PROD PASS:** endpoint de busca e endpoint de previsão testados via Nginx/PHP-FPM local; source=geocoding, approximate=true, payload sem campo de propagação. HTML e assets com cache-busting responderam corretamente.
+- **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
+- **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
+
+
+## TEST-075 — UI-032-BR: CEP brasileiro via ViaCEP + Open-Meteo
+
+- PHP lint e Node syntax; allowlist inclui viacep.com.br e geocoding-api.open-meteo.com.
+- Validar formato de CEP de oito dígitos, rejeitar inválidos e tratar ViaCEP erro=true/sem município.
+- Validar consulta ViaCEP -> município/UF -> Open-Meteo countryCode=BR; seleção explícita; mostrar CEP e município.
+- Validar CEP 01001-000 (São Paulo/SP) e 07500-000 (Santa Isabel/SP); weather source=geocoding, approximate=true.
+- Confirmar cache 24 h por CEP, sem varredura em massa; manter city search normal.
+- CI, ENV staging e PROD pós-implantação ainda pendentes nesta alteração.
 
