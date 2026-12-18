@@ -182,8 +182,6 @@ function geocodeSearch(string $query): array {
         if($isCep){
             if(mb_strtolower($name,'UTF-8')!==mb_strtolower($city,'UTF-8')||$code!=='BR') continue;
             if($state!==''&&mb_strtolower($admin,'UTF-8')!==mb_strtolower(cleanText($via['estado']??$admin,60),'UTF-8')) continue;
-            $feature=cleanText($row['feature_code']??'',8);
-            if(!in_array($feature,['PPLA','PPL'],true)) continue;
         }
         $out[]=[
             'name'=>$name,
