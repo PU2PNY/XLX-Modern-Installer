@@ -64,3 +64,7 @@ body[data-page='ao-vivo'] #moduleGrid .standby-v30-weather-mount .hamwx-panel:be
 html[data-theme='light'] .hamwx-local-card,body[data-theme='light'] .hamwx-local-card{background:#f5fbfd;border-color:#9ccbd4}
 html[data-theme='light'] .hamwx-search-row input,body[data-theme='light'] .hamwx-search-row input{background:#fff;color:#142a35;border-color:#8bb8c5}
 html[data-theme='light'] .hamwx-search-result,body[data-theme='light'] .hamwx-search-result{background:#edf8fb;color:#123746}
+
+html[data-theme='light'] .hamwx-local-reading .hamwx-condition,body[data-theme='light'] .hamwx-local-reading .hamwx-condition{color:#274653}
+html[data-theme='light'] .hamwx-local-details .hamwx-item strong,body[data-theme='light'] .hamwx-local-details .hamwx-item strong{color:#17313b}
+html[data-theme='light'] .hamwx-local-actions .hamwx-location-btn,body[data-theme='light'] .hamwx-local-actions .hamwx-location-btn{color:#0d5368;background:#e8f8fc;border-color:#1687a5}
