@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s);let previousConnections=null,lastData=null;const page=document.body.dataset.page||'ao-vivo';
 const historyExpandedCalls=new Set();
+let xlxmodernViewerLocation=null;
 const reflectorName=String(document.body.dataset.reflector||'XLX').trim().toUpperCase();
 const fmtTime=ts=>ts?new Date(ts*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
 const elapsed=ts=>{if(!ts)return'—';let s=Math.max(0,Math.floor(Date.now()/1000-ts)),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return(d?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s'};
@@ -187,6 +188,8 @@ function txCard(m){
     <div>
      <small>Gateway / Repetidora</small>
      <strong class="tx-hotspot-repeater">${gatewayHtml}</strong>
+     <small class="tx-gateway-meta" data-gateway-meta></small>
+     <small class="tx-distance" data-tx-distance data-callsign="${esc(tx.callsign)}" aria-live="polite">${xlxmodernDistanceText('pending')}</small>
     </div>
 
     <div class="tx-v30-protocol-box tx-v30-protocol-box-v2">
@@ -397,6 +400,7 @@ function xlxmodernVuSegment(value,min=-45,max=-10){
 function xlxmodernUpdateTxVu(live){
  if(page!=='ao-vivo')return;
  xlxVuEnsureStyles();
+ xlxmodernRefreshTxDistances();
  const active=live&&live.active?live.active:{};
  for(const [module,key] of xlxVuActiveStreams.entries()){
   if(!active[module]){
@@ -484,6 +488,154 @@ function xlxmodernUpdateTxVu(live){
  });
 }
 
+
+function xlxmodernDistanceText(key){
+ const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
+ const labels={
+  pt:{pending:'Distância: aguardando localização',viewer:'Localização deste painel indisponível',position:'Sem posição GPS/APRS recente do operador',unavailable:'Distância indisponível',straight:'Distância em linha reta',approx:'Distância aproximada',repeater:'REPETIDORA'},
+  en:{pending:'Distance: waiting for location',viewer:'This panel location is unavailable',position:'No recent operator GPS/APRS position',unavailable:'Distance unavailable',straight:'Straight-line distance',approx:'Approximate distance',repeater:'REPEATER'},
+  es:{pending:'Distancia: esperando ubicación',viewer:'Ubicación de este panel no disponible',position:'Sin posición GPS/APRS reciente del operador',unavailable:'Distancia no disponible',straight:'Distancia en línea recta',approx:'Distancia aproximada',repeater:'REPETIDORA'},
+  fr:{pending:'Distance : localisation en attente',viewer:'Localisation de ce panneau indisponible',position:'Aucune position GPS/APRS récente de l’opérateur',unavailable:'Distance indisponible',straight:'Distance à vol d’oiseau',approx:'Distance approximative',repeater:'RÉPÉTEUR'},
+  de:{pending:'Entfernung: Standort wird ermittelt',viewer:'Standort dieses Panels nicht verfügbar',position:'Keine aktuelle GPS/APRS-Position des Operators',unavailable:'Entfernung nicht verfügbar',straight:'Luftlinienentfernung',approx:'Ungefähre Entfernung',repeater:'REPEATER'},
+  it:{pending:'Distanza: in attesa della posizione',viewer:'Posizione di questo pannello non disponibile',position:'Nessuna posizione GPS/APRS recente dell’operatore',unavailable:'Distanza non disponibile',straight:'Distanza in linea retta',approx:'Distanza approssimativa',repeater:'RIPETITORE'}
+ };
+ return (labels[lang]||labels.en)[key]||labels.en[key]||key;
+}
+function xlxmodernTimestampMs(value){
+ const numeric=Number(value);
+ if(Number.isFinite(numeric)&&numeric>0)return numeric<1000000000000?numeric*1000:numeric;
+ return Date.parse(String(value||''));
+}
+function xlxmodernHaversineKm(lat1,lon1,lat2,lon2){
+ const values=[lat1,lon1,lat2,lon2].map(Number);
+ if(!values.every(Number.isFinite))return null;
+ const [aLat,aLon,bLat,bLon]=values;
+ if(Math.abs(aLat)>90||Math.abs(bLat)>90||Math.abs(aLon)>180||Math.abs(bLon)>180)return null;
+ const rad=v=>v*Math.PI/180;
+ const dLat=rad(bLat-aLat),dLon=rad(bLon-aLon);
+ const h=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLon/2)**2;
+ return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
+}
+function xlxmodernSelectAprsPosition(stations,callsign,nowMs=Date.now()){
+ const call=String(callsign||'').trim().toUpperCase();
+ const base=xlxmodernBaseCall(call);
+ if(!base||!Array.isArray(stations))return null;
+ const candidates=stations.filter(row=>{
+  if(!row||typeof row!=='object')return false;
+  const stationCall=String(row.callsign||'').trim().toUpperCase();
+  if(!stationCall||xlxmodernBaseCall(stationCall)!==base)return false;
+  const lat=Number(row.lat),lon=Number(row.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return false;
+  const seen=xlxmodernTimestampMs(row.last_seen);
+  if(!Number.isFinite(seen)||seen>nowMs+60000||nowMs-seen>900000)return false;
+  return true;
+ });
+ const exact=candidates.filter(row=>String(row.callsign||'').trim().toUpperCase()===call);
+ const selected=exact.length?exact:candidates;
+ if(selected.length!==1)return null;
+ const row=selected[0],seen=xlxmodernTimestampMs(row.last_seen);
+ return {lat:Number(row.lat),lon:Number(row.lon),last_seen:String(row.last_seen||''),age_seconds:Math.max(0,(nowMs-seen)/1000),callsign:String(row.callsign||'')};
+}
+let xlxmodernAprsPositionSnapshot=null;
+let xlxmodernAprsPositionSnapshotAt=0;
+let xlxmodernAprsPositionSnapshotPromise=null;
+let xlxmodernDistanceNextCheck=0;
+async function xlxmodernLoadAprsPositionSnapshot(){
+ const now=Date.now();
+ if(xlxmodernAprsPositionSnapshotAt&&now-xlxmodernAprsPositionSnapshotAt<30000)return xlxmodernAprsPositionSnapshot;
+ if(xlxmodernAprsPositionSnapshotPromise)return xlxmodernAprsPositionSnapshotPromise;
+ xlxmodernAprsPositionSnapshotPromise=(async()=>{
+  try{
+   const response=await fetch('/aprs-dprs/api/digital-lab.php?distance='+now,{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)throw new Error('APRS snapshot HTTP '+response.status);
+   const data=await response.json();
+   if(!data||data.ok!==true||data.stale===true||!Array.isArray(data.stations))throw new Error('APRS snapshot unavailable');
+   xlxmodernAprsPositionSnapshot=data;
+   xlxmodernAprsPositionSnapshotAt=Date.now();
+   return data;
+  }catch(_error){
+   xlxmodernAprsPositionSnapshot=null;
+   xlxmodernAprsPositionSnapshotAt=Date.now();
+   return null;
+  }finally{
+   xlxmodernAprsPositionSnapshotPromise=null;
+  }
+ })();
+ return xlxmodernAprsPositionSnapshotPromise;
+}
+async function xlxmodernRefreshTxDistances(force=false){
+ if(page!=='ao-vivo')return;
+ const nodes=[...document.querySelectorAll('#moduleGrid [data-tx-distance]')];
+ if(!nodes.length)return;
+ const now=Date.now();
+ if(!force&&now<xlxmodernDistanceNextCheck)return;
+ xlxmodernDistanceNextCheck=now+15000;
+ if(!xlxmodernViewerLocation){
+  nodes.forEach(node=>{
+   const text=xlxmodernDistanceText('viewer');
+   if(node.textContent!==text)node.textContent=text;
+   node.dataset.distanceState='unavailable';
+  });
+  return;
+ }
+ const snapshot=await xlxmodernLoadAprsPositionSnapshot();
+ nodes.forEach(node=>{
+  const position=snapshot?xlxmodernSelectAprsPosition(snapshot.stations,node.dataset.callsign,Date.now()):null;
+  if(!position){
+   const text=snapshot?xlxmodernDistanceText('position'):xlxmodernDistanceText('unavailable');
+   if(node.textContent!==text)node.textContent=text;
+   node.dataset.distanceState='unavailable';
+   return;
+  }
+  const km=xlxmodernHaversineKm(position.lat,position.lon,xlxmodernViewerLocation.latitude,xlxmodernViewerLocation.longitude);
+  if(km===null){
+   const text=xlxmodernDistanceText('unavailable');
+   if(node.textContent!==text)node.textContent=text;
+   node.dataset.distanceState='unavailable';
+   return;
+  }
+  const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
+  const miles=lang==='en';
+  const amount=miles?km*0.621371:km;
+  const unit=miles?'mi':'km';
+  const formatted=new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1}).format(amount);
+  const label=xlxmodernDistanceText(xlxmodernViewerLocation.approximate?'approx':'straight');
+  const place=[xlxmodernViewerLocation.city,xlxmodernViewerLocation.region].filter(Boolean).join(', ');
+  const text=label+': '+formatted+' '+unit+(place?' · '+place:'');
+  if(node.textContent!==text)node.textContent=text;
+  node.dataset.distanceState='available';
+  node.title='Posição pública APRS/D-PRS recebida há '+Math.round(position.age_seconds/60)+' min. Distância em linha reta; localização do visitante '+(xlxmodernViewerLocation.approximate?'aproximada por IP':'autorizada pelo navegador')+'.';
+ });
+}
+function xlxmodernInstallWeatherPlacement(){
+ const grid=document.getElementById('moduleGrid');
+ const root=document.getElementById('hamWeatherWidget');
+ const parking=document.getElementById('hamWeatherParking');
+ if(!grid||!root||!parking||!window.MutationObserver)return;
+ const place=()=>{
+  const mount=grid.querySelector('[data-weather-mount]');
+  const destination=mount||parking;
+  if(root.parentElement!==destination)destination.appendChild(root);
+  const card=mount?.closest('.standby-v30');
+  grid.querySelectorAll('.standby-v30-has-weather').forEach(old=>{if(old!==card)old.classList.remove('standby-v30-has-weather');});
+  if(card)card.classList.add('standby-v30-has-weather');
+ };
+ new MutationObserver(()=>{
+  place();
+  xlxmodernRefreshTxDistances(true);
+ }).observe(grid,{childList:true});
+ place();
+}
+window.addEventListener('xlx026:viewer-location',event=>{
+ const value=event.detail||{};
+ const latitude=Number(value.latitude),longitude=Number(value.longitude);
+ xlxmodernViewerLocation=value.available!==false&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180
+  ?{latitude,longitude,city:String(value.city||''),region:String(value.region||''),approximate:Boolean(value.approximate)}
+  :null;
+ xlxmodernRefreshTxDistances(true);
+});
+if(page==='ao-vivo')xlxmodernInstallWeatherPlacement();
+
 function standbyCard(m,newest){
  const last=newest||m.last_transmission;
  const callsign=last
@@ -515,6 +667,7 @@ function standbyCard(m,newest){
    </div>
 
   </div>
+  <div class="standby-v30-weather-mount" data-weather-mount></div>
  </article>`
 }
 
@@ -679,7 +832,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   if(n.dataset.repeaterBound==='1')continue;
   n.dataset.repeaterBound='1';
   const call=xlxmodernBaseCall(n.dataset.repeaterCall||'');
-  if(!call)continue;
+  if(!call||n.dataset.repeaterEligible!=='1')continue;
   const inHistory=Boolean(n.closest('#historyRows'));
   if(inHistory&&!n.classList.contains('gateway-different'))continue;
   const info=await xlxmodernRepeaterInfo(call);
@@ -691,6 +844,21 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   n.dataset.gatewayType='repeater';
   n.classList.add('has-repeater-info','gateway-confirmed-repeater');
   n.title='Repetidora confirmada no RadioID.net';
+  if(!n.querySelector('.gateway-repeater-badge')){
+   const badge=document.createElement('span');
+   badge.className='gateway-repeater-badge';
+   badge.textContent=xlxmodernDistanceText('repeater');
+   const value=n.querySelector('.gateway-value');
+   if(value)value.before(badge);else n.appendChild(badge);
+  }
+  const city=String(info.city||'').trim();
+  const state=String(info.state||'').trim();
+  const place=[city,state].filter(Boolean).join(', ');
+  const meta=n.closest('.tx-v30-details')?.querySelector('[data-gateway-meta]');
+  if(meta){
+   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?'Offset '+String(info.offset)+' MHz':''].filter(Boolean);
+   meta.textContent=details.join(' · ');
+  }
   const row=n.closest('tr');
   if(row){
    const nameCell=row.querySelector('.history-name-cell');
@@ -722,108 +890,38 @@ async function xlxmodernEnableRepeaterButtons(root=document){
 }
 
 function hotspotRepeaterMarkup(x){
- const callsign=
-  xlxmodernBaseCall(
-   (x&&x.callsign)||''
-  );
+ const callsign=xlxmodernBaseCall((x&&x.callsign)||'');
+ const raw=String((x&&x.gateway)||'').trim();
+ const normalized=raw.toUpperCase();
+ const gatewayCall=xlxmodernBaseCall(raw);
+ const unknown=!raw||normalized==='NÃO IDENTIFICADO'||normalized==='GATEWAY NÃO IDENTIFICADO'||normalized==='GATEWAY / REPETIDORA NÃO IDENTIFICADO'||xlxmodernIsUnknownLabel(normalized);
+ if(unknown)return '<span class="hotspot-repeater-empty">—</span>';
 
- const raw=
-  String(
-   (x&&x.gateway)||''
-  ).trim();
-
- const normalized=
-  raw.toUpperCase();
-
- const gatewayCall=
-  xlxmodernBaseCall(raw);
-
- const unknown=
-  !raw
-  || normalized==='NÃO IDENTIFICADO'
-  || normalized==='GATEWAY NÃO IDENTIFICADO'
-  || normalized==='GATEWAY / REPETIDORA NÃO IDENTIFICADO'
-  || xlxmodernIsUnknownLabel(normalized);
-
- if(unknown){
-  return `<span class="hotspot-repeater-empty">—</span>`;
- }
-
- /*
-  * A comparação é feita pelo indicativo-base.
-  *
-  * N0CALL B = N0CALL
-  * PY4RWC B = PY4RWC
-  */
- const different=
-  callsign!=='' &&
-  gatewayCall!=='' &&
-  gatewayCall!==callsign;
-
- const neon=different
-  ? `<span class="gateway-neon" role="img" aria-label="Usando gateway, hotspot ou repetidora diferente do indicativo" title="Usando gateway, hotspot ou repetidora diferente do indicativo"></span>`
-  : '';
-
- const displayed=
-  gatewayCall||raw;
-
- const repAttr=gatewayCall?` data-repeater-call="${esc(gatewayCall)}"`:'';
- return `<span class="gateway-display${different?' gateway-different':''}"${repAttr}><span class="gateway-value">${esc(displayed)}</span></span>`;
+ const different=callsign!==''&&gatewayCall!==''&&gatewayCall!==callsign;
+ const stationConfirmed=xlxmodernStationProvesGateway(x);
+ const verifiedLink=different&&stationConfirmed;
+ const repeaterEligible=xlxmodernRepeaterEligible(x,gatewayCall,callsign);
+ const gatewaySuffix=String((x&&x.gateway_suffix)||'').trim().toUpperCase();
+ const rawParts=raw.split(/\s+/);
+ const suffixAlreadyPresent=gatewaySuffix&&rawParts.length>1&&rawParts[1].toUpperCase()===gatewaySuffix;
+ const displayed=[gatewayCall||raw,gatewaySuffix&&!suffixAlreadyPresent?gatewaySuffix:''].filter(Boolean).join(' ');
+ const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'"':'';
+ const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="Acesso por link externo" aria-label="Link externo">LINK</span>':'';
+ return '<span class="gateway-display'+(different?' gateway-different':'')+'"'+repAttr+'>'+linkBadge+'<span class="gateway-value">'+esc(displayed)+'</span></span>';
 }
 
 function historyStatusMarkup(x){
- /* XLXMODERN_HISTORY_LINK_STATUS_V15B */
-
- /*
-  * Online continua tendo prioridade.
-  */
- if(Boolean(x&&x.online)){
-  return onlineBadge(true);
- }
-
- const call=
-  xlxmodernBaseCall(
-   (x&&x.callsign)||''
-  );
-
- const gatewayRaw=
-  String(
-   (x&&x.gateway)||''
-  ).trim();
-
- const gateway=
-  xlxmodernBaseCall(
-   gatewayRaw
-  );
-
- const source=
-  String(
-   (x&&x.identity_source)||''
-  );
-
- const gatewayKnown=
-  gateway!=='' &&
-  !/NÃO\s+IDENTIFICADO/i.test(
-   gatewayRaw
-  ) &&
-  !xlxmodernIsUnknownLabel(gatewayRaw);
-
- const stationConfirmed=
-  source.indexOf(
-   'xlxd-station'
-  )===0;
-
- const viaLink=
-  call!=='' &&
-  gatewayKnown &&
-  gateway!==call &&
-  stationConfirmed;
-
+ const call=xlxmodernBaseCall((x&&x.callsign)||'');
+ const gatewayRaw=String((x&&x.gateway)||'').trim();
+ const gateway=xlxmodernBaseCall(gatewayRaw);
+ const source=String((x&&x.identity_source)||'');
+ const gatewayKnown=gateway!==''&&!/NÃO\s+IDENTIFICADO/i.test(gatewayRaw)&&!xlxmodernIsUnknownLabel(gatewayRaw);
+ const stationConfirmed=source.indexOf('xlxd-station')===0;
+ const viaLink=call!==''&&gatewayKnown&&gateway!==call&&stationConfirmed;
  if(viaLink){
-  return `<span class="history-link-badge" title="Operador ouvido através de ${esc(gateway)}" aria-label="Link através de ${esc(gateway)}">Link</span>`;
+  return '<span class="history-link-badge" title="Operador ouvido através de '+esc(gateway)+'" aria-label="Link através de '+esc(gateway)+'">LINK</span>';
  }
-
- return onlineBadge(false);
+ return onlineBadge(Boolean(x&&x.online));
 }
 
 function historyToggleMarkup(x,callKey,previousIds){
