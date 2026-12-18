@@ -231,6 +231,7 @@ function location(): array {
             'region'=>cleanText($_GET['region']??'',60),
             'country'=>cleanText($_GET['country']??'',60),
             'postal_code'=>((string)($_GET['source']??'')==='geocoding'?cleanText($_GET['postal_code']??'',9):''),
+            'neighborhood'=>((string)($_GET['source']??'')==='geocoding'?cleanText($_GET['neighborhood']??'',60):''),
             'source'=>((string)($_GET['source']??'')==='geocoding'?'geocoding':'browser'),
             'ip_source'=>null
         ];
