@@ -143,3 +143,15 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 - `tests/test-live-weather-distance.js`: verifies recent/unique APRS matching, distance calculation, Link/repeater eligibility, RadioID network/color-code exposure and six-language network/offset labels.
 - `tests/test-live-gateway-weather-distance.sh`: PHP lint, production overlay Python AST syntax, PHP identity fixture, Node tests when available; Debian 12 runtime skips only Node execution because Node is absent, while Node-enabled CI runs it.
+
+
+## TEST-074 — UI-032: clima compacto no RX e busca de cidade/CEP
+
+- PHP lint em dashboard/api/ham-weather.php; Node syntax em dashboard/assets/ham-weather-widget.js.
+- Confirmar que o widget renderiza somente clima local e não inclui HF, Kp, SFI, blackout, tropo ou painel separado.
+- Confirmar busca de cidade e CEP via Open-Meteo Geocoding, validação de coordenadas, seleção explícita entre candidatos e estado sem resultados/erro.
+- Confirmar que geocodificação usa HTTPS/allowlist, limite de 8 resultados e cache de 24 h; forecast mantém cache de 10 min.
+- Confirmar que seleção cidade/CEP não dispara xlx026:viewer-location como localização válida para cálculo Haversine; browser/IP continuam seguindo os contratos UI-031.
+- Confirmar atribuição Open-Meteo e apresentação PT-BR/EN/ES/FR/DE/IT; desktop/mobile e temas claro/escuro.
+- Evidência inicial desta branch: código e teste estático adicionados. Execução CI/visual/PROD ainda pendente; não classificar como PASS antes dos workflows.
+
