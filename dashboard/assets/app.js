@@ -516,14 +516,17 @@ function xlxmodernHaversineKm(lat1,lon1,lat2,lon2){
  const h=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLon/2)**2;
  return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
 }
+function xlxmodernAprsBaseCall(value){
+ return xlxmodernBaseCall(value).replace(/-[0-9]{1,2}$/,'');
+}
 function xlxmodernSelectAprsPosition(stations,callsign,nowMs=Date.now()){
  const call=String(callsign||'').trim().toUpperCase();
- const base=xlxmodernBaseCall(call);
+ const base=xlxmodernAprsBaseCall(call);
  if(!base||!Array.isArray(stations))return null;
  const candidates=stations.filter(row=>{
   if(!row||typeof row!=='object')return false;
   const stationCall=String(row.callsign||'').trim().toUpperCase();
-  if(!stationCall||xlxmodernBaseCall(stationCall)!==base)return false;
+  if(!stationCall||xlxmodernAprsBaseCall(stationCall)!==base)return false;
   const lat=Number(row.lat),lon=Number(row.lon);
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return false;
   const seen=xlxmodernTimestampMs(row.last_seen);
