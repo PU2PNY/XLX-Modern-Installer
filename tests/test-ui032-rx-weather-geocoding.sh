@@ -14,7 +14,7 @@ grep -Fq 'https://viacep.com.br/ws/' "$API"
 grep -Fq "\$isCep=preg_match" "$API"
 grep -Fq "'postal_code'=>" "$API"
 grep -Fq 'https://geocoding-api.open-meteo.com/v1/search?' "$API"
-grep -Fq "'name'=>\$query" "$API"
+grep -Fq "'name'=>\$searchTerm" "$API"
 grep -Fq "==='geocoding'?'geocoding':'browser'" "$API"
 if grep -Fq '$space=spaceWeather();' "$API"; then echo "[FAIL] unused NOAA propagation calls remain in local weather endpoint"; exit 1; fi
 grep -Fq 'name="search"' "$JS"
