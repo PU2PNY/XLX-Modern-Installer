@@ -136,7 +136,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <?php if ($page === 'certificado'): ?><link rel="stylesheet" href="assets/certificado.css?v=native"><?php endif; ?>
 <link rel="stylesheet" href="assets/refletores-completo-v2.css?v=1">
 <link rel="stylesheet" href="assets/standby-mensagens-v3.css?v=1"><link rel="stylesheet" href="assets/header-hotfix.css?v=1"><link rel="stylesheet" href="assets/mtr.css?v=5">
-<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script><link rel="stylesheet" href="assets/install-app.css?v=33"><link rel="stylesheet" href="assets/offline-neon.css?v=20260806_103404"> <link rel="stylesheet" href="assets/ham-weather-widget.css?v=3">
+<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script><link rel="stylesheet" href="assets/install-app.css?v=33"><link rel="stylesheet" href="assets/offline-neon.css?v=20260806_103404"> <link rel="stylesheet" href="assets/ham-weather-widget.css?v=4">
 
 <!-- XLXMODERN_MOBILE_MENU_V4_CSS -->
 <link rel="stylesheet" href="assets/mobile-menu-v4.css?v=20260807_023247">
@@ -177,7 +177,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <link rel="stylesheet" href="assets/ao-vivo-gif-position-v9.css?v=1">
 <link rel="stylesheet" href="assets/ao-vivo-gif-anchor-v12.css?v=1">
 <link rel="stylesheet" href="assets/ao-vivo-multi-tx-layout-v1.css?v=20261116-1">
-<link rel="stylesheet" href="assets/live-gateway-weather-distance-v1.css?v=20261218">
+<link rel="stylesheet" href="assets/live-gateway-weather-distance-v1.css?v=20261218-ui032">
 <?php endif; ?>
 <?php if ($page === 'consulta-indicativo'): ?><link rel="stylesheet" href="assets/consulta-indicativo.css?v=20261021"><?php endif; ?>
 <link rel="stylesheet" href="assets/header-layout-v5.css?v=20261124-1">
@@ -223,8 +223,8 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
  </section>
 <!-- XLXMODERN HAM WEATHER WIDGET V1 -->
  <div id="hamWeatherParking" hidden>
-  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
-   <div class="hamwx-skeleton">Carregando clima e propagação...</div>
+  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima local">
+   <div class="hamwx-skeleton">Carregando clima local...</div>
   </section>
  </div>
 <!-- /XLXMODERN HAM WEATHER WIDGET V1 -->
@@ -356,7 +356,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
     </div>
 </div>
 <!-- /XLXMODERN INSTALL APP V33 -->
-<script src="assets/install-app.js?v=33"></script><script src="assets/ham-weather-widget.js?v=5" defer></script>
+<script src="assets/install-app.js?v=33"></script><script src="assets/ham-weather-widget.js?v=6" defer></script>
 <!-- XLXMODERN_MOBILE_MENU_V4_JS -->
 <script src="assets/mobile-menu-v4.js?v=20260807_022733"></script>
 

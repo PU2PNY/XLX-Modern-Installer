@@ -465,3 +465,12 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Widget de clima/propagação movido para o cartão standby; distância condicional baseada em APRS/D-PRS recente e localização do visitante, sem geolocalizar IP do transmissor.
 - Backup root-only, restore-test, PHP/Node lint, testes sintéticos e HTTP 200 passaram. Nenhum serviço de rádio reiniciado.
 - GitHub Actions 4/4 PASS e PR #145 integrada à main (`e897761231350716bc025ac2f45038c4f28c04f8`). Visual browser e RF real permanecem pendentes.
+## Unreleased — UI-032: clima local compacto no RX e busca por cidade/CEP (2026-12-18)
+
+- Substitui o widget de três painéis por um único bloco compacto de clima local dentro do cartão RX/standby.
+- Adiciona busca por nome de cidade ou CEP usando Open-Meteo Geocoding API; os candidatos são apresentados para seleção explícita.
+- Mantém localização aproximada por IP e localização precisa por navegador sob permissão. Coordenadas de cidade/CEP não são usadas para distância APRS.
+- Geocodificação com cache de 24 h; previsão mantém cache de 10 min; crédito Open-Meteo visível.
+- Branch de implementação: feat/ui-032-rx-weather-geocoding-20261218. CI, validação visual e produção pendentes.
+
+
