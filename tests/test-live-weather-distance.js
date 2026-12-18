@@ -53,6 +53,8 @@ assert(status.indexOf('if(viaLink)') < status.indexOf('return onlineBadge'), 'LI
 assert(source.includes('data-repeater-eligible'), 'RadioID lookups must be gated by verified station identity');
 assert(source.includes('info.network'), 'RadioID network must be exposed');
 assert(source.includes('info.color_code'), 'DMR color code must be exposed');
+assert(source.includes("xlxmodernDistanceText('network')"), 'repeater network label must be localized');
+assert(source.includes("xlxmodernDistanceText('offset')"), 'repeater offset label must be localized');
 assert(source.includes('data-weather-mount'), 'standby card must provide a weather mount');
 assert(source.includes('/api/digital-lab.php'), 'distance must use the public APRS/D-PRS position snapshot');
 const distanceCode = source.slice(source.indexOf('function xlxmodernDistanceText'), source.indexOf('function standbyCard'));
