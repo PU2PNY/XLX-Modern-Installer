@@ -204,5 +204,5 @@ A UI-031 moveu o widget completo para o cartão standby, mas o resultado visual 
 
 A localização continua automática por IP aproximado ou navegador autorizado. Acrescenta-se busca manual de cidade ou CEP pela Geocoding API do Open-Meteo, mostrando candidatos para seleção explícita. Resultados de cidade/CEP são coordenadas aproximadas e não alimentam a distância visitante↔operador, que continua exigindo localização real do visitante e posição APRS/D-PRS recente. O backend mantém allowlist HTTPS, validação de coordenadas, timeout e cache de 24 h para geocodificação; o clima permanece no cache já existente.
 
-Atribuição Open-Meteo fica visível. O uso sem chave é restrito a fins não comerciais e sujeito aos termos/limite de uso justo; não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
+Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
