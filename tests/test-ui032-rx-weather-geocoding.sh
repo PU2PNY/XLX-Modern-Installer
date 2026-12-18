@@ -9,10 +9,22 @@ PLACEMENT="$ROOT/dashboard/assets/live-gateway-weather-distance-v1.css"
 php -l "$API" >/dev/null
 if command -v node >/dev/null 2>&1; then node --check "$JS"; else echo "[SKIP] Node unavailable; JavaScript syntax is validated by the Node-enabled CI job."; fi
 grep -Fq "'geocoding-api.open-meteo.com'" "$API"
+grep -Fq "'brasilapi.com.br'" "$API"
+grep -Fq "'viacep.com.br'" "$API"
+grep -Fq "https://brasilapi.com.br/api/cep/v2/" "$API"
+grep -Fq "https://viacep.com.br/ws/" "$API"
+grep -Fq "postal_code" "$API"
+grep -Fq "CEP '+x.postal_code" "$JS"
+grep -Fq 'brasilapi.com.br' "$JS"
+grep -Fq 'viacep.com.br' "$JS"
+grep -Fq 'openstreetmap.org/copyright' "$JS"
 grep -Fq 'https://geocoding-api.open-meteo.com/v1/search?' "$API"
 grep -Fq "'name'=>\$query" "$API"
 grep -Fq "==='geocoding'?'geocoding':'browser'" "$API"
 if grep -Fq '$space=spaceWeather();' "$API"; then echo "[FAIL] unused NOAA propagation calls remain in local weather endpoint"; exit 1; fi
+if grep -Fq "'tropo'=>" "$API"; then echo "[FAIL] derived VHF/UHF tropo data remains in local weather payload"; exit 1; fi
+grep -Fq "array_intersect_key(\$cached,array_flip(" "$API"
+if grep -Fq "'daily'=>" "$API"; then echo "[FAIL] unused daily/solar forecast fields remain in local weather request"; exit 1; fi
 grep -Fq 'name="search"' "$JS"
 grep -Fq 'id="hamWxSearchForm" hidden' "$JS"
 grep -Fq 'id="hamWxSearchToggle"' "$JS"
@@ -32,3 +44,5 @@ grep -Fq 'hamwx-action-buttons' "$CSS"
 grep -Fq 'standby-v30-weather-mount' "$CSS"
 grep -Fq 'hamwx-grid' "$PLACEMENT"
 echo "[PASS] UI-032 compact RX local weather, city/postal geocoding and attribution"
+
+grep -Fq 'ham-weather-widget.js?v=7' "$ROOT/dashboard/index.php"

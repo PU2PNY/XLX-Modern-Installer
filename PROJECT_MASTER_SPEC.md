@@ -297,6 +297,8 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - A busca geográfica e a previsão devem ocorrer no backend PHP por HTTPS, com host allowlist, validação de coordenadas, limites de tamanho/tempo de resposta e cache. Não expor chaves (a API pública não exige chave para uso não comercial).
 - Localização automática por IP aproximado e localização precisa via navegador mediante ação/permissão continuam disponíveis. Coordenadas selecionadas por cidade/CEP são aproximadas e não podem ser usadas como localização GPS do visitante no cálculo de distância APRS.
 - Não consultar NOAA/SWPC no endpoint do widget local; não gerar chamadas de propagação sem interface/consumidor ativo.
+- A busca de CEP brasileiro deve validar exatamente oito dígitos e usar fonte postal com coordenadas; quando houver fallback por município/UF, marcar a posição como aproximada. Nunca tratar CEP como GPS do visitante/APRS.
+- O payload do widget deve conter somente os campos meteorológicos consumidos pela interface; não devolver tropo derivado, dados solares, ponto de orvalho ou metadados sem consumidor.
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 

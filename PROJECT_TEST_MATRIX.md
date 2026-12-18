@@ -154,3 +154,12 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+
+## TEST-075 — UI-032 follow-up: CEP brasileiro e payload local mínimo
+
+- PHP lint e Node syntax; regressão estática exige allowlist BrasilAPI/ViaCEP, busca CEP de oito dígitos, exibição do CEP e atribuição BrasilAPI/ViaCEP/OpenStreetMap.
+- ENV staging: CEP 07500-000 resolve Santa Isabel/SP, coordenadas válidas e previsão meteorológica PASS; busca por nome PASS.
+- ENV staging: payload contém somente temperatura, sensação, condição, umidade, pressão, vento, rajadas, probabilidade de precipitação, visibilidade e metadados de atualização/localização; sem tropo, UV, nascer/pôr do sol, ponto de orvalho ou campos não consumidos.
+- CI da PR #151: regression/parity PASS; validate e Debian 12 runtime em execução no head atual. Não classificar como CI PASS até todos os workflows concluírem.
+- PROD desta revisão complementar: PENDENTE até merge e deploy com backup/rollback. A UI-032 base anterior permanece validada em PROD.
