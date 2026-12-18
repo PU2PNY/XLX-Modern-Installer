@@ -71,7 +71,7 @@
         <div class="hamwx-search-row"><input id="hamWxSearchInput" name="search" type="search" maxlength="100" minlength="2" autocomplete="off" placeholder="${tr('Cidade ou CEP','City or postal code')}" required><button type="submit">${tr('Buscar','Search')}</button></div>
         <div class="hamwx-search-results" id="hamWxSearchResults" aria-live="polite"></div>
       </form>
-      <div class="hamwx-note">${tr('Clima:','Weather:')} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · ${tr('Localização:','Location:')} <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></div>
+      <div class="hamwx-note">${tr('Clima:','Weather:')} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · ${tr('Localização:','Location:')} <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://brasilapi.com.br/" target="_blank" rel="noopener noreferrer">BrasilAPI CEP</a> · <a href="https://viacep.com.br/" target="_blank" rel="noopener noreferrer">ViaCEP</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></div>
     </section>`;
     document.getElementById('hamWxLocate')?.addEventListener('click',preciseLocation);
     document.getElementById('hamWxSearchForm')?.addEventListener('submit',searchLocation);
@@ -95,7 +95,7 @@
     if(message){box.textContent=message;return;}
     if(!Array.isArray(locations)||!locations.length){box.textContent=tr('Nenhum local encontrado','No locations found');return;}
     box.innerHTML='<p class="hamwx-search-hint">'+esc(tr('Escolha o local correto','Choose a location'))+'</p>'+locations.map((x,i)=>{
-      const label=[x.name,x.admin1,x.country].filter(Boolean).join(' · ');
+      const label=[x.name,x.admin1,x.country,x.postal_code?'CEP '+x.postal_code:''].filter(Boolean).join(' · ');
       return '<button type="button" class="hamwx-search-result" data-index="'+i+'">'+esc(label)+'</button>';
     }).join('');
     box.querySelectorAll('.hamwx-search-result').forEach((button,i)=>{
