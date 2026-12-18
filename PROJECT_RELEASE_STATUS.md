@@ -478,7 +478,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 ## UI-032 — clima local compacto no RX e busca por cidade/CEP (2026-12-18)
 
-- **Branch:** feat/ui-032-rx-weather-geocoding-20261218, baseada no main observado em e897761231350716bc025ac2f45038c4f28c04f8.
+- **Branch:** feat/ui-032-rx-weather-geocoding-20261218, baseada no main observado em 9f094f6441985273f863173b2abe91029a665aca.
 - **DOC:** requisito UI-032, decisão DEC-2026-12-18-037 e TEST-074 registrados.
 - **Código:** API PHP de clima aceita busca por cidade/CEP via Open-Meteo Geocoding; apresenta até oito candidatos e não escolhe resultado ambíguo automaticamente. Geocoding cache 24 h. JS passa a renderizar somente clima local, com busca, seleção, atribuição e opção de localização precisa. CSS compacta o widget dentro do cartão RX/standby. Coordenadas de geocodificação não são emitidas como localização válida para distância APRS.
 - **SW/CI:** teste estático dedicado adicionado a tests/run-all.sh; PHP lint/Node syntax e workflows ainda precisam executar na PR.
