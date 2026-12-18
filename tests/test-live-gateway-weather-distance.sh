@@ -15,5 +15,6 @@ else
 fi
 grep -Fq 'hamWeatherParking' "$ROOT/dashboard/index.php"
 grep -Fq 'xlx026:viewer-location' "$ROOT/dashboard/assets/ham-weather-widget.js"
-grep -Fq 'live-gateway-weather-distance-v1.css' "$ROOT/dashboard/index.php"
+grep -Eq '^ao-vivo( .*)? assets/live-gateway-weather-distance-v1\.css( |$)' "$ROOT/scripts/css-bundles.manifest"
+grep -Fq 'live-gateway-weather-distance-v1.css' "$ROOT/dashboard/assets/bundles/ao-vivo.css"
 echo "[PASS] LIVE-028/UI-031 dashboard, weather placement and distance regression"
