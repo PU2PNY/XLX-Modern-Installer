@@ -219,14 +219,14 @@ def patch_common(text):
 
 def patch_app(text):
     text=replace_once(text,"function standbyCard(m,newest){",DISTANCE_JS+"\nfunction standbyCard(m,newest){","insert distance helpers")
-    old_tx='      <strong class="tx-hotspot-repeater">'+'$'+'{gatewayHtml}</strong>'
-    new_tx=('      <strong class="tx-hotspot-repeater">'+'$'+'{gatewayHtml}</strong>\n'
-      '      <small class="tx-gateway-meta" data-gateway-meta></small>\n'
-      '      <small class="tx-distance" data-tx-distance data-callsign="'+'$'+'{esc(tx.callsign)}" aria-live="polite">'+'$'+'{xlx026DistanceText('+"'"+'pending'+"'"+')}'+'</small>')
+    old_tx='     <strong class="tx-hotspot-repeater">'+'$'+'{gatewayHtml}</strong>'
+    new_tx=('     <strong class="tx-hotspot-repeater">'+'$'+'{gatewayHtml}</strong>\n'
+      '     <small class="tx-gateway-meta" data-gateway-meta></small>\n'
+      '     <small class="tx-distance" data-tx-distance data-callsign="'+'$'+'{esc(tx.callsign)}" aria-live="polite">'+'$'+'{xlx026DistanceText('+"'"+'pending'+"'"+')}'+'</small>')
     text=replace_once(text,old_tx,new_tx,"TX card distance markup")
     tick=chr(96)
-    old_standby="   </div>\n  </article>"+tick+"\n }\n\n function toast("
-    new_standby="   </div>\n   <div class=\"standby-v30-weather-mount\" data-weather-mount></div>\n  </article>"+tick+"\n }\n\n function toast("
+    old_standby="  </div>\n </article>"+tick+"\n }\n\n function toast("
+    new_standby="  </div>\n  <div class=\"standby-v30-weather-mount\" data-weather-mount></div>\n </article>"+tick+"\n}\n\nfunction toast("
     text=replace_once(text,old_standby,new_standby,"standby weather mount")
     start=text.index("function hotspotRepeaterMarkup(x){")
     end=text.index("function historyStatusMarkup(x){",start)
