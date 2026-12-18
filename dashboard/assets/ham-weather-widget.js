@@ -118,10 +118,9 @@
       if(!r.ok) throw new Error(`HTTP ${r.status}`);
       const d=await r.json();
       if(Array.isArray(d.locations)){renderSearchResults(d.locations);return;}
-      if(!d.ok&&!d.needs_location) throw new Error('API');
       render(d);
     }catch(e){
-      root.innerHTML='<div class="hamwx-skeleton">'+esc(tr('Não foi possível carregar o clima local agora.','Local weather could not be loaded now.'))+'</div>';
+      render({weather:null,location:null});
     }
   }
 
