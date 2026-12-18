@@ -22,7 +22,7 @@ Captured read-only from SentinelX on 2026-12-18:
 2. Patch active assets/app.js using its current TX-card, standby-card, repeater-enrichment and history-status functions. Do not replace the file with the generic template.
 3. Wrap the existing hamWeatherWidget in a hidden parking container in the active index.php; add the stylesheet link without removing any production navigation, theme or layout overlays.
 4. Add the viewer-location event to the active ham-weather-widget.js; retain its current API, lazy-load behavior and language support.
-5. Add assets/live-gateway-weather-distance-v1.css and the existing APRS/D-PRS snapshot lookup.
+5. Add assets/live-gateway-weather-distance-v1.css and the existing /api/digital-lab.php APRS/D-PRS snapshot lookup.
 
 ## Promotion gates
 
