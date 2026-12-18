@@ -140,3 +140,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Validar localização aproximada por IP versus localização precisa autorizada pelo navegador; nenhuma geolocalização do IP do transmissor.
 - Validar widget movido para o standby e estacionado quando houver TX; sem IDs duplicados, sem chamadas repetidas e com grid responsivo desktop/mobile.
 - tests/test-live-weather-distance.js e tests/test-live-gateway-weather-distance.sh — SW: Node-enabled CI principal PASS no primeiro ciclo; Debian 12 runtime teve falha de ambiente (Node ausente), wrapper ajustado para pular apenas Node nesse job. Reexecução pendente; PROD não alterada.
+
+- `tests/test-live-weather-distance.js`: verifies recent/unique APRS matching, distance calculation, Link/repeater eligibility, RadioID network/color-code exposure and six-language network/offset labels.
+- `tests/test-live-gateway-weather-distance.sh`: PHP lint, production overlay Python AST syntax, PHP identity fixture, Node tests when available; Debian 12 runtime skips only Node execution because Node is absent, while Node-enabled CI runs it.
