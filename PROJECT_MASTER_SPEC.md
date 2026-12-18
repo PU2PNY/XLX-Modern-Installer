@@ -271,7 +271,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Para DMR e YSF/C4FM, separar o indicativo do operador do gateway de rede. Associar o evento Opening stream ao registro STATION por indicativo do operador, módulo, protocolo quando disponível e LastHeardTime com tolerância máxima de 2 segundos.
 - O gateway deve vir exclusivamente do campo Via node do registro STATION correspondente, incluindo seu sufixo/módulo de origem. Não substituir o gateway pelo indicativo do operador quando a associação falhar.
 - Se houver mais de uma associação igualmente válida, rejeitar a associação como ambígua e não inventar gateway.
-- Quando o gateway confirmado for diferente do operador, exibir LINK em amarelo no cartão TX e no status do histórico, inclusive quando o operador estiver online. O status LINK tem prioridade sobre Online/Offline para identificar o acesso externo.
+- Quando o gateway confirmado for diferente do operador, exibir LINK em amarelo no cartão TX e no status do histórico enquanto o operador estiver online. Uma estação offline permanece Offline; LINK nunca deve mascarar desconexão.
 - Consultar RadioID somente para gateways com identidade de estação comprovada ou repetidor local explicitamente elegível. Exibir REPETIDORA, cidade/UF, frequência, offset, rede e color code somente quando o RadioID confirmar exatamente o gateway. Um link externo sem cadastro de repetidora continua identificado como LINK, nunca como repetidora presumida.
 - Preservar operador, gateway, sufixo do gateway e protocolo como campos distintos. Não usar geolocalização de IP para classificar operador, link ou repetidora.
 - Não alterar XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas, CallingHome, regras de TX ou serviços de rádio.
