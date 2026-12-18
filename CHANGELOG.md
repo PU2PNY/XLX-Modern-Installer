@@ -1,3 +1,9 @@
+## Unreleased — UI-032 follow-up: CEP brasileiro e payload meteorológico mínimo (2026-12-18)
+
+- Completa busca por CEP brasileiro com BrasilAPI CEP v2 e fallback ViaCEP + Open-Meteo; CEP exibido nos resultados e fontes atribuídas.
+- Remove tropo derivado e campos solares/ponto de orvalho não usados; sanitiza cache legado e reduz as variáveis solicitadas ao Open-Meteo.
+- PR #151 em validação; deploy desta revisão complementar pendente de CI e backup/rollback. A implementação UI-032 base já está em produção.
+
 ## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
