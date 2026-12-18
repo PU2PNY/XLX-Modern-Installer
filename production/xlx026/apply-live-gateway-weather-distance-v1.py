@@ -298,18 +298,18 @@ def patch_index(text):
     marker="<?php if ($page === 'ao-vivo'): ?><link rel=\"stylesheet\" href=\"assets/ao-vivo-final-bundle-v1.css?v=<?=asset_version('assets/ao-vivo-final-bundle-v1.css')?>\"><?php endif; ?>"
     addition=marker+"\n<?php if ($page === 'ao-vivo'): ?><link rel=\"stylesheet\" href=\"assets/live-gateway-weather-distance-v1.css?v=<?=asset_version('assets/live-gateway-weather-distance-v1.css')?>\"><?php endif; ?>"
     text=replace_once(text,marker,addition,"load scoped CSS")
-    old=""" <!-- XLX026 HAM WEATHER WIDGET V1 -->
+    old="""<!-- XLX026 HAM WEATHER WIDGET V1 -->
+ <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
+  <div class="hamwx-skeleton">Carregando clima e propagação...</div>
+ </section>
+<!-- /XLX026 HAM WEATHER WIDGET V1 -->"""
+    new="""<!-- XLX026 HAM WEATHER WIDGET V1 -->
+ <div id="hamWeatherParking" hidden>
   <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
    <div class="hamwx-skeleton">Carregando clima e propagação...</div>
   </section>
- <!-- /XLX026 HAM WEATHER WIDGET V1 -->"""
-    new=""" <!-- XLX026 HAM WEATHER WIDGET V1 -->
-  <div id="hamWeatherParking" hidden>
-   <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
-    <div class="hamwx-skeleton">Carregando clima e propagação...</div>
-   </section>
-  </div>
- <!-- /XLX026 HAM WEATHER WIDGET V1 -->"""
+ </div>
+<!-- /XLX026 HAM WEATHER WIDGET V1 -->"""
     return replace_once(text,old,new,"park weather widget")
 
 def patch_weather_js(text):
