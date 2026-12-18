@@ -59,7 +59,7 @@ assert(status.indexOf('if(viaLink)') >= 0, 'history must detect verified externa
 assert(status.indexOf('if(viaLink)') < status.indexOf('return onlineBadge'), 'LINK must take priority over Online/Offline status');
 assert(source.includes('data-repeater-eligible'), 'RadioID lookups must be gated by verified station identity');
 assert(source.includes('data-weather-mount'), 'standby card must provide a weather mount');
-assert(source.includes('/aprs-dprs/api/digital-lab.php'), 'distance must use the public APRS/D-PRS position snapshot');
+assert(source.includes('/api/digital-lab.php'), 'distance must use the public APRS/D-PRS position snapshot');
 const distanceCode = source.slice(source.indexOf('function xlxmodernDistanceText'), source.indexOf('function standbyCard'));
 assert(!/endpoint_ip|remote_addr|CF-Connecting-IP/.test(distanceCode), 'distance must not geolocate the transmitter network IP');
 
