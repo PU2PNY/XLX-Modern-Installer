@@ -990,11 +990,15 @@ function xlxmodern_find_stream_station_by_operator(
     string $operator,
     string $module,
     int $startedAt,
-    string $protocol=''
+    string $protocol='',
+    string $expectedGateway='',
+    string $expectedGatewaySuffix=''
 ): ?array {
     $operator=norm_call($operator);
     $module=strtoupper(trim($module));
     $protocol=strtoupper(trim($protocol));
+    $expectedGateway=norm_call($expectedGateway);
+    $expectedGatewaySuffix=strtoupper(trim($expectedGatewaySuffix));
     $expectedRadioSuffix=str_contains($protocol,'YSF')
         ? 'YSF'
         : (str_contains($protocol,'DMR') ? 'DMR' : '');
@@ -1012,17 +1016,18 @@ function xlxmodern_find_stream_station_by_operator(
     foreach($items as $station){
         if(!is_array($station)) continue;
         $radioSuffix=strtoupper(trim((string)($station['radio_suffix']??'')));
-        if($expectedRadioSuffix!==''&&$radioSuffix!==''&&$radioSuffix!==$expectedRadioSuffix) continue;
+        if($expectedRadioSuffix!==''&&$radioSuffix!==$expectedRadioSuffix) continue;
 
         $gateway=norm_call((string)($station['gateway']??''));
-        if($gateway==='') continue;
+        if($gateway===''||($expectedGateway!==''&&$gateway!==$expectedGateway)) continue;
+        $gatewaySuffix=strtoupper(trim((string)($station['gateway_suffix']??'')));
+        if($expectedGatewaySuffix!==''&&$gatewaySuffix!==''&&$gatewaySuffix!==$expectedGatewaySuffix) continue;
 
         $heard=(int)($station['heard_at']??0);
         if($heard<=0) continue;
         $distance=abs($heard-$startedAt);
         if($distance>2) continue;
 
-        $gatewaySuffix=strtoupper(trim((string)($station['gateway_suffix']??'')));
         $identity=implode('|',[$gateway,$gatewaySuffix,$radioSuffix,(string)$heard]);
 
         if($distance<$bestDistance){
@@ -1262,6 +1267,11 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
             $u=user_lookup($call);
             $protocol=candidate_protocol($connections,$call,$s,$mod,$recent,$ts);
             $origin=match_tx_connection($connections,$call,$s,$mod,$protocol,$ts);
+            $networkGateway=''; $networkGatewaySuffix='';
+            if(preg_match('/\\b(?:on|via)\\s+([A-Z0-9\\/-]+)(?:\\s+([A-Z0-9]+))?\\s+with sid\\s+\\d+/i',$line,$gm)){
+                $networkGateway=norm_call((string)($gm[1]??''));
+                $networkGatewaySuffix=strtoupper(trim((string)($gm[2]??'')));
+            }
             $active[$mod]=array_merge([
                 'key'=>$mod.':'.$sid.':'.$ts,
                 'module'=>$mod,
@@ -1272,6 +1282,8 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
                 'location'=>$u['location'],
                 'country'=>country_for_call($call),
                 'protocol'=>$protocol,
+                'network_gateway'=>$networkGateway,
+                'network_gateway_suffix'=>$networkGatewaySuffix,
                 'started_at'=>$ts,
                 'qrz'=>qrz_url($call),
                 'state'=>'transmitting'
@@ -1321,7 +1333,9 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
                 (string)($tx['callsign']??''),
                 (string)($tx['module']??''),
                 (int)($tx['started_at']??0),
-                (string)($tx['protocol']??'')
+                (string)($tx['protocol']??''),
+                (string)($tx['network_gateway']??''),
+                (string)($tx['network_gateway_suffix']??'')
             );
 
                     if($station!==null){
@@ -1390,7 +1404,9 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
                 (string)($tx['callsign']??''),
                 (string)($tx['module']??''),
                 (int)($tx['started_at']??0),
-                (string)($tx['protocol']??'')
+                (string)($tx['protocol']??''),
+                (string)($tx['network_gateway']??''),
+                (string)($tx['network_gateway_suffix']??'')
             );
 
             if($station!==null){
