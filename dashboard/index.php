@@ -177,6 +177,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <link rel="stylesheet" href="assets/ao-vivo-gif-position-v9.css?v=1">
 <link rel="stylesheet" href="assets/ao-vivo-gif-anchor-v12.css?v=1">
 <link rel="stylesheet" href="assets/ao-vivo-multi-tx-layout-v1.css?v=20261116-1">
+<link rel="stylesheet" href="assets/live-gateway-weather-distance-v1.css?v=20261218">
 <?php endif; ?>
 <?php if ($page === 'consulta-indicativo'): ?><link rel="stylesheet" href="assets/consulta-indicativo.css?v=20261021"><?php endif; ?>
 <link rel="stylesheet" href="assets/header-layout-v5.css?v=20261124-1">
@@ -221,9 +222,11 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
   </div>
  </section>
 <!-- XLXMODERN HAM WEATHER WIDGET V1 -->
- <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
-  <div class="hamwx-skeleton">Carregando clima e propagação...</div>
- </section>
+ <div id="hamWeatherParking" hidden>
+  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
+   <div class="hamwx-skeleton">Carregando clima e propagação...</div>
+  </section>
+ </div>
 <!-- /XLXMODERN HAM WEATHER WIDGET V1 -->
 <?php elseif ($page === 'consulta-indicativo'): ?>
  <?php require __DIR__.'/consulta-indicativo-view.php'; ?>
