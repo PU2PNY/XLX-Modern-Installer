@@ -45,7 +45,7 @@ Captured read-only from SentinelX on 2026-12-18:
 | Active file | Final SHA-256 |
 |---|---|
 | `api/common.php` | `f502f0f9b928d8b8709b130bce13d9f1f4fbd49c60b66e09b2f20aa2da63a1f7` |
-| `assets/app.js` | `ecaaa5efab0967467aa04e46e049d13f08041a44bbaa5b0e4161124820561b76` |
+| `assets/app.js` | `e03eafd37e4c2b11ac6afc8229c80444d0a77a3830dbaea14c637dd35278f5ed` |
 | `index.php` | `3f4fdc0176a364fcce1a8da3f13b9492cc658c226f468ba2d6c17a904f3b2ec4` |
 | `assets/ham-weather-widget.js` | `8c129c71359ccf6c2b55a62fef328478e8850fae596c54a3a4f5fdd8caabe7d6` |
 | `assets/live-gateway-weather-distance-v1.css` | `637f89b694fcd1923782ae27dc8fd053dc2ac77caeb2df2c08f20f422269411e` |
