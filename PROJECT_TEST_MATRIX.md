@@ -132,7 +132,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 ## TEST-072 — LIVE-028: identidade de operador, link e repetidora
 - Fixture com operador PY1RCM via gateway PY4RWC B; validar operador e gateway separados, protocolo, módulo, sufixo e janela de 2 s.
 - Rejeitar indicativo/módulo/protocolo incorreto, registro fora da janela e associações igualmente válidas com gateways diferentes.
-- Validar status LINK amarelo antes de Online/Offline; RadioID só pode acrescentar REPETIDORA e dados de configuração quando o gateway exato for confirmado.
+- Validar status LINK amarelo antes de Online/Offline; RadioID só pode acrescentar REPETIDORA, cidade/UF, frequência, offset, rede e color code quando o gateway exato for confirmado.
 - tests/test-live-gateway-identity.php — SW/CI pendentes; PROD não alterada.
 
 ## TEST-073 — UI-031: clima local e distância segura
