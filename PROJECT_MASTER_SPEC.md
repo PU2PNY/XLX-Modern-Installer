@@ -286,3 +286,16 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Nunca geolocalizar o IP de transmissão: esse IP pertence ao hotspot, gateway ou peer de rede, não necessariamente ao operador de RF. Não exibir nem armazenar coordenadas exatas do visitante ou do operador.
 - Reutilizar o snapshot público APRS/D-PRS existente, com cache local de 30 segundos e atualização limitada; não criar polling agressivo nem chamadas externas adicionais para a distância.
 - Preservar responsividade, acessibilidade, seis idiomas, temas claro/escuro e funcionamento de TX/RX, histórico e múltiplas transmissões. Nenhuma alteração no core de rádio ou nos serviços.
+
+
+### UI-032 — Clima local compacto no RX e busca por cidade/CEP
+
+- O cartão RX/standby deve exibir somente o clima local; não renderizar propagação HF, dados solares, Kp, VHF/UHF tropo ou painéis meteorológicos independentes abaixo do cartão.
+- O clima deve permanecer dentro do cartão standby, em layout compacto e responsivo, sem alterar a estrutura/estado de TX, multi-TX, histórico, protocolos ou áudio.
+- Manter temperatura, sensação térmica, condição, umidade, pressão, vento, rajadas, probabilidade de precipitação e visibilidade quando disponíveis.
+- Oferecer busca explícita por nome de cidade ou código postal/CEP usando Open-Meteo Geocoding API; apresentar os candidatos e exigir seleção quando houver ambiguidade. Nunca selecionar silenciosamente o primeiro resultado.
+- A busca geográfica e a previsão devem ocorrer no backend PHP por HTTPS, com host allowlist, validação de coordenadas, limites de tamanho/tempo de resposta e cache. Não expor chaves (a API pública não exige chave para uso não comercial).
+- Localização automática por IP aproximado e localização precisa via navegador mediante ação/permissão continuam disponíveis. Coordenadas selecionadas por cidade/CEP são aproximadas e não podem ser usadas como localização GPS do visitante no cálculo de distância APRS.
+- Atribuir crédito visível a Open-Meteo. Uso gratuito está sujeito aos termos não comerciais, limite de uso justo e licença de dados CC BY-NC 4.0; uso comercial exige acordo/serviço comercial.
+- Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
+
