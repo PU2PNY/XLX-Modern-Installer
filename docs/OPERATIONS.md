@@ -197,7 +197,7 @@ O alerta é apenas informativo: não bloqueia o operador, não reduz ganho autom
 
 A identidade exibida deve seguir a evidência do XLXD: indicativo do operador no evento de stream e gateway no campo Via node do registro STATION correspondente. Para DMR/YSF, a associação exige indicativo, módulo, protocolo quando disponível e horário compatível em até dois segundos. Mais de um candidato igualmente válido significa identidade ambígua; não preencher gateway por suposição.
 
-O rótulo LINK indica acesso por outro gateway/rede. O rótulo REPETIDORA e os detalhes de frequência, offset e cidade/UF só aparecem depois de uma correspondência exata com RadioID. Um link externo não é automaticamente uma repetidora.
+O rótulo LINK indica acesso por outro gateway/rede. O rótulo REPETIDORA e os detalhes de frequência, offset, cidade/UF, rede e color code só aparecem depois de uma correspondência exata com RadioID. Um link externo não é automaticamente uma repetidora.
 
 O clima local reutiliza api/ham-weather.php e o widget atual. O IP do visitante fornece localização aproximada; a localização do navegador só é usada quando o próprio visitante concede permissão. O widget aparece no cartão standby e fica oculto durante TX.
 
