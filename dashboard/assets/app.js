@@ -859,8 +859,9 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   const place=[city,state].filter(Boolean).join(', ');
   const meta=n.closest('.tx-v30-details')?.querySelector('[data-gateway-meta]');
   if(meta){
-   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?'Offset '+String(info.offset)+' MHz':''].filter(Boolean);
+   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?'Offset '+String(info.offset)+' MHz':'',info.network?'Rede '+String(info.network):'',info.color_code?'CC '+String(info.color_code):''].filter(Boolean);
    meta.textContent=details.join(' · ');
+   n.title='Repetidora confirmada no RadioID.net — '+details.join(' · ');
   }
   const row=n.closest('tr');
   if(row){
