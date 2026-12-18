@@ -10,55 +10,13 @@ BACKUP_ROOT=Path("/opt/xlx026-backups")
 FILES={"common":ROOT/"api/common.php","app":ROOT/"assets/app.js","index":ROOT/"index.php","weather_js":ROOT/"assets/ham-weather-widget.js","weather_css":ROOT/"assets/ham-weather-widget.css"}
 NEW_CSS_PATH=ROOT/"assets/live-gateway-weather-distance-v1.css"
 BASELINE={
- "common":"b0ab768ecbb207c401814cc72ed0e596fa95e9aa41cc50b99c090ae4011e7d6e",
+ "common":"f502f0f9b928d8b8709b130bce13d9f1f4fbd49c60b66e09b2f20aa2da63a1f7",
  "app":"081b45598cb0d1fbb02710d0c130e97e4e186fd1a2ec7706346374f69b74dbe1",
  "index":"d3d8bbcb89541ddde2ec174f13fa935bc12f908da276ed7b61092bbd50285c50",
  "weather_js":"056ccb9e7da1cf78fc99d5bff7f26df8b0b04dcb7c0253c43769d629aa392da5",
  "weather_css":"7c934676997fd158a31cd3e24e47b9c93c7ad1202f9346a60b352fa81e1c4103",
 }
 BACKUP_NAMES={"common":"api-common.php","app":"assets-app.js","index":"index.php","weather_js":"ham-weather-widget.js","weather_css":"ham-weather-widget.css"}
-
-PHP_HELPER=r"""
-/* LIVE-028 — map non-D-STAR stream operator to its exact STATION Via node. */
-function xlx026_station_operator_index(array $gatewayIndex): array {
-    $index=[];
-    foreach($gatewayIndex as $items){
-        if(!is_array($items)) continue;
-        foreach($items as $station){
-            if(!is_array($station)) continue;
-            $call=xlx026_norm_call((string)($station['callsign']??''));
-            $module=strtoupper(trim((string)($station['module']??'')));
-            if($call===''||$module==='') continue;
-            $index[$call.'|'.$module][]=$station;
-        }
-    }
-    return $index;
-}
-function xlx026_find_stream_station_by_operator(array $index,string $operator,string $module,int $startedAt,string $protocol=''): ?array {
-    $operator=xlx026_norm_call($operator);$module=strtoupper(trim($module));$protocol=strtoupper(trim($protocol));
-    $expectedRadioSuffix=str_contains($protocol,'YSF')?'YSF':(str_contains($protocol,'DMR')?'DMR':'');
-    if($operator===''||$module===''||$startedAt<=0)return null;
-    $items=$index[$operator.'|'.$module]??[];
-    if(!is_array($items)||$items===[])return null;
-    $best=null;$bestDistance=PHP_INT_MAX;$bestIdentity='';$ambiguous=false;
-    foreach($items as $station){
-        if(!is_array($station))continue;
-        $radioSuffix=strtoupper(trim((string)($station['radio_suffix']??'')));
-        if($expectedRadioSuffix!==''&&$radioSuffix!==''&&$radioSuffix!==$expectedRadioSuffix)continue;
-        $gateway=xlx026_norm_call((string)($station['gateway']??''));
-        if($gateway==='')continue;
-        $heard=(int)($station['heard_at']??0);
-        if($heard<=0)continue;
-        $distance=abs($heard-$startedAt);
-        if($distance>2)continue;
-        $gatewaySuffix=strtoupper(trim((string)($station['gateway_suffix']??'')));
-        $identity=implode('|',[$gateway,$gatewaySuffix,$radioSuffix,(string)$heard]);
-        if($distance<$bestDistance){$best=$station;$bestDistance=$distance;$bestIdentity=$identity;$ambiguous=false;}
-        elseif($distance===$bestDistance&&$identity!==$bestIdentity){$ambiguous=true;}
-    }
-    return $ambiguous?null:$best;
-}
-"""
 
 DISTANCE_JS=r"""
 let xlx026ViewerLocation=null;
@@ -206,15 +164,20 @@ def replace_once(text,old,new,label):
     return text.replace(old,new,1)
 
 def patch_common(text):
-    text=replace_once(text,"\nfunction xlx026_apply_stream_station(","\n"+PHP_HELPER+"\nfunction xlx026_apply_stream_station(","insert operator matcher")
-    text=replace_once(text,"    $dstarStations=xlx026_dstar_station_index();","    $dstarStations=xlx026_dstar_station_index();\n    $operatorStations=xlx026_station_operator_index($dstarStations);","build operator index")
-    import re
-    pattern=re.compile(r"(?P<indent>^[ \t]*)\$station=xlx026_find_stream_station\(\s*\$dstarStations,\s*\(string\)\(\$tx\['callsign'\]\?\?''\),\s*\(string\)\(\$tx\['suffix'\]\?\?''\),\s*\(string\)\(\$tx\['module'\]\?\?''\),\s*\(int\)\(\$tx\['started_at'\]\?\?0\)\s*\);",re.MULTILINE)
-    def repl(m):
-        i=m.group("indent")
-        return i+"$station=xlx026_find_stream_station_by_operator(\n"+i+"    $operatorStations,\n"+i+"    (string)($tx['callsign']??''),\n"+i+"    (string)($tx['module']??''),\n"+i+"    (int)($tx['started_at']??0),\n"+i+"    (string)($tx['protocol']??'')\n"+i+");"
-    text,count=pattern.subn(repl,text)
-    if count!=2:raise RuntimeError(f"non-D-STAR lookups expected 2, got {count}")
+    required=[
+        "function xlx026_station_operator_index",
+        "function xlx026_find_stream_station_by_operator",
+        "network_gateway",
+        "network_gateway_suffix",
+        "expectedGateway",
+        "expectedGatewaySuffix",
+    ]
+    missing=[item for item in required if item not in text]
+    if missing:raise RuntimeError("Active common.php lacks the already-deployed gateway matcher: "+", ".join(missing))
+    if text.count("xlx026_find_stream_station_by_operator(")<3:
+        raise RuntimeError("Active common.php does not apply the matcher to both history and active TX paths")
+    if text.count("(string)($tx['network_gateway']??'')")<2 or text.count("(string)($tx['network_gateway_suffix']??'')")<2:
+        raise RuntimeError("Active common.php does not constrain matches by observed Via node and suffix")
     return text
 
 def patch_app(text):
@@ -375,7 +338,8 @@ def restore_backup(folder):
     if not manifest_path.is_file():raise RuntimeError("Backup manifest missing")
     manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("baseline")!=BASELINE:raise RuntimeError("Backup baseline manifest does not match this release")
-    for key,path in FILES.items():
+    for key in ("app","index","weather_js","weather_css"):
+        path=FILES[key]
         source=folder/BACKUP_NAMES[key]
         if not source.is_file():raise RuntimeError("Missing backup "+str(source))
         expected=manifest.get("files",{}).get(key,{}).get("sha256")
@@ -385,10 +349,16 @@ def restore_backup(folder):
         shutil.copy2(source,tmp)
         os.replace(tmp,path)
     if NEW_CSS_PATH.exists():NEW_CSS_PATH.unlink()
-    for key,path in FILES.items():
-        actual=hashlib.sha256(path.read_bytes()).hexdigest()
+    for key in ("app","index","weather_js","weather_css"):
+        actual=hashlib.sha256(FILES[key].read_bytes()).hexdigest()
         if actual!=BASELINE[key]:raise RuntimeError("Rollback verification failed for "+key)
-    print("ROLLBACK PASS — original files restored and hashes verified; new CSS removed.")
+    common_backup=manifest.get("files",{}).get("common",{}).get("sha256","")
+    common_now=hashlib.sha256(FILES["common"].read_bytes()).hexdigest()
+    if common_now==common_backup:
+        print("common.php preserved unchanged; it was not part of this overlay.")
+    else:
+        print("WARNING: common.php changed independently after deployment; preserved without rollback.")
+    print("ROLLBACK PASS — dashboard files restored and hashes verified; new CSS removed.")
     print("Backup:",folder)
 
 def http_health():
@@ -423,7 +393,6 @@ def main():
     backup=BACKUP_ROOT/("LIVE_GATEWAY_WEATHER_DISTANCE_"+datetime.now().strftime("%Y%m%d_%H%M%S"))
     backup_files(backup)
     try:
-        atomic_write(FILES["common"],outputs["common"],FILES["common"])
         atomic_write(FILES["app"],outputs["app"],FILES["app"])
         atomic_write(FILES["index"],outputs["index"],FILES["index"])
         atomic_write(FILES["weather_js"],outputs["weather_js"],FILES["weather_js"])
