@@ -12,6 +12,7 @@ grep -Fq "'geocoding-api.open-meteo.com'" "$API"
 grep -Fq 'https://geocoding-api.open-meteo.com/v1/search?' "$API"
 grep -Fq "'name'=>\$query" "$API"
 grep -Fq "==='geocoding'?'geocoding':'browser'" "$API"
+if grep -Fq '$space=spaceWeather();' "$API"; then echo "[FAIL] unused NOAA propagation calls remain in local weather endpoint"; exit 1; fi
 grep -Fq 'name="search"' "$JS"
 grep -Fq 'api/ham-weather.php?search=' "$JS"
 grep -Fq 'hamwx-local-card' "$JS"
