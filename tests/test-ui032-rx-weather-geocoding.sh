@@ -44,3 +44,5 @@ grep -Fq 'hamwx-action-buttons' "$CSS"
 grep -Fq 'standby-v30-weather-mount' "$CSS"
 grep -Fq 'hamwx-grid' "$PLACEMENT"
 echo "[PASS] UI-032 compact RX local weather, city/postal geocoding and attribution"
+
+grep -Fq 'ham-weather-widget.js?v=7' "$ROOT/dashboard/index.php"
