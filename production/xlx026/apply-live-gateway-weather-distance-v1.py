@@ -370,13 +370,24 @@ def atomic_write(path,content,reference=None):
     os.replace(tmp,path)
 
 def restore_backup(folder):
-    if not (folder/"manifest.json").is_file():raise RuntimeError("Backup manifest missing")
+    manifest_path=folder/"manifest.json"
+    if not manifest_path.is_file():raise RuntimeError("Backup manifest missing")
+    manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("baseline")!=BASELINE:raise RuntimeError("Backup baseline manifest does not match this release")
     for key,path in FILES.items():
         source=folder/BACKUP_NAMES[key]
         if not source.is_file():raise RuntimeError("Missing backup "+str(source))
-        shutil.copy2(source,path)
+        expected=manifest.get("files",{}).get(key,{}).get("sha256")
+        actual=hashlib.sha256(source.read_bytes()).hexdigest()
+        if not expected or actual!=expected:raise RuntimeError("Backup integrity failure for "+key)
+        tmp=path.with_name(path.name+".rollback.tmp")
+        shutil.copy2(source,tmp)
+        os.replace(tmp,path)
     if NEW_CSS_PATH.exists():NEW_CSS_PATH.unlink()
-    print("ROLLBACK PASS — original files restored; new CSS removed.")
+    for key,path in FILES.items():
+        actual=hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual!=BASELINE[key]:raise RuntimeError("Rollback verification failed for "+key)
+    print("ROLLBACK PASS — original files restored and hashes verified; new CSS removed.")
     print("Backup:",folder)
 
 def http_health():
