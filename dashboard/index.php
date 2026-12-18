@@ -223,8 +223,8 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
  </section>
 <!-- XLXMODERN HAM WEATHER WIDGET V1 -->
  <div id="hamWeatherParking" hidden>
-  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
-   <div class="hamwx-skeleton">Carregando clima e propagação...</div>
+  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima local">
+   <div class="hamwx-skeleton">Carregando clima local...</div>
   </section>
  </div>
 <!-- /XLXMODERN HAM WEATHER WIDGET V1 -->
