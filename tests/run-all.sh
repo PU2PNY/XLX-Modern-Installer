@@ -27,6 +27,10 @@ echo "[dashboard long-text i18n]"
 bash "$ROOT/tests/test-dashboard-long-texts-i18n.sh" || failures=$((failures+1))
 echo "[live multi-TX layout]"
 bash "$ROOT/tests/test-live-multi-tx-layout.sh" || failures=$((failures+1))
+echo "[live gateway identity and visitor distance]"
+bash "$ROOT/tests/test-live-gateway-weather-distance.sh" || failures=$((failures+1))
+echo "[live TX audio quality]"
+bash "$ROOT/tests/test-tx-audio-quality.sh" || failures=$((failures+1))
 echo "[generic replica labels/layout]"
 bash "$ROOT/tests/test-generic-replica-labels.sh" || failures=$((failures+1))
 echo "[admin i18n]"
@@ -39,6 +43,8 @@ echo "[admin password storage contract]"
 bash "$ROOT/tests/test-admin-password-storage-contract.sh" || failures=$((failures+1))
 echo "[canonical navigation]"
 bash "$ROOT/tests/test-canonical-navigation.sh" || failures=$((failures+1))
+echo "[XLX026 production menu icons overlay]"
+bash "$ROOT/tests/test-xlx026-nav-icons-patch.sh" || failures=$((failures+1))
 echo "[vendored installer]"
 bash "$ROOT/tests/test-vendored-installer.sh" || failures=$((failures+1))
 echo "[native i18n]"

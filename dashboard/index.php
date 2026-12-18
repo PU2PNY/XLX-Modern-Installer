@@ -175,9 +175,11 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
   </div>
  </section>
 <!-- XLXMODERN HAM WEATHER WIDGET V1 -->
- <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
-  <div class="hamwx-skeleton">Carregando clima e propagação...</div>
- </section>
+ <div id="hamWeatherParking" hidden>
+  <section class="hamwx-panel panel" id="hamWeatherWidget" aria-label="Clima e condições de propagação para radioamadores">
+   <div class="hamwx-skeleton">Carregando clima e propagação...</div>
+  </section>
+ </div>
 <!-- /XLXMODERN HAM WEATHER WIDGET V1 -->
 <?php elseif ($page === 'consulta-indicativo'): ?>
  <?php require __DIR__.'/consulta-indicativo-view.php'; ?>

@@ -1,6 +1,6 @@
 # PROJECT_RELEASE_STATUS — fotografia atual
 
-Atualizado em: 2026-10-02
+Atualizado em: 2026-12-08
 
 ## Repositório
 - Repositório: `PU2PNY/XLX-Modern-Installer`
@@ -329,3 +329,148 @@ Operador autorizou adoção. V3 foi retirado após falha de direção do ganho e
 - A correção em branch mantém compatibilidade com os dois formatos, ignora somente o token de sufixo separado por espaço e preserva o esquema, IDs idempotentes, banco, API e visual.
 - O journal de fechamento atual informa somente o módulo, sem SID. A inspeção encontrou sobreposição de aberturas no módulo C em parte do histórico de 30/11–02/12; não atribuir durações históricas por suposição. A recuperação deve priorizar períodos em que a correlação por módulo é inequívoca.
 - SW: quatro fixtures do parser passaram em WartyWallaby. CI no head `cdb5c612` da PR #123: Installer CI, Debian 12 runtime gate, Production parity e Stream identity = PASS (4/4). PROD somente leitura: a fonte candidata reconheceu e correlacionou 607 pares concluídos no journal de 03/12; nenhum arquivo, banco ou serviço foi alterado. Backup, catch-up e deploy continuam pendentes.
+
+### 2026-12-06 — DMR-PAUSE-001
+
+SW: replay de limites de tempo, SIDs duplicados, expiração, tentativas sem renovação, outro indicativo e contagem 05:00 → 04:59 → status anterior em Chromium. ENV WartyWallaby: a compilação do perfil anterior reproduziu o SHA de produção `e613d000…`; candidato `b8a06ee58b7aaa53a7f274f38daadad8187b21656216e2b30a9c2544c4012e19`. Em rede isolada, o XLXD recusou nova abertura e entrada tardia para a estação em pausa, manteve a conexão e entregou um pacote DMR ao ouvinte por UDP. Outro operador na mesma conexão, DCS e YSF abriram streams.
+
+**PROD — ativação 2026-12-06:**
+- PR #127 incorporada à `main` no commit `af03037a3063531108d6177ef907982d8dafb520`.
+- Backup root-only criado antes da mudança; cópia dos arquivos restaurada em diretório temporário e comparada por SHA-256: PASS. Isso não equivale a restore completo do serviço.
+- Binário candidato instalado: SHA-256 `b8a06ee58b7aaa53a7f274f38daadad8187b21656216e2b30a9c2544c4012e19`; PID XLXD `39323 → 150133`.
+- Processo em execução confirmou `XLX_DMR_TX_PAUSE=1`; `/run/xlxd-tx-pause` criado com modo `0755`.
+- Dashboard de produção atualizado cirurgicamente em `api/status.php` e `assets/app.js`. PHP lint e `node --check` passaram; a API pública respondeu HTTP 200 com `dmr_tx_pauses={}`. O HTML publica a URL versionada de `app.js` via `asset_version()`.
+- Inventário estabilizado confirmou 13/13 portas UDP esperadas, API saudável, 108 conexões e `transmission=null` nos módulos A–E na última consulta. O processo `ambed-xombe-v13` foi observado escutando em `127.0.0.1:10100`; este deploy não alterou nem reiniciou o transcoder.
+- A primeira leitura de sockets logo após o restart ocorreu cedo demais e indicou portas ausentes; a leitura após estabilização confirmou 13/13. A tentativa inicial de rollback com `cp -a` diretamente sobre o ELF em execução retornou `ETXTBSY` e não restaurou arquivos. Nenhum rollback foi aplicado; o `ROLLBACK.sh` privado foi corrigido para cópia temporária + substituição atômica e passou em `bash -n`.
+
+**Limites:** `dmr_tx_pauses` permaneceu vazio durante a verificação; nenhum bloqueio real foi observado em rádio no PROD. HW: teste com rádio DMR real, estação efetivamente pausada e escuta durante os cinco minutos permanece PENDENTE. Restore completo do serviço também permanece PENDENTE.
+
+## Investigação TOT180 — 2026-12-08
+
+### Produção observada (PROD, somente leitura)
+- Serviço: `xlxd.service`, ativo; MainPID **455636**; início **2026-12-07 12:06:43 -03**.
+- Executável efetivo: `/xlxd/xlxd`.
+- SHA-256 do executável em execução: `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
+- A árvore-fonte de referência em `/var/tmp/xlx026-xombe-v13-ysf-merge-ehlphqk7/src/xlxd` tem o mesmo SHA-256.
+- Essa árvore não contém `STREAM_MAX_DURATION`, `IsMaxDurationReached`, `BlockTotEndpoint` ou o evento `TX time limit reached`. Portanto, o rótulo visual “LIMIT 180s” não comprova nem implementa o corte no core ativo.
+- Live Core V2 respondeu saudável; snapshot observado com `active_count=0` no instante da consulta.
+- Transcoder preservado: `xlx-softambe.service` ativo, MainPID **2356478**, executando `/opt/xlx-softambe/bin/ambed-xombe-v13-noise-gate-20261130 127.0.0.1`, com `AMBED_XOMBE_DIRECT=1`.
+- Normalizador DMR: `xlx-dmr-normalizer.service` ativo, MainPID **634429**.
+- O drop-in existente `/etc/systemd/system/xlxd.service.d/dmr-tx-pause.conf` define `XLX_DMR_TX_PAUSE=1`; o drop-in `tx-turn-wait.conf` mantém `XLX_TX_TURN_GUARD=1`. Ambos já estavam presentes na unit salva antes da promoção e foram preservados. A correção TOT não alterou esses parâmetros.
+
+### Diagnóstico
+O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT180. A inspeção não identificou evidência de que o XLXD encerre streams por duração absoluta de 180 segundos. O painel mostrar “LIMIT 180s” é somente evidência visual.
+
+### Mudança candidata
+- Branch: `fix/tot180-g3-xombe-v13-20261208`.
+- Implementação candidata em `experimental/xombe/apply-tot180-g3.py`.
+- Receita combinada reproduzível em `experimental/xombe/build-xlxd-g3-nat-v13-combined.sh`.
+- Teste sintético multiprotocolo em `experimental/xombe/test-tot180-protocol-env.sh`.
+- A receita preserva XOMBE V13, SoftAMBE externo, DMR TX Pause (código presente, sem ativar variável), YSF keep-link e os protocolos atuais. Ela não instala nem reinicia serviços.
+
+**SW/ENV PASS e promoção PROD realizada em 2026-12-08.** Em WartyWallaby, build combinado limpo com upstream `a79a3bf8d883bd35911a34648d71e6980726b4e8`; binário SHA-256 `6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`. `test-tot180-protocol-env.sh`: DCS/D-STAR, YSF e DMR PASS, incluindo 179/181 s, bloqueio por endpoint, EOT/1,6 s idle, cliente conectado e timeout normal. Regressão DMR TX Pause PASS.
+
+### Promoção PROD — 2026-12-08
+- PR #130 mesclada em `main`, commit `ef9a3b629a95f6c113c288532f9e917a8a68097e`.
+- `xlxd.service` ativo; MainPID **779305**; executável `/xlxd/xlxd`; SHA-256 **`6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`**. O binário contém o marcador `TX time limit reached for stream`.
+- API Live respondeu `ok=true`; 13 portas UDP fixas do perfil permanecem presentes. Um socket UDP adicional observado durante stream foi classificado como dinâmico, não como porta fixa perdida.
+- XOMBE V13 permaneceu no PID **2356478**, SHA-256 `5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48`; normalizador DMR permaneceu no PID **634429**, SHA-256 `c44bd7114e2b65552fa5c4e4688335bad19d9a2453c8bb97643aa7dd449ece66`.
+- `XLX_DMR_TX_PAUSE=1` e `XLX_TX_TURN_GUARD=1` foram preservados; nenhum serviço de áudio foi reiniciado.
+- Backup root-only do executável anterior, SHA-256 `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`; restore-to-temp PASS; script de rollback `--check` PASS em `/opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh`.
+
+**Limite da evidência:** deploy e integridade PROD PASS; ainda não foi observado um corte TOT180 de 180 s em transmissão RF real. HW/RF e soak permanecem PENDENTES. Não classificar a implementação como validação RF completa até o evento real de timeout e a permanência do cliente conectado serem observados.
+
+### UI-022 — Feedback de nível do VU e alerta de TX crítico (2026-12-08)
+
+- **DOC:** requisito UI-022, decisão DEC-2026-12-08-029 e PR #132 registrados.
+- **SW:** `tests/test-tx-audio-quality.sh` aprovado; 10/10 limites de classificação e 3/3 limites de alerta. `tests/test-dashboard-i18n.sh`, paridade de chaves e builds nas seis localidades: PASS. XLX Modern Installer CI, Debian 12 runtime gate, Production parity regression e Stream identity regression: PASS.
+- **PROD — UI:** dashboard `/ao-vivo` abriu normalmente. O VU manteve 18 segmentos; o rótulo ficou imediatamente após o último LED, com distância medida de 10 px, sem corte. Teste sintético no navegador confirmou o alerta central com indicativo/módulo/protocolo, expiração após 7,2 s e remoção imediata quando `active` ficou vazio.
+- **PROD — runtime:** somente `/var/www/html/xlxd/assets/app.js` foi alterado; a adaptação preservou o bloco `tx-vu-tag` existente na variante ativa do painel. SHA-256 anterior: `dcab5e9467765fac3d11ddf76dd244a73b4a437f360d221719ae716896e5a44f`; novo: `a932c383f9a0b84e302f842260a0d6b17eb9a1816713935be45a4966b6cd6b44`. Backup root-only e teste de restauração para arquivo temporário: PASS. XLXD permaneceu PID 779305, ativo; SoftAMBE, normalizador DMR e VU Tap permaneceram ativos. Nenhum serviço foi reiniciado.
+- **Limite da evidência:** o alerta foi validado com dados sintéticos no navegador, não com uma estação real transmitindo áudio excessivo. A validação de áudio por rádio (HW) permanece pendente. O VU classifica nível RMS recebido, não BER, clipping ou qualidade acústica completa.
+
+## UI-023 — Aviso amarelo persistente e legibilidade do VU (2026-12-09)
+
+- Base: `main` em `3893cb3281956edb811f0f2b9e51ac7a31c6f79c`, versão declarada `1.4.6`.
+- Branch: `fix/vu-yellow-warning-hold-3s-ordered-20261209`; PR #134.
+- Escopo: somente `dashboard/assets/app.js` e teste de contrato; a cápsula mantém suas dimensões. O rótulo passa a 9 px desktop / 8 px mobile. O estado RUIM permanece por 3.000 ms após a transição de amarelo para azul/verde; vermelho crítico de 7 s permanece independente.
+- SW/CI: **PASS** — `tests/test-tx-audio-quality.sh` confirmou limites e transições; GitHub Actions: XLX Modern Installer CI #934 PASS, Debian 12 runtime gate #537 PASS, Production parity #283 PASS e Stream identity #574 PASS. A primeira execução encontrou colisão do identificador local `hold`; foi corrigida para `poorHold` antes da execução aprovada.
+- PROD/ENV: **PASS** — somente `/var/www/html/xlxd/assets/app.js` foi alterado. SHA-256 anterior: `a932c383f9a0b84e302f842260a0d6b17eb9a1816713935be45a4966b6cd6b44`; novo: `7394237e061ba00af7b8df8e5ed0170c392c642b95d4f53b9fa4a57f8d9464ab`.
+- Backup/rollback: `/opt/xlx026-backups/TX_AUDIO_VU_HOLD_20261209_20261209_110009`; backup verificado por SHA-256, restore-to-temp PASS e `ROLLBACK.py` preparado.
+- JavaScript de produção: `node --check` PASS antes e depois da substituição; `asset_version()` gerou cache-buster novo e o `app.js` público respondeu HTTP 200.
+- Navegador: **PASS** — desktop 9 px / altura 12 px / line-height 12 px; mobile 8 px / altura 11 px / line-height 11 px. A cápsula manteve as dimensões.
+- Serviços: XLXD ativo PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` antes/depois; nenhum serviço foi reiniciado.
+- HW: não houve evento amarelo real durante a inspeção. A retenção de 3.000 ms e a prioridade vermelha foram confirmadas por teste automatizado e simulação isolada da função publicada.
+- Sem mudanças em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, protocolos ou serviços.
+
+## UI-024 — Popup de áudio PÉSSIMO permanece até o fim do TX (2026-12-09)
+
+- Base: `main` em `5be72ab817b61a950fb7d2758c8ea26189925a9d`, versão declarada `1.4.6`.
+- Branch: `fix/vu-critical-popup-until-tx-end-20261209`; PR #135.
+- Escopo: somente `dashboard/assets/app.js`, `tests/test-tx-audio-quality.sh` e documentação. O popup deixa de usar timeout de 7 s e permanece enquanto houver uma estação alertada transmitindo; fim do TX remove apenas a entrada daquele stream.
+- SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` executado em workspace temporário isolado no host XLX026; `node --check`, limites VU, retenção amarela, persistência sem timeout, encerramento individual, streams simultâneos e troca de stream aprovados. Diretório temporário removido; nenhum arquivo/runtime de produção foi alterado durante o teste.
+- GitHub Actions: **PASS** — XLX Modern Installer CI #941, Debian 12 runtime gate #544, Production parity regression #289 e Stream identity regression #580; todos concluídos com sucesso para o HEAD `5bd0a33d8f0aecf0cd6ca5492d65897add9c64db`.
+- PROD/ENV: **PASS** — alteração cirúrgica somente em `/var/www/html/xlxd/assets/app.js`; o arquivo de produção foi preservado como overlay customizado, sem substituição integral pelo asset genérico do instalador.
+- SHA-256 anterior: `7394237e061ba00af7b8df8e5ed0170c392c642b95d4f53b9fa4a57f8d9464ab`; SHA-256 publicado: `5b587ffc0c6f4800cf318d2a19d4b4f9ebce9ced2383115427ef5a33e1b95b72`.
+- Backup root-only: `/opt/xlx026-backups/TX_AUDIO_POPUP_UNTIL_TX_END_20261209_PR135/app.js`; SHA-256 conferido e restore-to-temp **PASS**. Rollback: `sudo python3 /opt/xlx026-backups/TX_AUDIO_POPUP_UNTIL_TX_END_20261209_PR135/ROLLBACK.py`.
+- Validação de produção: `node --check` PASS; teste Node isolado da versão customizada PASS (sem timeout, múltiplas estações e remoção individual no fim do TX). Página pública e asset versionado responderam HTTP 200; o JavaScript servido contém o novo aviso e não contém `XLX_VU_ALERT_DURATION_MS` nem `xlxVuAlertTimers`.
+- Permissões: `root:root`, modo `0644`. O editor seguro inicialmente deixou modo `0600`, causando HTTP 403; corrigido para `0644` e confirmado HTTP 200.
+- Integridade: XLXD PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` permaneceram iguais; nenhum serviço foi reiniciado.
+- Nota de reconciliação: o asset genérico do instalador não contém todos os recursos exclusivos do XLX026. A substituição integral foi interrompida e o arquivo baseline foi restaurado antes da alteração cirúrgica final.
+- HW: não houve transmissão real com áudio PÉSSIMO durante a janela de verificação; o ciclo de vida foi validado por teste isolado.
+- Sem alterações em XLXD, VU Tap, transcoder XOMBE, normalizador DMR, Helix, Nginx/PHP-FPM, serviços, protocolos ou caminho de áudio.
+
+## UI-025 — Popup crítico por 7 segundos após o último pico vermelho (2026-12-10)
+
+- Base: `main` em `9c46b5cc1c7ba004ba21fe0dc383c57bcbf6a0c0`, versão declarada `1.4.6`.
+- Branch: `fix/vu-critical-popup-sliding-7s-20261210`; PR #137.
+- Escopo: `dashboard/assets/app.js`, `tests/test-tx-audio-quality.sh` e documentação. Cada amostra RMS fresca e distinta em 17–18 segmentos reinicia o prazo de 7.000 ms do stream. Timestamp repetido não renova; novo pico após expiração reabre; fim de TX/troca de stream cancela imediatamente. Timers são independentes por stream.
+- SW/ENV: **PASS** — `bash tests/test-tx-audio-quality.sh` em workspace temporário isolado: limites VU 10/10, disparo crítico 3/3, retenção amarela 3.000 ms, tipografia e ciclo de vida sliding 7 s aprovados (deduplicação, reset, expiração individual, reabertura no mesmo TX, TX-end e simultaneidade).
+- GitHub Actions: **PASS** — XLX Modern Installer CI #950, Debian 12 runtime gate #553, Stream identity regression #589 e Production parity regression #296.
+- PROD: **PASS** — patch cirúrgico aplicado somente em `/var/www/html/xlxd/assets/app.js`, preservando o overlay customizado. SHA-256 anterior `5b587ffc0c6f4800cf318d2a19d4b4f9ebce9ced2383115427ef5a33e1b95b72`; novo `081b45598cb0d1fbb02710d0c130e97e4e186fd1a2ec7706346374f69b74dbe1`.
+- Backup root-only: `/opt/xlx026-backups/TX_AUDIO_POPUP_SLIDING_7S_20261210_PR137/app.js`; SHA-256 conferido e restore-to-temp **PASS**. Rollback: `sudo python3 /opt/xlx026-backups/TX_AUDIO_POPUP_SLIDING_7S_20261210_PR137/ROLLBACK.py`.
+- Validação PROD: `node --check` e teste Node do arquivo ativo PASS; 7 s deslizantes, timestamp repetido, reabertura do mesmo stream, timers independentes, fim de TX e troca de stream aprovados. Página Ao Vivo e JS versionado públicos HTTP 200; texto novo e chamada com `ts_ms` confirmados.
+- Permissões: `root:root`, modo `0644`. XLXD PID `779305`, Nginx PID `1025` e PHP-FPM PID `992` permaneceram iguais; nenhum serviço foi reiniciado.
+- HW: não foi observada uma transmissão real com RMS em 17–18 segmentos durante a janela de validação; a confirmação de campo permanece pendente.
+- Sem mudanças em XLXD, VU Tap, áudio, ganho, codec, transcoder XOMBE, normalizador DMR, Helix, protocolos ou serviços.
+
+
+## UI-026 — Ícones SVG no menu principal do XLX026 (2026-12-16)
+
+- **Base de produção:** `/var/www/html/xlxd/index.php`, hash anterior `b314dc9b2fb2bbcd2dc65456b9ebf1a31d3d667b738241addb6bc3eacf8343e1`.
+- **Produção:** patch cirúrgico somente no renderizador `render_nav()` e no CSS inline dos ícones. Hash publicado `552b79956cc4550621699412a05865776ee90f649860425765f0db8ebefbd982`; proprietário `root:www-data`, modo `0640`.
+- **Comportamento:** 10 ícones SVG inline, 11 px, traço `currentColor`; rótulos, hrefs, ordem, estado ativo e menus mobile/fixo preservados. Nenhum asset externo ou JavaScript novo.
+- **Backup/rollback:** `/opt/xlx026-backups/NAV_MENU_ICONS_20261216T144718-0300/`; backup root-only SHA-256 verificado; restore-to-temp e `ROLLBACK.sh --check` PASS. Restauração: `sudo /opt/xlx026-backups/NAV_MENU_ICONS_20261216T144718-0300/ROLLBACK.sh`.
+- **PROD/ENV:** PHP 8.2 lint PASS; HTML público HTTP 200; contrato de menu 10/10 (rótulos e hrefs idênticos, um link ativo, 10 SVG); as dez rotas do menu HTTP 200. Nginx e PHP-FPM ativos (MainPID 1025 e 992 na verificação); nenhum serviço reiniciado.
+- **Visual navegador:** PENDENTE de captura independente. Browser Use retornou falta de créditos e o host não tinha Playwright instalado. O HTML publicado foi verificado, mas não declarar screenshot/QA visual PASS; operador deve atualizar a página e confirmar aparência nos dois temas.
+- **GitHub:** overlay exato e evidência versionados em `production/xlx026/nav-icons-v1.patch` e `production/xlx026/README.md`, branch `feat/xlx026-nav-icons-20261216`. PR e CI ainda pendentes.
+- **Limite:** não houve alteração em foto, VU, box TX/RX, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços. Nenhum teste de rádio foi necessário para esta mudança exclusivamente visual.
+
+## LIVE-028 / UI-031 — Gateway, clima local e distância (2026-12-18)
+
+- **DOC:** requisitos LIVE-028/UI-031, decisões e matriz TEST-072/073 versionados nesta branch.
+- **DOC baseline:** GitHub main consultado no commit 7ea62d28c23a9da0480efcb62760dd405170d697; VERSION declarada 1.4.6. Divergência histórica entre VERSION/README e Release v1.2.14 permanece sem resolução nesta mudança.
+- **PROD diagnóstico:** o registro XLXD/XML observado para PY1RCM mostrou YSF, módulo C, Via node PY4RWC B. A associação atual procura o registro STATION usando o indicativo do operador, não o operador dentro do registro STATION; por isso não recupera o gateway externo. A correção proposta exige associação única por operador/módulo/horário.
+- **PROD diagnóstico:** o widget de clima/propagação já existe e usa a API atual de visitante; está posicionado no final da página. A proposta apenas o move para o cartão standby.
+- **RadioID PROD read-only:** o endpoint confirmou PY4RWC como repetidora on-air em Janaúba/MG, 146.85000 MHz, offset -0.600 MHz, color code 1 e rede BM/IPSC2/C4FM/NXDN/P25/M17/XLX/TGIF. O cadastro lista TGIF entre as redes associadas à repetidora; isso não prova, sozinho, que a sessão específica percorreu TGIF. A rota observada vem do Via node do XLXD.
+- **Distância:** não usar IP do transmissor. O IP observado no XLXD é do endpoint de rede/hotspot/peer. A distância só será exibida com posição APRS/D-PRS válida e recente do mesmo operador e localização do visitante; PY1RCM não tinha posição APRS/D-PRS correspondente no snapshot consultado.
+- **Produção permanece intacta:** nenhuma escrita, reinicialização ou alteração de serviço foi feita. O webroot tem overlay próprio; não substituir os arquivos de produção pelos templates genéricos.
+- **Baseline de arquivos ativos (SHA-256):** api/common.php b0ab768ecbb207c401814cc72ed0e596fa95e9aa41cc50b99c090ae4011e7d6e; assets/app.js 081b45598cb0d1fbb02710d0c130e97e4e186fd1a2ec7706346374f69b74dbe1; index.php d3d8bbcb89541ddde2ec174f13fa935bc12f908da276ed7b61092bbd50285c50; assets/ham-weather-widget.js 056ccb9e7da1cf78fc99d5bff7f26df8b0b04dcb7c0253c43769d629aa392da5; assets/ham-weather-widget.css 7c934676997fd158a31cd3e24e47b9c93c7ad1202f9346a60b352fa81e1c4103.
+- **ENV dry-run PASS:** script hash-guarded executado sobre cópias temporárias da produção; hashes baseline conferidos, PHP lint (common/index), Node syntax (app/weather JS) e CSS balance passaram. Nenhum arquivo ativo foi escrito.
+- **SW/CI:** testes adicionados; primeiro ciclo: CI principal, production parity e stream identity passaram; Debian 12 runtime falhou somente porque Node não está instalado nesse job. O wrapper foi ajustado para pular apenas a execução Node nesse ambiente e manter as verificações Node no CI principal; novo ciclo pendente.
+- **PROD:** não implantado. **HW:** não aplicável nesta fase. Não declarar publicação concluída até CI atualizado, dry-run visual e validação HTTP/visual pós-deploy.
+
+
+- **ENV final dry-run PASS 2026-12-18:** after adding localized RadioID network/offset labels and /api/live.php health validation, reran the production overlay script against the exact active baseline. PHP lint, Node syntax and CSS validation passed in temporary copies. Staged hashes: common `9505a5e8…`, app `c3e9d7cb…`, index `89bd8f01…`, weather JS `bdc17b10…`, CSS `f68438e7…`. No production file was written.
+
+## LIVE-028 / UI-031 — promoção cirúrgica em produção (2026-12-18)
+
+- **PROD:** SentinelX voltou a conectar ao host xlx026. Antes da escrita, todos os cinco arquivos originais foram comparados com os hashes registrados na baseline e copiados para backup root-only em `/root/xlx026-live-028-20261218/`. Manifesto SHA-256: `b69a60b76fc331b7d8c8629c731c5ad3dd133e6b6a39426f4547b59e3d55b5fa`. Restore test em diretório temporário verificou os cinco hashes e PHP/Node lint: PASS.
+- **PROD implementação:** atualização atômica de `api/common.php`, `assets/app.js`, `index.php`, `assets/ham-weather-widget.js` e novo `assets/live-gateway-weather-distance-v1.css`. Nenhum serviço foi reiniciado. XLXD, Nginx e PHP-FPM permaneceram ativos.
+- **PROD identidade real:** `GET /api/status.php?history_hours=24` respondeu `ok=true`, 1.304 registros. O evento real de PY1RCM retornou gateway PY4RWC, sufixo B, C4FM/YSF, módulo C, `identity_source=xlxd-station-stream` e `identity_confidence=station-strict`. Quatro registros externos foram corretamente associados no histórico observado; todos YSF/C4FM.
+- **PROD HTTP:** `/ao-vivo`, `/api/status.php` e `/api/digital-lab.php` responderam HTTP 200 após publicação. HTML contém parking do widget e folha de estilo nova.
+- **SW:** PHP sintético validou operador/gateway, módulo, protocolo, horário, sufixo e rejeição de ambiguidade. PHP também validou o evento real PY1RCM→PY4RWC B. Node validou Haversine, coordenadas inválidas, SSID ambíguo e posição expirada. PHP lint e Node syntax checks: PASS.
+- **UI:** widget existente é reposicionado para o cartão standby; fica estacionado durante TX. O cartão TX recebe distância apenas quando há posição APRS/D-PRS única, válida e com até 15 minutos, além da localização do visitante. Snapshot reutilizado em memória por 30 s e atualização limitada a 15 s. IP do transmissor nunca é geolocalizado.
+- **RadioID:** somente gateways elegíveis são consultados; detalhes de repetidora só são exibidos quando RadioID confirma o gateway exato. LINK é amarelo para operador online; uma estação offline continua Offline.
+- **Hashes finais PROD:** `api/common.php f502f0f9b928d8b8709b130bce13d9f1f4fbd49c60b66e09b2f20aa2da63a1f7`; `assets/app.js e03eafd37e4c2b11ac6afc8229c80444d0a77a3830dbaea14c637dd35278f5ed`; `index.php 3f4fdc0176a364fcce1a8da3f13b9492cc658c226f468ba2d6c17a904f3b2ec4`; `assets/ham-weather-widget.js 8c129c71359ccf6c2b55a62fef328478e8850fae596c54a3a4f5fdd8caabe7d6`; `assets/live-gateway-weather-distance-v1.css 637f89b694fcd1923782ae27dc8fd053dc2ac77caeb2df2c08f20f422269411e`.
+- **CI:** primeiro ciclo do PR passou Stream identity, Production parity e Debian runtime; CI principal estava em execução. Após correção do contrato LINK/offline e documentação, nova execução fica pendente. Não converter esse estado em CI PASS.
+- **Visual/HW:** navegador Playwright não está instalado no host e Browser plugin não está disponível nesta sessão; portanto screenshot/visual QA e teste RF real não foram executados. A validação é SW + PROD HTTP/API, não HW.

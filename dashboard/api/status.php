@@ -208,6 +208,18 @@ try {
         $tx['history']
     );
 
+    $dmrPauses = [];
+    $pauseFile = '/run/xlxd-tx-pause/active';
+    $now = time();
+    if (is_readable($pauseFile)) {
+        foreach ((@file($pauseFile, FILE_IGNORE_NEW_LINES) ?: []) as $line) {
+            if (preg_match('/^([A-Z0-9]{1,8}) ([0-9]{1,12})$/D', $line, $match)) {
+                $until = (int)$match[2];
+                if ($until > $now && $until <= $now + 300) $dmrPauses[$match[1]] = $until;
+            }
+        }
+    }
+
     $payload = [
         'ok' => true,
         'generated_at' => time(),
@@ -216,6 +228,7 @@ try {
         'connected_count' => count($connections),
         'modules' => $modules,
         'history' => $history,
+        'dmr_tx_pauses' => (object)$dmrPauses,
         'connections' => $connections,
         'sources' => [
             'xml' => is_readable(cfg()['xml_path']),

@@ -22152,6 +22152,63 @@ html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 {
     }
 }
 
+/* ===== live-gateway-weather-distance-v1.css ===== */
+/* LIVE-028 / UI-031 — verified gateway identity, distance and standby weather placement */
+body[data-page="ao-vivo"] .tx-link-badge,
+body[data-page="ao-vivo"] .history-link-badge{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-right:6px;padding:2px 7px;border-radius:999px;
+ color:#ffe3a0;background:rgba(255,193,7,.12);
+ border:1px solid rgba(255,193,7,.62);font-size:9px;font-weight:900;
+ letter-spacing:.06em;vertical-align:middle;
+}
+body[data-page="ao-vivo"] .gateway-repeater-badge{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-right:6px;padding:2px 7px;border-radius:999px;
+ color:#b8f5ff;background:rgba(0,216,255,.10);
+ border:1px solid rgba(0,216,255,.48);font-size:8px;font-weight:900;
+ letter-spacing:.04em;vertical-align:middle;
+}
+body[data-page="ao-vivo"] #moduleGrid .tx-gateway-meta,
+body[data-page="ao-vivo"] #moduleGrid .tx-distance{
+ display:block;margin-top:4px;font-size:10px;line-height:1.35;
+ color:var(--muted);font-weight:600;overflow-wrap:anywhere;
+}
+body[data-page="ao-vivo"] #moduleGrid .tx-gateway-meta:empty{display:none}
+body[data-page="ao-vivo"] #moduleGrid .tx-distance[data-distance-state="available"]{color:var(--text)}
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount{
+ display:block;position:relative;z-index:1;width:100%;min-width:0;max-width:100%;
+ grid-column:1/-1;flex:1 1 100%;margin-top:12px;
+}
+body[data-page="ao-vivo"] #moduleGrid .standby-v30.standby-v30-has-weather{
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-panel{
+ margin-top:0;padding:12px;max-width:100%;min-width:0;
+}
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-head h2{font-size:16px}
+body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-grid{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+#hamWeatherParking[hidden]{display:none!important}
+html[data-theme="light"] body[data-page="ao-vivo"] .tx-link-badge,
+html[data-theme="light"] body[data-page="ao-vivo"] .history-link-badge,
+body[data-theme="light"][data-page="ao-vivo"] .tx-link-badge,
+body[data-theme="light"][data-page="ao-vivo"] .history-link-badge{
+ color:#755000;background:#fff3d5;border-color:#d4a13a;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] .gateway-repeater-badge,
+body[data-theme="light"][data-page="ao-vivo"] .gateway-repeater-badge{
+ color:#075577;background:#eaf2f6;border-color:#80b8c8;
+}
+@media(max-width:900px){
+ body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-grid{grid-template-columns:1fr}
+ body[data-page="ao-vivo"] #moduleGrid .standby-v30-weather-mount .hamwx-panel{padding:9px}
+}
+
 /* ===== header-layout-v5.css ===== */
 /* ================================================================
    XLXMODERN_HEADER_LAYOUT_V5 (generico) — 2026-11-24

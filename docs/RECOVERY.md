@@ -114,3 +114,60 @@ V2 permanece disponível. Para rollback do V4, aguardar ausência de TX, restaur
 Use `bash scripts/build-xlxd-recovery.sh NOVO_CHECKOUT` como usuário sem privilégios em Debian 12 para compilar o core de referência. A receita aplica o patch combinado TOT180/Turn Guard e o patch VW sobre a revisão PP5PK documentada. Para uma instalação equivalente, mantenha um backup privado dos parâmetros de compilação da instância, configurações persistentes, dados locais e unidades de serviço. O build com parâmetros genéricos terá hash diferente do binário da instância. Selecione o segundo argumento `xlx026` para reproduzir os parâmetros de compilação documentados da instância. Em Debian 12 no WartyWallaby esse perfil reproduziu o SHA-256 do executável ativo, `3991b040573ff7522af69148c97f768d0b468b716212bf7b8e047fca1c6cc410`.
 
 Para o transcodificador, veja o perfil `xlx026-v9` em [experimental/xombe/README.md](../experimental/xombe/README.md). Verifique o hash antes de considerar um binário para recuperação. Os dois builds independem da instalação e do restart de serviços. Para uma restauração completa, valide CallingHome, administração, Live e fluxos de rádio em VPS isolada antes de voltar ao tráfego público.
+
+
+## DMR-PAUSE-001 — rollback da pausa DMR
+
+O recurso é habilitado pelo drop-in separado `/etc/systemd/system/xlxd.service.d/dmr-tx-pause.conf`. O drop-in contém `RuntimeDirectory=xlxd-tx-pause` e `Environment=XLX_DMR_TX_PAUSE=1`; não substituir nem remover `tx-turn-wait.conf`.
+
+Antes de qualquer rollback:
+- aguardar silêncio em todos os módulos;
+- localizar o backup root-only criado antes da promoção, sob `/opt/xlx026-backups/`;
+- conferir os hashes do binário e dos arquivos do painel no manifesto.
+
+Procedimento:
+1. Copiar o binário anterior para um arquivo temporário no mesmo filesystem de `/xlxd`, preservando proprietário e modo; então substituir `/xlxd/xlxd` com `mv -f` (rename atômico).
+2. Restaurar `api/status.php` e `assets/app.js` do backup também por arquivos temporários e rename atômico.
+3. Remover somente `dmr-tx-pause.conf`; preservar `tx-turn-wait.conf`.
+4. Executar `systemctl daemon-reload` e reiniciar somente `xlxd`, em janela sem TX.
+5. Validar módulos A–E, portas UDP, API/status, DMR/YSF/D-STAR e o listener AMBED em `127.0.0.1:10100`. Não reiniciar nem substituir o transcoder como parte deste rollback.
+
+**Importante:** não usar `cp -a BACKUP/xlxd /xlxd/xlxd` diretamente enquanto o ELF estiver em execução; o kernel pode retornar `ETXTBSY`. A cópia temporária seguida de rename evita sobrescrever o inode em uso.
+
+Evidência PROD 2026-12-06: backup e restore-to-temp por hash PASS; o primeiro script de rollback direto não foi aplicado por `ETXTBSY`. O script privado foi corrigido para rename atômico e passou na validação sintática. Restore completo de serviço continua PENDENTE.
+
+## XLXD TOT180 — perfil G3/NAT + XOMBE V13
+
+A promoção de TOT180 substitui somente o executável XLXD. Antes do deploy, registrar o MainPID, caminho do executável, SHA-256, versão/fonte fixada e estado de TX; copiar o executável ativo e a configuração/unit necessárias para backup root-only em `/opt/xlx026-backups/`. Não incluir o backup no Git.
+
+O rollback, se necessário, restaura o executável XLXD anterior e reinicia somente `xlxd.service`, após confirmar ausência de TX ativo. Não reiniciar nem substituir `xlx-softambe.service`, `xlx-dmr-normalizer.service`, `xlx-vu-tap`, Live Core, Live Hub, Nginx/PHP ou dashboard. Após a restauração, comparar o SHA-256 do processo/arquivo, confirmar `xlxd.service` ativo e validar conexão/protocolos. Backup não é considerado comprovado até restore test em laboratório.
+
+O candidato TOT180 fecha somente o stream DV e mantém o cliente online; portanto o rollback não deve alterar a configuração de keepalive nem introduzir desconexão de estação.
+
+
+### TOT180 — promoção PROD 2026-12-08
+- Backup root-only do XLXD anterior: `/opt/xlx026-backups/TOT180_PRE_20261208T141608Z/`.
+- SHA-256 anterior: `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
+- Binário TOT180 ativo: SHA-256 `6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f`.
+- Verificação não destrutiva do backup: `sudo /opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh --check`.
+- Rollback, somente após confirmar `active_count=0`: `sudo /opt/xlx026-backups/TOT180_PRE_20261208T141608Z/ROLLBACK.sh --apply`. Restaura apenas `/xlxd/xlxd` e reinicia apenas `xlxd.service`.
+- XOMBE V13 e normalizador DMR não fazem parte do rollback TOT180 e não devem ser reiniciados por esse procedimento.
+- Deploy/integridade PROD verificados; validação RF do evento de corte permanece pendente.
+
+## Rollback UI-022 — classificação e alerta do VU no box TX
+
+A mudança UI-022 é limitada ao JavaScript do dashboard. Antes de publicar, copiar o `assets/app.js` ativo para diretório root-only sob `/opt/xlx026-backups/`, registrar SHA-256, tamanho e horário e validar a cópia por hash. Não incluir esse backup no GitHub.
+
+Para rollback, restaurar somente o `assets/app.js` anterior por cópia temporária seguida de rename atômico, conferir o SHA-256 restaurado e abrir a página Ao Vivo com recarga forçada. Não reiniciar XLXD, SoftAMBE/AMBED, normalizador DMR, VU Tap, Live Core/Hub, Nginx ou PHP-FPM: esta alteração não modifica nenhum desses serviços.
+
+## Rollback LIVE-028 / UI-031 — dashboard e identidade
+
+A mudança não altera XLXD, transcoder, Helix, áudio, portas ou serviços de rádio. Para rollback, restaurar somente os arquivos do dashboard alterados nesta entrega: dashboard/api/common.php, dashboard/assets/app.js, dashboard/index.php e dashboard/assets/ham-weather-widget.js; remover dashboard/assets/live-gateway-weather-distance-v1.css. Restaurar a partir do backup root-only criado imediatamente antes da publicação, conferir SHA-256 e executar php -l nos arquivos PHP e node --check nos JavaScript. Validar HTTP 200 em /ao-vivo, /api/status.php e /api/digital-lab.php, além da presença do widget apenas no standby. Não reiniciar XLXD, transcoder, Helix, Nginx ou PHP-FPM para uma alteração estática/API do dashboard; só considerar reload de PHP-FPM se houver evidência objetiva de OPcache desatualizado e após rollback testado.
+
+### LIVE-028 / UI-031 — backup e rollback realmente verificados em produção (2026-12-18)
+
+- Backup root-only: `/root/xlx026-live-028-20261218/`.
+- Manifesto SHA-256: `b69a60b76fc331b7d8c8629c731c5ad3dd133e6b6a39426f4547b59e3d55b5fa`.
+- Cinco arquivos originais copiados e comparados por SHA-256; restore test em diretório temporário passou, incluindo PHP lint e Node syntax dos backups.
+- Rollback: restaurar atomicamente os cinco arquivos originais do diretório de backup e remover `assets/live-gateway-weather-distance-v1.css`. Confirmar hashes contra `manifest.json`, executar PHP lint/Node syntax e HTTP 200.
+- Não reiniciar XLXD, Nginx, PHP-FPM, Helix, transcoder ou áudio. Se necessário, apenas aguardar a expiração normal do OPcache; reload de PHP-FPM somente com evidência objetiva de cache incorreto e autorização operacional específica.

@@ -125,3 +125,74 @@ O coletor Ranking V2 reconhecia apenas o formato legado `Opening stream ... for 
 **Decisão:** manter os dois formatos no parser, preservar o SQLite e os IDs idempotentes, testar sufixos opcionais e ignorar formatos desconhecidos. Não alterar XLXD, protocolos, áudio, API ou layout para corrigir uma falha do coletor.
 
 O evento de fechamento disponível informa apenas o módulo, sem SID. Como há sobreposição de aberturas no mesmo módulo em parte do histórico, não inventar a associação por callsign/duração. Backfill de períodos sobrepostos só pode ser promovido quando a correlação for demonstrada; o período atual, sem sobreposição observada por módulo, pode ser recuperado separadamente após backup.
+
+## 2026-12-06 — Pausa de TX DMR após dois episódios de reconexão
+
+Somente um login novo de hotspot DMR com três streams próprios, distintos, abertos nos primeiros 15 segundos e encerrados em até dois segundos cada, caracteriza um episódio. Dois episódios da mesma estação em até 300 segundos suspendem o TX DMR por 300 segundos. Retransmissões de cabeçalho e tentativas durante a pausa não renovam o prazo. Escuta, outros operadores e protocolos continuam disponíveis.
+
+## DEC-2026-12-08-028 — Aplicar TOT180 no core G3/NAT + XOMBE V13
+
+**Status:** aprovado para implementação; publicação condicionada a SW/ENV, backup e rollback.
+
+**Contexto:** a tela ao vivo já exibe “LIMIT 180s”, mas a árvore-fonte correspondente ao XLXD G3/NAT + XOMBE V13 em produção não contém temporizador absoluto no stream. O indicador visual, isoladamente, não encerra uma transmissão.
+
+**Decisão:**
+- Implementar o limite no caminho compartilhado de CProtocol/CPacketStream, aplicável a D-STAR, DMR e YSF.
+- Contar 180 segundos a partir da abertura do stream, sem renovar o relógio a cada frame.
+- Encerrar o stream de voz, sem derrubar a sessão do cliente.
+- Bloquear temporariamente o endpoint UDP exato enquanto ainda houver frames, impedindo reabertura imediata com outro stream ID ou por late-entry.
+- Liberar a trava por EOT ou após 1,6 segundo sem frames.
+- Preservar DMR TX Pause, YSF loop-pause keep-link, XOMBE V13/AMBED 17 bytes, módulos, portas e demais protocolos existentes.
+- Não incorporar nesta alteração a regra de espaço de câmbio/Turn Guard; são mecanismos independentes.
+
+**Validação obrigatória:** compilar o perfil combinado reproduzível, executar o teste sintético nos três protocolos, executar a regressão DMR TX Pause, verificar os recursos preservados e só então considerar a troca do binário de produção. Antes do restart: registrar PID/hash, confirmar zero TX ativo, criar backup do executável/configuração e preparar rollback.
+
+**Rollback:** restaurar o binário XLXD anterior e reiniciar somente o serviço XLXD. Não alterar xuvd/AMBED, Helix, dashboard, banco ou configuração de protocolos.
+
+## DEC-2026-12-08-029 — Classificação do VU e alerta de nível crítico
+
+O VU do box TX já fornece 18 segmentos alimentados por RMS. A classificação deve usar exatamente a contagem de segmentos acesos, não a categoria textual legada do backend: 0–4 azul = MUITO BAIXO; 5–6 azul = BOM NÍVEL; 7–13 verde = ÓTIMO; 14–16 amarelo = RUIM; 17–18 vermelho = PÉSSIMO. A faixa de 5–6 azul é classificada como BOM porque não alcançou a zona verde e não deve ser chamada de MUITO BAIXO.
+
+O alerta central dispara somente quando o RMS acende um dos dois segmentos vermelhos (17–18), não apenas por um pico transitório marcado pelo peak-hold. Identifica a estação, módulo e protocolo; é exibido uma vez por stream, some após 7 segundos ou imediatamente no encerramento do TX. Streams simultâneos são agregados no mesmo aviso.
+
+A mudança é exclusivamente de apresentação. Os textos são localizados pelos seis catálogos i18n. Não processa nem modifica áudio, não aplica bloqueio/penalidade, não cria polling e não altera XLXD, VU Tap, normalizador, transcoder, Helix ou serviços. Os rótulos descrevem nível recebido, não qualidade acústica completa.
+
+## DEC-2026-12-09-030 — Legibilidade e retenção do aviso amarelo do VU
+
+O rótulo inline de nível de áudio deve ficar mais legível sem alterar as dimensões da cápsula ou do medidor: fonte de 9 px no desktop e 8 px no celular. Quando o RMS entra em amarelo (14–16 segmentos), o rótulo mostra RUIM enquanto a faixa permanece ativa. Na transição de amarelo para azul/verde, RUIM permanece por 3.000 ms e então volta à classificação atual. Reentrada no amarelo reinicia o ciclo; vermelho crítico prevalece e não herda o prazo amarelo. Fim do TX, troca de stream ou telemetria obsoleta limpam o estado. Os LEDs continuam refletindo o RMS real em tempo real. Mudança apenas de apresentação, sem polling, áudio, protocolos, serviços ou caminho de rádio.
+
+## DEC-2026-12-09-031 — Popup crítico permanece até o fim do TX
+
+O popup central de áudio PÉSSIMO (RMS em 17–18 segmentos vermelhos) não deve expirar por tempo. Depois de aparecer para um stream, permanece visível até o ciclo de vida do dashboard confirmar o encerramento daquele TX. Em transmissões simultâneas, a entrada da estação que encerrou é removida individualmente; o popup continua enquanto houver outra estação listada transmitindo. Um novo stream no mesmo módulo encerra a entrada do stream anterior. Preservar uma notificação por stream, identificação, acessibilidade e a regra de disparo; remover apenas o timer de 7 segundos. Nenhuma mudança no áudio, VU, protocolos, XLXD, polling ou serviços.
+
+## DEC-2026-12-09-032 — Preservar o overlay customizado do app.js de produção
+
+O arquivo ativo `/var/www/html/xlxd/assets/app.js` do XLX026 contém personalizações de produção que não são byte a byte iguais ao asset genérico `dashboard/assets/app.js` do instalador nem ao `assets/app.js` do repositório standalone `PU2PNY/XLX-Modern-Dashboard`. A substituição integral por qualquer um desses arquivos genéricos pode remover recursos específicos do XLX026 (incluindo monitor IA, espera de câmbio, suporte e integrações visuais do painel). Mudanças futuras nesse arquivo devem partir do arquivo ativo, com hash, backup/restore test, diff e alteração cirúrgica. Preservar proprietário `root:root` e modo `0644`; validar `node --check`, HTTP 200 do HTML e do asset JS e o conteúdo público. Não reiniciar serviços para uma alteração JavaScript estática.
+
+## DEC-2026-12-10-033 — Popup crítico com janela deslizante de 7 segundos
+
+O operador confirmou que o popup sem timeout funcionou até o fim do TX, mas solicitou retornar ao prazo de 7 segundos com reinício a cada novo pico vermelho.
+
+**Decisão:**
+- Cada nova amostra `audio_vu` fresca cujo RMS acenda 17–18 segmentos vermelhos abre ou mantém uma única entrada de alerta para aquele stream e reinicia seu prazo de 7.000 ms.
+- Releituras/polling do mesmo `audio_vu.ts_ms` não reiniciam o prazo; somente uma amostra nova e distinta.
+- Sem nova amostra RMS vermelha por 7 segundos, remover somente a entrada daquele stream. Se surgir novo pico vermelho após o aviso expirar, reabrir o aviso para o mesmo stream.
+- Encerramento do TX ou troca de stream remove imediatamente a entrada e cancela o timer correspondente.
+- Cada stream mantém timer independente; a expiração de uma estação não pode remover o aviso de outra transmissão simultânea.
+- O disparo continua baseado no RMS (17–18 segmentos), não apenas no marcador peak-hold de `peak_dbfs`.
+- Manter um único card/linha por stream e não reconstruir o overlay a cada amostra, evitando animação repetida/flicker.
+
+UI-025 supersede o comportamento sem timeout de UI-024. Preservar UI-022 (limiares, acessibilidade, i18n) e UI-023 (retenção amarela de 3.000 ms e tipografia). Mudança exclusivamente visual: sem áudio, ganho, codec, polling adicional, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
+
+
+## DEC-2026-12-16-034 — Ícones vetoriais no menu do XLX026
+
+Adicionar ícones SVG inline, pequenos e monocromáticos, aos dez links já existentes do menu do XLX026. Os ícones são decorativos para acessibilidade e usam `currentColor`, sem assets externos. A navegação fixa copia a estrutura original; o menu mobile reutiliza os mesmos links. Preservar exatamente rótulos, ordem, rotas, estado ativo, dimensões gerais do cabeçalho e todos os comportamentos existentes. Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
+
+O arquivo ativo de produção tem customizações que não correspondem ao template genérico do instalador. A promoção deve ser cirúrgica no `render_nav()`, com backup root-only, hash e rollback testados. A produção de 2026-12-16 passou PHP lint, validação do HTML 10/10 e HTTP 200 nas dez rotas; QA visual independente permanece pendente por indisponibilidade do navegador automatizado. Patch e evidência ficam em `production/xlx026/`.
+
+## DEC-2026-12-18-036 — Identidade de gateway e distância baseada em posição pública
+
+A identidade do operador e a do gateway são entidades distintas. Para DMR/YSF, associar o operador do evento de abertura a um registro STATION único por indicativo, módulo, protocolo e horário; obter o gateway somente do Via node desse registro. Se a associação for ambígua, não inferir gateway. Um gateway diferente e comprovado deve ser exibido como LINK amarelo enquanto a estação estiver online; se estiver offline, preservar Offline. Somente uma resposta exata do RadioID autoriza classificá-lo como repetidora e mostrar configuração.
+
+A distância entre operador e visitante não pode ser inferida pelo IP do transmissor, pois o IP representa o hotspot/gateway/peer de rede. Usar somente posição GPS/APRS/D-PRS pública recente e não ambígua do próprio operador, combinada com a localização do visitante fornecida pela API de clima existente (aproximada por IP ou precisa mediante permissão do navegador). Se qualquer lado não tiver coordenadas válidas, ocultar a distância e informar a indisponibilidade. Nenhuma coordenada exata deve ser armazenada ou publicada pelo painel.

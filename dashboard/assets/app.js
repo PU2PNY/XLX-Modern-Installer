@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s);let previousConnections=null,lastData=null;const page=document.body.dataset.page||'ao-vivo';
 const historyExpandedCalls=new Set();
+let xlxmodernViewerLocation=null;
 const reflectorName=String(document.body.dataset.reflector||'XLX').trim().toUpperCase();
 const fmtTime=ts=>ts?new Date(ts*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
 const elapsed=ts=>{if(!ts)return'—';let s=Math.max(0,Math.floor(Date.now()/1000-ts)),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return(d?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s'};
@@ -187,6 +188,8 @@ function txCard(m){
     <div>
      <small>Gateway / Repetidora</small>
      <strong class="tx-hotspot-repeater">${gatewayHtml}</strong>
+     <small class="tx-gateway-meta" data-gateway-meta></small>
+     <small class="tx-distance" data-tx-distance data-callsign="${esc(tx.callsign)}" aria-live="polite">${xlxmodernDistanceText('pending')}</small>
     </div>
 
     <div class="tx-v30-protocol-box tx-v30-protocol-box-v2">
@@ -207,6 +210,188 @@ function txCard(m){
  </article>`
 }
 
+const XLX_VU_POOR_HOLD_MS = 3000;
+const XLX_VU_ALERT_DURATION_MS = 7000;
+const xlxVuActiveStreams = new Map();
+const xlxVuAlertedStreams = new Set();
+const xlxVuAlertEntries = new Map();
+const xlxVuAlertTimers = new Map();
+const xlxVuAlertLastPeak = new Map();
+const xlxVuPoorHoldTimers = new WeakMap();
+
+function xlxVuQualityFromSegments(lit){
+ const n=Math.max(0,Math.min(18,Math.floor(Number(lit)||0)));
+ if(n<=4)return {state:'very-low',label:'MUITO BAIXO',text:'MUITO BAIXO · AUMENTE',hint:'Aumente o nível de áudio do microfone.'};
+ if(n<=6)return {state:'good',label:'BOM NÍVEL',text:'BOM NÍVEL',hint:''};
+ if(n<=13)return {state:'optimal',label:'ÓTIMO',text:'ÓTIMO',hint:'Nível ideal.'};
+ if(n<=16)return {state:'poor',label:'RUIM',text:'RUIM',hint:'Reduza um pouco o nível de áudio.'};
+ return {state:'critical',label:'PÉSSIMO',text:'PÉSSIMO',hint:'Baixe o nível de áudio da transmissão.'};
+}
+function xlxVuShouldAlert(lit){return Number(lit)>=17;}
+function xlxVuApplyPoorHold(quality,previousState,holdUntil,now){
+ let until=Number(holdUntil)||0;
+ if(quality.state==='critical')return {quality,holdUntil:0};
+ if(quality.state==='poor')return {quality,holdUntil:0};
+ if(previousState==='poor')until=now+XLX_VU_POOR_HOLD_MS;
+ if(until>now)return {quality:xlxVuQualityFromSegments(14),holdUntil:until};
+ return {quality,holdUntil:0};
+}
+function xlxVuClearPoorHoldTimer(vu){
+ const timer=xlxVuPoorHoldTimers.get(vu);
+ if(timer)clearTimeout(timer);
+ xlxVuPoorHoldTimers.delete(vu);
+}
+function xlxVuSchedulePoorHoldRefresh(vu,streamKey,until,refresh){
+ xlxVuClearPoorHoldTimer(vu);
+ let timer=null;
+ timer=setTimeout(()=>{
+  if(xlxVuPoorHoldTimers.get(vu)!==timer)return;
+  xlxVuPoorHoldTimers.delete(vu);
+  if(!document.documentElement.contains(vu)||vu.dataset.vuStreamKey!==streamKey)return;
+  if(typeof refresh==='function')refresh();
+ },Math.max(0,Number(until)-Date.now()));
+ xlxVuPoorHoldTimers.set(vu,timer);
+}
+
+function xlxVuEnsureStyles(){
+ if(document.getElementById('xlxVuQualityStyles'))return;
+ const style=document.createElement('style');
+ style.id='xlxVuQualityStyles';
+ style.textContent=[
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{position:relative!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:2px!important;padding:1px 0 0 0!important;overflow:visible!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{display:none!important;position:static!important;flex:0 0 auto!important;width:auto!important;min-width:116px!important;height:12px!important;line-height:12px!important;margin-left:8px!important;text-align:center!important;white-space:nowrap!important;overflow:visible!important;font-size:9px!important;font-weight:950!important;letter-spacing:.02em!important;padding:0 6px!important;border-radius:999px!important;border:1px solid transparent!important;box-sizing:border-box!important;text-shadow:0 0 5px currentColor!important;background:rgba(6,18,26,.92)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live .tx-vu-readout{display:inline-flex!important;align-items:center!important;justify-content:center!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i{flex:1 1 0!important;width:auto!important;min-width:2px!important;max-width:18px!important;height:6px!important;max-height:6px!important;opacity:.22!important;animation:none!important;background:#31505f!important;box-shadow:none!important;transition:opacity .12s linear,background .12s linear,box-shadow .12s linear!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(-n+6){opacity:.96!important;background:#4fa9c7!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+7):nth-of-type(-n+13){opacity:1!important;background:#21eaa0!important;box-shadow:0 0 5px rgba(33,234,160,.24)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+14):nth-of-type(-n+16){opacity:1!important;background:#ffc857!important;box-shadow:0 0 5px rgba(255,200,87,.22)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-lit:nth-of-type(n+17){opacity:1!important;background:#ff315c!important;box-shadow:0 0 6px rgba(255,49,92,.25)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.is-live>i.vu-peak{outline:1px solid rgba(255,255,255,.92)!important;outline-offset:0!important;opacity:1!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-very-low .tx-vu-readout{color:#8bcbe2!important;background:rgba(79,169,199,.12)!important;border-color:rgba(79,169,199,.5)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-good .tx-vu-readout{color:#8bcbe2!important;background:rgba(79,169,199,.12)!important;border-color:rgba(79,169,199,.35)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-optimal .tx-vu-readout{color:#21eaa0!important;background:rgba(33,234,160,.1)!important;border-color:rgba(33,234,160,.42)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-poor .tx-vu-readout{color:#ffc857!important;background:rgba(255,200,87,.12)!important;border-color:rgba(255,200,87,.5)!important}',
+  'html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu.vu-quality-critical .tx-vu-readout{color:#ff315c!important;background:rgba(255,49,92,.15)!important;border-color:rgba(255,49,92,.65)!important;text-shadow:0 0 7px rgba(255,49,92,.7)!important}',
+  '.xlx-vu-critical-alert-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;box-sizing:border-box}',
+  '.xlx-vu-alert-card{width:min(460px,calc(100vw - 32px));max-width:100%;display:grid;gap:10px;padding:18px;border:1px solid rgba(255,49,92,.88);border-radius:18px;background:linear-gradient(145deg,rgba(35,10,18,.97),rgba(8,20,30,.98));box-shadow:0 0 0 1px rgba(255,49,92,.15),0 18px 65px rgba(0,0,0,.65),0 0 26px rgba(255,49,92,.35);color:#fff;text-align:center;box-sizing:border-box;animation:xlxVuAlertIn .18s ease-out both}',
+  '.xlx-vu-alert-heading{display:flex;align-items:center;justify-content:center;gap:10px}',
+  '.xlx-vu-alert-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,49,92,.14);color:#ff315c;font-size:22px;font-weight:900}',
+  '.xlx-vu-alert-heading strong{font-size:clamp(14px,3.2vw,19px);font-weight:950;letter-spacing:.04em;color:#ff5d79}',
+  '.xlx-vu-alert-stations{display:grid;gap:7px}',
+  '.xlx-vu-alert-station{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,49,92,.10);border:1px solid rgba(255,49,92,.32)}',
+  '.xlx-vu-alert-station strong{font-size:clamp(18px,4vw,24px);font-weight:950;letter-spacing:.03em;color:#fff}',
+  '.xlx-vu-alert-station span{font-size:11px;font-weight:800;color:#ffd7df}',
+  '.xlx-vu-alert-message{margin:0;font-size:13px;font-weight:850;color:#fff}',
+  '.xlx-vu-alert-note{margin:0;font-size:10px;color:#b6c7d0}',
+  '@keyframes xlxVuAlertIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}',
+  '@media(max-width:720px){html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu{gap:1px!important}html body[data-page="ao-vivo"] #moduleGrid .tx-card.live.tx-v30 .spectrum.tx-vu .tx-vu-readout{min-width:100px!important;height:11px!important;line-height:11px!important;margin-left:6px!important;font-size:8px!important}.xlx-vu-alert-card{width:min(460px,calc(100vw - 24px));padding:14px;border-radius:14px;gap:8px}.xlx-vu-alert-message{font-size:12px}}',
+  '@media(prefers-reduced-motion:reduce){.xlx-vu-alert-card{animation:none!important}}'
+ ].join('');
+ document.head.appendChild(style);
+}
+
+function xlxVuRenderCriticalAlert(){
+ let overlay=document.getElementById('xlxVuCriticalAlert');
+ if(!xlxVuAlertEntries.size){
+  if(overlay)overlay.remove();
+  return;
+ }
+ if(!overlay){
+  overlay=document.createElement('div');
+  overlay.id='xlxVuCriticalAlert';
+  overlay.className='xlx-vu-critical-alert-overlay';
+  overlay.setAttribute('role','alert');
+  overlay.setAttribute('aria-live','assertive');
+  overlay.setAttribute('aria-atomic','true');
+  document.body.appendChild(overlay);
+ }
+ const card=document.createElement('section');
+ card.className='xlx-vu-alert-card';
+ const heading=document.createElement('div');
+ heading.className='xlx-vu-alert-heading';
+ const icon=document.createElement('span');
+ icon.className='xlx-vu-alert-icon';
+ icon.textContent='⚠';
+ const title=document.createElement('strong');
+ title.textContent='ÁUDIO PÉSSIMO — VOLUME EXCESSIVO';
+ heading.append(icon,title);
+ const stations=document.createElement('div');
+ stations.className='xlx-vu-alert-stations';
+ for(const item of xlxVuAlertEntries.values()){
+  const row=document.createElement('div');
+  row.className='xlx-vu-alert-station';
+  const callsign=document.createElement('strong');
+  callsign.textContent=item.callsign;
+  const details=document.createElement('span');
+  details.textContent='MÓDULO '+item.module+' · '+item.protocol;
+  row.append(callsign,details);
+  stations.append(row);
+ }
+ const message=document.createElement('p');
+ message.className='xlx-vu-alert-message';
+ message.textContent='Reduza o nível do microfone/áudio de transmissão.';
+ const note=document.createElement('small');
+ note.className='xlx-vu-alert-note';
+ note.textContent='O aviso some 7 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.';
+ card.append(heading,stations,message,note);
+ overlay.replaceChildren(card);
+}
+
+function xlxVuClearCriticalAlert(key){
+ if(!key)return;
+ const timer=xlxVuAlertTimers.get(key);
+ if(timer!==undefined)clearTimeout(timer);
+ xlxVuAlertTimers.delete(key);
+ xlxVuAlertLastPeak.delete(key);
+ xlxVuAlertEntries.delete(key);
+ xlxVuAlertedStreams.delete(key);
+ xlxVuRenderCriticalAlert();
+}
+
+function xlxVuTrackStream(module,tx){
+ const previous=xlxVuActiveStreams.get(module);
+ if(!tx){
+  if(previous)xlxVuClearCriticalAlert(previous);
+  xlxVuActiveStreams.delete(module);
+  return null;
+ }
+ const callsign=String(tx.callsign||'ESTAÇÃO').trim().toUpperCase();
+ const identity=String(tx.stream_id||tx.sid||tx.started_at||'');
+ const key=module+'|'+callsign+'|'+identity;
+ if(previous&&previous!==key)xlxVuClearCriticalAlert(previous);
+ xlxVuActiveStreams.set(module,key);
+ return key;
+}
+
+function xlxVuShowCriticalAlert(module,tx,key,sampleTs){
+ if(!key)return;
+ const sample=Number(sampleTs);
+ if(!Number.isFinite(sample)||sample<=0)return;
+ if(xlxVuAlertLastPeak.get(key)===sample)return;
+ xlxVuAlertLastPeak.set(key,sample);
+ if(!xlxVuAlertEntries.has(key)){
+  xlxVuAlertedStreams.add(key);
+  xlxVuAlertEntries.set(key,{
+   callsign:String(tx.callsign||'ESTAÇÃO').trim(),
+   module,
+   protocol:String(tx.protocol||'PROTOCOLO')
+  });
+  xlxVuRenderCriticalAlert();
+ }
+ const previous=xlxVuAlertTimers.get(key);
+ if(previous!==undefined)clearTimeout(previous);
+ let timer=null;
+ timer=setTimeout(()=>{
+  if(xlxVuAlertTimers.get(key)!==timer)return;
+  xlxVuAlertTimers.delete(key);
+  xlxVuAlertLastPeak.delete(key);
+  xlxVuAlertEntries.delete(key);
+  xlxVuAlertedStreams.delete(key);
+  xlxVuRenderCriticalAlert();
+ },XLX_VU_ALERT_DURATION_MS);
+ xlxVuAlertTimers.set(key,timer);
+}
+
 const xlxmodernVuPeakHold=new Map();
 function xlxmodernVuSegment(value,min=-45,max=-10){
  const v=Math.max(min,Math.min(max,Number(value)));
@@ -214,22 +399,43 @@ function xlxmodernVuSegment(value,min=-45,max=-10){
 }
 function xlxmodernUpdateTxVu(live){
  if(page!=='ao-vivo')return;
+ xlxVuEnsureStyles();
+ xlxmodernRefreshTxDistances();
  const active=live&&live.active?live.active:{};
+ for(const [module,key] of xlxVuActiveStreams.entries()){
+  if(!active[module]){
+   xlxVuClearCriticalAlert(key);
+   xlxVuActiveStreams.delete(module);
+  }
+ }
  const now=Date.now();
 
  document.querySelectorAll('#moduleGrid .tx-vu[data-vu-module]').forEach(vu=>{
   const module=String(vu.dataset.vuModule||'').toUpperCase();
-  const tx=active[module]||lastData?.modules?.[module]?.transmission||null;
+  const activeTx=active[module]||null;
+  const alertKey=xlxVuTrackStream(module,activeTx);
+  const tx=activeTx||lastData?.modules?.[module]?.transmission||null;
   const audio=tx&&tx.audio_vu?tx.audio_vu:null;
   const bars=[...vu.querySelectorAll('i')];
   const readout=vu.querySelector('.tx-vu-readout');
+  const streamKey=String(alertKey||'');
+  if(vu.dataset.vuStreamKey!==streamKey){
+   vu.dataset.vuStreamKey=streamKey;
+   vu.dataset.vuActualQuality='';
+   vu.dataset.vuPoorHoldUntil='0';
+   xlxVuClearPoorHoldTimer(vu);
+  }
   const ts=Number(audio?.ts_ms||0);
   const fresh=audio&&Number.isFinite(ts)&&Math.abs(now-ts)<=1800;
 
   if(!fresh){
-   vu.classList.remove('is-live','vu-low','vu-ideal','vu-high');
+   vu.dataset.vuActualQuality='';
+   vu.dataset.vuPoorHoldUntil='0';
+   xlxVuClearPoorHoldTimer(vu);
+   vu.classList.remove('is-live','vu-low','vu-ideal','vu-high','vu-quality-very-low','vu-quality-good','vu-quality-optimal','vu-quality-poor','vu-quality-critical');
+   vu.dataset.vuQuality='';
    bars.forEach(bar=>bar.classList.remove('vu-lit','vu-peak'));
-   if(readout)readout.textContent='NÍVEL —';
+   if(readout){readout.textContent='NÍVEL —';readout.setAttribute('aria-hidden','true');}
    return;
   }
 
@@ -239,8 +445,15 @@ function xlxmodernUpdateTxVu(live){
 
   const backendState=String(audio.level||'').toLowerCase();
   const state=['low','ideal','high'].includes(backendState)?backendState:(rms<-33?'low':(rms>-20?'high':'ideal'));
-  const label=state==='low'?'BAIXO':(state==='high'?'ALTO':'IDEAL');
   const lit=xlxmodernVuSegment(rms);
+  const actualQuality=xlxVuQualityFromSegments(lit);
+  const poorHold=xlxVuApplyPoorHold(actualQuality,String(vu.dataset.vuActualQuality||''),Number(vu.dataset.vuPoorHoldUntil||0),now);
+  const quality=poorHold.quality;
+  vu.dataset.vuActualQuality=actualQuality.state;
+  vu.dataset.vuPoorHoldUntil=String(poorHold.holdUntil||0);
+  if(poorHold.holdUntil>now)xlxVuSchedulePoorHoldRefresh(vu,streamKey,poorHold.holdUntil,()=>xlxmodernUpdateTxVu(lastData));
+  else xlxVuClearPoorHoldTimer(vu);
+  if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey,ts);
   const peakSeg=Math.max(1,xlxmodernVuSegment(peak));
   const holdKey=module||'_';
   const prev=xlxmodernVuPeakHold.get(holdKey);
@@ -254,7 +467,13 @@ function xlxmodernUpdateTxVu(live){
   vu.classList.add('is-live');
   vu.classList.remove('vu-low','vu-ideal','vu-high');
   vu.classList.add(`vu-${state}`);
-  vu.title=`Nível recebido pelo servidor: ${rms.toFixed(1)} dBFS · pico ${peak.toFixed(1)} dBFS · ${label}`;
+  if(vu.dataset.vuQuality!==quality.state){
+   vu.classList.remove('vu-quality-very-low','vu-quality-good','vu-quality-optimal','vu-quality-poor','vu-quality-critical');
+   vu.classList.add(`vu-quality-${quality.state}`);
+   vu.dataset.vuQuality=quality.state;
+  }
+  vu.title='Nível recebido pelo servidor: '+rms.toFixed(1)+' dBFS · pico '+peak.toFixed(1)+' dBFS · '+quality.label+(quality.hint?' · '+quality.hint:'');
+  vu.setAttribute('aria-label','Nível de áudio recebido: '+quality.label+(quality.hint?' — '+quality.hint:''));
 
   bars.forEach((bar,index)=>{
    const n=index+1;
@@ -263,11 +482,162 @@ function xlxmodernUpdateTxVu(live){
   });
 
   if(readout){
-   readout.textContent=`${label} ${Math.round(rms)} dB`;
+   readout.textContent=quality.text;
    readout.setAttribute('aria-hidden','false');
   }
  });
 }
+
+
+function xlxmodernDistanceText(key){
+ const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
+ const labels={
+  pt:{pending:'Distância: aguardando localização',viewer:'Localização deste painel indisponível',position:'Sem posição GPS/APRS recente do operador',unavailable:'Distância indisponível',straight:'Distância em linha reta',approx:'Distância aproximada',repeater:'REPETIDORA',network:'Redes cadastradas',offset:'Offset',link:'Acesso por link externo'},
+  en:{pending:'Distance: waiting for location',viewer:'This panel location is unavailable',position:'No recent operator GPS/APRS position',unavailable:'Distance unavailable',straight:'Straight-line distance',approx:'Approximate distance',repeater:'REPEATER',network:'Registered networks',offset:'Offset',link:'External link access'},
+  es:{pending:'Distancia: esperando ubicación',viewer:'Ubicación de este panel no disponible',position:'Sin posición GPS/APRS reciente del operador',unavailable:'Distancia no disponible',straight:'Distancia en línea recta',approx:'Distancia aproximada',repeater:'REPETIDORA',network:'Redes registradas',offset:'Desplazamiento',link:'Acceso por enlace externo'},
+  fr:{pending:'Distance : localisation en attente',viewer:'Localisation de ce panneau indisponible',position:'Aucune position GPS/APRS récente de l’opérateur',unavailable:'Distance indisponible',straight:'Distance à vol d’oiseau',approx:'Distance approximative',repeater:'RÉPÉTEUR',network:'Réseaux enregistrés',offset:'Décalage',link:'Accès par lien externe'},
+  de:{pending:'Entfernung: Standort wird ermittelt',viewer:'Standort dieses Panels nicht verfügbar',position:'Keine aktuelle GPS/APRS-Position des Operators',unavailable:'Entfernung nicht verfügbar',straight:'Luftlinienentfernung',approx:'Ungefähre Entfernung',repeater:'REPEATER',network:'Registrierte Netze',offset:'Offset',link:'Zugriff über externen Link'},
+  it:{pending:'Distanza: in attesa della posizione',viewer:'Posizione di questo pannello non disponibile',position:'Nessuna posizione GPS/APRS recente dell’operatore',unavailable:'Distanza non disponibile',straight:'Distanza in linea retta',approx:'Distanza approssimativa',repeater:'RIPETITORE',network:'Reti registrate',offset:'Offset',link:'Accesso tramite link esterno'}
+ };
+ return (labels[lang]||labels.en)[key]||labels.en[key]||key;
+}
+function xlxmodernTimestampMs(value){
+ const numeric=Number(value);
+ if(Number.isFinite(numeric)&&numeric>0)return numeric<1000000000000?numeric*1000:numeric;
+ return Date.parse(String(value||''));
+}
+function xlxmodernHaversineKm(lat1,lon1,lat2,lon2){
+ const values=[lat1,lon1,lat2,lon2].map(Number);
+ if(!values.every(Number.isFinite))return null;
+ const [aLat,aLon,bLat,bLon]=values;
+ if(Math.abs(aLat)>90||Math.abs(bLat)>90||Math.abs(aLon)>180||Math.abs(bLon)>180)return null;
+ const rad=v=>v*Math.PI/180;
+ const dLat=rad(bLat-aLat),dLon=rad(bLon-aLon);
+ const h=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLon/2)**2;
+ return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
+}
+function xlxmodernAprsBaseCall(value){
+ return xlxmodernBaseCall(value).replace(/-[0-9]{1,2}$/,'');
+}
+function xlxmodernSelectAprsPosition(stations,callsign,nowMs=Date.now()){
+ const call=String(callsign||'').trim().toUpperCase();
+ const base=xlxmodernAprsBaseCall(call);
+ if(!base||!Array.isArray(stations))return null;
+ const candidates=stations.filter(row=>{
+  if(!row||typeof row!=='object')return false;
+  const stationCall=String(row.callsign||'').trim().toUpperCase();
+  if(!stationCall||xlxmodernAprsBaseCall(stationCall)!==base)return false;
+  const lat=Number(row.lat),lon=Number(row.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return false;
+  const seen=xlxmodernTimestampMs(row.last_seen);
+  if(!Number.isFinite(seen)||seen>nowMs+60000||nowMs-seen>900000)return false;
+  return true;
+ });
+ const exact=candidates.filter(row=>String(row.callsign||'').trim().toUpperCase()===call);
+ const selected=exact.length?exact:candidates;
+ if(selected.length!==1)return null;
+ const row=selected[0],seen=xlxmodernTimestampMs(row.last_seen);
+ return {lat:Number(row.lat),lon:Number(row.lon),last_seen:String(row.last_seen||''),age_seconds:Math.max(0,(nowMs-seen)/1000),callsign:String(row.callsign||'')};
+}
+let xlxmodernAprsPositionSnapshot=null;
+let xlxmodernAprsPositionSnapshotAt=0;
+let xlxmodernAprsPositionSnapshotPromise=null;
+let xlxmodernDistanceNextCheck=0;
+async function xlxmodernLoadAprsPositionSnapshot(){
+ const now=Date.now();
+ if(xlxmodernAprsPositionSnapshotAt&&now-xlxmodernAprsPositionSnapshotAt<30000)return xlxmodernAprsPositionSnapshot;
+ if(xlxmodernAprsPositionSnapshotPromise)return xlxmodernAprsPositionSnapshotPromise;
+ xlxmodernAprsPositionSnapshotPromise=(async()=>{
+  try{
+   const response=await fetch('/api/digital-lab.php?distance='+now,{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)throw new Error('APRS snapshot HTTP '+response.status);
+   const data=await response.json();
+   if(!data||data.ok!==true||data.stale===true||!Array.isArray(data.stations))throw new Error('APRS snapshot unavailable');
+   xlxmodernAprsPositionSnapshot=data;
+   xlxmodernAprsPositionSnapshotAt=Date.now();
+   return data;
+  }catch(_error){
+   xlxmodernAprsPositionSnapshot=null;
+   xlxmodernAprsPositionSnapshotAt=Date.now();
+   return null;
+  }finally{
+   xlxmodernAprsPositionSnapshotPromise=null;
+  }
+ })();
+ return xlxmodernAprsPositionSnapshotPromise;
+}
+async function xlxmodernRefreshTxDistances(force=false){
+ if(page!=='ao-vivo')return;
+ const nodes=[...document.querySelectorAll('#moduleGrid [data-tx-distance]')];
+ if(!nodes.length)return;
+ const now=Date.now();
+ if(!force&&now<xlxmodernDistanceNextCheck)return;
+ xlxmodernDistanceNextCheck=now+15000;
+ if(!xlxmodernViewerLocation){
+  nodes.forEach(node=>{
+   const text=xlxmodernDistanceText('viewer');
+   if(node.textContent!==text)node.textContent=text;
+   node.dataset.distanceState='unavailable';
+  });
+  return;
+ }
+ const snapshot=await xlxmodernLoadAprsPositionSnapshot();
+ nodes.forEach(node=>{
+  const position=snapshot?xlxmodernSelectAprsPosition(snapshot.stations,node.dataset.callsign,Date.now()):null;
+  if(!position){
+   const text=snapshot?xlxmodernDistanceText('position'):xlxmodernDistanceText('unavailable');
+   if(node.textContent!==text)node.textContent=text;
+   node.dataset.distanceState='unavailable';
+   return;
+  }
+  const km=xlxmodernHaversineKm(position.lat,position.lon,xlxmodernViewerLocation.latitude,xlxmodernViewerLocation.longitude);
+  if(km===null){
+   const text=xlxmodernDistanceText('unavailable');
+   if(node.textContent!==text)node.textContent=text;
+   node.dataset.distanceState='unavailable';
+   return;
+  }
+  const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
+  const miles=lang==='en';
+  const amount=miles?km*0.621371:km;
+  const unit=miles?'mi':'km';
+  const formatted=new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1}).format(amount);
+  const label=xlxmodernDistanceText(xlxmodernViewerLocation.approximate?'approx':'straight');
+  const place=[xlxmodernViewerLocation.city,xlxmodernViewerLocation.region].filter(Boolean).join(', ');
+  const text=label+': '+formatted+' '+unit+(place?' · '+place:'');
+  if(node.textContent!==text)node.textContent=text;
+  node.dataset.distanceState='available';
+  node.title='Posição pública APRS/D-PRS recebida há '+Math.round(position.age_seconds/60)+' min. Distância em linha reta; localização do visitante '+(xlxmodernViewerLocation.approximate?'aproximada por IP':'autorizada pelo navegador')+'.';
+ });
+}
+function xlxmodernInstallWeatherPlacement(){
+ const grid=document.getElementById('moduleGrid');
+ const root=document.getElementById('hamWeatherWidget');
+ const parking=document.getElementById('hamWeatherParking');
+ if(!grid||!root||!parking||!window.MutationObserver)return;
+ const place=()=>{
+  const mount=grid.querySelector('[data-weather-mount]');
+  const destination=mount||parking;
+  if(root.parentElement!==destination)destination.appendChild(root);
+  const card=mount?.closest('.standby-v30');
+  grid.querySelectorAll('.standby-v30-has-weather').forEach(old=>{if(old!==card)old.classList.remove('standby-v30-has-weather');});
+  if(card)card.classList.add('standby-v30-has-weather');
+ };
+ new MutationObserver(()=>{
+  place();
+  xlxmodernRefreshTxDistances(true);
+ }).observe(grid,{childList:true});
+ place();
+}
+window.addEventListener('xlx026:viewer-location',event=>{
+ const value=event.detail||{};
+ const latitude=Number(value.latitude),longitude=Number(value.longitude);
+ xlxmodernViewerLocation=value.available!==false&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180
+  ?{latitude,longitude,city:String(value.city||''),region:String(value.region||''),approximate:Boolean(value.approximate)}
+  :null;
+ xlxmodernRefreshTxDistances(true);
+});
+if(page==='ao-vivo')xlxmodernInstallWeatherPlacement();
 
 function standbyCard(m,newest){
  const last=newest||m.last_transmission;
@@ -300,6 +670,7 @@ function standbyCard(m,newest){
    </div>
 
   </div>
+  <div class="standby-v30-weather-mount" data-weather-mount></div>
  </article>`
 }
 
@@ -464,7 +835,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   if(n.dataset.repeaterBound==='1')continue;
   n.dataset.repeaterBound='1';
   const call=xlxmodernBaseCall(n.dataset.repeaterCall||'');
-  if(!call)continue;
+  if(!call||n.dataset.repeaterEligible!=='1')continue;
   const inHistory=Boolean(n.closest('#historyRows'));
   if(inHistory&&!n.classList.contains('gateway-different'))continue;
   const info=await xlxmodernRepeaterInfo(call);
@@ -476,6 +847,22 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   n.dataset.gatewayType='repeater';
   n.classList.add('has-repeater-info','gateway-confirmed-repeater');
   n.title='Repetidora confirmada no RadioID.net';
+  if(!n.querySelector('.gateway-repeater-badge')){
+   const badge=document.createElement('span');
+   badge.className='gateway-repeater-badge';
+   badge.textContent=xlxmodernDistanceText('repeater');
+   const value=n.querySelector('.gateway-value');
+   if(value)value.before(badge);else n.appendChild(badge);
+  }
+  const city=String(info.city||'').trim();
+  const state=String(info.state||'').trim();
+  const place=[city,state].filter(Boolean).join(', ');
+  const meta=n.closest('.tx-v30-details')?.querySelector('[data-gateway-meta]');
+  if(meta){
+   const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?xlxmodernDistanceText('offset')+' '+String(info.offset)+' MHz':'',info.network?xlxmodernDistanceText('network')+': '+String(info.network):'',info.color_code?'CC '+String(info.color_code):''].filter(Boolean);
+   meta.textContent=details.join(' · ');
+   n.title='Repetidora confirmada no RadioID.net — '+details.join(' · ');
+  }
   const row=n.closest('tr');
   if(row){
    const nameCell=row.querySelector('.history-name-cell');
@@ -507,108 +894,40 @@ async function xlxmodernEnableRepeaterButtons(root=document){
 }
 
 function hotspotRepeaterMarkup(x){
- const callsign=
-  xlxmodernBaseCall(
-   (x&&x.callsign)||''
-  );
+ const callsign=xlxmodernBaseCall((x&&x.callsign)||'');
+ const raw=String((x&&x.gateway)||'').trim();
+ const normalized=raw.toUpperCase();
+ const gatewayCall=xlxmodernBaseCall(raw);
+ const unknown=!raw||normalized==='NÃO IDENTIFICADO'||normalized==='GATEWAY NÃO IDENTIFICADO'||normalized==='GATEWAY / REPETIDORA NÃO IDENTIFICADO'||xlxmodernIsUnknownLabel(normalized);
+ if(unknown)return '<span class="hotspot-repeater-empty">—</span>';
 
- const raw=
-  String(
-   (x&&x.gateway)||''
-  ).trim();
-
- const normalized=
-  raw.toUpperCase();
-
- const gatewayCall=
-  xlxmodernBaseCall(raw);
-
- const unknown=
-  !raw
-  || normalized==='NÃO IDENTIFICADO'
-  || normalized==='GATEWAY NÃO IDENTIFICADO'
-  || normalized==='GATEWAY / REPETIDORA NÃO IDENTIFICADO'
-  || xlxmodernIsUnknownLabel(normalized);
-
- if(unknown){
-  return `<span class="hotspot-repeater-empty">—</span>`;
- }
-
- /*
-  * A comparação é feita pelo indicativo-base.
-  *
-  * N0CALL B = N0CALL
-  * PY4RWC B = PY4RWC
-  */
- const different=
-  callsign!=='' &&
-  gatewayCall!=='' &&
-  gatewayCall!==callsign;
-
- const neon=different
-  ? `<span class="gateway-neon" role="img" aria-label="Usando gateway, hotspot ou repetidora diferente do indicativo" title="Usando gateway, hotspot ou repetidora diferente do indicativo"></span>`
-  : '';
-
- const displayed=
-  gatewayCall||raw;
-
- const repAttr=gatewayCall?` data-repeater-call="${esc(gatewayCall)}"`:'';
- return `<span class="gateway-display${different?' gateway-different':''}"${repAttr}><span class="gateway-value">${esc(displayed)}</span></span>`;
+ const different=callsign!==''&&gatewayCall!==''&&gatewayCall!==callsign;
+ const stationConfirmed=xlxmodernStationProvesGateway(x);
+ const verifiedLink=different&&stationConfirmed;
+ const repeaterEligible=xlxmodernRepeaterEligible(x,gatewayCall,callsign);
+ const gatewaySuffix=String((x&&x.gateway_suffix)||'').trim().toUpperCase();
+ const rawParts=raw.split(/\s+/);
+ const suffixAlreadyPresent=gatewaySuffix&&rawParts.length>1&&rawParts[1].toUpperCase()===gatewaySuffix;
+ const displayed=[gatewayCall||raw,gatewaySuffix&&!suffixAlreadyPresent?gatewaySuffix:''].filter(Boolean).join(' ');
+ const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'"':'';
+ const linkLabel=xlxmodernDistanceText('link');
+ const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="'+esc(linkLabel)+'" aria-label="'+esc(linkLabel)+'">LINK</span>':'';
+ return '<span class="gateway-display'+(different?' gateway-different':'')+'"'+repAttr+'>'+linkBadge+'<span class="gateway-value">'+esc(displayed)+'</span></span>';
 }
 
 function historyStatusMarkup(x){
- /* XLXMODERN_HISTORY_LINK_STATUS_V15B */
-
- /*
-  * Online continua tendo prioridade.
-  */
- if(Boolean(x&&x.online)){
-  return onlineBadge(true);
+ const online=Boolean(x&&x.online);
+ const call=xlxmodernBaseCall((x&&x.callsign)||'');
+ const gatewayRaw=String((x&&x.gateway)||'').trim();
+ const gateway=xlxmodernBaseCall(gatewayRaw);
+ const gatewayKnown=gateway!==''&&!/NÃO\s+IDENTIFICADO/i.test(gatewayRaw)&&!xlxmodernIsUnknownLabel(gatewayRaw);
+ const stationConfirmed=xlxmodernStationProvesGateway(x);
+ const viaLink=call!==''&&gatewayKnown&&gateway!==call&&stationConfirmed;
+ if(online&&viaLink){
+  const label=xlxmodernDistanceText('link');
+  return '<span class="history-link-badge" title="'+esc(label)+' — '+esc(gateway)+'" aria-label="'+esc(label)+' — '+esc(gateway)+'">LINK</span>';
  }
-
- const call=
-  xlxmodernBaseCall(
-   (x&&x.callsign)||''
-  );
-
- const gatewayRaw=
-  String(
-   (x&&x.gateway)||''
-  ).trim();
-
- const gateway=
-  xlxmodernBaseCall(
-   gatewayRaw
-  );
-
- const source=
-  String(
-   (x&&x.identity_source)||''
-  );
-
- const gatewayKnown=
-  gateway!=='' &&
-  !/NÃO\s+IDENTIFICADO/i.test(
-   gatewayRaw
-  ) &&
-  !xlxmodernIsUnknownLabel(gatewayRaw);
-
- const stationConfirmed=
-  source.indexOf(
-   'xlxd-station'
-  )===0;
-
- const viaLink=
-  call!=='' &&
-  gatewayKnown &&
-  gateway!==call &&
-  stationConfirmed;
-
- if(viaLink){
-  return `<span class="history-link-badge" title="Operador ouvido através de ${esc(gateway)}" aria-label="Link através de ${esc(gateway)}">Link</span>`;
- }
-
- return onlineBadge(false);
+ return onlineBadge(online);
 }
 
 function historyToggleMarkup(x,callKey,previousIds){
@@ -678,6 +997,39 @@ function historyRowMarkup(
  </tr>`;
 }
 
+let dmrPauseTimer = null;
+let dmrServerOffset = 0;
+function dmrPauseLabel(seconds) {
+ return '⛔ '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+function updateDmrPauseLabels() {
+ dmrPauseTimer=null;
+ if(document.hidden)return;
+ let active=false;
+ for(const badge of document.querySelectorAll('#historyRows [data-dmr-pause-until]')){
+  const seconds=Math.ceil(Number(badge.dataset.dmrPauseUntil)-(Date.now()+dmrServerOffset)/1000);
+  if(seconds<=0){
+   const fallback=badge.nextElementSibling;
+   if(fallback && fallback.hasAttribute('data-dmr-pause-fallback'))fallback.hidden=false;
+   badge.remove();
+  }else{
+   badge.textContent=dmrPauseLabel(Math.min(300,seconds));
+   active=true;
+  }
+ }
+ if(active)dmrPauseTimer=setTimeout(updateDmrPauseLabels,1000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(dmrPauseTimer!==null)clearTimeout(dmrPauseTimer);
+ updateDmrPauseLabels();
+});
+function dmrPauseMarkup(data,call,fallback){
+ const until=Number(data.dmr_tx_pauses?.[call]);
+ const seconds=Math.ceil(until-(Date.now()+dmrServerOffset)/1000);
+ if(!Number.isFinite(until)||seconds<=0)return fallback;
+ if(dmrPauseTimer===null&&!document.hidden)dmrPauseTimer=setTimeout(updateDmrPauseLabels,0);
+ return `<span class="state-pill" role="timer" aria-label="Transmissão DMR pausada" title="Transmissão DMR pausada" data-dmr-pause-until="${until}">${dmrPauseLabel(Math.min(300,seconds))}</span><span data-dmr-pause-fallback hidden>${fallback}</span>`;
+}
 function historyMarkup(d){
  const cutoff=
   Number(
@@ -723,7 +1075,7 @@ function historyMarkup(d){
 
    const main=historyRowMarkup(
     latest,
-    historyStatusMarkup(latest),
+    dmrPauseMarkup(d, callKey, historyStatusMarkup(latest)),
     historyToggleMarkup(
      latest,
      callKey,
@@ -1083,6 +1435,8 @@ async function update(){
    ?(needFullHistory?'api/status.php?history_hours=24&ts=':'api/status.php?history=30&ts=')
    :'api/status.php?ts=';
   const r=await fetch(statusEndpoint+Date.now(),{cache:'no-store',signal:controller.signal});
+  const serverDate=Date.parse(r.headers.get('Date'));
+  if(Number.isFinite(serverDate))dmrServerOffset=serverDate-Date.now();
   const d=await r.json();
   if(!d.ok)throw Error();
   if(page==='ao-vivo'&&!needFullHistory&&lastData&&Array.isArray(lastData.history)){

@@ -964,6 +964,85 @@ function xlxmodern_find_stream_station(
     return $best;
 }
 
+
+/*
+ * LIVE-028 — Match non-D-STAR STATION records by operator identity.
+ * XML STATION is keyed by its Via node; Opening stream identifies the operator.
+ * Require operator + module + LastHeardTime within two seconds. Reject ambiguity.
+ */
+function xlxmodern_station_operator_index(array $gatewayIndex): array {
+    $index=[];
+    foreach($gatewayIndex as $items){
+        if(!is_array($items)) continue;
+        foreach($items as $station){
+            if(!is_array($station)) continue;
+            $call=norm_call((string)($station['callsign']??''));
+            $module=strtoupper(trim((string)($station['module']??'')));
+            if($call===''||$module==='') continue;
+            $index[$call.'|'.$module][]=$station;
+        }
+    }
+    return $index;
+}
+
+function xlxmodern_find_stream_station_by_operator(
+    array $index,
+    string $operator,
+    string $module,
+    int $startedAt,
+    string $protocol='',
+    string $expectedGateway='',
+    string $expectedGatewaySuffix=''
+): ?array {
+    $operator=norm_call($operator);
+    $module=strtoupper(trim($module));
+    $protocol=strtoupper(trim($protocol));
+    $expectedGateway=norm_call($expectedGateway);
+    $expectedGatewaySuffix=strtoupper(trim($expectedGatewaySuffix));
+    $expectedRadioSuffix=str_contains($protocol,'YSF')
+        ? 'YSF'
+        : (str_contains($protocol,'DMR') ? 'DMR' : '');
+
+    if($operator===''||$module===''||$startedAt<=0) return null;
+
+    $items=$index[$operator.'|'.$module]??[];
+    if(!is_array($items)||$items===[]) return null;
+
+    $best=null;
+    $bestDistance=PHP_INT_MAX;
+    $bestIdentity='';
+    $ambiguous=false;
+
+    foreach($items as $station){
+        if(!is_array($station)) continue;
+        $radioSuffix=strtoupper(trim((string)($station['radio_suffix']??'')));
+        if($expectedRadioSuffix!==''&&$radioSuffix!==$expectedRadioSuffix) continue;
+
+        $gateway=norm_call((string)($station['gateway']??''));
+        if($gateway===''||($expectedGateway!==''&&$gateway!==$expectedGateway)) continue;
+        $gatewaySuffix=strtoupper(trim((string)($station['gateway_suffix']??'')));
+        if($expectedGatewaySuffix!==''&&$gatewaySuffix!==''&&$gatewaySuffix!==$expectedGatewaySuffix) continue;
+
+        $heard=(int)($station['heard_at']??0);
+        if($heard<=0) continue;
+        $distance=abs($heard-$startedAt);
+        if($distance>2) continue;
+
+        $identity=implode('|',[$gateway,$gatewaySuffix,$radioSuffix,(string)$heard]);
+
+        if($distance<$bestDistance){
+            $best=$station;
+            $bestDistance=$distance;
+            $bestIdentity=$identity;
+            $ambiguous=false;
+        }elseif($distance===$bestDistance&&$identity!==$bestIdentity){
+            $ambiguous=true;
+        }
+    }
+
+    return $ambiguous?null:$best;
+}
+
 function xlxmodern_apply_stream_station(
     array $tx,
     array $station
@@ -1159,6 +1238,7 @@ function history_log_lines(string $currentLog,int $bytes=4194304): array {
 function active_and_history(array $connections, ?int $historyLimit = null, ?int $historySince = null): array {
     $lines=history_log_lines(cfg()['log_path']);
     $dstarStations=xlxmodern_dstar_station_index();
+    $operatorStations=xlxmodern_station_operator_index($dstarStations);
     $active=[];
     $history=[];
     $recent=[];
@@ -1187,6 +1267,11 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
             $u=user_lookup($call);
             $protocol=candidate_protocol($connections,$call,$s,$mod,$recent,$ts);
             $origin=match_tx_connection($connections,$call,$s,$mod,$protocol,$ts);
+            $networkGateway=''; $networkGatewaySuffix='';
+            if(preg_match('/\\b(?:on|via)\\s+([A-Z0-9\\/-]+)(?:\\s+([A-Z0-9]+))?\\s+with sid\\s+\\d+/i',$line,$gm)){
+                $networkGateway=norm_call((string)($gm[1]??''));
+                $networkGatewaySuffix=strtoupper(trim((string)($gm[2]??'')));
+            }
             $active[$mod]=array_merge([
                 'key'=>$mod.':'.$sid.':'.$ts,
                 'module'=>$mod,
@@ -1197,6 +1282,8 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
                 'location'=>$u['location'],
                 'country'=>country_for_call($call),
                 'protocol'=>$protocol,
+                'network_gateway'=>$networkGateway,
+                'network_gateway_suffix'=>$networkGatewaySuffix,
                 'started_at'=>$ts,
                 'qrz'=>qrz_url($call),
                 'state'=>'transmitting'
@@ -1241,13 +1328,15 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
                      * C4FM/YSF, DMR e outros:
                      * casamento estrito pelo início do stream.
                      */
-                    $station=xlxmodern_find_stream_station(
-                        $dstarStations,
-                        (string)($tx['callsign']??''),
-                        (string)($tx['suffix']??''),
-                        (string)($tx['module']??''),
-                        (int)($tx['started_at']??0)
-                    );
+                    $station=xlxmodern_find_stream_station_by_operator(
+                $operatorStations,
+                (string)($tx['callsign']??''),
+                (string)($tx['module']??''),
+                (int)($tx['started_at']??0),
+                (string)($tx['protocol']??''),
+                (string)($tx['network_gateway']??''),
+                (string)($tx['network_gateway_suffix']??'')
+            );
 
                     if($station!==null){
                         $tx=xlxmodern_apply_stream_station(
@@ -1310,12 +1399,14 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
             /*
              * XLXMODERN_STATION_STREAM_ACTIVE_V1
              */
-            $station=xlxmodern_find_stream_station(
-                $dstarStations,
+            $station=xlxmodern_find_stream_station_by_operator(
+                $operatorStations,
                 (string)($tx['callsign']??''),
-                (string)($tx['suffix']??''),
                 (string)($tx['module']??''),
-                (int)($tx['started_at']??0)
+                (int)($tx['started_at']??0),
+                (string)($tx['protocol']??''),
+                (string)($tx['network_gateway']??''),
+                (string)($tx['network_gateway_suffix']??'')
             );
 
             if($station!==null){

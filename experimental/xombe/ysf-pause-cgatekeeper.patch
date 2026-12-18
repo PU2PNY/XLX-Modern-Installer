@@ -1,0 +1,55 @@
+diff --git a/src/cgatekeeper.cpp b/src/cgatekeeper.cpp
+index e8bc820..b5ca9fa 100644
+--- a/src/cgatekeeper.cpp
++++ b/src/cgatekeeper.cpp
+@@ -25,6 +25,9 @@
+ #include "main.h"
+ #include "ctimepoint.h"
+ #include "cgatekeeper.h"
++#include <fstream>
++#include <ctime>
++#include <cstdlib>
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+ 
+@@ -363,6 +366,11 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
+ 
+ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, uint32 frameCount, bool isPeer)
+ {
++    // Module E is reserved for tests/echo and is deliberately exempt
++    // from loop-detection TX penalties.
++    if ( module == 'E' )
++        return false;
++
+     std::lock_guard<std::mutex> lock(m_LoopMutex);
+ 
+     int moduleIdx = module - 'A';
+@@ -445,15 +453,19 @@ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, ui
+         else
+         {
+             penalty.m_BlockUntil.SetFutureSeconds(LOOP_BACKOFF_3_SEC);
++            // Keep the reflector link online. Suppression is enforced at
++            // MayTransmit()/IsLoopSuppressed for each new TX header only.
++            // Publish the expiry for the public panel countdown (tmpfs).
++            const char *statusPath = std::getenv("XLX_LOOP_PAUSE_STATUS_FILE");
++            if ( statusPath == NULL || *statusPath == '\0' )
++                statusPath = "/run/xlxd-tx-pause/loop-active";
++            std::ofstream pauseFile(statusPath, std::ios::app);
++            char pauseCallsign[CALLSIGN_LEN + 1] = {0};
++            myCallsign.GetCallsignString(pauseCallsign);
++            if ( pauseFile.good() )
++                pauseFile << pauseCallsign << " " << (std::time(NULL) + LOOP_BACKOFF_3_SEC) << std::endl;
+             std::cout << "Loop detection: " << myCallsign << " on module " << module
+-                      << " - strike 3, TX blocked for " << LOOP_BACKOFF_3_SEC << "s";
+-
+-            if ( !isPeer )
+-            {
+-                penalty.m_bLinkBlocked = true;
+-                shouldDisconnect = true;
+-                std::cout << ", link blocked, disconnecting client";
+-            }
+-            std::cout << std::endl;
++                      << " - strike 3, TX blocked for " << LOOP_BACKOFF_3_SEC
++                      << "s, link kept online" << std::endl;
+         }
+     }

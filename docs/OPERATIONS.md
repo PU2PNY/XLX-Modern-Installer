@@ -21,6 +21,18 @@ Preferir mecanismos já existentes no projeto: health, status, logs, self-tests 
 - mudança de infraestrutura: plano + backup + janela + validação + rollback;
 - produção: somente após evidência compatível com risco.
 
+### XLX026 — app.js customizado de produção
+
+O arquivo ativo `/var/www/html/xlxd/assets/app.js` é um overlay customizado do XLX026 e não é byte a byte igual ao `dashboard/assets/app.js` genérico do instalador nem ao `assets/app.js` do repositório standalone. Ele contém recursos específicos do painel em produção. **Nunca substituir o arquivo inteiro por uma cópia genérica sem reconciliação e revisão do diff.**
+
+Antes de alterar:
+- registrar SHA-256, proprietário e modo do arquivo ativo;
+- criar backup root-only e validar o backup por restore-to-temp;
+- aplicar somente mudanças cirúrgicas sobre o arquivo ativo;
+- preservar `root:root` e modo `0644` (modo `0600` impede o Nginx de ler o JavaScript e causa HTTP 403);
+- executar `node --check`, confirmar HTTP 200 no HTML e no asset versionado e verificar o conteúdo servido;
+- manter rollback pronto. Alteração JavaScript estática não exige reinício de XLXD, Nginx ou PHP-FPM.
+
 ## Pós-mudança
 Registrar:
 - commit;
@@ -161,3 +173,34 @@ O backend direto está aprovado pelo operador e ativo. Ver `experimental/xombe/R
 - O coletor lê eventos de abertura/fechamento do journal do XLXD e grava SQLite persistente mais um JSON público atômico. Não apagar, recriar ou zerar o SQLite para corrigir um ranking vazio.
 - Se o XLXD registra atividade mas o ranking não cresce, compare o texto real de `Opening stream` com os formatos reconhecidos pelo parser. Mudanças de formato podem permitir que o serviço termine com código 0 sem inserir novas linhas.
 - Backfill exige preservar o banco, validar a correlação abertura/fechamento e criar backup consistente do SQLite (API `Connection.backup`, incluindo WAL) antes de alterar `meta.last_scan`. Como o fechamento atual informa apenas o módulo, não atribuir duração por indicativo quando há mais de uma abertura simultânea no mesmo módulo.
+
+## TOT180 — operação do limite de transmissão
+
+O limite TOT180 encerra o stream DV após 180 segundos contínuos, medidos desde a abertura efetiva do stream. O cliente permanece conectado ao refletor. Após o corte, o endpoint UDP continua temporariamente impedido de abrir outro stream enquanto ainda envia frames; EOT ou 1,6 segundo sem frames libera a estação.
+
+Sinal de log esperado na implementação: `TX time limit reached for stream ... after 180 seconds`, seguido do fechamento normal do stream do módulo. A validação deve confirmar que o card TX desaparece, a estação continua conectada e um novo PTT funciona depois de EOT/idle. Não confundir esse mecanismo com o indicador visual LIMIT 180s, o intervalo de câmbio ou a pausa DMR.
+
+Não testar TOT reiniciando o XLXD. A receita sintética D-STAR/YSF/DMR foi aprovada em WartyWallaby e o binário TOT180 foi promovido em PROD em 2026-12-08. Para validar RF, executar uma transmissão controlada com duração superior a 180 s em janela sem outra TX crítica e observar `TX time limit reached for stream ... after 180 seconds`, fechamento do card TX e permanência do cliente conectado; depois testar novo PTT após EOT/idle. O evento RF e soak ainda estão pendentes. Não modificar SoftAMBE, normalizador DMR, Helix ou dashboard durante essa validação. Backup e rollback: `docs/RECOVERY.md`, seção TOT180 — promoção PROD 2026-12-08.
+
+## VU de áudio no box TX — interpretação
+
+O texto ao lado do VU indica o nível RMS recebido pelo servidor:
+- até 4 luzes azuis: MUITO BAIXO — orientar o operador a aumentar o nível de transmissão;
+- 5–6 azuis: BOM NÍVEL;
+- verde (7–13): ÓTIMO;
+- amarelo (14–16): RUIM;
+- vermelho (17–18): PÉSSIMO — o painel exibe alerta central para reduzir o nível do microfone/áudio.
+
+O alerta é apenas informativo: não bloqueia o operador, não reduz ganho automaticamente e não altera o áudio. O popup abre quando uma amostra `audio_vu` fresca atinge 17–18 segmentos RMS vermelhos e permanece por até 7.000 ms após a última amostra vermelha distinta; cada nova amostra vermelha reinicia o prazo. Releituras do mesmo `ts_ms` não renovam a contagem. Sem novo pico por 7 segundos, remove somente a entrada daquele stream; novo pico após a expiração pode reabrir o aviso. Fim do TX ou troca de stream remove imediatamente e cancela o timer. Transmissões simultâneas têm timers independentes. O marcador peak-hold de `peak_dbfs` isolado não dispara o popup. A medição indica nível recebido, não comprova BER, clipping ou qualidade subjetiva completa.
+
+## Identidade de gateway e distância no Ao Vivo — LIVE-028 / UI-031
+
+A identidade exibida deve seguir a evidência do XLXD: indicativo do operador no evento de stream e gateway no campo Via node do registro STATION correspondente. Para DMR/YSF, a associação exige indicativo, módulo, protocolo quando disponível e horário compatível em até dois segundos. Mais de um candidato igualmente válido significa identidade ambígua; não preencher gateway por suposição.
+
+O rótulo LINK indica acesso por outro gateway/rede apenas enquanto o operador está online; uma estação desconectada continua Offline. O rótulo REPETIDORA e os detalhes de frequência, offset, cidade/UF, rede e color code só aparecem depois de uma correspondência exata com RadioID. Um link externo não é automaticamente uma repetidora.
+
+O clima local reutiliza api/ham-weather.php e o widget atual. O IP do visitante fornece localização aproximada; a localização do navegador só é usada quando o próprio visitante concede permissão. O widget aparece no cartão standby e fica oculto durante TX.
+
+A distância usa o snapshot público /api/digital-lab.php e apenas uma posição APRS/D-PRS válida, única e com last_seen de até 15 minutos. O cálculo Haversine ocorre no navegador. O snapshot é armazenado em memória por até 30 segundos. Não usar o IP do transmissor, localização municipal do RadioID ou posição antiga para estimar a distância. Ausência de posição deve ser apresentada como indisponibilidade, não como zero quilômetro.
+
+O campo de redes do RadioID representa redes cadastradas/suportadas pela repetidora, não a rota efetivamente usada por uma sessão. Para a rota da sessão, usar somente o `Via node` observado no XLXD.

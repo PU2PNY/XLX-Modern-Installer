@@ -1,3 +1,32 @@
+## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
+
+- Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
+- Cada nova amostra RMS vermelha (17–18 segmentos) reinicia os 7 segundos; timestamp repetido não renova. Sem novo pico, o aviso expira; TX encerrado remove imediatamente. Timers independentes por stream.
+- SW/ENV/PROD PASS: suíte direcionada, teste do overlay customizado, 7 s deslizantes, reset por amostra distinta, deduplicação, reabertura, encerramento TX, simultaneidade; HTML e JS públicos HTTP 200. CI #950, Debian #553, Stream identity #589 e Production parity #296 PASS. Backup/rollback verificados; nenhum serviço reiniciado. HW real vermelho pendente.
+
+## Unreleased — Popup crítico de áudio permanece até o fim do TX (2026-12-09)
+
+- Requisito UI-024, decisão DEC-2026-12-09-031 e teste TEST-068.
+- Remove a expiração automática de 7 segundos do popup **ÁUDIO PÉSSIMO**. O aviso permanece enquanto houver estação alertada transmitindo; cada entrada é removida quando o respectivo TX termina, preservando alertas simultâneos.
+- SW/CI PASS (#943, #546, #291, #582); app.js customizado do XLX026 atualizado cirurgicamente e validado em produção (Node lifecycle, HTTP 200 e conteúdo publicado). Backup/rollback verificados; nenhum serviço reiniciado.
+
+## Unreleased — VU: rótulo maior e aviso amarelo por 3 segundos (2026-12-09)
+
+- Requisito UI-023, decisão DEC-2026-12-09-030 e teste TEST-067 versionados na PR #134.
+
+- Aumenta somente a fonte do rótulo inline do VU para 9 px no desktop e 8 px no celular, preservando dimensões da cápsula e dos segmentos.
+- Mantém o aviso RUIM por 3.000 ms após o RMS sair da faixa amarela para azul/verde; nova entrada no amarelo reinicia a retenção e o vermelho crítico continua independente.
+- Os segmentos continuam acompanhando o RMS real; sem polling adicional, alteração de áudio, protocolos ou serviços. SW/CI e produção validados; desktop/mobile conferidos; backup e rollback disponíveis; nenhum serviço reiniciado.
+
+## Unreleased — XLX026 TOT180 multiprotocolo (2026-12-08)
+- Adiciona enforcement absoluto de 180 s no core XLXD compartilhado por DCS/D-STAR, YSF e DMR. Fecha somente o stream DV e mantém o cliente conectado; bloqueia frames do mesmo endpoint até EOT ou 1,6 s sem atividade.
+- Preserva o perfil G3/NAT + XOMBE V13, DMR TX Pause e YSF keep-link. Build limpo e testes sintéticos SW/ENV PASS. Promovido em PROD em 2026-12-08 com backup/rollback verificados; XOMBE V13 e normalizador DMR preservados. Teste RF real do corte de 180 s e soak continuam pendentes.
+
+## Unreleased — Pausa temporária de TX DMR
+
+- Nova opção para pausar por cinco minutos o TX DMR após dois episódios de reconexão com streams curtos da própria estação. Histórico de 24 horas mostra ⛔ e contagem local durante a pausa.
+- Ativada em PROD no XLX026 em 2026-12-06; painel/API e 13 listeners UDP foram validados após o reinício. A confirmação da pausa em rádio real permanece pendente.
+
 ## Unreleased — Ranking V2: compatibilidade com journal XLXD (2026-12-03)
 
 - O coletor reconhece os formatos legado e atual de abertura de stream do XLXD, incluindo o token de sufixo opcional.
@@ -408,3 +437,31 @@ Three additional controlled multi-TX repeats retained 40/40 frames per stream wi
 
 ## 2026-11-26 — Xombe V4
 V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DMR/YSF; default da biblioteca zero; sentido inverso inalterado. V3 foi retirado por falha direcional/testes. CTest 88/88, ENV UDP 100 frames, PROD ping PASS. HW auditivo pós-V4 pendente. Receita em `experimental/xombe/`.
+
+## 2026-12-08 — Classificação do VU e alerta de áudio no box TX
+
+- Exibe a classificação ao lado do VU de 18 segmentos: MUITO BAIXO, BOM, ÓTIMO, RUIM e PÉSSIMO.
+- Ao acender vermelho (17–18 segmentos RMS), mostra aviso central com indicativo/módulo/protocolo e orientação para baixar o áudio; fecha em até 7 segundos ou imediatamente no fim do TX.
+- Reaproveita `audio_vu` e a atualização ao vivo existente; sem polling adicional, processamento de áudio ou alteração de serviços/protocolos.
+- Textos e alertas localizados nos seis idiomas suportados: pt-BR, en, es, fr, de e it.
+
+
+
+## 2026-12-16 — UI-026: ícones no menu do XLX026
+- Adiciona ícones SVG inline, discretos e temáticos aos dez links existentes do menu de produção.
+- Mantém rótulos, rotas, ordem, estado ativo e menus fixo/mobile. Os traços herdam `currentColor` no claro e no escuro.
+- Patch limitado ao renderizador de navegação e CSS visual inline; sem mudanças em TX/RX, VU, fotos, histórico, áudio, polling, APIs, XLXD, protocolos ou serviços.
+- Produção validada por PHP lint, contrato HTML 10/10 e HTTP 200 nas dez rotas. Captura visual independente ainda pendente.
+
+## 2026-12-18 — LIVE-028 / UI-031: gateway, clima local e distância segura
+- Corrige a associação de STATION não-D-STAR pelo operador, módulo, protocolo e horário; gateway permanece derivado de Via node e associações ambíguas são rejeitadas.
+- Exibe LINK amarelo para acesso externo; detalhes de repetidora (cidade/UF, frequência, offset, rede e color code) somente quando RadioID confirma o gateway exato.
+- Move o widget existente de clima/propagação para o cartão standby. Distância condicional usa posição APRS/D-PRS recente e localização do visitante; nunca usa IP do transmissor.
+- Testes TEST-072/073 adicionados. Branch/CI pendentes; nenhuma alteração em produção nesta etapa.
+
+## 2026-12-18 — LIVE-028/UI-031: overlay XLX026 implantado
+- Corrigida associação não-D-STAR por operador, protocolo, módulo, horário e Via node; caso real PY1RCM → PY4RWC B confirmado pelo endpoint de histórico em produção.
+- LINK amarelo somente quando o operador está online via gateway externo; offline permanece Offline. RadioID só classifica repetidora após confirmação exata.
+- Widget de clima/propagação movido para o cartão standby; distância condicional baseada em APRS/D-PRS recente e localização do visitante, sem geolocalizar IP do transmissor.
+- Backup root-only, restore-test, PHP/Node lint, testes sintéticos e HTTP 200 passaram. Nenhum serviço de rádio reiniciado.
+- Visual browser e RF real permanecem pendentes; CI atualizado do PR permanece em execução.

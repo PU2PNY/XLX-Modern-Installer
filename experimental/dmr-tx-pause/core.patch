@@ -1,0 +1,136 @@
+diff --git a/src/cdmrmmdvmclient.h b/src/cdmrmmdvmclient.h
+index b5880ab..81194ad 100644
+--- a/src/cdmrmmdvmclient.h
++++ b/src/cdmrmmdvmclient.h
+@@ -26,6 +26,7 @@
+ #define cdmrmmdvmclient_h
+ 
+ #include "cclient.h"
++#include "txpause.h"
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+ // define
+@@ -51,6 +52,8 @@ public:
+     int GetCodec(void) const                    { return CODEC_AMBE2PLUS; }
+     bool IsNode(void) const                     { return true; }
+     
++    txpause::Session reconnectSession;
++
+     // status
+     bool IsAlive(void) const;
+ };
+diff --git a/src/creflector.cpp b/src/creflector.cpp
+index d1cdbad..8fcc15e 100644
+--- a/src/creflector.cpp
++++ b/src/creflector.cpp
+@@ -25,6 +25,38 @@
+ #include "main.h"
+ #include <string.h>
+ #include "creflector.h"
++#include "cdmrmmdvmclient.h"
++#include <fstream>
++#include <cstdio>
++#include <ctime>
++namespace {
++txpause::Stations reconnectStations;
++std::string stationKey(const CCallsign &call) {
++    char key[16] = {};
++    call.GetCallsignString(key);
++    return key;
++}
++bool pausedDmr(const CClient *client, const CCallsign &user) {
++    return txpause::enabled() && client && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++        reconnectStations.blocked(stationKey(user), txpause::Clock::now());
++}
++// Called only on entry into a new pause, under the clients lock.
++void publishPauses(txpause::Time now) {
++    const char *tmp = "/run/xlxd-tx-pause/active.tmp";
++    const char *path = "/run/xlxd-tx-pause/active";
++    std::ofstream out(tmp);
++    const auto epoch = std::time(nullptr);
++    for (const auto &item : reconnectStations.records) {
++        if (!item.second.paused || item.second.until <= now) continue;
++        const auto seconds = std::chrono::duration_cast<txpause::Seconds>(item.second.until - now).count();
++        out << item.first << ' ' << epoch + seconds << '\n';
++    }
++    out.close();
++    if (!out || std::rename(tmp, path) != 0)
++        std::cerr << "DMR TX pause: status publication failed" << std::endl;
++}
++}
++
+ #include "cgatekeeper.h"
+ #include "cdmriddirfile.h"
+ #include "cdmriddirhttp.h"
+@@ -215,6 +247,8 @@ CPacketStream *CReflector::OpenStream(CDvHeaderPacket *DvHeader, CClient *client
+         return NULL;
+     }
+ 
++    if (pausedDmr(client, DvHeader->GetMyCallsign())) return NULL;
++
+     // check if no stream with same streamid already open (prevent loops)
+     if ( IsStreamOpen(DvHeader) )
+     {
+@@ -244,6 +278,10 @@ CPacketStream *CReflector::OpenStream(CDvHeaderPacket *DvHeader, CClient *client
+         client->SetMasterOfModule(module);
+         client->Heard();
+         retStream = stream;
++        if (txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++            client->GetCallsign().HasSameCallsign(DvHeader->GetMyCallsign()))
++            static_cast<CDmrmmdvmClient *>(client)->reconnectSession.begin(
++                DvHeader->GetStreamId(), txpause::Clock::now());
+ 
+         // The header is deferred — it stays in m_DvHeader with
+         // m_bHasPendingHeader set, and AttachCodecStream() below emits
+@@ -458,6 +496,7 @@ bool CReflector::CloseStream(CPacketStream *stream)
+     CCallsign   userCallsign;
+     uint32_t    packetCount = 0;
+     bool        clientIsPeer = false;
++    bool        startedTxPause = false;
+     if ( client != NULL )
+     {
+         hadClient = true;
+@@ -465,6 +504,17 @@ bool CReflector::CloseStream(CPacketStream *stream)
+         userCallsign = stream->GetUserCallsign();
+         packetCount = stream->GetPacketCount();
+         clientIsPeer = client->IsPeer();
++        if (txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++            client->GetCallsign().HasSameCallsign(userCallsign)) {
++            const auto now = txpause::Clock::now();
++            const auto call = stationKey(userCallsign);
++            if (static_cast<CDmrmmdvmClient *>(client)->reconnectSession.finish(stream->GetStreamId(), now)
++                && reconnectStations.episode(call, now)) {
++                startedTxPause = true;
++                publishPauses(now);
++                std::cout << "DMR TX pause 300s for " << call << std::endl;
++            }
++        }
+ 
+         // client no longer a master
+         client->NotAMaster();
+@@ -495,7 +545,7 @@ bool CReflector::CloseStream(CPacketStream *stream)
+     bool shouldDisconnect = false;
+     if ( hadClient )
+     {
+-        shouldDisconnect = g_GateKeeper.ReportStreamClose(
++        shouldDisconnect = !startedTxPause && g_GateKeeper.ReportStreamClose(
+             module,
+             userCallsign,
+             packetCount,
+@@ -551,6 +601,7 @@ bool CReflector::CloseStream(CPacketStream *stream)
+ bool CReflector::TryLateEntry(CDvHeaderPacket *DvHeader, CClient *client)
+ {
+     // clients MUST be locked by caller
++    if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;
+     char module = DvHeader->GetRpt2Module();
+     int idx = GetModuleIndex(module);
+     if ( idx < 0 )
+@@ -678,7 +729,7 @@ void CReflector::PromotePendingEntry(int moduleIdx)
+     // re-validate client
+     CClient *client = pending.GetClient();
+ 
+-    if ( !m_Clients.IsClient(client) || client->IsAMaster() )
++    if ( !m_Clients.IsClient(client) || client->IsAMaster() || pausedDmr(client, pending.GetHeader()->GetMyCallsign()) )
+     {
+         std::cout << "Late entry: client no longer valid on module " << GetModuleLetter(moduleIdx) << std::endl;
+         pending.Clear();

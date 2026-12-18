@@ -199,3 +199,90 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 - **UI-021** — O histórico de 24 h mostra Sufixo entre Indicativo e Nome, apenas com valor explícito da estação correlacionada dentro da TX. O botão de expansão usa +/− e mantém seu estado acessível. Leituras parciais do XML preservam o último estado íntegro.
 - **DATA-002** — Certificado mantém a validação existente ao trocar o layout. A consulta Anatel usa uma base local opcional, fora do webroot, e oferece a fonte oficial quando indisponível.
 - **XOMBE-003** — O perfil de recuperação V9 é explícito, isolado, reproduzível e sem instalação de serviço. O perfil V4 continua padrão do script experimental.
+
+- **DMR-PAUSE-001** — Aplicar a decisão de 2026-12-06 na admissão de voz DMR, com identificação do operador, liberação automática e status compacto ⛔ mm:ss no histórico de 24 horas.
+
+## TOT-001 — Limite absoluto de transmissão contínua
+
+- Toda transmissão DV ativa em **D-STAR/DCS, DMR e YSF/C4FM** deve ser encerrada pelo servidor ao completar **180 segundos desde a abertura efetiva do stream** (CPacketStream::Open). O tempo não pode ser reiniciado por novos frames.
+- O limite é independente do intervalo de câmbio, da regra de espera de TX, da pausa DMR e do indicador visual de 180 segundos.
+- Ao atingir 180 segundos, o servidor fecha **somente o stream de voz**. A conexão do cliente/rádio com o refletor permanece online; keepalive e tráfego de controle não são desconectados.
+- Enquanto o mesmo endpoint UDP remoto continuar enviando frames, o servidor rejeita frames e novos headers desse endpoint, inclusive com novo stream ID e tentativa de late-entry. A trava é liberada por EOT do endpoint ou após **1,6 segundo sem frames DV**.
+- A identidade do bloqueio é o endpoint remoto exato (IP + porta UDP), evitando penalizar outro operador atrás do mesmo NAT que use outra porta.
+- O timeout normal de inatividade de 1,6 segundo permanece independente e inalterado.
+- O indicador visual “LIMIT 180s” não substitui a regra no XLXD; a aplicação do limite deve ser comprovada no core.
+- Aprovação exige testes em D-STAR, DMR e YSF, incluindo 179 s sem corte, 181 s com frames recentes e corte efetivo, troca de stream ID bloqueada, liberação por EOT, expiração por 1,6 s ocioso, endpoint diferente não afetado, cliente permanecendo conectado e timeout normal preservado. Evidências SW, ENV, HW e PROD devem permanecer separadas.
+
+### UI-022 — Classificação do nível de áudio no box TX
+
+O box TX da página Ao Vivo usa o VU/Meter existente de 18 segmentos e mostra, imediatamente após a última luz, uma classificação visual derivada do mesmo nível RMS que acende os segmentos:
+- 0–4 segmentos azuis: **MUITO BAIXO**, com orientação para aumentar o áudio.
+- 5–6 segmentos azuis: **BOM NÍVEL** (faixa de transição, sem alerta).
+- 7–13 segmentos verdes: **ÓTIMO**.
+- 14–16 segmentos amarelos: **RUIM**.
+- 17–18 segmentos vermelhos: **PÉSSIMO**.
+
+Ao atingir vermelho (17 ou 18 segmentos RMS), mostrar um aviso flutuante central, responsivo e acessível, identificando indicativo, módulo e protocolo e recomendando reduzir o nível do microfone/áudio transmitido. O aviso dura no máximo 7 segundos e desaparece imediatamente quando o TX correspondente termina. Um único aviso por stream evita repetição; alertas simultâneos podem ser exibidos juntos.
+
+A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os rótulos e avisos usam os catálogos i18n das seis localidades suportadas (pt-BR, en, es, fr, de e it). Não adiciona polling, não altera áudio, ganho, codec, VU Tap, XLXD, serviços, protocolos ou regras de transmissão. A classificação representa **nível recebido pelo servidor**, não uma medição completa de qualidade acústica, BER ou clipping.
+
+### UI-023 — Aviso amarelo persistente e legibilidade do VU
+
+- O rótulo inline do VU usa fonte de 9 px no desktop e 8 px no celular. A alteração não aumenta a cápsula, não muda a altura/largura dos segmentos e não desloca os demais elementos.
+- Quando o RMS entra na faixa amarela (14–16 segmentos), o rótulo mostra **RUIM** enquanto a faixa amarela estiver ativa. Ao retornar para azul ou verde, mantém **RUIM por 3.000 ms contados da transição**, depois retorna à classificação atual do RMS.
+- Uma nova entrada na faixa amarela cancela a retenção anterior; vermelho (17–18) sempre prevalece e mantém o alerta crítico independente de 7 segundos.
+- Fim do TX, troca de stream ou amostra VU obsoleta limpam a retenção. Os segmentos continuam representando o RMS atual em tempo real; somente o rótulo mantém temporariamente o aviso.
+- Não adicionar polling, chamadas de rede, processamento de áudio, alteração de ganho/codec, VU Tap, XLXD, transcoder, Helix, serviços ou regras de transmissão.
+
+### UI-024 — Popup de áudio PÉSSIMO permanece até o fim do TX (histórico; supersedido por UI-025)
+
+- O popup central acionado quando o RMS atinge 17–18 segmentos vermelhos permanece visível enquanto a estação identificada continuar transmitindo; não existe timeout de 7 segundos nem outro prazo automático.
+- O popup é removido imediatamente quando o ciclo de vida do Live confirma o encerramento do TX correspondente.
+- Se houver alertas simultâneos, remover somente a estação cujo TX terminou; manter o popup enquanto existir pelo menos uma estação alertada ainda transmitindo.
+- Uma troca de stream no mesmo módulo encerra a entrada do stream anterior. Continua valendo um único alerta por stream.
+- Este requisito substitui exclusivamente o limite máximo de 7 segundos descrito em UI-022. Os demais critérios de UI-022 permanecem válidos.
+- Não adicionar polling, timers de expiração, chamadas de rede ou processamento de áudio; não alterar VU, ganho, codec, XLXD, VU Tap, transcoder, Helix, protocolos ou serviços.
+
+
+### UI-025 — Popup crítico por 7 segundos após o último pico vermelho
+
+- O popup central é acionado por uma amostra `audio_vu` fresca cujo RMS alcance 17–18 segmentos vermelhos.
+- Cada nova amostra RMS vermelha, identificada por um `audio_vu.ts_ms` distinto, reinicia o prazo de 7.000 ms daquela estação/stream. Releituras do mesmo timestamp não renovam o prazo.
+- Sem nova amostra RMS vermelha por 7 segundos, remover somente a entrada daquele stream. Se outro pico vermelho ocorrer depois que o aviso expirou, o popup pode aparecer novamente para o mesmo TX.
+- O fim do TX ou a troca de stream remove imediatamente a entrada e cancela seu timer, mesmo que ainda não tenham transcorrido os 7 segundos.
+- Transmissões simultâneas têm timers independentes: expirar/encerrar uma estação não remove o aviso de outra.
+- Manter uma única entrada por stream; a atualização do prazo não deve recriar o card nem reiniciar a animação a cada amostra.
+- O disparo continua baseado no RMS (17–18 segmentos); o marcador peak-hold de `peak_dbfs` isolado não dispara o popup.
+- Este requisito supersede exclusivamente o comportamento sem timeout de UI-024. Permanecem os limiares, layout, acessibilidade, i18n e encerramento imediato de TX de UI-022, além da retenção amarela de UI-023.
+- Não adicionar polling, chamadas de rede ou processamento de áudio; não alterar ganho, codec, VU Tap, XLXD, transcoder, Helix, protocolos ou serviços.
+
+
+### UI-026 — Ícones discretos nos menus do XLX026
+
+- Os dez links já existentes no menu principal do XLX026 devem exibir um ícone vetorial pequeno e semanticamente correspondente: Ao vivo, Módulos, Conectados, Suporte, APRS / D-PRS, Ranking, Certificado, Simulado ANATEL, Consulta de indicativo e Lista de refletores XLX.
+- Ícones são SVG inline, decorativos para leitores de tela (`aria-hidden=true`), sem fontes externas, imagens remotas, dependências, JavaScript adicional ou requisições.
+- A cor dos traços herda `currentColor`, acompanhando automaticamente o tema claro/escuro e os estados normal/hover/ativo.
+- Preservar rótulos, ordem, rotas, estado ativo, cabeçalho, dimensões e comportamento do menu fixo/mobile. O menu fixo clonado deve conservar os ícones presentes na navegação original.
+- Não alterar TX/RX, fotos, VU, transmissões simultâneas, histórico, dados, APIs, polling, áudio, XLXD, protocolos ou serviços.
+- O painel de produção XLX026 possui overlay próprio com dez itens; não substituir seu `index.php` pelo template genérico de oito itens. Toda promoção deve partir do arquivo de produção atual, com hash, backup e rollback verificados.
+
+### LIVE-028 — Identidade de operador, link externo e repetidora
+
+- Para DMR e YSF/C4FM, separar o indicativo do operador do gateway de rede. Associar o evento Opening stream ao registro STATION por indicativo do operador, módulo, protocolo quando disponível e LastHeardTime com tolerância máxima de 2 segundos.
+- O gateway deve vir exclusivamente do campo Via node do registro STATION correspondente, incluindo seu sufixo/módulo de origem. Não substituir o gateway pelo indicativo do operador quando a associação falhar.
+- Se houver mais de uma associação igualmente válida, rejeitar a associação como ambígua e não inventar gateway.
+- Quando o gateway confirmado for diferente do operador, exibir LINK em amarelo no cartão TX e no status do histórico enquanto o operador estiver online. Uma estação offline permanece Offline; LINK nunca deve mascarar desconexão.
+- Consultar RadioID somente para gateways com identidade de estação comprovada ou repetidor local explicitamente elegível. Exibir REPETIDORA, cidade/UF, frequência, offset, rede e color code somente quando o RadioID confirmar exatamente o gateway. Um link externo sem cadastro de repetidora continua identificado como LINK, nunca como repetidora presumida.
+- Preservar operador, gateway, sufixo do gateway e protocolo como campos distintos. Não usar geolocalização de IP para classificar operador, link ou repetidora.
+- Não alterar XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas, CallingHome, regras de TX ou serviços de rádio.
+
+### UI-031 — Clima local no standby e distância condicionada a GPS/APRS
+
+- Reposicionar o widget de clima e propagação já existente para dentro do cartão verde Aguardando transmissão. O widget só fica visível nesse estado; durante TX fica estacionado em um contêiner oculto, sem duplicar IDs, inicializações ou chamadas.
+- Reutilizar a API de clima existente: geolocalização aproximada por IP como padrão e localização mais precisa pelo navegador somente após ação/permissão do visitante. Identificar claramente quando a localização for aproximada.
+- No cartão TX, calcular a distância em linha reta entre a posição pública APRS/D-PRS recente do operador e a localização do visitante, usando Haversine no navegador.
+- A posição do operador só pode ser usada quando o indicativo/SSID corresponder sem ambiguidade, as coordenadas forem válidas e o último beacon tiver até 15 minutos. Posições antigas, futuras, inválidas ou com múltiplos SSIDs candidatos não podem produzir distância.
+- Se não houver GPS/APRS recente ou a localização do visitante estiver indisponível, exibir o motivo e não estimar a posição do operador por cidade, RadioID ou IP.
+- Nunca geolocalizar o IP de transmissão: esse IP pertence ao hotspot, gateway ou peer de rede, não necessariamente ao operador de RF. Não exibir nem armazenar coordenadas exatas do visitante ou do operador.
+- Reutilizar o snapshot público APRS/D-PRS existente, com cache local de 30 segundos e atualização limitada; não criar polling agressivo nem chamadas externas adicionais para a distância.
+- Preservar responsividade, acessibilidade, seis idiomas, temas claro/escuro e funcionamento de TX/RX, histórico e múltiplas transmissões. Nenhuma alteração no core de rádio ou nos serviços.
