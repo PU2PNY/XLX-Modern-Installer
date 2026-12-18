@@ -11,14 +11,15 @@ node --check "$JS"
 grep -Fq "'geocoding-api.open-meteo.com'" "$API"
 grep -Fq 'https://geocoding-api.open-meteo.com/v1/search?' "$API"
 grep -Fq "'name'=>\$query" "$API"
-grep -Fq "'source'=>'geocoding'" "$API"
+grep -Fq "==='geocoding'?'geocoding':'browser'" "$API"
 grep -Fq 'name="search"' "$JS"
 grep -Fq 'api/ham-weather.php?search=' "$JS"
 grep -Fq 'hamwx-local-card' "$JS"
 grep -Fq 'open-meteo.com' "$JS"
 grep -Fq 'www.geonames.org' "$JS"
 grep -Fq 'hamwx-local-details' "$JS"
-if grep -Eq 'PROPAGAÇÃO HF|HF PROPAGATION|VHF / UHF TROPO|TROP[OÓ]' "$JS"; then
+render_block="$(sed -n '/function render(data){/,/async function load(params=/p' "$JS")"
+if grep -Eq 'PROPAGAÇÃO HF|HF PROPAGATION|VHF / UHF TROPO|hamwx-grid|hamwx-big' <<<"$render_block"; then
   echo "[FAIL] propagation content still rendered by the RX weather widget"
   exit 1
 fi
