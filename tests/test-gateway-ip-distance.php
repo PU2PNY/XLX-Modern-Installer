@@ -18,7 +18,7 @@ t(xgd_gateway_ip($row,[$c],'B')===null,'wrong module');
 $other=$c;$other['suffix']='C';t(xgd_gateway_ip($row,[$other],'A')===null,'wrong suffix');
 t(xgd_km([0,0],[0,1])===111,'haversine');
 $result=xgd_result(['active'=>['A'=>$row]],[$c],[0,0],fn($ip)=>[0,1]);
-t($result['distances']->A['km']===111,'distance response');
+t($result['distances']->A['km']===111&&$result['distances']->A['protocol']==='DMR','distance response and protocol');
 t(!str_contains(json_encode($result),'8.8.8.8'),'IP not serialized');
 t(xgd_result(['active'=>['A'=>$row]],[$c],null,fn($ip)=>[0,1])['distances']->A['km']===null,'no visitor');
 if(is_readable('/var/lib/xlx026-gateway-geoip/city.mmdb'))t(is_array(xgd_coords('8.8.8.8')),'real local DB');
