@@ -305,3 +305,7 @@ Somente no cartão Gateway / Repetidora do Ao Vivo: indicativo/sufixo e botão d
 
 ### 2026-12-20 — correção da seleção de estado Live da distância
 UI-031: selecionar o estado Live vigente, comparando geração e timestamp do hub e microcache. Fallback mesmo quando o arquivo do hub existe, mas está desatualizado. Rejeitar gerações expiradas e validar stream/sufixo; standby recente invalida TX antigo.
+
+
+### UI-031 — distância sem piscar (2026-12-20)
+Após confirmação, manter a distância no cartão da mesma identidade até o stream mudar, inclusive reconstrução de HTML, resposta parcial ou erro de rede. Requer cache por stream e reuso imediato; máximo 64 entradas em memória, remoção de inativas antigas, retry limitado só para faltantes. Não reutilizar resultados de outra identidade.
