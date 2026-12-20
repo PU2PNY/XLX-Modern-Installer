@@ -303,3 +303,6 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 ### OBS-HEALTH-20261220 — Saúde Operacional: backend e evidência YSF
 O monitor deve identificar o backend de voz efetivamente ativo (XOMBE/SoftAMBE ou Unified Voice legado), distinguir serviço ativo, conflito e ausência de amostras, e exibir métricas com a unidade realmente medida. Interlink não configurado não é falha. A matriz YSF deve separar suporte, configuração, tráfego observado e validação RF; VW nativo não implica crossmode. Nenhuma alteração no core, tráfego ou histórico.
+
+### OBS-YSF-CTRL-20261220
+Relatar ações DG-ID efetivadas e solicitações Wires-X explicitamente registradas pelo XLXD, sem usar Data FR genérico como prova. Consulta limitada a 1.500 eventos, janela 24h, cache 5 minutos e timeout limitado. Validação de RF permanece separada. Não modificar o transporte de rádio.
