@@ -206,3 +206,6 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## 2026-12-20 — restaurar VW no perfil G3/NAT + TOT180
+Reutilizar VW-001..005 no núcleo atual, evitando voltar ao core antigo. Manter os recursos existentes, chave dinâmica e roteamento VW somente YSF nativo no mesmo módulo. Não modificar XOMBE, DMR/D-STAR, serviços ou dashboard. Exigir gate de regressão e restore antes de implantar. Ver #156, #157 e evidência LAB/PROD.
