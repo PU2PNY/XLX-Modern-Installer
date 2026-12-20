@@ -495,3 +495,6 @@ Correção em produção no monitor e página privada Controle/Saúde Operaciona
 
 ### 2026-12-20 — OBS-YSF-CTRL-20261220
 PROD: monitor e Controle atualizados para evidência DG-ID/Wires-X, com backup, primeiro rollback automático e segunda promoção validada. Patch `scripts/patch-ysf-command-evidence-20261220.py` segue `scripts/patch-health-xombe-ysf-20261220.py`. Reprodução do core exato disponível no laboratório; comandos Wires-X e VW testados por UDP isolado no core de SHA 6127375bc3b7d46b4944807c54bcbb6023a4f9cc36333b9118745864cd77144c. A validação do rádio continua pendente. Não alterado core, protocolo, histórico ou XOMBE.
+
+### YSF-VD1-001 — candidato LAB, não publicado
+Artefatos experimentais em `experimental/ysf-vd1/` (patch e fixture). Candidato SHA 786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f. Core PROD intacto SHA 6127375b…; ativação requer janela de manutenção controlada, possível reset de tempo de sessão, backup/rollback e validação pós-deploy. DW genérico permanece não implementado.
