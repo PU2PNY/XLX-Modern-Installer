@@ -157,4 +157,4 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 ## TEST-075 — UI-033
 
-- `tests/test-visual-presence-dmr.php`: valida DMR aos 10/15/15,1 s, demais protocolos aos 8/8,1 s e preservação de estado em snapshot desatualizado, endereço compartilhado ou protocolo desconhecido. SW PASS em cópia temporária no host; PROD e HW pendentes neste commit.
+- `tests/test-visual-presence-dmr.php`: valida DMR aos 10/15/15,1 s, demais protocolos aos 8/8,1 s e preservação de estado em snapshot desatualizado, endereço compartilhado ou protocolo desconhecido. SW PASS em cópia temporária no host; PROD técnico PASS: API HTTPS JSON ok, 103 conexões antes/depois, serviços/PIDs inalterados, hash guard e restore-copy PASS. HW/observação de desconexão real pendente.

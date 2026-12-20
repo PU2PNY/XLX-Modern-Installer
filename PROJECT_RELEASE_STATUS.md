@@ -494,4 +494,4 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 - DOC: overlay `production/xlx026/presence.php`, exclusivo da produção XLX026, com dependências de API preexistentes; não é uma substituição genérica do dashboard.
 - SW PASS: PHP lint e fixture em cópia temporária no host; DMR 15 s, demais 8 s, fallback em snapshot inválido/identidade ambígua.
-- PROD: implantação e validação direta pendentes no momento deste commit. HW/observação de desconexão real pendentes.
+- PROD técnico PASS em 2026-12-20: hash guard, backup root-only e restauração em cópia verificados; substituição atômica, PHP lint, API HTTPS JSON ok, 103 conexões antes/depois, estados e PIDs de XLXD/Nginx/PHP-FPM inalterados. SHA anterior d913d309cf0f57ba974745fa086b11bfa6fd2f62c4054eb3a0df7bfa033e437f; SHA implantado 8181695d279c74129e055d90062a5216f3ab366f86c82d1e196f9d7bd959eccc. HW/observação de desconexão real pendentes.

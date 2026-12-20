@@ -477,4 +477,4 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ## Unreleased — UI-033: presença visual DMR em 15 segundos (2026-12-20)
 
-- Limite apenas visual de 15 s para DMR, demais protocolos mantidos em 8 s; nenhuma mudança no XLXD ou bloqueios. Fixture SW PASS; deploy e observação real pendentes neste commit.
+- Limite apenas visual de 15 s para DMR, demais protocolos mantidos em 8 s; nenhuma mudança no XLXD ou bloqueios. Fixture SW PASS; deploy técnico PROD PASS (API, hash, backup/restore-copy e serviços preservados). Observação real de expiração DMR pendente.
