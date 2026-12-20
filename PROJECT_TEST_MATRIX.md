@@ -165,3 +165,7 @@ Fonte anterior APRS/GPS e seus testes de distância ficam supersedidos; APRS e c
 
 ### 2026-12-20 — correção da seleção de estado Live da distância
 TEST-073: hub obsoleto 240 s + microcache atual, dois módulos simultâneos, geração mais nova, standby atual e timestamp interno expirado: PHP fixture PASS. PROD: HTTP real retornou valores numéricos para PY2KCT e PU2PNY durante dois TX, IDs de stream, horário, gateway e sufixo coincidiram na API ao vivo. MainPID XLXD 779305 preservado. Valores medidos a partir do visitante de teste (VPS), não do navegador do operador; visual externa pendente.
+
+
+### TEST-073 — estabilidade da distância no navegador (2026-12-20)
+SW: fixture Node reproduz 2 TX, resposta parcial, redraw, troca do outro módulo, resposta de stream antigo, falha de rede, retry, nova identidade, standby e ausência de nova requisição para valores completos: PASS no código de produção e no instalador equivalente. PROD: HTTP 200 e JS novo servido, dois TX reais com distâncias numéricas e identidade coincidente (PY2KCT/PU2PNY); API intacta, PID 779305. Visual navegador do operador ainda pendente.
