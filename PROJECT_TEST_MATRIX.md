@@ -161,3 +161,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 ### TEST-073 revisão UI-031 (2026-12-20) — IP de gateway e visitante
 Fonte anterior APRS/GPS e seus testes de distância ficam supersedidos; APRS e clima continuam independentes. PHP fixture: proxy confiável, spoof rejeitado, IP privado/CGNAT, DMR/YSF/D-STAR e compartilhado C4FM/DMR, sufixo/módulo, ambiguidade/conflito, Haversine e resposta sem IP/coord; PASS SW. Node: ≈ KM, associação ao stream, deduplicação e atribuição; PASS SW. PROD: DB-IP local com SHA-1 publicado verificado, consulta real ao gateway conectado PY2KCT com visitante sintético PASS sob www-data; endpoint e Ao Vivo HTTP 200, PID XLXD 779305 preservado. Primeiro TX real após deploy e screenshot: PENDENTES.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+TEST-073: hub obsoleto 240 s + microcache atual, dois módulos simultâneos, geração mais nova, standby atual e timestamp interno expirado: PHP fixture PASS. PROD: HTTP real retornou valores numéricos para PY2KCT e PU2PNY durante dois TX, IDs de stream, horário, gateway e sufixo coincidiram na API ao vivo. MainPID XLXD 779305 preservado. Valores medidos a partir do visitante de teste (VPS), não do navegador do operador; visual externa pendente.
