@@ -499,3 +499,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## 2026-12-20 — UI-031 revisada para distância de IP do gateway
 - PROD: DB-IP City Lite dezembro/2026 com checksum publicado validado e mmdblookup extraído de pacote Debian, sem instalar serviço. Somente app.js e novo endpoint gateway-distance.php; SHA-256 app cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db e API ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5. Ponto de retorno privado verificado. HTTP 200; XLXD PID 779305 inalterado.
 - SW: PHP e Node fixtures PASS. PROD conectado PY2KCT: cálculo local com visitante sintético sob www-data PASS; não é prova de visual ao vivo. Nenhum TX ativo no último HTTP verificado. CI/visual real pendentes. Instalador usa microcache standalone quando o hub específico não existe; provisionamento opcional do banco sem restart.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+PROD: a causa do — KM era snapshot `/run/xlx026-live-hub/latest.json` antigo (236–249 s), apesar do microcache atual (0,52 s). Alterado somente endpoint gateway-distance.php, hash anterior ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5, atual 72154b2f6e4f10858e17f27b41288a37c5f6d5e4b931e7806c1782e0a36accbe. Backup privado e lint/fixture PASS. API real 2/2 distâncias numéricas, identidade 2/2; XLXD PID 779305 inalterado. Navegador do operador não verificado.
