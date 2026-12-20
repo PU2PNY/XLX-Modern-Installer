@@ -474,3 +474,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+## Unreleased — UI-033: indicação VW no box TX
+- Indicação baseada em FICH Voice FR correlacionada com TX ativo, sem mudança de áudio/roteamento, preserva fallback e WebSocket. Teste sintético e build isolado PASS; aceite RF pendente.

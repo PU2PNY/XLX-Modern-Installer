@@ -154,3 +154,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+## TEST-075 — UI-033: VW no TX
+- WartyWallaby fixture Python/PHP PASS (VW, DN, encerramento, ausência de cabeçalho, identidade, amostra antiga, ambiguidade); cargo test isolado 4/4, PHP lint, Node check, py_compile PASS. PROD visual/RF pendente até teste com operador. Confirmar latência, múltiplos módulos, silêncio, rollback e ausência de regressão.

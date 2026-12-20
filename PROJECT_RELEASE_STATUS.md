@@ -489,3 +489,6 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## UI-033 — VW no TX (2026-12-20)
+Base fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6; overlay em production/xlx026/prepare-live-vw-indicator.py. ENV fixture WartyWallaby e SW lint/cargo test 4/4 PASS. CI, promoção, confirmação visual e RF não comprovados neste registro.
