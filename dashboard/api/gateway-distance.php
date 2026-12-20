@@ -117,7 +117,7 @@ function xgd_result(array $live,array $connections,?array $viewer,callable $look
     $out=[];
     foreach(($live['active']??[]) as $module=>$row){
         if(!is_array($row)||!preg_match('/^[A-Z]$/D',(string)$module))continue;
-        $item=['stream_id'=>(string)($row['stream_id']??''),'started_at'=>(string)($row['started_at']??''),'gateway'=>(string)($row['gateway']??''),'gateway_suffix'=>(string)($row['gateway_suffix']??''),'km'=>null,'reason'=>'gateway_unavailable'];
+        $item=['stream_id'=>(string)($row['stream_id']??''),'started_at'=>(string)($row['started_at']??''),'gateway'=>(string)($row['gateway']??''),'gateway_suffix'=>(string)($row['gateway_suffix']??''),'protocol'=>xgd_protocol($row['protocol']??''),'km'=>null,'reason'=>'gateway_unavailable'];
         if($viewer===null){$item['reason']='viewer_unavailable';}
         else{
             $ip=xgd_gateway_ip($row,$connections,(string)$module);
