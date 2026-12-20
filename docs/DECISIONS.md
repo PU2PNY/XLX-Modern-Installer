@@ -206,3 +206,7 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+
+## DEC-2026-12-20 — Gateway compacto no Ao Vivo (UI-031)
+A pedido do operador, o cartão Gateway / Repetidora mostra apenas indicativo/sufixo e botão de informação, sem rótulo repetido, cidade ou detalhes técnicos no cartão. Distância em KM inteira, com ≈ se a localização do visitante é aproximada; sem coordenadas válidas, — KM e motivo no tooltip. Preservar histórico e consulta RadioID, fonte APRS/GPS, critérios de validade e frequência de atualização.
