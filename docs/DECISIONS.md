@@ -222,3 +222,6 @@ A existência de snapshot do hub não prova atualidade. A distância deve seleci
 
 ### UI-031 — estabilidade visual da distância (2026-12-20)
 O cache do navegador é por identidade completa do stream (módulo, ID, início, gateway e sufixo), e não por conjunto de cartões. Preservar valor confirmado durante redraw, mudança de outro módulo ou resposta parcial/erro temporário. Não reutilizar valor entre streams diferentes; cache apenas em memória, limitado a 64, sem persistência. Retry 1/2/4/8/15 s somente para identidade sem valor, uma requisição em voo.
+
+### UI-031 — chave da conexão, não do câmbio (2026-12-20)
+OPERATOR relatou desaparecimento completo; PROD navegador reproduziu PY2KCT 196 KM → — KM quando stream/start mudaram e PY1IBM com sufixo vazio no cartão enquanto o estado enriquecido tinha B. A distância pertence ao gateway conectado, não ao câmbio. Usar módulo, gateway, protocolo normalizado e sufixo compatível (vazio apenas quando nenhum conflito explícito); aceitar somente km validado pela API. Cache privado do navegador até 60 s, revalidar após 20 s; nenhuma exposição de IP ou GPS. Não alterar outros elementos.
