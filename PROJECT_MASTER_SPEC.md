@@ -309,3 +309,6 @@ UI-031: selecionar o estado Live vigente, comparando geração e timestamp do hu
 
 ### UI-031 — distância sem piscar (2026-12-20)
 Após confirmação, manter a distância no cartão da mesma identidade até o stream mudar, inclusive reconstrução de HTML, resposta parcial ou erro de rede. Requer cache por stream e reuso imediato; máximo 64 entradas em memória, remoção de inativas antigas, retry limitado só para faltantes. Não reutilizar resultados de outra identidade.
+
+### UI-031 — identidade estável de conexão (2026-12-20)
+Substitui a exigência de igualdade de stream/start para exibição da distância: a identidade é módulo + gateway + protocolo normalizado + sufixo compatível. Resposta numérica da API permanece condicionada à única conexão pública verificada. Cache em memória por até 60 s, revalidação após 20 s; nunca usar valor de gateway, módulo, protocolo ou sufixo explicitamente diferente. Não alterar layout ou restante do painel.
