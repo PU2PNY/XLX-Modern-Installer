@@ -218,3 +218,7 @@ Operador solicitou IP do gateway conectado em vez de GPS/APRS. Substitui a regra
 
 ### 2026-12-20 — correção da seleção de estado Live da distância
 A existência de snapshot do hub não prova atualidade. A distância deve selecionar a geração válida mais recente entre snapshot do hub e microcache Live já produzido, com limite de 8 s e timestamp interno validado. Nunca usar estado obsoleto; standby mais recente vence TX antigo. Não alterar hub, rádio ou HTML.
+
+
+### UI-031 — estabilidade visual da distância (2026-12-20)
+O cache do navegador é por identidade completa do stream (módulo, ID, início, gateway e sufixo), e não por conjunto de cartões. Preservar valor confirmado durante redraw, mudança de outro módulo ou resposta parcial/erro temporário. Não reutilizar valor entre streams diferentes; cache apenas em memória, limitado a 64, sem persistência. Retry 1/2/4/8/15 s somente para identidade sem valor, uma requisição em voo.
