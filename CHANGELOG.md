@@ -481,3 +481,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ### 2026-12-20 — OBS-YSF-CTRL-20261220
 - Saúde: mostra trocas DG-ID efetivadas e pedidos Wires-X em 24h, com consulta limitada e cache de cinco minutos. Corrige resumo obsoleto VW/DW desabilitados. HW não inferido; preserva serviços de rádio.
+
+### YSF-VD1-001 experimental
+- Candidato nativo VD1 opt-in em laboratório; regressões VW, Wires-X, DMR/D-STAR/YSF TOT e burst aprovadas em ENV. Não publicado no core produção.
