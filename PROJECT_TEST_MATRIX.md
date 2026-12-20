@@ -159,3 +159,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - SW: parser XOMBE com amostra sintética (300 pacotes, 2 perdidos, 1 abertura/fechamento) e ausência de amostras; py_compile e php -l: PASS.
 - ENV/PROD: execução de snapshot em cópias isoladas na VPS e publicação pelo monitor: backend xlx-softambe ativo, 16.189 pacotes e zero perdas registradas na janela; abertura/fechamento XLXD 26/27; VW suportado/configurado/observado, RF não medido. PIDs XLXD/XOMBE e SHA do core preservados; HTTP controle 200 (não valida render autenticado).
 - HW: áudio RF VW pendente de confirmação do operador. Sem teste completo de render autenticado nesta mudança.
+
+### OBS-YSF-CTRL-20261220
+SW/ENV: parser sintético de comandos, casos vazios e rejeição de dados genéricos; PASS. ENV: teste de UDP, DG-ID, Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT, VW, status, keepalive, TOT e isolamento de protocolo com os objetos do core de SHA 6127375bc3b7d46b4944807c54bcbb6023a4f9cc36333b9118745864cd77144c PASS. PROD: 3 trocas DG-ID e 205 pedidos Wires-X observados na janela de 24h; PIDs XLXD/XOMBE/sidecar preservados. Primeiro deploy de monitor revertido por timeout sob quota; segundo com cache 5 min e timeout de 20s PASS. RF e render autenticado não verificados.
