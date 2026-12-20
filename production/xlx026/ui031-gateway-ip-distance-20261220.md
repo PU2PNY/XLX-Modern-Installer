@@ -1,0 +1,7 @@
+# UI-031 — distância de gateway por IP (2026-12-20)
+
+Aprovação explícita OPERATOR: usar IP do gateway conectado, não GPS. Fonte local [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite), CC BY 4.0; valor contém link de atribuição. Para recuperação, executar `sudo python3 scripts/provision-gateway-geoip.py` no Debian 12 antes da publicação do endpoint; o script não instala pacote ou reinicia serviços. Base de dezembro/2026, baixar revisão nova com checksum oficial quando necessário. Cloudflare CIDRs oficiais consultados em 2026-12-20; revisar periodicamente.
+
+Overlay ativo distinto do instalador: alterações equivalentes em assets/app.js e novo api/gateway-distance.php. SHA256: app cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db; API ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5. Rollback: restaurar somente app.js da cópia privada criada antes desta mudança e remover gateway-distance.php; validar hash anterior a7a8af4c10c9062c9c31091bb90fb3673bb45f61a6fea900f33dfc8440e03518, HTTP 200 e Node syntax. Não reiniciar rádio, Nginx ou PHP-FPM. O dataset local pode ser mantido inativo.
+
+Validação: SHA-1 fornecedor PASS, consulta local de IP de exemplo PASS, prova do gateway conectado PY2KCT com visitante sintético sob www-data PASS. Testes sintéticos DMR/YSF/D-STAR, módulo/sufixo, ambiguidade, IP privado, confiança Cloudflare e distância PASS. HTTP ao vivo e endpoint 200, PID XLXD inalterado. Renderização TX real e CI pendentes.
