@@ -155,4 +155,4 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
 ## TEST-067-BURST — DMR-PAUSE-002
-Replay sintético (6/25, duração/gap 5 s), deduplicação, alternância, longos, expiração 300 s sem renovação, reprodução da falha no ELF anterior, bloqueio real da admissão após seis, módulo E, RX/keepalive, outro operador e YSF/DCS: SW/ENV PASS. Publicação de prazo em namespace isolado PASS; TOT180 sintético nos três protocolos, VW wire/control e Wires-X PASS. RF/soak e promoção PROD pendentes nesta revisão.
+Replay sintético (6/25, duração/gap 5 s), deduplicação, alternância, longos, expiração 300 s sem renovação, reprodução da falha no ELF anterior, bloqueio real da admissão após seis, módulo E, RX/keepalive, outro operador e YSF/DCS: SW/ENV PASS. Publicação de prazo em namespace isolado PASS; TOT180 sintético nos três protocolos, VW wire/control e Wires-X PASS. PROD deploy/integridade PASS; RF/soak pendentes.
