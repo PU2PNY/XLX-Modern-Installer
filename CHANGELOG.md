@@ -491,3 +491,6 @@ Corrige — KM quando o hub mantém snapshot antigo: usa a fonte Live mais recen
 
 ## 2026-12-20 — UI-031: mantém distância durante atualização do cartão
 - Cache por stream, sem apagar distâncias confirmadas ao trocar outro módulo, redesenhar os boxes ou receber resposta parcial. Retentativa progressiva somente para dados ausentes, sem reutilizar distância de outra identidade.
+
+## 2026-12-20 — UI-031: distância acompanha gateway conectado
+- Corrigida perda do valor após mudança de stream/sufixo transitório. Cache por identidade da conexão, revalidação 20 s e expiração 60 s. API acrescenta protocolo normalizado sem expor IP. Nenhuma alteração visual além do valor e nenhum restart.
