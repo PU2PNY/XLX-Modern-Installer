@@ -154,3 +154,8 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+## TEST-075 — UI-034
+- PHP lint, diff limitado a um link CSS e checagem de escopo/chaves CSS PASS (SW).
+- PROD: HTTP 200 e CSS servido byte a byte; Ao vivo, Módulos e Conectados carregam o link; restore-to-temp do index por SHA-256 PASS, PIDs XLXD/Nginx/PHP-FPM preservados.
+- Visual PROD PASS em 390, 1029 e 1307 px: duas TX reais DMR/YSF, cabeçalhos legíveis sem sobreposição; menu não aparece sozinho durante rolagem em 390 e 1029 px. 1180/1920 px e tema claro não revalidados.

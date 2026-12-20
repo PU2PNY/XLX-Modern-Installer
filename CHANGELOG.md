@@ -474,3 +474,7 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+## Unreleased — UI-034: cabeçalho TX e menu responsivo (2026-12-20)
+- Cabeçalho TX passa a permitir quebra sem sobreposição; barra fixa oculta abaixo de 1180px, menu móvel controlado pelo botão existente. CSS isolado, sem reinício de serviços.
+- PROD HTTP/lint/backup PASS; visual PROD confirmado em 390, 1029 e 1307 px; CI pendente.

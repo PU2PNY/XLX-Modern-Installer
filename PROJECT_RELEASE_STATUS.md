@@ -489,3 +489,8 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## UI-034 — cabeçalho TX e menu responsivo (2026-12-20)
+- Base Git main fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6. Correção CSS isolada, sem alteração de JS, API, áudio ou serviços.
+- PROD: PHP lint, 3 páginas e CSS HTTP 200, conteúdo exato, backup/restore-to-temp por hash, PIDs inalterados. Backup local root-only TX_HEADER_MOBILE_20261220T100404Z; rollback: restaurar index.php do backup e retirar o novo CSS.
+- Visual PROD confirmado em 390, 1029 e 1307 px durante duas TX reais; rolagem em 390/1029 não sobrepôs conteúdo. CI e demais larguras/tema claro pendentes.
