@@ -300,3 +300,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+### UI-033 — VW no box de TX
+- Exibir C4FM/YSF · VW somente por FICH Voice FR (DT=3) observado no fluxo YSF ativo, com cabeçalho e identidade correlacionados. Não deduzir pela chave administrativa ou protocolo compartilhado.
+- Remover em DN, fim, evidência expirada ou ambígua; não alterar codec, roteamento, áudio, TOT, histórico ou polling do navegador. Preservar fallback PHP e Live Core V2.

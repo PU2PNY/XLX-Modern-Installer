@@ -206,3 +206,6 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## DEC-2026-12-20-038 — Indicação YSF Voice Wide no TX
+Usar FICH observado e correlação de stream no RX quality existente. Chave VW habilitada não comprova transmissão VW. Mudança de telemetria e apresentação apenas, sem XLXD/transcoder. Preservar overlay de produção e não reimplantar genérico.
