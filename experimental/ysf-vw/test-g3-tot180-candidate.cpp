@@ -63,7 +63,7 @@ int main(){
  auto clone=std::unique_ptr<CPacket>(parsed->Duplicate());assert(clone->IsYsfVw());assert(clone->GetYsfVwWire()==parsed->GetYsfVwWire());
  g_Reflector.m_bStopThreads=false;auto *stream=&g_Reflector.m_Streams[g_Reflector.GetModuleIndex('C')];
  std::thread router([&]{CReflector::RouterThread(&g_Reflector,stream);});
- assert(ysf->OnDvHeaderPacketIn(parsed,tx.ip));assert(stream->IsYsfVw());assert(stream->m_CodecStream==nullptr);
+ delete parsed; sockaddr_in dst={}; socklen_t dstlen=sizeof(dst); assert(getsockname(ysf->m_Socket.GetSocket(), (sockaddr*)&dst,&dstlen)==0); auto inject=[&](const CBuffer &b){assert(sendto(tx.fd,b.data(),b.size(),0,(sockaddr*)&dst,sizeof(dst))==(ssize_t)b.size()); ysf->RxTask();}; inject(header);assert(stream->IsYsfVw());assert(stream->m_CodecStream==nullptr);
  deliver(*ysf);rx.expect(header);tx.silent();other.silent();peer.silent();
  key("0");assert(!ysf->IsValidDvPacket(header,&fich));
  CBuffer dn;assert(ysf->EncodeDvHeaderPacket(base,&dn));assert(ysf->IsValidDvPacket(dn,&fich));
@@ -71,8 +71,8 @@ int main(){
  // A DN EOT must not tear down the VW stream.
  CBuffer dnlast;assert(ysf->EncodeDvLastPacket(base,&dnlast)); assert(fich.decode(dnlast.data()+40)); assert(!ysf->IsValidDvLastFramePacket(tx.ip,fich,dnlast,frames)); assert(stream->IsOpen());
  CBuffer voice=vw(*ysf,base,YSF_FI_COMMUNICATIONS);assert(fich.decode(voice.data()+40));
- ysf->OnVwPacketIn(voice,tx.ip,fich);deliver(*ysf);rx.expect(voice);tx.silent();other.silent();peer.silent();
- CBuffer last=vw(*ysf,base,YSF_FI_TERMINATOR);assert(fich.decode(last.data()+40));ysf->OnVwPacketIn(last,tx.ip,fich);deliver(*ysf);rx.expect(last);assert(!stream->IsOpen());tx.silent();
+ inject(voice);deliver(*ysf);rx.expect(voice);tx.silent();other.silent();peer.silent();
+ CBuffer last=vw(*ysf,base,YSF_FI_TERMINATOR);assert(fich.decode(last.data()+40));inject(last);deliver(*ysf);rx.expect(last);assert(!stream->IsOpen());tx.silent();
  ysf->m_Streams.clear();
  key("1");auto *totHeader=new CDvHeaderPacket(base);totHeader->SetStreamId(ysf->AllocateNewStreamIdForSource(tx.ip));totHeader->SetYsfVwWire(header.data(),tx.ip);
  assert(ysf->OnDvHeaderPacketIn(totHeader,tx.ip));deliver(*ysf);rx.expect(header);
