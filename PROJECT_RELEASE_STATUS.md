@@ -503,3 +503,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 ### 2026-12-20 — correção da seleção de estado Live da distância
 PROD: a causa do — KM era snapshot `/run/xlx026-live-hub/latest.json` antigo (236–249 s), apesar do microcache atual (0,52 s). Alterado somente endpoint gateway-distance.php, hash anterior ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5, atual 72154b2f6e4f10858e17f27b41288a37c5f6d5e4b931e7806c1782e0a36accbe. Backup privado e lint/fixture PASS. API real 2/2 distâncias numéricas, identidade 2/2; XLXD PID 779305 inalterado. Navegador do operador não verificado.
+
+
+## 2026-12-20 — UI-031 estabilidade de distância no cartão
+OPERATOR: valor aparecia, sumia e voltava. DOC: invalidação global de cache ao alterar assinatura do conjunto; SW fixture reproduz e confirma cache individual sem piscar. PROD: somente app.js, SHA anterior cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db e atual fdf972ea40614a464273ad326b78b0487d22fb7f9ed01cb108c63d743afbc255; backup e Node lint verificados, página/asset HTTP 200. API distância intacta e 2/2 resultados reais numéricos com mesma identidade, PID XLXD 779305 preservado. CI/visual do operador pendentes.
