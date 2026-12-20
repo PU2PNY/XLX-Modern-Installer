@@ -487,3 +487,7 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ### 2026-12-20 — correção da seleção de estado Live da distância
 Corrige — KM quando o hub mantém snapshot antigo: usa a fonte Live mais recente, incluindo microcache atual. Sem mudança de layout, consulta GeoIP ou serviços.
+
+
+## 2026-12-20 — UI-031: mantém distância durante atualização do cartão
+- Cache por stream, sem apagar distâncias confirmadas ao trocar outro módulo, redesenhar os boxes ou receber resposta parcial. Retentativa progressiva somente para dados ausentes, sem reutilizar distância de outra identidade.
