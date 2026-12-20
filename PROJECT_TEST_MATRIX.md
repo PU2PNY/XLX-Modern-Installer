@@ -169,3 +169,5 @@ TEST-073: hub obsoleto 240 s + microcache atual, dois módulos simultâneos, ger
 
 ### TEST-073 — estabilidade da distância no navegador (2026-12-20)
 SW: fixture Node reproduz 2 TX, resposta parcial, redraw, troca do outro módulo, resposta de stream antigo, falha de rede, retry, nova identidade, standby e ausência de nova requisição para valores completos: PASS no código de produção e no instalador equivalente. PROD: HTTP 200 e JS novo servido, dois TX reais com distâncias numéricas e identidade coincidente (PY2KCT/PU2PNY); API intacta, PID 779305. Visual navegador do operador ainda pendente.
+
+| TEST-UI-031-GATEWAY-IDENTITY | UI-031 | Câmbios sucessivos, sufixo momentaneamente vazio, dois módulos, protocolo/sufixo/gateway distintos, revalidação e expiração | SW: fixtures Node/PHP PASS; PROD: navegador reproduziu falha antes e exibiu PY2KCT ≈ 196 KM após ajuste, dois módulos após ajuste ainda pendentes | PASS SW / PARCIAL PROD |
