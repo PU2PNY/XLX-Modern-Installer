@@ -492,3 +492,6 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 ### 2026-12-20 — OBS-HEALTH-20261220
 Correção em produção no monitor e página privada Controle/Saúde Operacional, sem alterar XLXD, protocolos, dados ou reiniciar o XOMBE. Backup restaurável em cópia temporária verificado. Patch reproduzível: `scripts/patch-health-xombe-ysf-20261220.py` (recebe os caminhos de duas cópias dos arquivos; falha se âncoras divergirem). Evidência PROD do snapshot e preservação dos PIDs; validação HW de VW e render autenticado ainda pendentes. Não altera versão global.
+
+### 2026-12-20 — OBS-YSF-CTRL-20261220
+PROD: monitor e Controle atualizados para evidência DG-ID/Wires-X, com backup, primeiro rollback automático e segunda promoção validada. Patch `scripts/patch-ysf-command-evidence-20261220.py` segue `scripts/patch-health-xombe-ysf-20261220.py`. Reprodução do core exato disponível no laboratório; comandos Wires-X e VW testados por UDP isolado no core de SHA 6127375bc3b7d46b4944807c54bcbb6023a4f9cc36333b9118745864cd77144c. A validação do rádio continua pendente. Não alterado core, protocolo, histórico ou XOMBE.
