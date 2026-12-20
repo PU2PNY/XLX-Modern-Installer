@@ -157,3 +157,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 
 | TEST-UI-031-COMPACT | UI-031 | Distância compacta, ausência e aproximação; sem rótulo repetido no cartão ao vivo | SW: fixture Node para distância e verificações estáticas; PROD XLX026: syntax e fixture da implementação ativa PASS, HTTP 200 e XLXD MainPID preservado; visual multi-TX real pendente | PASS (SW) / PARCIAL (PROD) |
+
+
+### TEST-073 revisão UI-031 (2026-12-20) — IP de gateway e visitante
+Fonte anterior APRS/GPS e seus testes de distância ficam supersedidos; APRS e clima continuam independentes. PHP fixture: proxy confiável, spoof rejeitado, IP privado/CGNAT, DMR/YSF/D-STAR e compartilhado C4FM/DMR, sufixo/módulo, ambiguidade/conflito, Haversine e resposta sem IP/coord; PASS SW. Node: ≈ KM, associação ao stream, deduplicação e atribuição; PASS SW. PROD: DB-IP local com SHA-1 publicado verificado, consulta real ao gateway conectado PY2KCT com visitante sintético PASS sob www-data; endpoint e Ao Vivo HTTP 200, PID XLXD 779305 preservado. Primeiro TX real após deploy e screenshot: PENDENTES.
