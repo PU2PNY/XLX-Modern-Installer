@@ -23,3 +23,15 @@ t(!str_contains(json_encode($result),'8.8.8.8'),'IP not serialized');
 t(xgd_result(['active'=>['A'=>$row]],[$c],null,fn($ip)=>[0,1])['distances']->A['km']===null,'no visitor');
 if(is_readable('/var/lib/xlx026-gateway-geoip/city.mmdb'))t(is_array(xgd_coords('8.8.8.8')),'real local DB');
 echo "PASS trusted proxy, public IPv4/IPv6 filtering, DMR/YSF/DSTAR association, ambiguity, stale identity contract, distance, no IP disclosure, local DB\n";
+
+$now=microtime(true);$old=['ok'=>true,'generated_at'=>(int)($now-240),'active'=>['A'=>['gateway'=>'OLD']]];
+$new=['ok'=>true,'generated_at'=>(int)$now,'active'=>['A'=>['gateway'=>'PY2TEST'],'C'=>['gateway'=>'ON4TEST']]];
+t(xgd_live_candidate($old,$now-240,$now)===null,'stale hub rejected');
+t(xgd_pick_live(null,xgd_live_candidate($new,$now,$now))===$new,'fresh fallback');
+$older=['ok'=>true,'generated_at'=>(int)($now-2),'active'=>['A'=>['gateway'=>'OLD']]];
+t(xgd_pick_live(xgd_live_candidate($older,$now-2,$now),xgd_live_candidate($new,$now,$now))===$new,'newer fast source wins');
+$idle=['ok'=>true,'generated_at'=>(int)$now,'active'=>[]];
+t(xgd_pick_live(xgd_live_candidate($older,$now-2,$now),xgd_live_candidate($idle,$now,$now))===$idle,'fresh standby clears stale TX');
+$f=tempnam(sys_get_temp_dir(),'xgd-test');file_put_contents($f,$now."\n".json_encode($new));
+t(xgd_live_microcache($f,$now)['data']===$new,'actual microcache format');file_put_contents($f,($now-240)."\n".json_encode($old));t(xgd_live_microcache($f,$now)===null,'old internal stamp rejected');unlink($f);
+echo "PASS stale hub, fresh microcache, latest two streams, fresh standby, internal timestamp\n";
