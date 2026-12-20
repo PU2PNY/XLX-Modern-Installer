@@ -156,4 +156,4 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 
 ## TEST-075 — UI-033: VW no TX
-- WartyWallaby fixture Python/PHP PASS (VW, DN, encerramento, ausência de cabeçalho, identidade, amostra antiga, ambiguidade); cargo test isolado 4/4, PHP lint, Node check, py_compile PASS. PROD visual/RF pendente até teste com operador. Confirmar latência, múltiplos módulos, silêncio, rollback e ausência de regressão.
+- WartyWallaby fixture Python/PHP PASS (VW, DN, encerramento, ausência de cabeçalho, identidade, amostra antiga, ambiguidade); cargo test isolado 4/4, PHP lint, Node check, py_compile PASS. PROD infraestrutura PASS (hashes, backup/restore-to-temp, endpoints, XLXD PID preservado); PROD visual/RF pendente até teste com operador. Confirmar latência, múltiplos módulos, silêncio, rollback e ausência de regressão.

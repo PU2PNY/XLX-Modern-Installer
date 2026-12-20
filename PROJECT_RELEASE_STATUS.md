@@ -491,4 +491,4 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 
 ## UI-033 — VW no TX (2026-12-20)
-Base fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6; overlay em production/xlx026/prepare-live-vw-indicator.py. ENV fixture WartyWallaby e SW lint/cargo test 4/4 PASS. CI, promoção, confirmação visual e RF não comprovados neste registro.
+Base fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6; overlay em production/xlx026/prepare-live-vw-indicator.py. ENV fixture WartyWallaby e SW lint/cargo test 4/4 PASS. PROD infraestrutura: implantado com backup/restore-to-temp verificado, HTTP/snapshot PASS e XLXD sem restart. CI completo, confirmação visual e RF pendentes; ver production/xlx026/live-vw-indicator.md.
