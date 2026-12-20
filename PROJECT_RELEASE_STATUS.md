@@ -494,3 +494,8 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## 2026-12-20 — UI-031: apresentação compacta do gateway
 - Produção: somente `assets/app.js` alterado; backup privado verificado por conteúdo e Node syntax. SHA-256 anterior `2a964c56ff041f21ed952fcb34eb4cfc4905439f446977e3ef843c2a9eca9eae`, posterior `a7a8af4c10c9062c9c31091bb90fb3673bb45f61a6fea900f33dfc8440e03518`. HTTP 200 e novo texto servido, MainPID XLXD preservado. Nenhum restart.
 - SW: Node syntax e fixtures de distância PASS; fonte do instalador é distinta do overlay ativo, portanto aplicada alteração equivalente sem sobrescrita integral. Visual real/navegador ainda não observado nesta janela.
+
+
+## 2026-12-20 — UI-031 revisada para distância de IP do gateway
+- PROD: DB-IP City Lite dezembro/2026 com checksum publicado validado e mmdblookup extraído de pacote Debian, sem instalar serviço. Somente app.js e novo endpoint gateway-distance.php; SHA-256 app cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db e API ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5. Ponto de retorno privado verificado. HTTP 200; XLXD PID 779305 inalterado.
+- SW: PHP e Node fixtures PASS. PROD conectado PY2KCT: cálculo local com visitante sintético sob www-data PASS; não é prova de visual ao vivo. Nenhum TX ativo no último HTTP verificado. CI/visual real pendentes. Instalador usa microcache standalone quando o hub específico não existe; provisionamento opcional do banco sem restart.
