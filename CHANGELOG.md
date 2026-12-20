@@ -484,3 +484,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ### YSF-VD1-001 experimental
 - Candidato nativo VD1 opt-in em laboratório; regressões VW, Wires-X, DMR/D-STAR/YSF TOT e burst aprovadas em ENV. Não publicado no core produção.
+
+### 2026-12-20 — YSF-VD1-001 produção
+- VD1 nativo opt-in ativado no XLX026, chave independente; monitor e Controle detectam suporte/configuração efetivos. Reinício controlado somente do XLXD no caminho de rádio; monitor de saúde recarregado. Histórico preservado; DW permanece não implementado.
