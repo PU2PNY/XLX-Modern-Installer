@@ -81,6 +81,38 @@ function xgd_snapshot(string $path,int $maxAge): ?array {
     $data=is_string($raw)?json_decode($raw,true):null;
     return is_array($data)?$data:null;
 }
+/* Prefer the newest fresh Live source, even when an older hub snapshot already exists. */
+function xgd_live_candidate(?array $data,float $stamp,float $now,int $maxAge=8): ?array {
+    if(!is_array($data)||($data['ok']??false)!==true||!is_array($data['active']??null))return null;
+    $generated=$data['generated_at']??null;
+    if(!is_numeric($generated)||abs($now-(float)$generated)>$maxAge||abs($now-$stamp)>$maxAge)return null;
+    return ['data'=>$data,'stamp'=>$stamp,'generated'=>(float)$generated];
+}
+function xgd_live_microcache(string $file,float $now,int $maxAge=8): ?array {
+    clearstatcache(true,$file);
+    $mtime=@filemtime($file);
+    if($mtime===false||abs($now-$mtime)>$maxAge)return null;
+    $raw=@file_get_contents($file,false,null,0,4194304);
+    $nl=is_string($raw)?strpos($raw,"\n"):false;
+    if($nl===false)return null;
+    $stamp=substr($raw,0,$nl);
+    if(!is_numeric($stamp))return null;
+    $data=json_decode(substr($raw,$nl+1),true);
+    return xgd_live_candidate(is_array($data)?$data:null,(float)$stamp,$now,$maxAge);
+}
+function xgd_pick_live(?array $hub,?array $micro): ?array {
+    if($hub===null)return $micro['data']??null;
+    if($micro===null)return $hub['data']??null;
+    // Prefer the newest generation; tie-break using the write timestamp.
+    return ($micro['generated']>$hub['generated']||($micro['generated']===$hub['generated']&&$micro['stamp']>=$hub['stamp']))?$micro['data']:$hub['data'];
+}
+function xgd_current_live(string $hubFile,string $microFile): ?array {
+    $now=microtime(true);
+    $hub=xgd_snapshot($hubFile,8);
+    $stamp=@filemtime($hubFile);
+    $candidate=$stamp!==false?xgd_live_candidate($hub,(float)$stamp,$now):null;
+    return xgd_pick_live($candidate,xgd_live_microcache($microFile,$now));
+}
 function xgd_result(array $live,array $connections,?array $viewer,callable $lookup): array {
     $out=[];
     foreach(($live['active']??[]) as $module=>$row){
@@ -101,19 +133,9 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: private, no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
 if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET'){http_response_code(405);echo '{"ok":false}';exit;}
-$live=xgd_snapshot('/run/xlx026-live-hub/latest.json',8);
-$status=xgd_snapshot('/var/cache/xlx026-dashboard/status.json',60);
-// Standalone installer: use only the fresh, already-produced Live microcache.
-if(!is_file('/run/xlx026-live-hub/latest.json')){
-    $file='/var/cache/xlx-dashboard/live-fast.cache';
-    $mtime=@filemtime($file);
-    if($mtime!==false&&time()-$mtime<=8){
-        $data=@file_get_contents($file,false,null,0,4194304);
-        $nl=is_string($data)?strpos($data,"\n"):false;
-        if($nl!==false){$stamp=(float)substr($data,0,$nl);if($stamp>0&&abs(microtime(true)-$stamp)<=8){$j=json_decode(substr($data,$nl+1),true);if(is_array($j))$live=$j;}}
-    }
-    $status=xgd_snapshot('/var/cache/xlx-dashboard/status.json',60);
-}
+$cacheDir=is_file('/var/cache/xlx026-dashboard/status.json')?'/var/cache/xlx026-dashboard':'/var/cache/xlx-dashboard';
+$live=xgd_current_live('/run/xlx026-live-hub/latest.json',$cacheDir.'/live-fast.cache');
+$status=xgd_snapshot($cacheDir.'/status.json',60);
 $connections=$status['connections']??[];
 if(!is_array($live)||empty($live['active'])||!is_array($connections)){echo '{"ok":true,"distances":{}}';exit;}
 $visitor=xgd_visitor_ip($_SERVER);
