@@ -474,3 +474,7 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+### 2026-12-20 — OBS-HEALTH-20261220
+- Saúde Operacional: identifica XOMBE ativo, perda de pacotes real, ausência de amostras, streams XLXD e estados de evidência VW/VD1/DW/DG-ID; não confunde Data FR genérico com comprovação de Wires-X.
+- Atualização isolada no monitor e PHP de controle, sem reiniciar o core ou transcoder; backup e verificação de rollback.
