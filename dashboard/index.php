@@ -181,6 +181,7 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <?php endif; ?>
 <?php if ($page === 'consulta-indicativo'): ?><link rel="stylesheet" href="assets/consulta-indicativo.css?v=20261021"><?php endif; ?>
 <link rel="stylesheet" href="assets/header-layout-v5.css?v=20261124-1">
+<link rel="stylesheet" href="assets/tx-header-mobile-scroll-v1.css?v=20261220-1">
 </head>
 <body data-page="<?=htmlspecialchars($page, ENT_QUOTES, 'UTF-8')?>" data-reflector="{{REFLECTOR_NAME}}">
 <main>
