@@ -474,3 +474,16 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+### 2026-12-20 — OBS-HEALTH-20261220
+- Saúde Operacional: identifica XOMBE ativo, perda de pacotes real, ausência de amostras, streams XLXD e estados de evidência VW/VD1/DW/DG-ID; não confunde Data FR genérico com comprovação de Wires-X.
+- Atualização isolada no monitor e PHP de controle, sem reiniciar o core ou transcoder; backup e verificação de rollback.
+
+### 2026-12-20 — OBS-YSF-CTRL-20261220
+- Saúde: mostra trocas DG-ID efetivadas e pedidos Wires-X em 24h, com consulta limitada e cache de cinco minutos. Corrige resumo obsoleto VW/DW desabilitados. HW não inferido; preserva serviços de rádio.
+
+### YSF-VD1-001 experimental
+- Candidato nativo VD1 opt-in em laboratório; regressões VW, Wires-X, DMR/D-STAR/YSF TOT e burst aprovadas em ENV. Não publicado no core produção.
+
+### 2026-12-20 — YSF-VD1-001 produção
+- VD1 nativo opt-in ativado no XLX026, chave independente; monitor e Controle detectam suporte/configuração efetivos. Reinício controlado somente do XLXD no caminho de rádio; monitor de saúde recarregado. Histórico preservado; DW permanece não implementado.

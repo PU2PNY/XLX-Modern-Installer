@@ -300,3 +300,12 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+### OBS-HEALTH-20261220 — Saúde Operacional: backend e evidência YSF
+O monitor deve identificar o backend de voz efetivamente ativo (XOMBE/SoftAMBE ou Unified Voice legado), distinguir serviço ativo, conflito e ausência de amostras, e exibir métricas com a unidade realmente medida. Interlink não configurado não é falha. A matriz YSF deve separar suporte, configuração, tráfego observado e validação RF; VW nativo não implica crossmode. Nenhuma alteração no core, tráfego ou histórico.
+
+### OBS-YSF-CTRL-20261220
+Relatar ações DG-ID efetivadas e solicitações Wires-X explicitamente registradas pelo XLXD, sem usar Data FR genérico como prova. Consulta limitada a 1.500 eventos, janela 24h, cache 5 minutos e timeout limitado. Validação de RF permanece separada. Não modificar o transporte de rádio.
+
+### YSF-VD1-001 (experimental)
+Suporte VD1 nativo opt-in, independente do VW, somente no mesmo módulo entre clientes YSF, sem transcoder, excluindo origem, peers e protocolos distintos. Exigir FICH correspondente ao header autenticado no fluxo. Preserve guard, TOT e Wires-X. DW genérico separado de comandos Wires-X, somente após fixtures de dados/imagens e limites de montagem.

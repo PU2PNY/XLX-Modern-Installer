@@ -489,3 +489,15 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+### 2026-12-20 — OBS-HEALTH-20261220
+Correção em produção no monitor e página privada Controle/Saúde Operacional, sem alterar XLXD, protocolos, dados ou reiniciar o XOMBE. Backup restaurável em cópia temporária verificado. Patch reproduzível: `scripts/patch-health-xombe-ysf-20261220.py` (recebe os caminhos de duas cópias dos arquivos; falha se âncoras divergirem). Evidência PROD do snapshot e preservação dos PIDs; validação HW de VW e render autenticado ainda pendentes. Não altera versão global.
+
+### 2026-12-20 — OBS-YSF-CTRL-20261220
+PROD: monitor e Controle atualizados para evidência DG-ID/Wires-X, com backup, primeiro rollback automático e segunda promoção validada. Patch `scripts/patch-ysf-command-evidence-20261220.py` segue `scripts/patch-health-xombe-ysf-20261220.py`. Reprodução do core exato disponível no laboratório; comandos Wires-X e VW testados por UDP isolado no core de SHA 6127375bc3b7d46b4944807c54bcbb6023a4f9cc36333b9118745864cd77144c. A validação do rádio continua pendente. Não alterado core, protocolo, histórico ou XOMBE.
+
+### YSF-VD1-001 — candidato LAB, não publicado
+Artefatos experimentais em `experimental/ysf-vd1/` (patch e fixture). Candidato SHA 786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f. Core PROD intacto SHA 6127375b…; ativação requer janela de manutenção controlada, possível reset de tempo de sessão, backup/rollback e validação pós-deploy. DW genérico permanece não implementado.
+
+### YSF-VD1-001 — promoção PROD 2026-12-20 17h01 BRT
+Operador autorizou janela controlada; seis amostras ociosas verificadas. Core ativo SHA 786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f; chave VD1 ON; VW ON. 13/13 portas, PIDs do transcoder/normalizador/sidecar preservados; Health `supported=true configured=true validated=null`. Backup SQLite 43313 registros, quick_check/restore-to-temp e rollback --check PASS; após publicação 43317 registros. Clientes reconectaram progressivamente; teste RF VD1, soak e áudio real ainda pendentes. DW genérico não habilitado. Não declarar release integral.
