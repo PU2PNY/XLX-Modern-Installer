@@ -301,3 +301,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 ### UI-031 — apresentação compacta (2026-12-20)
 Somente no cartão Gateway / Repetidora do Ao Vivo: indicativo/sufixo e botão de informações; abaixo, `≈ 123 KM` (estimativa por IP; nunca GPS), sem cidade ou texto redundante. Quando indisponível, `— KM` com motivo acessível pelo tooltip. Nenhuma alteração de cálculos, serviços, histórico ou protocolos.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+UI-031: selecionar o estado Live vigente, comparando geração e timestamp do hub e microcache. Fallback mesmo quando o arquivo do hub existe, mas está desatualizado. Rejeitar gerações expiradas e validar stream/sufixo; standby recente invalida TX antigo.
