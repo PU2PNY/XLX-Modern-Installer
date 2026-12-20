@@ -9,3 +9,7 @@ Validação: SHA-1 fornecedor PASS, consulta local de IP de exemplo PASS, prova 
 
 ### 2026-12-20 — correção da seleção de estado Live da distância
 Somente endpoint atualizado para preferir geração Live mais recente; SHA256 72154b2f6e4f10858e17f27b41288a37c5f6d5e4b931e7806c1782e0a36accbe. Rollback específico: restaurar `gateway-distance-pre-fresh-cache.php` do backup privado desta entrega e confirmar SHA256 anterior ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5. Lint/fixtures PASS; HTTP real: dois módulos com valores numéricos e identificação exata. Não reiniciar serviços. Visual do operador pendente.
+
+
+### Estabilidade visual 2026-12-20
+A assinatura global invalidava todo o cache quando um módulo mudava. Alteração somente do app.js para guardar por identidade de stream. Backup `app-pre-stable-distance.js` privado; rollback restaurar este arquivo por rename atômico, conferir SHA anterior cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db. Novo SHA fdf972ea40614a464273ad326b78b0487d22fb7f9ed01cb108c63d743afbc255. Node fixture/lint PASS, HTTP 200, dois TX reais com resultados numéricos e mesma identidade; API inalterada, XLXD PID preservado. Visual do operador pendente, nenhum restart.
