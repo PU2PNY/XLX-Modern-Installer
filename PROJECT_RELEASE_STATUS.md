@@ -489,3 +489,9 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## 2026-12-20 — restauração VW nativo no perfil G3/NAT + TOT180
+- Diagnóstico #156: chave ativa, ELF de 08/12 sem implementação VW. PR #157 restaura o caminho nativo sem substituir demais correções.
+- ENV: compilação, UDP real loopback, chave persistente, DG-ID, YSFP/YSFS, Wires-X cinco comandos, TOT180 multiprotocolo, admissão DMR pause, startup e restore isolados PASS. Nenhuma inferência RF.
+- PROD: promoção em janela ociosa, backup/rollback check PASS; PID 421035, SHA-256 `30d8c5838437411bcd9107fb898f8dad38f500bfb8454076a62d85a8a57e6d60`, 13 listeners, Live saudável, chave VW=1. XOMBE PID 2356478 e normalizador DMR PID 634429 preservados. Bancos histórico/ranking quick_check OK, dados de hoje anteriores ao restart presentes. Sessões reconectam e podem ter contador de sessão reiniciado. HW/RF e soak pendentes.
+- Receita, testes e evidência: `experimental/ysf-vw/G3-TOT180-LAB-20261220.md`.

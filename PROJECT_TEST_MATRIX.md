@@ -154,3 +154,11 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+### Regressão VW no perfil G3/NAT + TOT180 (2026-12-20)
+| Requisito | Teste | Evidência |
+|---|---|---|
+| VW-001..004 | chave persistente em namespace, header/voz/EOT 155 bytes UDP real, isolamento de origem/módulo/peer/crossmode; DG-ID, YSFP, YSFS, Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT | ENV PASS |
+| VW-003, TOT-001 | TOT180 DCS/YSF/DMR, VW TOT, DMR pause admissão | ENV PASS; status publication warning DMR não homologado por este teste |
+| VW-005 | baseline/candidato/restore em namespaces e 13 portas iguais | ENV PASS |
+| VW-005 | backup/restore-to-temp e rollback check, núcleo correto, 13 portas, Live health, XOMBE/normalizador preservados | PROD PASS (deploy/integridade); HW RF pendente |

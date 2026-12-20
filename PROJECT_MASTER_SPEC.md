@@ -300,3 +300,6 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+### Continuidade de VW no perfil G3/NAT + TOT180 (VW-001..005, CORE-006)
+A recuperação do perfil de referência XLX026 deve aplicar a implementação VW nativa após a receita G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180, sem alterar os outros protocolos. Validar o marcador VW no ELF e o transporte real UDP, chave persistente, DG-ID, Wires-X e isolamento de peers/módulos antes da promoção. A presença do botão não prova suporte do núcleo. Não inferir VW crossmode.
