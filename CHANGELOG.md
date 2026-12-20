@@ -474,3 +474,7 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+
+## 2026-12-20 — UI-031: texto compacto no cartão Gateway / Repetidora
+- Retira rótulo e metadados redundantes do cartão Ao Vivo; mantém indicativo/sufixo e botão de informações. Distância inteira em KM, ≈ para aproximação, — KM quando indisponível. Sem alteração na origem dos dados, histórico ou serviços.
