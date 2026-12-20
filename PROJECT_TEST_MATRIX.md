@@ -165,3 +165,6 @@ SW/ENV: parser sintético de comandos, casos vazios e rejeição de dados genér
 
 ### YSF-VD1-001
 ENV: candidato sobre baseline SHA 6127375b… compilado SHA 786269c7…; UDP bit-idêntico, chave, EOT cruzado, isolamento, TOT, Wires-X PASS; VW regressão PASS, TOT DCS/YSF/Dmr PASS. Burst inicialmente falhou por variável de habilitação ausente; reteste com XLX_DMR_TX_PAUSE=1 PASS (quinta TX bloqueada, RX, módulo E). HW/RF, soak e PROD pendentes.
+
+### YSF-VD1-001 — PROD promoção
+PASS integridade do ELF, 13 portas, chave VD1, chave VW inalterada, API/status, Health atualizado, histórico preservado e PIDs XOMBE/normalizador/sidecar invariáveis. REGRESSÃO ENV anteriormente aprovada. PROD RF e soak pendentes; reconexões de clientes observadas progressivamente, tempo de sessão pode reiniciar.
