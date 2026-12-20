@@ -474,3 +474,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+## 2026-12-20 — YSF VW no perfil G3/NAT + TOT180
+- Restaura suporte VW nativo no núcleo 2.6.0 de referência sem alteração do transcoder, painel ou configuração de DMR/D-STAR. Validação em LAB e promoção PROD com 13 portas e rollback testado; RF pendente. #156 / #157.
