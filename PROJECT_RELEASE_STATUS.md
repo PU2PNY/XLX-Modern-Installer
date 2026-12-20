@@ -489,3 +489,9 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## UI-033 — Presença visual DMR (2026-12-20)
+
+- DOC: overlay `production/xlx026/presence.php`, exclusivo da produção XLX026, com dependências de API preexistentes; não é uma substituição genérica do dashboard.
+- SW PASS: PHP lint e fixture em cópia temporária no host; DMR 15 s, demais 8 s, fallback em snapshot inválido/identidade ambígua.
+- PROD técnico PASS em 2026-12-20: hash guard, backup root-only e restauração em cópia verificados; substituição atômica, PHP lint, API HTTPS JSON ok, 103 conexões antes/depois, estados e PIDs de XLXD/Nginx/PHP-FPM inalterados. SHA anterior d913d309cf0f57ba974745fa086b11bfa6fd2f62c4054eb3a0df7bfa033e437f; SHA implantado 8181695d279c74129e055d90062a5216f3ab366f86c82d1e196f9d7bd959eccc. HW/observação de desconexão real pendentes.
