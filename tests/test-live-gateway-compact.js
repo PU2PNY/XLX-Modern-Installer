@@ -1,0 +1,31 @@
+// Regression: compact Live gateway distance; no dependency on production data.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'../dashboard/assets/app.js'),'utf8');
+const start=source.indexOf('async function xlxmodernRefreshTxDistances(');
+const end=source.indexOf('function xlxmodernInstallWeatherPlacement(',start);
+assert(start>=0&&end>start);
+const n={dataset:{callsign:'TEST'}};
+const context={page:'ao-vivo',document:{querySelectorAll:()=>[n],documentElement:{lang:'pt-BR'}},xlxmodernDistanceNextCheck:0,xlxmodernViewerLocation:null,xlxmodernDistanceText:k=>k,xlxmodernLoadAprsPositionSnapshot:async()=>({stations:[]}),xlxmodernSelectAprsPosition:()=>null,xlxmodernHaversineKm:()=>123.4};
+vm.createContext(context);
+vm.runInContext(source.slice(start,end),context);
+(async()=>{
+ await context.xlxmodernRefreshTxDistances(true);assert.equal(n.textContent,'— KM');assert.equal(n.title,'viewer');
+ context.xlxmodernViewerLocation={latitude:0,longitude:0,approximate:false};
+ await context.xlxmodernRefreshTxDistances(true);assert.equal(n.textContent,'— KM');assert.equal(n.title,'position');
+ context.xlxmodernSelectAprsPosition=()=>({lat:1,lon:1,age_seconds:1});
+ await context.xlxmodernRefreshTxDistances(true);assert.equal(n.textContent,'123 KM');
+ context.xlxmodernViewerLocation.approximate=true;
+ await context.xlxmodernRefreshTxDistances(true);assert.equal(n.textContent,'≈ 123 KM');
+ context.document.documentElement.lang='en';
+ await context.xlxmodernRefreshTxDistances(true);assert.equal(n.textContent,'≈ 123 KM');
+ context.xlxmodernHaversineKm=()=>null;
+ await context.xlxmodernRefreshTxDistances(true);assert.equal(n.textContent,'— KM');assert.equal(n.title,'unavailable');
+ assert(source.includes("!n.closest('.tx-v30-details')&&!n.querySelector('.gateway-repeater-badge')"));
+ assert(source.includes("const gatewayHtml=hotspotRepeaterMarkup(tx,true);"));
+ assert(source.includes("const linkBadge=verifiedLink&&!compact?"));
+ assert(source.includes("meta.textContent='';"));
+ console.log('PASS compact gateway distance');
+})().catch(e=>{console.error(e);process.exitCode=1;});
