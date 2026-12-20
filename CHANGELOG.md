@@ -478,3 +478,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ## 2026-12-20 — UI-031: texto compacto no cartão Gateway / Repetidora
 - Retira rótulo e metadados redundantes do cartão Ao Vivo; mantém indicativo/sufixo e botão de informações. Distância inteira em KM, ≈ para aproximação, — KM quando indisponível. Sem alteração na origem dos dados, histórico ou serviços.
+
+
+## 2026-12-20 — UI-031: distância estimada por IP, sem GPS
+- Distância do gateway conectado ao visitante por DB-IP City Lite local; exibe ≈ XXX KM e atribuição no próprio valor, ou — KM quando indisponível.
+- Valida gateway único e stream atual, rejeita IP privado/ambiguidades, não envia IPs para geolocalização externa, não expõe coordenadas novas. Clima, APRS, histórico e serviços de rádio intactos.
