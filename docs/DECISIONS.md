@@ -206,3 +206,6 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## DEC-2026-12-20-038 — Cabeçalho TX e navegação compacta
+O cabeçalho TX usa fluxo flexível com quebra de linha quando faltar espaço; módulo, texto de transmissão, indicador IA e NO AR não devem se sobrepor. A barra fixa fica desativada abaixo de 1180px; no celular o menu original só aparece quando explicitamente aberto. Preservar rádio, áudio, dados, temas e serviços.
