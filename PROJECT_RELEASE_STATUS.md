@@ -507,3 +507,6 @@ PROD: a causa do — KM era snapshot `/run/xlx026-live-hub/latest.json` antigo (
 
 ## 2026-12-20 — UI-031 estabilidade de distância no cartão
 OPERATOR: valor aparecia, sumia e voltava. DOC: invalidação global de cache ao alterar assinatura do conjunto; SW fixture reproduz e confirma cache individual sem piscar. PROD: somente app.js, SHA anterior cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db e atual fdf972ea40614a464273ad326b78b0487d22fb7f9ed01cb108c63d743afbc255; backup e Node lint verificados, página/asset HTTP 200. API distância intacta e 2/2 resultados reais numéricos com mesma identidade, PID XLXD 779305 preservado. CI/visual do operador pendentes.
+
+## 2026-12-20 — UI-031: correção da identidade da distância
+PROD navegador real: reproduzido desaparecimento após mudança de stream e sufixo transitório; após publicação, PY2KCT B mostrou ≈ 196 KM durante observações separadas por 56 s, incluindo mais de duas janelas de revalidação. SW: fixture Node para identidade, protocolo, tentativas, falha de rede e expiração, PHP lint/fixtures PASS. Não houve reinício: XLXD PID 779305. Outros protocolos e dois TX simultâneos após a correção ainda não observados diretamente.
