@@ -154,3 +154,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+## TEST-075 — UI-033
+
+- `tests/test-visual-presence-dmr.php`: valida DMR aos 10/15/15,1 s, demais protocolos aos 8/8,1 s e preservação de estado em snapshot desatualizado, endereço compartilhado ou protocolo desconhecido. SW PASS em cópia temporária no host; PROD e HW pendentes neste commit.

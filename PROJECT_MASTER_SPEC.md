@@ -300,3 +300,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+## UI-033 — Presença visual DMR (XLX026)
+
+O overlay de presença visual do XLX026 deve manter DMR online por até 15 segundos desde o último sinal observado, com 8 segundos para os demais protocolos já rastreados. Conexões ambíguas, protocolos não rastreados e snapshots inválidos preservam o estado autoritativo. Não altera keepalive, XLXD, TX/RX, TOT ou bloqueios.
