@@ -210,3 +210,7 @@ Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrit
 
 ## DEC-2026-12-20 — Gateway compacto no Ao Vivo (UI-031)
 A pedido do operador, o cartão Gateway / Repetidora mostra apenas indicativo/sufixo e botão de informação, sem rótulo repetido, cidade ou detalhes técnicos no cartão. Distância em KM inteira, com ≈ se a localização do visitante é aproximada; sem coordenadas válidas, — KM e motivo no tooltip. Preservar histórico e consulta RadioID, fonte APRS/GPS, critérios de validade e frequência de atualização.
+
+
+## DEC-2026-12-20 — Origem da distância por IP do gateway (revisão explícita UI-031)
+Operador solicitou IP do gateway conectado em vez de GPS/APRS. Substitui a regra de fonte da distância de DEC-2026-12-18-036, sem alterar regras de identidade de operador/link/repetidora. Ambos os lados estimados com DB-IP City Lite local; exigir vínculo único do gateway à conexão, não divulgar IP ou coordenadas adicionais, e mostrar ≈ KM. Proibido interpretar como posição real do operador. Clima e APRS continuam independentes. Provisionamento opcional por script com checksum oficial; sem serviço adicional.
