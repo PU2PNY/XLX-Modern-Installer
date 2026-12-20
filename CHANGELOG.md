@@ -474,3 +474,23 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+
+## 2026-12-20 — UI-031: texto compacto no cartão Gateway / Repetidora
+- Retira rótulo e metadados redundantes do cartão Ao Vivo; mantém indicativo/sufixo e botão de informações. Distância inteira em KM, ≈ para aproximação, — KM quando indisponível. Sem alteração na origem dos dados, histórico ou serviços.
+
+
+## 2026-12-20 — UI-031: distância estimada por IP, sem GPS
+- Distância do gateway conectado ao visitante por DB-IP City Lite local; exibe ≈ XXX KM e atribuição no próprio valor, ou — KM quando indisponível.
+- Valida gateway único e stream atual, rejeita IP privado/ambiguidades, não envia IPs para geolocalização externa, não expõe coordenadas novas. Clima, APRS, histórico e serviços de rádio intactos.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+Corrige — KM quando o hub mantém snapshot antigo: usa a fonte Live mais recente, incluindo microcache atual. Sem mudança de layout, consulta GeoIP ou serviços.
+
+
+## 2026-12-20 — UI-031: mantém distância durante atualização do cartão
+- Cache por stream, sem apagar distâncias confirmadas ao trocar outro módulo, redesenhar os boxes ou receber resposta parcial. Retentativa progressiva somente para dados ausentes, sem reutilizar distância de outra identidade.
+
+## 2026-12-20 — UI-031: distância acompanha gateway conectado
+- Corrigida perda do valor após mudança de stream/sufixo transitório. Cache por identidade da conexão, revalidação 20 s e expiração 60 s. API acrescenta protocolo normalizado sem expor IP. Nenhuma alteração visual além do valor e nenhum restart.

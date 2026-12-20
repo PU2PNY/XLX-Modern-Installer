@@ -154,3 +154,20 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+
+| TEST-UI-031-COMPACT | UI-031 | Distância compacta, ausência e aproximação; sem rótulo repetido no cartão ao vivo | SW: fixture Node para distância e verificações estáticas; PROD XLX026: syntax e fixture da implementação ativa PASS, HTTP 200 e XLXD MainPID preservado; visual multi-TX real pendente | PASS (SW) / PARCIAL (PROD) |
+
+
+### TEST-073 revisão UI-031 (2026-12-20) — IP de gateway e visitante
+Fonte anterior APRS/GPS e seus testes de distância ficam supersedidos; APRS e clima continuam independentes. PHP fixture: proxy confiável, spoof rejeitado, IP privado/CGNAT, DMR/YSF/D-STAR e compartilhado C4FM/DMR, sufixo/módulo, ambiguidade/conflito, Haversine e resposta sem IP/coord; PASS SW. Node: ≈ KM, associação ao stream, deduplicação e atribuição; PASS SW. PROD: DB-IP local com SHA-1 publicado verificado, consulta real ao gateway conectado PY2KCT com visitante sintético PASS sob www-data; endpoint e Ao Vivo HTTP 200, PID XLXD 779305 preservado. Primeiro TX real após deploy e screenshot: PENDENTES.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+TEST-073: hub obsoleto 240 s + microcache atual, dois módulos simultâneos, geração mais nova, standby atual e timestamp interno expirado: PHP fixture PASS. PROD: HTTP real retornou valores numéricos para PY2KCT e PU2PNY durante dois TX, IDs de stream, horário, gateway e sufixo coincidiram na API ao vivo. MainPID XLXD 779305 preservado. Valores medidos a partir do visitante de teste (VPS), não do navegador do operador; visual externa pendente.
+
+
+### TEST-073 — estabilidade da distância no navegador (2026-12-20)
+SW: fixture Node reproduz 2 TX, resposta parcial, redraw, troca do outro módulo, resposta de stream antigo, falha de rede, retry, nova identidade, standby e ausência de nova requisição para valores completos: PASS no código de produção e no instalador equivalente. PROD: HTTP 200 e JS novo servido, dois TX reais com distâncias numéricas e identidade coincidente (PY2KCT/PU2PNY); API intacta, PID 779305. Visual navegador do operador ainda pendente.
+
+| TEST-UI-031-GATEWAY-IDENTITY | UI-031 | Câmbios sucessivos, sufixo momentaneamente vazio, dois módulos, protocolo/sufixo/gateway distintos, revalidação e expiração | SW: fixtures Node/PHP PASS; PROD: navegador reproduziu falha antes e exibiu PY2KCT ≈ 196 KM após ajuste, dois módulos após ajuste ainda pendentes | PASS SW / PARCIAL PROD |

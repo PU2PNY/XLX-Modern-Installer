@@ -489,3 +489,24 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+
+## 2026-12-20 — UI-031: apresentação compacta do gateway
+- Produção: somente `assets/app.js` alterado; backup privado verificado por conteúdo e Node syntax. SHA-256 anterior `2a964c56ff041f21ed952fcb34eb4cfc4905439f446977e3ef843c2a9eca9eae`, posterior `a7a8af4c10c9062c9c31091bb90fb3673bb45f61a6fea900f33dfc8440e03518`. HTTP 200 e novo texto servido, MainPID XLXD preservado. Nenhum restart.
+- SW: Node syntax e fixtures de distância PASS; fonte do instalador é distinta do overlay ativo, portanto aplicada alteração equivalente sem sobrescrita integral. Visual real/navegador ainda não observado nesta janela.
+
+
+## 2026-12-20 — UI-031 revisada para distância de IP do gateway
+- PROD: DB-IP City Lite dezembro/2026 com checksum publicado validado e mmdblookup extraído de pacote Debian, sem instalar serviço. Somente app.js e novo endpoint gateway-distance.php; SHA-256 app cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db e API ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5. Ponto de retorno privado verificado. HTTP 200; XLXD PID 779305 inalterado.
+- SW: PHP e Node fixtures PASS. PROD conectado PY2KCT: cálculo local com visitante sintético sob www-data PASS; não é prova de visual ao vivo. Nenhum TX ativo no último HTTP verificado. CI/visual real pendentes. Instalador usa microcache standalone quando o hub específico não existe; provisionamento opcional do banco sem restart.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+PROD: a causa do — KM era snapshot `/run/xlx026-live-hub/latest.json` antigo (236–249 s), apesar do microcache atual (0,52 s). Alterado somente endpoint gateway-distance.php, hash anterior ac0ea69f60f70ecc3151e0e60ef1839ab17bad8c33dfaa617834273c86a2f9b5, atual 72154b2f6e4f10858e17f27b41288a37c5f6d5e4b931e7806c1782e0a36accbe. Backup privado e lint/fixture PASS. API real 2/2 distâncias numéricas, identidade 2/2; XLXD PID 779305 inalterado. Navegador do operador não verificado.
+
+
+## 2026-12-20 — UI-031 estabilidade de distância no cartão
+OPERATOR: valor aparecia, sumia e voltava. DOC: invalidação global de cache ao alterar assinatura do conjunto; SW fixture reproduz e confirma cache individual sem piscar. PROD: somente app.js, SHA anterior cb943a9549feeeec10cc3dfe3c923ffa75bb2baed7afb5568039507a0294a5db e atual fdf972ea40614a464273ad326b78b0487d22fb7f9ed01cb108c63d743afbc255; backup e Node lint verificados, página/asset HTTP 200. API distância intacta e 2/2 resultados reais numéricos com mesma identidade, PID XLXD 779305 preservado. CI/visual do operador pendentes.
+
+## 2026-12-20 — UI-031: correção da identidade da distância
+PROD navegador real: reproduzido desaparecimento após mudança de stream e sufixo transitório; após publicação, PY2KCT B mostrou ≈ 196 KM durante observações separadas por 56 s, incluindo mais de duas janelas de revalidação. SW: fixture Node para identidade, protocolo, tentativas, falha de rede e expiração, PHP lint/fixtures PASS. Não houve reinício: XLXD PID 779305. Outros protocolos e dois TX simultâneos após a correção ainda não observados diretamente.

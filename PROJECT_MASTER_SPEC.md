@@ -276,17 +276,14 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Preservar operador, gateway, sufixo do gateway e protocolo como campos distintos. Não usar geolocalização de IP para classificar operador, link ou repetidora.
 - Não alterar XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas, CallingHome, regras de TX ou serviços de rádio.
 
-### UI-031 — Clima local no standby e distância condicionada a GPS/APRS
+### UI-031 — Clima local no standby e distância estimada por IP do gateway (revisão do operador, 2026-12-20)
 
-- Reposicionar o widget de clima e propagação já existente para dentro do cartão verde Aguardando transmissão. O widget só fica visível nesse estado; durante TX fica estacionado em um contêiner oculto, sem duplicar IDs, inicializações ou chamadas.
-- Reutilizar a API de clima existente: geolocalização aproximada por IP como padrão e localização mais precisa pelo navegador somente após ação/permissão do visitante. Identificar claramente quando a localização for aproximada.
-- No cartão TX, calcular a distância em linha reta entre a posição pública APRS/D-PRS recente do operador e a localização do visitante, usando Haversine no navegador.
-- A posição do operador só pode ser usada quando o indicativo/SSID corresponder sem ambiguidade, as coordenadas forem válidas e o último beacon tiver até 15 minutos. Posições antigas, futuras, inválidas ou com múltiplos SSIDs candidatos não podem produzir distância.
-- Se não houver GPS/APRS recente ou a localização do visitante estiver indisponível, exibir o motivo e não estimar a posição do operador por cidade, RadioID ou IP.
-- Nunca geolocalizar o IP de transmissão: esse IP pertence ao hotspot, gateway ou peer de rede, não necessariamente ao operador de RF. Não exibir nem armazenar coordenadas exatas do visitante ou do operador.
-- Reutilizar o snapshot público APRS/D-PRS existente, com cache local de 30 segundos e atualização limitada; não criar polling agressivo nem chamadas externas adicionais para a distância.
-- Preservar responsividade, acessibilidade, seis idiomas, temas claro/escuro e funcionamento de TX/RX, histórico e múltiplas transmissões. Nenhuma alteração no core de rádio ou nos serviços.
-
+- Preservar clima local no standby e estacionamento durante TX, sem duplicar IDs ou chamadas. Clima pode manter localização opcional autorizada; a distância é independente do clima e do GPS.
+- Calcular distância em linha reta entre a localização aproximada do IP público do gateway conectado e a do IP público do visitante, exclusivamente no servidor com DB-IP City Lite local. Não usar APRS/GPS, cidade de cadastro ou IP para identificar o operador de RF.
+- Validar correspondência única de gateway, sufixo, módulo, protocolo e endpoint observado. Em ambiguidade, IP não público, cache vencido ou posição indisponível, exibir — KM.
+- Exibir sempre ≈ XXX KM, em quilômetros, sem cidade ou rótulo repetido. Link de atribuição DB-IP no próprio valor; tooltip esclarece tratar-se de estimativa de rede, não GPS.
+- Não enviar IPs a um terceiro, nem expor ou persistir coordenadas/IPs adicionais no endpoint. Aceitar cabeçalho CF-Connecting-IP somente de proxy Cloudflare reconhecido. Sem polling agressivo ou alteração dos serviços de rádio.
+- Preservar responsividade, acessibilidade, seis idiomas, temas, histórico, múltiplas transmissões e consulta RadioID. Requisito revisa a origem da distância anterior, não a identidade LIVE-028.
 
 ### UI-032 — Clima local compacto no RX e busca por cidade/CEP
 
@@ -300,3 +297,18 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+
+### UI-031 — apresentação compacta (2026-12-20)
+Somente no cartão Gateway / Repetidora do Ao Vivo: indicativo/sufixo e botão de informações; abaixo, `≈ 123 KM` (estimativa por IP; nunca GPS), sem cidade ou texto redundante. Quando indisponível, `— KM` com motivo acessível pelo tooltip. Nenhuma alteração de cálculos, serviços, histórico ou protocolos.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+UI-031: selecionar o estado Live vigente, comparando geração e timestamp do hub e microcache. Fallback mesmo quando o arquivo do hub existe, mas está desatualizado. Rejeitar gerações expiradas e validar stream/sufixo; standby recente invalida TX antigo.
+
+
+### UI-031 — distância sem piscar (2026-12-20)
+Após confirmação, manter a distância no cartão da mesma identidade até o stream mudar, inclusive reconstrução de HTML, resposta parcial ou erro de rede. Requer cache por stream e reuso imediato; máximo 64 entradas em memória, remoção de inativas antigas, retry limitado só para faltantes. Não reutilizar resultados de outra identidade.
+
+### UI-031 — identidade estável de conexão (2026-12-20)
+Substitui a exigência de igualdade de stream/start para exibição da distância: a identidade é módulo + gateway + protocolo normalizado + sufixo compatível. Resposta numérica da API permanece condicionada à única conexão pública verificada. Cache em memória por até 60 s, revalidação após 20 s; nunca usar valor de gateway, módulo, protocolo ou sufixo explicitamente diferente. Não alterar layout ou restante do painel.

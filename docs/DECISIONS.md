@@ -206,3 +206,22 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+
+## DEC-2026-12-20 — Gateway compacto no Ao Vivo (UI-031)
+A pedido do operador, o cartão Gateway / Repetidora mostra apenas indicativo/sufixo e botão de informação, sem rótulo repetido, cidade ou detalhes técnicos no cartão. Distância em KM inteira, com ≈ se a localização do visitante é aproximada; sem coordenadas válidas, — KM e motivo no tooltip. Preservar histórico e consulta RadioID, fonte APRS/GPS, critérios de validade e frequência de atualização.
+
+
+## DEC-2026-12-20 — Origem da distância por IP do gateway (revisão explícita UI-031)
+Operador solicitou IP do gateway conectado em vez de GPS/APRS. Substitui a regra de fonte da distância de DEC-2026-12-18-036, sem alterar regras de identidade de operador/link/repetidora. Ambos os lados estimados com DB-IP City Lite local; exigir vínculo único do gateway à conexão, não divulgar IP ou coordenadas adicionais, e mostrar ≈ KM. Proibido interpretar como posição real do operador. Clima e APRS continuam independentes. Provisionamento opcional por script com checksum oficial; sem serviço adicional.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+A existência de snapshot do hub não prova atualidade. A distância deve selecionar a geração válida mais recente entre snapshot do hub e microcache Live já produzido, com limite de 8 s e timestamp interno validado. Nunca usar estado obsoleto; standby mais recente vence TX antigo. Não alterar hub, rádio ou HTML.
+
+
+### UI-031 — estabilidade visual da distância (2026-12-20)
+O cache do navegador é por identidade completa do stream (módulo, ID, início, gateway e sufixo), e não por conjunto de cartões. Preservar valor confirmado durante redraw, mudança de outro módulo ou resposta parcial/erro temporário. Não reutilizar valor entre streams diferentes; cache apenas em memória, limitado a 64, sem persistência. Retry 1/2/4/8/15 s somente para identidade sem valor, uma requisição em voo.
+
+### UI-031 — chave da conexão, não do câmbio (2026-12-20)
+OPERATOR relatou desaparecimento completo; PROD navegador reproduziu PY2KCT 196 KM → — KM quando stream/start mudaram e PY1IBM com sufixo vazio no cartão enquanto o estado enriquecido tinha B. A distância pertence ao gateway conectado, não ao câmbio. Usar módulo, gateway, protocolo normalizado e sufixo compatível (vazio apenas quando nenhum conflito explícito); aceitar somente km validado pela API. Cache privado do navegador até 60 s, revalidar após 20 s; nenhuma exposição de IP ou GPS. Não alterar outros elementos.

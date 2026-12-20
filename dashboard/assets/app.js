@@ -1,6 +1,5 @@
 const $=s=>document.querySelector(s);let previousConnections=null,lastData=null;const page=document.body.dataset.page||'ao-vivo';
 const historyExpandedCalls=new Set();
-let xlxmodernViewerLocation=null;
 const reflectorName=String(document.body.dataset.reflector||'XLX').trim().toUpperCase();
 const fmtTime=ts=>ts?new Date(ts*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
 const elapsed=ts=>{if(!ts)return'—';let s=Math.max(0,Math.floor(Date.now()/1000-ts)),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return(d?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s'};
@@ -161,10 +160,10 @@ function txCard(m){
 
  const tx=m.transmission;
  const countryName=tx.country?.name||'País não informado';
- const gatewayHtml=hotspotRepeaterMarkup(tx);
+ const gatewayHtml=hotspotRepeaterMarkup(tx,true);
  const callsign=esc(tx.callsign);
 
- return `<article class="tx-card live compact-tx tx-v30">
+ return `<article class="tx-card live compact-tx tx-v30" data-turn-module="${esc(m.module)}" data-geo-stream="${esc(tx.stream_id)}" data-geo-start="${esc(tx.started_at)}" data-geo-gateway="${esc(tx.gateway)}" data-geo-suffix="${esc(tx.gateway_suffix)}" data-geo-protocol="${esc(tx.protocol)}">
   <div class="tx-top">
    <div>
     <span class="module-badge">MÓDULO ${esc(xlxModuleLabel(m.module))} • ${esc(tx.protocol)}</span>
@@ -189,7 +188,7 @@ function txCard(m){
      <small>Gateway / Repetidora</small>
      <strong class="tx-hotspot-repeater">${gatewayHtml}</strong>
      <small class="tx-gateway-meta" data-gateway-meta></small>
-     <small class="tx-distance" data-tx-distance data-callsign="${esc(tx.callsign)}" aria-live="polite">${xlxmodernDistanceText('pending')}</small>
+     <small class="tx-distance" data-tx-distance data-callsign="${esc(tx.callsign)}" title="${esc(xlxmodernDistanceText('pending'))}" aria-live="polite">— KM</small>
     </div>
 
     <div class="tx-v30-protocol-box tx-v30-protocol-box-v2">
@@ -501,114 +500,99 @@ function xlxmodernDistanceText(key){
  };
  return (labels[lang]||labels.en)[key]||labels.en[key]||key;
 }
-function xlxmodernTimestampMs(value){
- const numeric=Number(value);
- if(Number.isFinite(numeric)&&numeric>0)return numeric<1000000000000?numeric*1000:numeric;
- return Date.parse(String(value||''));
+/* UI-031 — approximate distance from the connected gateway IP to the visitor IP */
+const xlxmodernGatewayDistanceCache=new Map();
+let xlxmodernGatewayDistanceSignature='',xlxmodernGatewayDistanceNext=0,xlxmodernGatewayDistanceLast=0,xlxmodernGatewayDistanceAttempt=0,xlxmodernGatewayDistancePending=false,xlxmodernGatewayDistanceTimer=null,xlxmodernGatewayDistanceTimerAt=0;
+function xlxmodernGatewayDistanceTitle(reason){
+ const l=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
+ const labels={pt:['Distância aproximada entre os IPs do gateway e visitante. Não é GPS.','IP do gateway sem localização confirmada.','IP do visitante sem localização.'],en:['Approximate gateway-to-visitor IP distance. Not GPS.','Gateway IP location unavailable.','Visitor IP location unavailable.'],es:['Distancia aproximada entre IP del gateway y visitante. No es GPS.','IP del gateway sin ubicación.','IP del visitante sin ubicación.'],fr:['Distance approximative entre les IP du gateway et du visiteur. Pas de GPS.','IP du gateway non localisée.','IP du visiteur non localisée.'],de:['Ungefähre IP-Entfernung zwischen Gateway und Besucher. Kein GPS.','Gateway-IP-Standort nicht verfügbar.','Besucher-IP-Standort nicht verfügbar.'],it:['Distanza approssimativa tra gli IP di gateway e visitatore. Non GPS.','Posizione IP del gateway non disponibile.','Posizione IP del visitatore non disponibile.']};
+ return (labels[l]||labels.en)[reason==='available'?0:reason==='viewer_unavailable'?2:1]+' IP Geolocation by DB-IP.';
 }
-function xlxmodernHaversineKm(lat1,lon1,lat2,lon2){
- const values=[lat1,lon1,lat2,lon2].map(Number);
- if(!values.every(Number.isFinite))return null;
- const [aLat,aLon,bLat,bLon]=values;
- if(Math.abs(aLat)>90||Math.abs(bLat)>90||Math.abs(aLon)>180||Math.abs(bLon)>180)return null;
- const rad=v=>v*Math.PI/180;
- const dLat=rad(bLat-aLat),dLon=rad(bLon-aLon);
- const h=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLon/2)**2;
- return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
+function xlxmodernGatewayDistanceProtocol(value){
+ const p=String(value??'').trim().toUpperCase();
+ if(p.includes('DMR')&&(p.includes('C4FM')||p.includes('YSF')))return 'C4FM/DMR';
+ if(p.includes('D-STAR')||p.includes('DSTAR')||['DCS','DEXTRA','DPLUS','G3','ICOM G3'].includes(p))return 'DSTAR';
+ if(p.includes('YSF')||p.includes('C4FM'))return 'YSF';
+ if(p.includes('DMR'))return 'DMR';
+ return p;
 }
-function xlxmodernAprsBaseCall(value){
- return xlxmodernBaseCall(value).replace(/-[0-9]{1,2}$/,'');
+function xlxmodernGatewayDistanceIdentity(module,call,protocol,suffix){
+ const norm=v=>String(v??'').trim().toUpperCase();
+ const m=norm(module),g=norm(call),p=xlxmodernGatewayDistanceProtocol(protocol);
+ return {key:m&&g&&p?[m,g,p].join('|'):'',suffix:norm(suffix)};
 }
-function xlxmodernSelectAprsPosition(stations,callsign,nowMs=Date.now()){
- const call=String(callsign||'').trim().toUpperCase();
- const base=xlxmodernAprsBaseCall(call);
- if(!base||!Array.isArray(stations))return null;
- const candidates=stations.filter(row=>{
-  if(!row||typeof row!=='object')return false;
-  const stationCall=String(row.callsign||'').trim().toUpperCase();
-  if(!stationCall||xlxmodernAprsBaseCall(stationCall)!==base)return false;
-  const lat=Number(row.lat),lon=Number(row.lon);
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return false;
-  const seen=xlxmodernTimestampMs(row.last_seen);
-  if(!Number.isFinite(seen)||seen>nowMs+60000||nowMs-seen>900000)return false;
-  return true;
- });
- const exact=candidates.filter(row=>String(row.callsign||'').trim().toUpperCase()===call);
- const selected=exact.length?exact:candidates;
- if(selected.length!==1)return null;
- const row=selected[0],seen=xlxmodernTimestampMs(row.last_seen);
- return {lat:Number(row.lat),lon:Number(row.lon),last_seen:String(row.last_seen||''),age_seconds:Math.max(0,(nowMs-seen)/1000),callsign:String(row.callsign||'')};
+function xlxmodernGatewayDistanceCard(n){
+ const d=n.closest('.tx-card')?.dataset||{};
+ return xlxmodernGatewayDistanceIdentity(d.turnModule,d.geoGateway,d.geoProtocol,d.geoSuffix);
 }
-let xlxmodernAprsPositionSnapshot=null;
-let xlxmodernAprsPositionSnapshotAt=0;
-let xlxmodernAprsPositionSnapshotPromise=null;
-let xlxmodernDistanceNextCheck=0;
-async function xlxmodernLoadAprsPositionSnapshot(){
- const now=Date.now();
- if(xlxmodernAprsPositionSnapshotAt&&now-xlxmodernAprsPositionSnapshotAt<30000)return xlxmodernAprsPositionSnapshot;
- if(xlxmodernAprsPositionSnapshotPromise)return xlxmodernAprsPositionSnapshotPromise;
- xlxmodernAprsPositionSnapshotPromise=(async()=>{
-  try{
-   const response=await fetch('/api/digital-lab.php?distance='+now,{cache:'no-store',credentials:'same-origin'});
-   if(!response.ok)throw new Error('APRS snapshot HTTP '+response.status);
-   const data=await response.json();
-   if(!data||data.ok!==true||data.stale===true||!Array.isArray(data.stations))throw new Error('APRS snapshot unavailable');
-   xlxmodernAprsPositionSnapshot=data;
-   xlxmodernAprsPositionSnapshotAt=Date.now();
-   return data;
-  }catch(_error){
-   xlxmodernAprsPositionSnapshot=null;
-   xlxmodernAprsPositionSnapshotAt=Date.now();
-   return null;
-  }finally{
-   xlxmodernAprsPositionSnapshotPromise=null;
-  }
- })();
- return xlxmodernAprsPositionSnapshotPromise;
+function xlxmodernGatewayDistanceRow(module,r){
+ return xlxmodernGatewayDistanceIdentity(module,r.gateway,r.protocol,r.gateway_suffix);
 }
-async function xlxmodernRefreshTxDistances(force=false){
- if(page!=='ao-vivo')return;
- const nodes=[...document.querySelectorAll('#moduleGrid [data-tx-distance]')];
- if(!nodes.length)return;
- const now=Date.now();
- if(!force&&now<xlxmodernDistanceNextCheck)return;
- xlxmodernDistanceNextCheck=now+15000;
- if(!xlxmodernViewerLocation){
-  nodes.forEach(node=>{
-   const text=xlxmodernDistanceText('viewer');
-   if(node.textContent!==text)node.textContent=text;
-   node.dataset.distanceState='unavailable';
-  });
-  return;
+function xlxmodernGatewayDistanceMatch(a,b){
+ return a.key!==''&&a.key===b.key&&(!a.suffix||!b.suffix||a.suffix===b.suffix);
+}
+function xlxmodernApplyGatewayDistances(nodes,data){
+ const now=Date.now(),active=nodes.map(xlxmodernGatewayDistanceCard),missing=[];
+ for(const [module,r] of Object.entries(data?.distances||{})){
+  if(!r||!Number.isInteger(r.km)||r.km<0||r.km>20040)continue;
+  const id=xlxmodernGatewayDistanceRow(module,r);
+  if(active.some(a=>xlxmodernGatewayDistanceMatch(a,id)))xlxmodernGatewayDistanceCache.set(id.key,{...id,km:r.km,at:now});
  }
- const snapshot=await xlxmodernLoadAprsPositionSnapshot();
- nodes.forEach(node=>{
-  const position=snapshot?xlxmodernSelectAprsPosition(snapshot.stations,node.dataset.callsign,Date.now()):null;
-  if(!position){
-   const text=snapshot?xlxmodernDistanceText('position'):xlxmodernDistanceText('unavailable');
-   if(node.textContent!==text)node.textContent=text;
-   node.dataset.distanceState='unavailable';
-   return;
+ for(const [key,entry] of xlxmodernGatewayDistanceCache)if(now-entry.at>=60000)xlxmodernGatewayDistanceCache.delete(key);
+ while(xlxmodernGatewayDistanceCache.size>64)xlxmodernGatewayDistanceCache.delete(xlxmodernGatewayDistanceCache.keys().next().value);
+ for(const n of nodes){
+  const id=xlxmodernGatewayDistanceCard(n),cached=xlxmodernGatewayDistanceCache.get(id.key);
+  const entry=cached&&xlxmodernGatewayDistanceMatch(id,cached)?cached:null;
+  if(!entry||now-entry.at>=20000)missing.push(id.key+'|'+id.suffix);
+  if(!entry){
+   if(n.textContent!=='— KM'||n.querySelector('a'))n.textContent='— KM';
+   const module=n.closest('.tx-card')?.dataset?.turnModule,r=data?.distances?.[module];
+   if(r&&xlxmodernGatewayDistanceMatch(id,xlxmodernGatewayDistanceRow(module,r)))n.title=xlxmodernGatewayDistanceTitle(r.reason);
+   n.dataset.distanceState='unavailable';continue;
   }
-  const km=xlxmodernHaversineKm(position.lat,position.lon,xlxmodernViewerLocation.latitude,xlxmodernViewerLocation.longitude);
-  if(km===null){
-   const text=xlxmodernDistanceText('unavailable');
-   if(node.textContent!==text)node.textContent=text;
-   node.dataset.distanceState='unavailable';
-   return;
-  }
-  const lang=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
-  const miles=lang==='en';
-  const amount=miles?km*0.621371:km;
-  const unit=miles?'mi':'km';
-  const formatted=new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1}).format(amount);
-  const label=xlxmodernDistanceText(xlxmodernViewerLocation.approximate?'approx':'straight');
-  const place=[xlxmodernViewerLocation.city,xlxmodernViewerLocation.region].filter(Boolean).join(', ');
-  const text=label+': '+formatted+' '+unit+(place?' · '+place:'');
-  if(node.textContent!==text)node.textContent=text;
-  node.dataset.distanceState='available';
-  node.title='Posição pública APRS/D-PRS recebida há '+Math.round(position.age_seconds/60)+' min. Distância em linha reta; localização do visitante '+(xlxmodernViewerLocation.approximate?'aproximada por IP':'autorizada pelo navegador')+'.';
- });
+  const label='≈ '+new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:0}).format(entry.km)+' KM';
+  let link=n.querySelector('a');
+  if(!link){link=document.createElement('a');link.href='https://db-ip.com';link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';link.style.textDecoration='none';n.replaceChildren(link);}
+  if(link.textContent!==label)link.textContent=label;
+  const title=xlxmodernGatewayDistanceTitle('available');
+  if(n.title!==title)n.title=title;if(link.title!==title){link.title=title;link.setAttribute('aria-label',label+' — '+title);}
+  n.dataset.distanceState='available';
+ }
+ return missing;
+}
+function xlxmodernGatewayDistanceCancelTimer(){
+ if(xlxmodernGatewayDistanceTimer!==null)clearTimeout(xlxmodernGatewayDistanceTimer);
+ xlxmodernGatewayDistanceTimer=null;xlxmodernGatewayDistanceTimerAt=0;
+}
+function xlxmodernGatewayDistanceSchedule(at){
+ if(xlxmodernGatewayDistanceTimer!==null&&xlxmodernGatewayDistanceTimerAt<=at)return;
+ xlxmodernGatewayDistanceCancelTimer();xlxmodernGatewayDistanceTimerAt=at;
+ xlxmodernGatewayDistanceTimer=setTimeout(()=>{xlxmodernGatewayDistanceTimer=null;xlxmodernGatewayDistanceTimerAt=0;xlxmodernRefreshTxDistances(false);},Math.max(0,at-Date.now()));
+}
+async function xlxmodernRefreshTxDistances(force){
+ if(page!=='ao-vivo'||document.hidden){xlxmodernGatewayDistanceCancelTimer();return;}
+ const nodes=Array.from(document.querySelectorAll('#moduleGrid [data-tx-distance]'));
+ const missing=xlxmodernApplyGatewayDistances(nodes,null);
+ if(!missing.length){xlxmodernGatewayDistanceSignature='';xlxmodernGatewayDistanceAttempt=0;if(nodes.length)xlxmodernGatewayDistanceSchedule(Date.now()+20000);else xlxmodernGatewayDistanceCancelTimer();return;}
+ const signature=missing.sort().join(';'),now=Date.now();
+ if(signature!==xlxmodernGatewayDistanceSignature){
+  xlxmodernGatewayDistanceSignature=signature;xlxmodernGatewayDistanceAttempt=0;
+  xlxmodernGatewayDistanceNext=Math.max(now,xlxmodernGatewayDistanceLast+1000);
+ }
+ if(xlxmodernGatewayDistancePending)return;
+ if(now<xlxmodernGatewayDistanceNext){xlxmodernGatewayDistanceSchedule(xlxmodernGatewayDistanceNext);return;}
+ xlxmodernGatewayDistanceCancelTimer();
+ xlxmodernGatewayDistancePending=true;xlxmodernGatewayDistanceLast=now;
+ const delays=[1000,2000,4000,8000,15000];
+ xlxmodernGatewayDistanceNext=now+delays[Math.min(xlxmodernGatewayDistanceAttempt++,delays.length-1)];
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),2500);
+ try{
+  const response=await fetch('/api/gateway-distance.php',{cache:'no-store',credentials:'same-origin',signal:ctl.signal});
+  if(!response.ok)throw Error('GeoIP HTTP');
+  const data=await response.json();if(data?.ok!==true)throw Error('GeoIP unavailable');
+  xlxmodernApplyGatewayDistances(Array.from(document.querySelectorAll('#moduleGrid [data-tx-distance]')),data);
+ }catch(_e){/* Retain previously verified gateway values until expiry on transient errors. */}
+ finally{clearTimeout(timeout);xlxmodernGatewayDistancePending=false;xlxmodernRefreshTxDistances(false);}
 }
 function xlxmodernInstallWeatherPlacement(){
  const grid=document.getElementById('moduleGrid');
@@ -627,16 +611,8 @@ function xlxmodernInstallWeatherPlacement(){
   place();
   xlxmodernRefreshTxDistances(true);
  }).observe(grid,{childList:true});
- place();
+ place();xlxmodernRefreshTxDistances(true);
 }
-window.addEventListener('xlx026:viewer-location',event=>{
- const value=event.detail||{};
- const latitude=Number(value.latitude),longitude=Number(value.longitude);
- xlxmodernViewerLocation=value.available!==false&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180
-  ?{latitude,longitude,city:String(value.city||''),region:String(value.region||''),approximate:Boolean(value.approximate)}
-  :null;
- xlxmodernRefreshTxDistances(true);
-});
 if(page==='ao-vivo')xlxmodernInstallWeatherPlacement();
 
 function standbyCard(m,newest){
@@ -847,7 +823,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   n.dataset.gatewayType='repeater';
   n.classList.add('has-repeater-info','gateway-confirmed-repeater');
   n.title='Repetidora confirmada no RadioID.net';
-  if(!n.querySelector('.gateway-repeater-badge')){
+  if(!n.closest('.tx-v30-details')&&!n.querySelector('.gateway-repeater-badge')){
    const badge=document.createElement('span');
    badge.className='gateway-repeater-badge';
    badge.textContent=xlxmodernDistanceText('repeater');
@@ -860,7 +836,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   const meta=n.closest('.tx-v30-details')?.querySelector('[data-gateway-meta]');
   if(meta){
    const details=[place,info.frequency?String(info.frequency)+' MHz':'',info.offset?xlxmodernDistanceText('offset')+' '+String(info.offset)+' MHz':'',info.network?xlxmodernDistanceText('network')+': '+String(info.network):'',info.color_code?'CC '+String(info.color_code):''].filter(Boolean);
-   meta.textContent=details.join(' · ');
+   meta.textContent='';
    n.title='Repetidora confirmada no RadioID.net — '+details.join(' · ');
   }
   const row=n.closest('tr');
@@ -893,7 +869,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
  }
 }
 
-function hotspotRepeaterMarkup(x){
+function hotspotRepeaterMarkup(x,compact=false){
  const callsign=xlxmodernBaseCall((x&&x.callsign)||'');
  const raw=String((x&&x.gateway)||'').trim();
  const normalized=raw.toUpperCase();
@@ -911,7 +887,7 @@ function hotspotRepeaterMarkup(x){
  const displayed=[gatewayCall||raw,gatewaySuffix&&!suffixAlreadyPresent?gatewaySuffix:''].filter(Boolean).join(' ');
  const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'"':'';
  const linkLabel=xlxmodernDistanceText('link');
- const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="'+esc(linkLabel)+'" aria-label="'+esc(linkLabel)+'">LINK</span>':'';
+ const linkBadge=verifiedLink&&!compact?'<span class="history-link-badge tx-link-badge" title="'+esc(linkLabel)+'" aria-label="'+esc(linkLabel)+'">LINK</span>':'';
  return '<span class="gateway-display'+(different?' gateway-different':'')+'"'+repAttr+'>'+linkBadge+'<span class="gateway-value">'+esc(displayed)+'</span></span>';
 }
 
