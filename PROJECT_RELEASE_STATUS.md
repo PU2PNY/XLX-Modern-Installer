@@ -489,3 +489,8 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+
+## 2026-12-20 — UI-031: apresentação compacta do gateway
+- Produção: somente `assets/app.js` alterado; backup privado verificado por conteúdo e Node syntax. SHA-256 anterior `2a964c56ff041f21ed952fcb34eb4cfc4905439f446977e3ef843c2a9eca9eae`, posterior `a7a8af4c10c9062c9c31091bb90fb3673bb45f61a6fea900f33dfc8440e03518`. HTTP 200 e novo texto servido, MainPID XLXD preservado. Nenhum restart.
+- SW: Node syntax e fixtures de distância PASS; fonte do instalador é distinta do overlay ativo, portanto aplicada alteração equivalente sem sobrescrita integral. Visual real/navegador ainda não observado nesta janela.
