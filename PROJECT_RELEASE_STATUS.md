@@ -489,3 +489,6 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+### 2026-12-20 — OBS-HEALTH-20261220
+Correção em produção no monitor e página privada Controle/Saúde Operacional, sem alterar XLXD, protocolos, dados ou reiniciar o XOMBE. Backup restaurável em cópia temporária verificado. Patch reproduzível: `scripts/patch-health-xombe-ysf-20261220.py` (recebe os caminhos de duas cópias dos arquivos; falha se âncoras divergirem). Evidência PROD do snapshot e preservação dos PIDs; validação HW de VW e render autenticado ainda pendentes. Não altera versão global.
