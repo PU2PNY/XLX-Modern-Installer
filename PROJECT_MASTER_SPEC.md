@@ -300,3 +300,7 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+
+### UI-031 — apresentação compacta (2026-12-20)
+Somente no cartão Gateway / Repetidora do Ao Vivo: indicativo/sufixo e botão de informações; abaixo, `123 KM` ou `≈ 123 KM`, sem cidade ou texto redundante. Quando indisponível, `— KM` com motivo acessível pelo tooltip. Nenhuma alteração de cálculos, serviços, histórico ou protocolos.
