@@ -498,3 +498,6 @@ PROD: monitor e Controle atualizados para evidência DG-ID/Wires-X, com backup, 
 
 ### YSF-VD1-001 — candidato LAB, não publicado
 Artefatos experimentais em `experimental/ysf-vd1/` (patch e fixture). Candidato SHA 786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f. Core PROD intacto SHA 6127375b…; ativação requer janela de manutenção controlada, possível reset de tempo de sessão, backup/rollback e validação pós-deploy. DW genérico permanece não implementado.
+
+### YSF-VD1-001 — promoção PROD 2026-12-20 17h01 BRT
+Operador autorizou janela controlada; seis amostras ociosas verificadas. Core ativo SHA 786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f; chave VD1 ON; VW ON. 13/13 portas, PIDs do transcoder/normalizador/sidecar preservados; Health `supported=true configured=true validated=null`. Backup SQLite 43313 registros, quick_check/restore-to-temp e rollback --check PASS; após publicação 43317 registros. Clientes reconectaram progressivamente; teste RF VD1, soak e áudio real ainda pendentes. DW genérico não habilitado. Não declarar release integral.
