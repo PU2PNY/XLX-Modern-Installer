@@ -154,3 +154,8 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+### OBS-HEALTH-20261220
+- SW: parser XOMBE com amostra sintética (300 pacotes, 2 perdidos, 1 abertura/fechamento) e ausência de amostras; py_compile e php -l: PASS.
+- ENV/PROD: execução de snapshot em cópias isoladas na VPS e publicação pelo monitor: backend xlx-softambe ativo, 16.189 pacotes e zero perdas registradas na janela; abertura/fechamento XLXD 26/27; VW suportado/configurado/observado, RF não medido. PIDs XLXD/XOMBE e SHA do core preservados; HTTP controle 200 (não valida render autenticado).
+- HW: áudio RF VW pendente de confirmação do operador. Sem teste completo de render autenticado nesta mudança.
