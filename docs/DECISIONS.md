@@ -206,3 +206,5 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+## DEC-2026-12-20 — Proteção independente de rajadas DMR (issue #158)
+Manter DMR-PAUSE-001 de reconexão e adicionar detecção por indicativo MY, módulo e stream distinto: 6 transmissões de até 5 s, com intervalos de até 5 s, em janela de 25 s. Ao concluir a sexta, pausa TX DMR 300 s; sem renovação por tentativas, sem desconectar, módulo E isento inclusive durante pausa. Mudança de operador/protocolo e câmbio longo interrompem a sequência. Não mudar TOT180, turn guard, VW ou codecs. Limiares propostos por replay do incidente, pendentes de validação RF/soak.

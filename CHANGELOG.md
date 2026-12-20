@@ -474,3 +474,5 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+## 2026-12-20 — DMR-PAUSE-002 (candidato)
+- Adiciona pausa TX DMR de 300 s para rajada repetitiva fora da janela de reconexão; mantém módulo E isento e o prazo/status existente. Testes SW/ENV aprovados; RF/soak pendentes. Issue #158.

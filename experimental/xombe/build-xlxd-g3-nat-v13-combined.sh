@@ -43,6 +43,7 @@ apply_patch "$root/experimental/dmr-tx-pause/core.patch"
 cp "$root/experimental/dmr-tx-pause/txpause.h" "$out/src/txpause.h"
 apply_patch "$here/ysf-pause-cgatekeeper.patch"
 python3 "$here/apply-tot180-g3.py" "$out"
+apply_patch "$root/experimental/dmr-tx-pause/dmr-burst.patch"
 
 # Fail closed if any required production feature is missing.
 grep -q 'STREAM_MAX_DURATION' "$out/src/cpacketstream.h"
@@ -60,6 +61,7 @@ bash "$here/test-tot180-protocol-env.sh" "$out"
 
 # Existing DMR pause regression must remain green.
 bash "$root/experimental/dmr-tx-pause/test-reflector.sh" "$out"
+bash "$root/experimental/dmr-tx-pause/test-burst.sh" "$out"
 
 grep -a -q 'TX time limit reached for stream' "$out/src/xlxd"
 sha256sum "$out/src/xlxd"

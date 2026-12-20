@@ -489,3 +489,5 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+## 2026-12-20 — DMR-PAUSE-002 / #158
+SW/ENV WartyWallaby: baseline VW ativo SHA-256 `30d8c5838437411bcd9107fb898f8dad38f500bfb8454076a62d85a8a57e6d60`; cópia isolada, candidato `090f95b12efdbd2f46d8e6341e2497a7e914e17e89d7a87a5b4b3e1e92318b79`. Regressão baseline reproduziu a abertura indevida; candidato passou admissão, módulo E, recepção, status em mount namespace privado, TOT180, VW e Wires-X sintéticos. Patch adicional aplica também sobre a árvore TOT180 anterior (apply --check). Não afirmar RF/soak/PROD antes da promoção validada.
