@@ -36,41 +36,27 @@ static void tx(CClient *c, CCallsign user, unsigned sid, bool expect, char modul
         assert(g_Reflector.CloseStream(s));
     }
 }
-int main() {
-    g_Reflector.SetCallsign(CCallsign("XLX999"));
-    g_Reflector.SetListenIp(loopback);
-    int receiver=socket(AF_INET,SOCK_DGRAM,0);
-    sockaddr_in addr{}; addr.sin_family=AF_INET; addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
-    socklen_t len=sizeof(addr);
-    assert(receiver>=0 && bind(receiver,(sockaddr*)&addr,len)==0);
-    assert(getsockname(receiver,(sockaddr*)&addr,&len)==0); loopback.SetPort(addr.sin_port);
-    auto *c = new CDmrmmdvmClient(station,loopback,'C'); add(c);
-    for (unsigned i=1;i<=3;i++) tx(c,station,i,true);
-    removeClient(c);
-    c=new CDmrmmdvmClient(station,loopback,'C'); add(c);
-    for (unsigned i=4;i<=6;i++) tx(c,station,i,true);
-    tx(c,station,7,false);
-    c->Alive(); assert(c->IsAlive() && c->GetReflectorModule()=='C' && !c->IsAMaster());
-    TestProtocol protocol;
-    protocol.sendToListeners();
-    pollfd incoming{receiver,POLLIN,0};
-    assert(poll(&incoming,1,1000)==1);
-    char packet[64]; assert(recv(receiver,packet,sizeof(packet),0)==55 && std::memcmp(packet,"DMRD",4)==0);
-    close(receiver);
-    CCallsign burstUser("N0BUR",1234569);
-    for (unsigned i=100;i<106;i++) tx(c,burstUser,i,true);
-    tx(c,burstUser,106,false);
-    assert(c->IsAlive() && !c->IsAMaster());
-    tx(c,burstUser,107,true,'E');
-    CCallsign echoUser("N0ECH",1234570);
-    for (unsigned i=200;i<209;i++) tx(c,echoUser,i,true,'E');
-    tx(c,echoUser,210,true);
-
-    // Different operator using the same client can still open/close a stream.
-    tx(c,CCallsign("N0ABC",1234568),8,true);
-    removeClient(c);
-    auto *ysf=new CYsfClient(station,loopback,'C'); add(ysf); tx(ysf,station,9,true); removeClient(ysf);
-    auto *dcs=new CDcsClient(station,loopback,'C'); add(dcs); tx(dcs,station,10,true); removeClient(dcs);
-    std::cout << "DMR admission, late-entry denial, keepalive, other operator, YSF and DCS admission PASS" << std::endl;
+int main(){
+ g_Reflector.SetCallsign(CCallsign("XLX999"));g_Reflector.SetListenIp(loopback);
+ int receiver=socket(AF_INET,SOCK_DGRAM,0);
+ sockaddr_in addr{};addr.sin_family=AF_INET;addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+ socklen_t len=sizeof(addr);assert(receiver>=0&&bind(receiver,(sockaddr*)&addr,len)==0);
+ assert(getsockname(receiver,(sockaddr*)&addr,&len)==0);loopback.SetPort(addr.sin_port);
+ auto *d=new CDmrmmdvmClient(station,loopback,'C');add(d);
+ CCallsign a("N0BUR",1234569);for(unsigned i=100;i<104;i++)tx(d,a,i,true);
+ tx(d,a,104,false);assert(d->IsAlive()&&!d->IsAMaster());
+ tx(d,a,105,true,'E');tx(d,CCallsign("N0ABC",1234568),106,true);
+ TestProtocol protocol;protocol.sendToListeners();
+ pollfd incoming{receiver,POLLIN,0};assert(poll(&incoming,1,1000)==1);char packet[64];assert(recv(receiver,packet,sizeof(packet),0)==55);close(receiver);
+ removeClient(d);
+ auto *y=new CYsfClient(station,loopback,'C');add(y);
+ CCallsign b("N0YSF",1234570);for(unsigned i=200;i<204;i++)tx(y,b,i,true);
+ tx(y,b,204,false); assert(y->IsAlive()&&!y->IsAMaster()); tx(y,a,205,false);tx(y,b,206,true,'E');
+ removeClient(y);
+ auto *c=new CDcsClient(station,loopback,'C');add(c);
+ CCallsign z("N0DCS",1234571);for(unsigned i=300;i<304;i++)tx(c,z,i,true);
+ tx(c,z,304,false);assert(c->IsAlive()&&!c->IsAMaster());tx(c,z,306,true,'E');
+ CCallsign e("N0ECH",1234572);for(unsigned i=400;i<407;i++)tx(c,e,i,true,'E');
+ tx(c,e,408,true);removeClient(c);
+ std::cout<<"ALL PROTOCOLS FIFTH DENIED; RX, MODULE E, CROSS MODE, OTHER OPERATOR PASS"<<std::endl;
 }
-

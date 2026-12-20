@@ -156,3 +156,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 ## TEST-067-BURST — DMR-PAUSE-002
 Replay sintético (6/25, duração/gap 5 s), deduplicação, alternância, longos, expiração 300 s sem renovação, reprodução da falha no ELF anterior, bloqueio real da admissão após seis, módulo E, RX/keepalive, outro operador e YSF/DCS: SW/ENV PASS. Publicação de prazo em namespace isolado PASS; TOT180 sintético nos três protocolos, VW wire/control e Wires-X PASS. PROD deploy/integridade PASS; RF/soak pendentes.
+
+## TEST-067-BURST revisão — quinto TX
+SW/ENV PASS: replay fiel dos tempos relativos do incidente (6,258s/0,776s/3,369s/0,790s; gaps 0,281–0,358s), quinta negada; SID reutilizado em abertura real, E, pares alternados, gap longo, RX e bloqueio crossmode, DMR/YSF/DCS por classes reais, publicação de 300s em namespace privado, reconexão DMR anterior, TOT180 nos três protocolos, VW/DG-ID/Wires-X. Ambos patches aplicam na árvore TOT anterior. PROD deploy/integridade PASS; RF/soak pendentes.

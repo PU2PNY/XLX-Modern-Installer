@@ -44,6 +44,7 @@ cp "$root/experimental/dmr-tx-pause/txpause.h" "$out/src/txpause.h"
 apply_patch "$here/ysf-pause-cgatekeeper.patch"
 python3 "$here/apply-tot180-g3.py" "$out"
 apply_patch "$root/experimental/dmr-tx-pause/dmr-burst.patch"
+apply_patch "$root/experimental/dmr-tx-pause/global-burst.patch"
 
 # Fail closed if any required production feature is missing.
 grep -q 'STREAM_MAX_DURATION' "$out/src/cpacketstream.h"

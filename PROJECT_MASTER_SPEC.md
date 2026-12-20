@@ -302,3 +302,6 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 ## DMR-PAUSE-002 — rajada repetitiva individual
 Aplicar o critério da decisão de 2026-12-20 separadamente de DMR-PAUSE-001; contar aberturas reais inclusive late-entry, deduplicar SID, negar novo TX DMR por 300 s, manter RX/keepalive/terceiros e módulo E. Status usa arquivo de pausa existente; não adicionar polling. Issue #158.
+
+## DMR-PAUSE-002 — revisão multiprotocolo
+A decisão de 2026-12-20 revisada substitui 6/25s/duração≤5s. Quinta tentativa do mesmo MY no módulo em janela 45 s, gap≤5 s, após quatro TX concluídos: pausa 300 s em todos os protocolos de voz diretos suportados, sem desconectar, sem renovação; E e peers isentos. Usar status existente e bloquear late-entry.

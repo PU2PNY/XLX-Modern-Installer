@@ -46,6 +46,7 @@ int main() {
     assert(getsockname(receiver,(sockaddr*)&addr,&len)==0); loopback.SetPort(addr.sin_port);
     auto *c = new CDmrmmdvmClient(station,loopback,'C'); add(c);
     for (unsigned i=1;i<=3;i++) tx(c,station,i,true);
+    tx(c,CCallsign("N0BRK",1234578),50,true); // separate individual burst from reconnect episodes
     removeClient(c);
     c=new CDmrmmdvmClient(station,loopback,'C'); add(c);
     for (unsigned i=4;i<=6;i++) tx(c,station,i,true);
@@ -64,3 +65,4 @@ int main() {
     auto *dcs=new CDcsClient(station,loopback,'C'); add(dcs); tx(dcs,station,10,true); removeClient(dcs);
     std::cout << "DMR admission, late-entry denial, keepalive, other operator, YSF and DCS admission PASS" << std::endl;
 }
+
