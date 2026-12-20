@@ -162,3 +162,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 ### OBS-YSF-CTRL-20261220
 SW/ENV: parser sintético de comandos, casos vazios e rejeição de dados genéricos; PASS. ENV: teste de UDP, DG-ID, Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT, VW, status, keepalive, TOT e isolamento de protocolo com os objetos do core de SHA 6127375bc3b7d46b4944807c54bcbb6023a4f9cc36333b9118745864cd77144c PASS. PROD: 3 trocas DG-ID e 205 pedidos Wires-X observados na janela de 24h; PIDs XLXD/XOMBE/sidecar preservados. Primeiro deploy de monitor revertido por timeout sob quota; segundo com cache 5 min e timeout de 20s PASS. RF e render autenticado não verificados.
+
+### YSF-VD1-001
+ENV: candidato sobre baseline SHA 6127375b… compilado SHA 786269c7…; UDP bit-idêntico, chave, EOT cruzado, isolamento, TOT, Wires-X PASS; VW regressão PASS, TOT DCS/YSF/Dmr PASS. Burst inicialmente falhou por variável de habilitação ausente; reteste com XLX_DMR_TX_PAUSE=1 PASS (quinta TX bloqueada, RX, módulo E). HW/RF, soak e PROD pendentes.
