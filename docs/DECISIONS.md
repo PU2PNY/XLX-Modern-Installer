@@ -214,3 +214,7 @@ A pedido do operador, o cartão Gateway / Repetidora mostra apenas indicativo/su
 
 ## DEC-2026-12-20 — Origem da distância por IP do gateway (revisão explícita UI-031)
 Operador solicitou IP do gateway conectado em vez de GPS/APRS. Substitui a regra de fonte da distância de DEC-2026-12-18-036, sem alterar regras de identidade de operador/link/repetidora. Ambos os lados estimados com DB-IP City Lite local; exigir vínculo único do gateway à conexão, não divulgar IP ou coordenadas adicionais, e mostrar ≈ KM. Proibido interpretar como posição real do operador. Clima e APRS continuam independentes. Provisionamento opcional por script com checksum oficial; sem serviço adicional.
+
+
+### 2026-12-20 — correção da seleção de estado Live da distância
+A existência de snapshot do hub não prova atualidade. A distância deve selecionar a geração válida mais recente entre snapshot do hub e microcache Live já produzido, com limite de 8 s e timestamp interno validado. Nunca usar estado obsoleto; standby mais recente vence TX antigo. Não alterar hub, rádio ou HTML.
