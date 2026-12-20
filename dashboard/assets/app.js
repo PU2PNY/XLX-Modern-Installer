@@ -1,6 +1,5 @@
 const $=s=>document.querySelector(s);let previousConnections=null,lastData=null;const page=document.body.dataset.page||'ao-vivo';
 const historyExpandedCalls=new Set();
-let xlxmodernViewerLocation=null;
 const reflectorName=String(document.body.dataset.reflector||'XLX').trim().toUpperCase();
 const fmtTime=ts=>ts?new Date(ts*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
 const elapsed=ts=>{if(!ts)return'—';let s=Math.max(0,Math.floor(Date.now()/1000-ts)),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return(d?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s'};
@@ -164,7 +163,7 @@ function txCard(m){
  const gatewayHtml=hotspotRepeaterMarkup(tx,true);
  const callsign=esc(tx.callsign);
 
- return `<article class="tx-card live compact-tx tx-v30">
+ return `<article class="tx-card live compact-tx tx-v30" data-turn-module="${esc(m.module)}" data-geo-stream="${esc(tx.stream_id)}" data-geo-start="${esc(tx.started_at)}" data-geo-gateway="${esc(tx.gateway)}" data-geo-suffix="${esc(tx.gateway_suffix)}">
   <div class="tx-top">
    <div>
     <span class="module-badge">MÓDULO ${esc(xlxModuleLabel(m.module))} • ${esc(tx.protocol)}</span>
@@ -501,111 +500,49 @@ function xlxmodernDistanceText(key){
  };
  return (labels[lang]||labels.en)[key]||labels.en[key]||key;
 }
-function xlxmodernTimestampMs(value){
- const numeric=Number(value);
- if(Number.isFinite(numeric)&&numeric>0)return numeric<1000000000000?numeric*1000:numeric;
- return Date.parse(String(value||''));
+/* UI-031 — approximate distance from the connected gateway IP to the visitor IP */
+let xlxmodernGatewayDistanceSignature='',xlxmodernGatewayDistanceNext=0,xlxmodernGatewayDistancePending=false,xlxmodernGatewayDistanceData=null;
+function xlxmodernGatewayDistanceTitle(reason){
+ const l=String(document.documentElement.lang||'pt-BR').toLowerCase().slice(0,2);
+ const labels={pt:['Distância aproximada entre os IPs do gateway e visitante. Não é GPS.','IP do gateway sem localização confirmada.','IP do visitante sem localização.'],en:['Approximate gateway-to-visitor IP distance. Not GPS.','Gateway IP location unavailable.','Visitor IP location unavailable.'],es:['Distancia aproximada entre IP del gateway y visitante. No es GPS.','IP del gateway sin ubicación.','IP del visitante sin ubicación.'],fr:['Distance approximative entre les IP du gateway et du visiteur. Pas de GPS.','IP du gateway non localisée.','IP du visiteur non localisée.'],de:['Ungefähre IP-Entfernung zwischen Gateway und Besucher. Kein GPS.','Gateway-IP-Standort nicht verfügbar.','Besucher-IP-Standort nicht verfügbar.'],it:['Distanza approssimativa tra gli IP di gateway e visitatore. Non GPS.','Posizione IP del gateway non disponibile.','Posizione IP del visitatore non disponibile.']};
+ return (labels[l]||labels.en)[reason==='available'?0:reason==='viewer_unavailable'?2:1]+' IP Geolocation by DB-IP.';
 }
-function xlxmodernHaversineKm(lat1,lon1,lat2,lon2){
- const values=[lat1,lon1,lat2,lon2].map(Number);
- if(!values.every(Number.isFinite))return null;
- const [aLat,aLon,bLat,bLon]=values;
- if(Math.abs(aLat)>90||Math.abs(bLat)>90||Math.abs(aLon)>180||Math.abs(bLon)>180)return null;
- const rad=v=>v*Math.PI/180;
- const dLat=rad(bLat-aLat),dLon=rad(bLon-aLon);
- const h=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLon/2)**2;
- return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
+function xlxmodernGatewayDistanceKey(n){
+ const c=n.closest('.tx-card'),d=c?.dataset||{};
+ return [d.turnModule||'',d.geoStream||'',d.geoStart||'',d.geoGateway||'',d.geoSuffix||''].join('|');
 }
-function xlxmodernAprsBaseCall(value){
- return xlxmodernBaseCall(value).replace(/-[0-9]{1,2}$/,'');
-}
-function xlxmodernSelectAprsPosition(stations,callsign,nowMs=Date.now()){
- const call=String(callsign||'').trim().toUpperCase();
- const base=xlxmodernAprsBaseCall(call);
- if(!base||!Array.isArray(stations))return null;
- const candidates=stations.filter(row=>{
-  if(!row||typeof row!=='object')return false;
-  const stationCall=String(row.callsign||'').trim().toUpperCase();
-  if(!stationCall||xlxmodernAprsBaseCall(stationCall)!==base)return false;
-  const lat=Number(row.lat),lon=Number(row.lon);
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return false;
-  const seen=xlxmodernTimestampMs(row.last_seen);
-  if(!Number.isFinite(seen)||seen>nowMs+60000||nowMs-seen>900000)return false;
-  return true;
- });
- const exact=candidates.filter(row=>String(row.callsign||'').trim().toUpperCase()===call);
- const selected=exact.length?exact:candidates;
- if(selected.length!==1)return null;
- const row=selected[0],seen=xlxmodernTimestampMs(row.last_seen);
- return {lat:Number(row.lat),lon:Number(row.lon),last_seen:String(row.last_seen||''),age_seconds:Math.max(0,(nowMs-seen)/1000),callsign:String(row.callsign||'')};
-}
-let xlxmodernAprsPositionSnapshot=null;
-let xlxmodernAprsPositionSnapshotAt=0;
-let xlxmodernAprsPositionSnapshotPromise=null;
-let xlxmodernDistanceNextCheck=0;
-async function xlxmodernLoadAprsPositionSnapshot(){
- const now=Date.now();
- if(xlxmodernAprsPositionSnapshotAt&&now-xlxmodernAprsPositionSnapshotAt<30000)return xlxmodernAprsPositionSnapshot;
- if(xlxmodernAprsPositionSnapshotPromise)return xlxmodernAprsPositionSnapshotPromise;
- xlxmodernAprsPositionSnapshotPromise=(async()=>{
-  try{
-   const response=await fetch('/api/digital-lab.php?distance='+now,{cache:'no-store',credentials:'same-origin'});
-   if(!response.ok)throw new Error('APRS snapshot HTTP '+response.status);
-   const data=await response.json();
-   if(!data||data.ok!==true||data.stale===true||!Array.isArray(data.stations))throw new Error('APRS snapshot unavailable');
-   xlxmodernAprsPositionSnapshot=data;
-   xlxmodernAprsPositionSnapshotAt=Date.now();
-   return data;
-  }catch(_error){
-   xlxmodernAprsPositionSnapshot=null;
-   xlxmodernAprsPositionSnapshotAt=Date.now();
-   return null;
-  }finally{
-   xlxmodernAprsPositionSnapshotPromise=null;
-  }
- })();
- return xlxmodernAprsPositionSnapshotPromise;
-}
-async function xlxmodernRefreshTxDistances(force=false){
- if(page!=='ao-vivo')return;
- const nodes=[...document.querySelectorAll('#moduleGrid [data-tx-distance]')];
- if(!nodes.length)return;
- const now=Date.now();
- if(!force&&now<xlxmodernDistanceNextCheck)return;
- xlxmodernDistanceNextCheck=now+15000;
- if(!xlxmodernViewerLocation){
-  nodes.forEach(node=>{
-   const text='— KM';
-   node.title=xlxmodernDistanceText('viewer');
-   if(node.textContent!==text)node.textContent=text;
-   node.dataset.distanceState='unavailable';
-  });
-  return;
+function xlxmodernApplyGatewayDistances(nodes,data){
+ let complete=true;
+ for(const n of nodes){
+  const c=n.closest('.tx-card'),d=c?.dataset||{},r=data?.distances?.[d.turnModule];
+  const same=r&&String(r.stream_id)===String(d.geoStream||'')&&String(r.started_at)===String(d.geoStart||'')&&String(r.gateway)===String(d.geoGateway||'')&&String(r.gateway_suffix)===String(d.geoSuffix||'');
+  const valid=same&&Number.isInteger(r.km)&&r.km>=0&&r.km<=20040;
+  if(!valid){complete=false;if(n.textContent!=='— KM'||n.querySelector('a'))n.textContent='— KM';n.title=xlxmodernGatewayDistanceTitle(same?r.reason:'gateway_unavailable');n.dataset.distanceState='unavailable';continue;}
+  const label='≈ '+new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:0}).format(r.km)+' KM';
+  let link=n.querySelector('a');
+  if(!link){link=document.createElement('a');link.href='https://db-ip.com';link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';link.style.textDecoration='none';n.replaceChildren(link);}
+  if(link.textContent!==label)link.textContent=label;
+  n.title=xlxmodernGatewayDistanceTitle('available');link.title=n.title;link.setAttribute('aria-label',label+' — '+n.title);n.dataset.distanceState='available';
  }
- const snapshot=await xlxmodernLoadAprsPositionSnapshot();
- nodes.forEach(node=>{
-  const position=snapshot?xlxmodernSelectAprsPosition(snapshot.stations,node.dataset.callsign,Date.now()):null;
-  if(!position){
-   const text='— KM';
-   node.title=snapshot?xlxmodernDistanceText('position'):xlxmodernDistanceText('unavailable');
-   if(node.textContent!==text)node.textContent=text;
-   node.dataset.distanceState='unavailable';
-   return;
-  }
-  const km=xlxmodernHaversineKm(position.lat,position.lon,xlxmodernViewerLocation.latitude,xlxmodernViewerLocation.longitude);
-  if(km===null){
-   const text='— KM';
-   node.title=xlxmodernDistanceText('unavailable');
-   if(node.textContent!==text)node.textContent=text;
-   node.dataset.distanceState='unavailable';
-   return;
-  }
-  const formatted=new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:0}).format(km);
-  const text=(xlxmodernViewerLocation.approximate?'≈ ':'')+formatted+' KM';
-  if(node.textContent!==text)node.textContent=text;
-  node.dataset.distanceState='available';
-  node.title='Posição pública APRS/D-PRS recebida há '+Math.round(position.age_seconds/60)+' min. Distância em linha reta; localização do visitante '+(xlxmodernViewerLocation.approximate?'aproximada por IP':'autorizada pelo navegador')+'.';
- });
+ return complete;
+}
+async function xlxmodernRefreshTxDistances(force){
+ if(page!=='ao-vivo'||document.hidden)return;
+ const nodes=Array.from(document.querySelectorAll('#moduleGrid [data-tx-distance]'));if(!nodes.length){xlxmodernGatewayDistanceSignature='';xlxmodernGatewayDistanceData=null;return;}
+ const signature=nodes.map(xlxmodernGatewayDistanceKey).sort().join(';'),now=Date.now();
+ if(signature!==xlxmodernGatewayDistanceSignature){xlxmodernGatewayDistanceSignature=signature;xlxmodernGatewayDistanceData=null;xlxmodernGatewayDistanceNext=0;}
+ if(xlxmodernGatewayDistanceData&&xlxmodernApplyGatewayDistances(nodes,xlxmodernGatewayDistanceData))return;
+ if(xlxmodernGatewayDistancePending||now<xlxmodernGatewayDistanceNext)return;
+ xlxmodernGatewayDistanceNext=now+15000;xlxmodernGatewayDistancePending=true;
+ try{
+  const response=await fetch('/api/gateway-distance.php',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(2500)});
+  if(!response.ok)throw Error('GeoIP HTTP');
+  const data=await response.json();if(data?.ok!==true)throw Error('GeoIP unavailable');
+  if(signature!==xlxmodernGatewayDistanceSignature)return;
+  xlxmodernGatewayDistanceData=data;
+  xlxmodernApplyGatewayDistances(Array.from(document.querySelectorAll('#moduleGrid [data-tx-distance]')),data);
+ }catch(_e){if(signature===xlxmodernGatewayDistanceSignature)xlxmodernGatewayDistanceData=null;}
+ finally{xlxmodernGatewayDistancePending=false;}
 }
 function xlxmodernInstallWeatherPlacement(){
  const grid=document.getElementById('moduleGrid');
@@ -626,14 +563,6 @@ function xlxmodernInstallWeatherPlacement(){
  }).observe(grid,{childList:true});
  place();
 }
-window.addEventListener('xlx026:viewer-location',event=>{
- const value=event.detail||{};
- const latitude=Number(value.latitude),longitude=Number(value.longitude);
- xlxmodernViewerLocation=value.available!==false&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180
-  ?{latitude,longitude,city:String(value.city||''),region:String(value.region||''),approximate:Boolean(value.approximate)}
-  :null;
- xlxmodernRefreshTxDistances(true);
-});
 if(page==='ao-vivo')xlxmodernInstallWeatherPlacement();
 
 function standbyCard(m,newest){
