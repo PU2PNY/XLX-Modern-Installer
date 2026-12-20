@@ -154,3 +154,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+
+| TEST-UI-031-COMPACT | UI-031 | Distância compacta, ausência e aproximação; sem rótulo repetido no cartão ao vivo | SW: fixture Node para distância e verificações estáticas; PROD XLX026: syntax e fixture da implementação ativa PASS, HTTP 200 e XLXD MainPID preservado; visual multi-TX real pendente | PASS (SW) / PARCIAL (PROD) |
