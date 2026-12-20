@@ -9,3 +9,6 @@ ENV test-native-vd1.cpp passed (isolated net and mount namespaces; temporary lab
 DW generic: do not simply admit DT=1 into the native voice path. Wires-X multiplexes control traffic on Data FR, and current IsValidwirexPacket must keep priority. Require representative full generic data/image fixtures, positive Wires-X separation, bounded per-source assembly, rate limits, isolation and negative tests before a separate candidate. No generic DW claimed or activated.
 
 Live DN/VW label: pending exact per-transmission correlation; cumulative mode counters alone are insufficient.
+
+## PROD 2026-12-20
+Authorized idle maintenance completed at 17h01 BRT. Candidate active, independent VD1 key ON, VW key unchanged. 13 fixed listeners, unchanged transcoder/normalizer/YSF data monitor PIDs. Health patch `patch-health-vd1.py` applied and validated. Persistent history count did not decrease (43313 before, 43317 after). Backup restore-to-temp and rollback check passed. RF and soak remain pending; sessions may reconnect/reset online duration. Generic DW remains unavailable.
