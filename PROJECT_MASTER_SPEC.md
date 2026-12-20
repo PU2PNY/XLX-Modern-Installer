@@ -306,3 +306,6 @@ O monitor deve identificar o backend de voz efetivamente ativo (XOMBE/SoftAMBE o
 
 ### OBS-YSF-CTRL-20261220
 Relatar ações DG-ID efetivadas e solicitações Wires-X explicitamente registradas pelo XLXD, sem usar Data FR genérico como prova. Consulta limitada a 1.500 eventos, janela 24h, cache 5 minutos e timeout limitado. Validação de RF permanece separada. Não modificar o transporte de rádio.
+
+### YSF-VD1-001 (experimental)
+Suporte VD1 nativo opt-in, independente do VW, somente no mesmo módulo entre clientes YSF, sem transcoder, excluindo origem, peers e protocolos distintos. Exigir FICH correspondente ao header autenticado no fluxo. Preserve guard, TOT e Wires-X. DW genérico separado de comandos Wires-X, somente após fixtures de dados/imagens e limites de montagem.
