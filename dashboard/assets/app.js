@@ -163,7 +163,7 @@ function txCard(m){
  const gatewayHtml=hotspotRepeaterMarkup(tx,true);
  const callsign=esc(tx.callsign);
 
- return `<article class="tx-card live compact-tx tx-v30" data-turn-module="${esc(m.module)}" data-geo-stream="${esc(tx.stream_id)}" data-geo-start="${esc(tx.started_at)}" data-geo-gateway="${esc(tx.gateway)}" data-geo-suffix="${esc(tx.gateway_suffix)}">
+ return `<article class="tx-card live compact-tx tx-v30" data-turn-module="${esc(m.module)}" data-geo-stream="${esc(tx.stream_id)}" data-geo-start="${esc(tx.started_at)}" data-geo-gateway="${esc(tx.gateway)}" data-geo-suffix="${esc(tx.gateway_suffix)}" data-geo-protocol="${esc(tx.protocol)}">
   <div class="tx-top">
    <div>
     <span class="module-badge">MÓDULO ${esc(xlxModuleLabel(m.module))} • ${esc(tx.protocol)}</span>
@@ -508,29 +508,46 @@ function xlxmodernGatewayDistanceTitle(reason){
  const labels={pt:['Distância aproximada entre os IPs do gateway e visitante. Não é GPS.','IP do gateway sem localização confirmada.','IP do visitante sem localização.'],en:['Approximate gateway-to-visitor IP distance. Not GPS.','Gateway IP location unavailable.','Visitor IP location unavailable.'],es:['Distancia aproximada entre IP del gateway y visitante. No es GPS.','IP del gateway sin ubicación.','IP del visitante sin ubicación.'],fr:['Distance approximative entre les IP du gateway et du visiteur. Pas de GPS.','IP du gateway non localisée.','IP du visiteur non localisée.'],de:['Ungefähre IP-Entfernung zwischen Gateway und Besucher. Kein GPS.','Gateway-IP-Standort nicht verfügbar.','Besucher-IP-Standort nicht verfügbar.'],it:['Distanza approssimativa tra gli IP di gateway e visitatore. Non GPS.','Posizione IP del gateway non disponibile.','Posizione IP del visitatore non disponibile.']};
  return (labels[l]||labels.en)[reason==='available'?0:reason==='viewer_unavailable'?2:1]+' IP Geolocation by DB-IP.';
 }
-function xlxmodernGatewayDistanceKey(n){
- const d=n.closest('.tx-card')?.dataset||{};
- return [d.turnModule||'',d.geoStream||'',d.geoStart||'',d.geoGateway||'',d.geoSuffix||''].join('|');
+function xlxmodernGatewayDistanceProtocol(value){
+ const p=String(value??'').trim().toUpperCase();
+ if(p.includes('DMR')&&(p.includes('C4FM')||p.includes('YSF')))return 'C4FM/DMR';
+ if(p.includes('D-STAR')||p.includes('DSTAR')||['DCS','DEXTRA','DPLUS','G3','ICOM G3'].includes(p))return 'DSTAR';
+ if(p.includes('YSF')||p.includes('C4FM'))return 'YSF';
+ if(p.includes('DMR'))return 'DMR';
+ return p;
 }
-function xlxmodernGatewayDistanceRowKey(module,r){
- return [module,String(r.stream_id??''),String(r.started_at??''),String(r.gateway??''),String(r.gateway_suffix??'')].join('|');
+function xlxmodernGatewayDistanceIdentity(module,call,protocol,suffix){
+ const norm=v=>String(v??'').trim().toUpperCase();
+ const m=norm(module),g=norm(call),p=xlxmodernGatewayDistanceProtocol(protocol);
+ return {key:m&&g&&p?[m,g,p].join('|'):'',suffix:norm(suffix)};
+}
+function xlxmodernGatewayDistanceCard(n){
+ const d=n.closest('.tx-card')?.dataset||{};
+ return xlxmodernGatewayDistanceIdentity(d.turnModule,d.geoGateway,d.geoProtocol,d.geoSuffix);
+}
+function xlxmodernGatewayDistanceRow(module,r){
+ return xlxmodernGatewayDistanceIdentity(module,r.gateway,r.protocol,r.gateway_suffix);
+}
+function xlxmodernGatewayDistanceMatch(a,b){
+ return a.key!==''&&a.key===b.key&&(!a.suffix||!b.suffix||a.suffix===b.suffix);
 }
 function xlxmodernApplyGatewayDistances(nodes,data){
- const now=Date.now(),active=new Set(nodes.map(xlxmodernGatewayDistanceKey)),missing=[];
+ const now=Date.now(),active=nodes.map(xlxmodernGatewayDistanceCard),missing=[];
  for(const [module,r] of Object.entries(data?.distances||{})){
   if(!r||!Number.isInteger(r.km)||r.km<0||r.km>20040)continue;
-  const key=xlxmodernGatewayDistanceRowKey(module,r);
-  if(active.has(key))xlxmodernGatewayDistanceCache.set(key,{km:r.km,at:now});
+  const id=xlxmodernGatewayDistanceRow(module,r);
+  if(active.some(a=>xlxmodernGatewayDistanceMatch(a,id)))xlxmodernGatewayDistanceCache.set(id.key,{...id,km:r.km,at:now});
  }
- for(const [key,entry] of xlxmodernGatewayDistanceCache)if(!active.has(key)&&now-entry.at>600000)xlxmodernGatewayDistanceCache.delete(key);
- while(xlxmodernGatewayDistanceCache.size>64){const key=[...xlxmodernGatewayDistanceCache.keys()].find(k=>!active.has(k));if(key===undefined)break;xlxmodernGatewayDistanceCache.delete(key);}
+ for(const [key,entry] of xlxmodernGatewayDistanceCache)if(now-entry.at>=60000)xlxmodernGatewayDistanceCache.delete(key);
+ while(xlxmodernGatewayDistanceCache.size>64)xlxmodernGatewayDistanceCache.delete(xlxmodernGatewayDistanceCache.keys().next().value);
  for(const n of nodes){
-  const key=xlxmodernGatewayDistanceKey(n),entry=xlxmodernGatewayDistanceCache.get(key);
+  const id=xlxmodernGatewayDistanceCard(n),cached=xlxmodernGatewayDistanceCache.get(id.key);
+  const entry=cached&&xlxmodernGatewayDistanceMatch(id,cached)?cached:null;
+  if(!entry||now-entry.at>=20000)missing.push(id.key+'|'+id.suffix);
   if(!entry){
-   missing.push(key);
    if(n.textContent!=='— KM'||n.querySelector('a'))n.textContent='— KM';
    const module=n.closest('.tx-card')?.dataset?.turnModule,r=data?.distances?.[module];
-   if(r&&xlxmodernGatewayDistanceRowKey(module,r)===key)n.title=xlxmodernGatewayDistanceTitle(r.reason);
+   if(r&&xlxmodernGatewayDistanceMatch(id,xlxmodernGatewayDistanceRow(module,r)))n.title=xlxmodernGatewayDistanceTitle(r.reason);
    n.dataset.distanceState='unavailable';continue;
   }
   const label='≈ '+new Intl.NumberFormat(document.documentElement.lang||'pt-BR',{maximumFractionDigits:0}).format(entry.km)+' KM';
@@ -556,7 +573,7 @@ async function xlxmodernRefreshTxDistances(force){
  if(page!=='ao-vivo'||document.hidden){xlxmodernGatewayDistanceCancelTimer();return;}
  const nodes=Array.from(document.querySelectorAll('#moduleGrid [data-tx-distance]'));
  const missing=xlxmodernApplyGatewayDistances(nodes,null);
- if(!missing.length){xlxmodernGatewayDistanceCancelTimer();xlxmodernGatewayDistanceSignature='';xlxmodernGatewayDistanceAttempt=0;return;}
+ if(!missing.length){xlxmodernGatewayDistanceSignature='';xlxmodernGatewayDistanceAttempt=0;if(nodes.length)xlxmodernGatewayDistanceSchedule(Date.now()+20000);else xlxmodernGatewayDistanceCancelTimer();return;}
  const signature=missing.sort().join(';'),now=Date.now();
  if(signature!==xlxmodernGatewayDistanceSignature){
   xlxmodernGatewayDistanceSignature=signature;xlxmodernGatewayDistanceAttempt=0;
@@ -574,7 +591,7 @@ async function xlxmodernRefreshTxDistances(force){
   if(!response.ok)throw Error('GeoIP HTTP');
   const data=await response.json();if(data?.ok!==true)throw Error('GeoIP unavailable');
   xlxmodernApplyGatewayDistances(Array.from(document.querySelectorAll('#moduleGrid [data-tx-distance]')),data);
- }catch(_e){/* Retain every previously verified stream value on transient errors. */}
+ }catch(_e){/* Retain previously verified gateway values until expiry on transient errors. */}
  finally{clearTimeout(timeout);xlxmodernGatewayDistancePending=false;xlxmodernRefreshTxDistances(false);}
 }
 function xlxmodernInstallWeatherPlacement(){
