@@ -478,3 +478,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### 2026-12-20 — OBS-HEALTH-20261220
 - Saúde Operacional: identifica XOMBE ativo, perda de pacotes real, ausência de amostras, streams XLXD e estados de evidência VW/VD1/DW/DG-ID; não confunde Data FR genérico com comprovação de Wires-X.
 - Atualização isolada no monitor e PHP de controle, sem reiniciar o core ou transcoder; backup e verificação de rollback.
+
+### 2026-12-20 — OBS-YSF-CTRL-20261220
+- Saúde: mostra trocas DG-ID efetivadas e pedidos Wires-X em 24h, com consulta limitada e cache de cinco minutos. Corrige resumo obsoleto VW/DW desabilitados. HW não inferido; preserva serviços de rádio.
