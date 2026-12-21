@@ -477,3 +477,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ## Pesquisa DMR-SVC — 2026-12-21 (não lançada)
 - Registra inventário de recursos e requisitos de TA TX, Private Call, SMS/UDT/GPS, serviços de dados isolados e estados Health verificáveis. Nenhuma mudança funcional ou implantação.
+
+## DMR-SVC-001/004 — canary on XLX026 (2026-12-21)
+- Adds opt-in callsign-only Talker Alias TX in MMDVM module C, alternating normal LC with alias. No change to AMBE, group voice routing, DMRPlus or other modules. Runtime proof and honest health status; restart only XLXD and health monitor. SW/ENV tests and PROD activation evidence documented; RF pending. Not a general installer release.
