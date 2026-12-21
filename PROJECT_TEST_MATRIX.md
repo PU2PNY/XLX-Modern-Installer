@@ -173,3 +173,7 @@ Todos os candidatos exigem baseline correspondente, build em WartyWallaby, regre
 ### DMR-SVC-003A (2026-12-21)
 - SW/ENV PASS (WartyWallaby): BPTC helper igual ao PROD, cabeçalhos e blocos sintéticos 1–4, CRC válido/inválido, sequência perdida, duplicata, wrap e isolamento por gateway; regressão self-test GPS/TA/QR PASS.
 - PROD PASS somente ativação do monitor e serviços ativos, PHP lint PASS e PID do XLXD inalterado. HW/RF e UDT real após mudança pendentes; zero CRC observados inicialmente. SMS/Private Call não liberados.
+
+### DMR-SVC-002A lab (2026-12-21)
+- Warty SW PASS: synthetic valid/invalid proof, wrong endpoint, replay against consumed challenge, expiry, offline destination, ambiguous destination, unauthorized source and unknown gateway. Prototype only; no real network handshake, RF, integration or production authentication proof. Rate limits, reconnects, NAT, enrollment/revocation, challenge collision risks, compatibility and full regressions remain gates.
+- PROD UI-only PASS PHP lint, HTTP 200 and unchanged XLXD PID: display observed CSBK and UDT NMEA header counts; no decoded GPS assertion. Authenticated visual rendering not directly tested.
