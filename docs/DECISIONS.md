@@ -215,3 +215,6 @@ Recepção UDT passiva pode avançar independentemente de entrega. Inspeção DO
 
 ### DMR-SVC-002A lab decision (2026-12-21)
 Keep existing public DMR group login untouched. Prototype secure opt-in enrollment separate from core; no production secrets or radio forwarding. Unique destination policy with explicit subscriber delegation, not RF cryptographic identity. A working challenge-response unit test alone is insufficient for private services; require real MMDVM integration and staged provisioning, with rollback.
+
+### DMR-SVC-002B (2026-12-21)
+Integrate strict auth as explicit opt-in core candidate; absent flag stays legacy. Strict mode requires all gateways enrolled; not suitable for shared production without a segregated test pilot and compatibility/security review. Candidate staged non-executable with verified baseline and test rollback. No private routing until subscriber identity, authorization and hardware gates fulfilled.
