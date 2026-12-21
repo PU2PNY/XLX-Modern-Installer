@@ -501,3 +501,6 @@ UDT CRC RX passivo implantado em XLX026; apenas monitores reiniciados, núcleo e
 
 ### DMR-SVC-002A / 004 (2026-12-21)
 Standalone authentication/destination-policy prototype tested with synthetic credentials on WartyWallaby; not integrated or listening, no gateway changed. Production health row now shows CSBK RX and NMEA header counters (observed 72/20 respectively), PHP lint/HTTP 200 PASS; XLXD PID 667317 unchanged. No additional DMR forwarding enabled. Evidence: experimental/dmr-ta/AUTH-LAB-20261221.md.
+
+### DMR-SVC-002B (2026-12-21)
+Integrated optional strict MMDVM auth into exact TA candidate source in WartyWallaby. Isolated actual UDP handshake and regressions PASS, rollback scratch PASS. PROD baseline unchanged; non-executable candidate staged beside root-only verified backup. Not active; no enrolled production clients. See experimental/dmr-auth-integration/README.md.
