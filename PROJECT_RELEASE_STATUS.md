@@ -495,3 +495,6 @@ DOC: main inspecionado fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6. 
 
 ## DMR-SVC-001 / 004 — 2026-12-21 canary update
 SW/ENV PASS: exact baseline rebuilt, C-only MMDVM Talker Alias encoder tested against baseline for disabled, module B, short and 7-char aliases; voice/header/EOT identical, independent LC decode PASS. Guard/echo exemption, VW/Wires-X, isolated TOT180 DCS/DMR/YSF baseline/candidate PASS. PROD canary deployed with operator restart authorization, backup hash/restore copy PASS, 13 UDP listeners and HTTP healthy, 100 reconnects and audio services preserved. Health snapshot dynamically reports TA TX active. Outbound sample did not yield valid LC; HW/RF and soak pending. Private Call, SMS and dedicated data services not activated. Evidence and rollback: experimental/dmr-ta/PRODUCTION-20261221.md.
+
+### DMR-SVC-003A (2026-12-21)
+UDT CRC RX passivo implantado em XLX026; apenas monitores reiniciados, núcleo e normalizador ativos. Health exibe CRC válido/falha/incompleto. SW/ENV PASS; PROD ativação PASS; pacote real pós-implantação pendente. Private Call e SMS entrega continuam bloqueados por requisito de autenticação; ver experimental/dmr-ta/UDT-RX-20261221.md. Sem release geral.
