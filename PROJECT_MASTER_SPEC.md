@@ -306,3 +306,6 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Repetidora confirmada pelo cadastro: gateway amarelo (ocre legível no claro), botão I circular de detalhes e status LINK, inclusive se gateway e indicativo forem iguais. Manter status de bloqueio e fallback LINK após o fim da pausa.
 - Consultas únicas por gateway por sessão, serializadas, aproveitando cache positivo/negativo do endpoint; ausência de cadastro não torna hotspot repetidora. Não implica cobertura de todos os cadastros YSF/D-STAR: fontes adicionais precisam ser validadas.
 - DMR/TGIF: distinguir source ID e gateway/repeater ID quando fornecidos e correlacionados à sessão; não inferir indicativo quando a rede o omite. Não alterar protocolo sem reprodução e regressões.
+
+### LIVE-030 — Exibir vínculos somente com evidência independente
+Gateway declarado pelo pacote/log não prova vínculo físico. Quando operador e gateway divergem, mostrar LINK e indicativo confirmado somente com repetidora cadastrada ou peer explícito correlacionado à conexão exata e ao gateway de rede. Sem confirmação, usar — e manter gateway declarado no tooltip/dados brutos; status Online/Offline permanece. Não atribuir gateway substituto, bloquear, apagar TX ou descartar tráfego pela duração. Regra global, sem exceções por indicativo.

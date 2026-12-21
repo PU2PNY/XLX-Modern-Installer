@@ -851,12 +851,14 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   const info=await xlxmodernRepeaterInfo(call);
   if(!info){
    n.dataset.gatewayType='gateway-unknown';
-   n.title='Gateway/hotspot — sem cadastro de repetidora confirmado no RadioID.net';
+   n.title=n.dataset.gatewayUnconfirmed==='1'?'Gateway informado, vínculo não confirmado: '+n.dataset.gatewayReported:'Gateway/hotspot — sem cadastro de repetidora confirmado no RadioID.net';
    continue;
   }
   n.dataset.gatewayType='repeater';
   n.classList.add('has-repeater-info','gateway-confirmed-repeater');
   n.title='Repetidora confirmada no RadioID.net';
+  const gatewayValue=n.querySelector('.gateway-value');
+  if(gatewayValue&&n.dataset.gatewayReported)gatewayValue.textContent=n.dataset.gatewayReported;
   if(inHistory)historyMarkConfirmedRepeater(n,call);
   if(!inHistory&&!n.querySelector('.gateway-repeater-badge')){
    const badge=document.createElement('span');
@@ -904,6 +906,10 @@ async function xlxmodernEnableRepeaterButtons(root=document){
  }
 }
 
+function xlxmodernHasVerifiedPeer(x,gateway){
+ const peer=String(x?.peer||'').trim();
+ return Boolean(peer&&peer!=='—'&&String(x?.origin_match||'')==='exata'&&xlxmodernBaseCall(x?.network_gateway||'')===gateway);
+}
 function hotspotRepeaterMarkup(x){
  const callsign=xlxmodernBaseCall((x&&x.callsign)||'');
  const raw=String((x&&x.gateway)||'').trim();
@@ -913,17 +919,17 @@ function hotspotRepeaterMarkup(x){
  if(unknown)return '<span class="hotspot-repeater-empty">—</span>';
 
  const different=callsign!==''&&gatewayCall!==''&&gatewayCall!==callsign;
- const stationConfirmed=xlxmodernStationProvesGateway(x);
- const verifiedLink=different&&stationConfirmed;
+ const verifiedLink=different&&xlxmodernHasVerifiedPeer(x,gatewayCall);
+ const unconfirmed=different&&!verifiedLink;
  const repeaterEligible=xlxmodernRepeaterEligible(x,gatewayCall,callsign);
  const gatewaySuffix=String((x&&x.gateway_suffix)||'').trim().toUpperCase();
  const rawParts=raw.split(/\s+/);
  const suffixAlreadyPresent=gatewaySuffix&&rawParts.length>1&&rawParts[1].toUpperCase()===gatewaySuffix;
  const displayed=[gatewayCall||raw,gatewaySuffix&&!suffixAlreadyPresent?gatewaySuffix:''].filter(Boolean).join(' ');
- const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'"':'';
+ const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'" data-gateway-reported="'+esc(displayed)+'" data-gateway-unconfirmed="'+(unconfirmed?'1':'0')+'"':'';
  const linkLabel=xlxmodernDistanceText('link');
  const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="'+esc(linkLabel)+'" aria-label="'+esc(linkLabel)+'">LINK</span>':'';
- return '<span class="gateway-display'+(different?' gateway-different':'')+'"'+repAttr+'>'+linkBadge+'<span class="gateway-value">'+esc(displayed)+'</span></span>';
+ return '<span class="gateway-display'+(verifiedLink?' gateway-different':'')+'"'+repAttr+(unconfirmed?' title="'+esc('Gateway informado, vínculo não confirmado: '+displayed)+'"':'')+'>'+linkBadge+'<span class="gateway-value">'+esc(unconfirmed?'—':displayed)+'</span></span>';
 }
 
 function historyStatusMarkup(x){
@@ -932,9 +938,8 @@ function historyStatusMarkup(x){
  const gatewayRaw=String((x&&x.gateway)||'').trim();
  const gateway=xlxmodernBaseCall(gatewayRaw);
  const gatewayKnown=gateway!==''&&!/NÃO\s+IDENTIFICADO/i.test(gatewayRaw)&&!xlxmodernIsUnknownLabel(gatewayRaw);
- const stationConfirmed=xlxmodernStationProvesGateway(x);
- const viaLink=call!==''&&gatewayKnown&&gateway!==call&&stationConfirmed;
- if(online&&viaLink){
+ const viaLink=call!==''&&gatewayKnown&&gateway!==call&&xlxmodernHasVerifiedPeer(x,gateway);
+ if(viaLink){
   const label=xlxmodernDistanceText('link');
   return '<span class="history-link-badge" title="'+esc(label)+' — '+esc(gateway)+'" aria-label="'+esc(label)+' — '+esc(gateway)+'">LINK</span>';
  }

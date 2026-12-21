@@ -159,3 +159,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Executar `node tests/test-history-confirmed-repeaters.js dashboard/assets/app.js` e `node --check dashboard/assets/app.js`.
 - SW/ENV: overlay de produção candidato passou fixture de repetidora confirmada, lookup fora de candidato nominal, hotspot negativo, pausa preservada e elegibilidade fora do histórico; PHP lint PASS.
 - PROD HTTP PASS (2026-12-21): página Ao Vivo, JS/CSS, histórico e consulta de repetidora confirmada; PID do XLXD preservado. Sem alteração de histórico persistido. Visual em navegador e HW/TGIF ainda pendentes; CI genérico pendente.
+
+## TEST-076 — LIVE-030: classificação conservadora de vínculo
+Executar `node tests/test-history-gateway-proof.js dashboard/assets/app.js`: direto, terceiro não confirmado, peer exato, gateway incompatível, offline. Executar também TEST-075: repetidora confirmada, hotspot, pausa preservada. SW overlay passou ambas fixtures e syntax check. PROD HTTP PASS, raw 8 registros suspeitos preservados; PID XLXD inalterado. Captura passiva sem reprodução do gateway investigado; investigação de origem continua (issue #162). CI/visual genérico pendentes.

@@ -478,3 +478,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ## Unreleased — LIVE-029: repetidora confirmada nas últimas 24 h (2026-12-21)
 - Repetidora registrada recebe I circular, indicativo do gateway destacado em amarelo e LINK mesmo quando o operador não é identificado e o indicativo do gateway é repetido. Hotspot sem confirmação não recebe I. Preserva o bloqueio TX e a identidade do operador fornecida pelo backend.
 - Consulta serial/cache por sessão, sem novo polling. Fixture overlay/HTTP PROD PASS; extração adicional TGIF e confirmação visual pendentes. DEC-2026-12-21-038, TEST-075.
+
+## Unreleased — LIVE-030: LINK somente com prova de vínculo (2026-12-21)
+- Não apresenta gateway de terceiro como vínculo confirmado apenas porque os indicativos diferem. Repetidora confirmada e peer correlacionado mantêm LINK; demais ficam — com origem declarada no tooltip e status real. Histórico bruto preservado. TEST-076 e TEST-075 SW overlay/HTTP PROD PASS. Investigação de origem dos pacotes pendente (issue #162).
