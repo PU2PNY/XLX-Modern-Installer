@@ -164,3 +164,8 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | DMR-SVC-004 | verificar símbolos/execução/flags e evidência dinâmica, não estado fixo; dashboard intacto | DOC: campos TA/Private Call constantes em health_monitor; correção PENDENTE |
 | DMR-SVC-005 | serviços externos offline, rate limit, isolamento, ausência de loop, teste de restore e zero regressão de voz/latência | PENDENTE |
 Todos os candidatos exigem baseline correspondente, build em WartyWallaby, regressão DMR/D-STAR/YSF inclusive VW, TOT180, bloqueios, conexões, crossmode, histórico, backup/restore testado e rollback. RF separado de teste sintético.
+
+## DMR-SVC-001/004 — canary update
+- PASS SW/ENV: 330 bursts each scenario, normal LC/TA decoding and voice/headers/EOT byte identity, module B and flag disabled fully identical, sequence wrapping, state resets. Isolated TOT180 three protocols, fifth TX guard, E exemption, VW/Wires-X transport regressions passed (see production evidence for isolation caveat).
+- PASS PROD activation/health snapshot: expected candidate SHA, exact opt-in and PID/start attestation, 13 previous UDP ports, HTTP OK, 100 reconnects in three protocols, unchanged audio/helper PIDs. PENDENTE HW/RF actual receiver, continuous soak and outbound LC observation.
+- DMR-SVC-002/003/005 still pending.
