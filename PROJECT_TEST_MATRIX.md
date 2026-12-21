@@ -169,3 +169,7 @@ Todos os candidatos exigem baseline correspondente, build em WartyWallaby, regre
 - PASS SW/ENV: 330 bursts each scenario, normal LC/TA decoding and voice/headers/EOT byte identity, module B and flag disabled fully identical, sequence wrapping, state resets. Isolated TOT180 three protocols, fifth TX guard, E exemption, VW/Wires-X transport regressions passed (see production evidence for isolation caveat).
 - PASS PROD activation/health snapshot: expected candidate SHA, exact opt-in and PID/start attestation, 13 previous UDP ports, HTTP OK, 100 reconnects in three protocols, unchanged audio/helper PIDs. PENDENTE HW/RF actual receiver, continuous soak and outbound LC observation.
 - DMR-SVC-002/003/005 still pending.
+
+### DMR-SVC-003A (2026-12-21)
+- SW/ENV PASS (WartyWallaby): BPTC helper igual ao PROD, cabeçalhos e blocos sintéticos 1–4, CRC válido/inválido, sequência perdida, duplicata, wrap e isolamento por gateway; regressão self-test GPS/TA/QR PASS.
+- PROD PASS somente ativação do monitor e serviços ativos, PHP lint PASS e PID do XLXD inalterado. HW/RF e UDT real após mudança pendentes; zero CRC observados inicialmente. SMS/Private Call não liberados.
