@@ -486,3 +486,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ## DMR-SVC-002A / 004 — 2026-12-21
 - Lab-only authentication proof and destination authorization prototype with synthetic regression. Production UI surfaces observed CSBK and NMEA header counts; no core changes or restart.
+
+## DMR-SVC-002B — 2026-12-21
+- Optional strict gateway authentication integrated into lab core candidate, Linux SHA-256 and endpoint binding, legacy default retained. Isolated UDP and preservation tests passed. Candidate staged inactive; no private forwarding or production login changes.
