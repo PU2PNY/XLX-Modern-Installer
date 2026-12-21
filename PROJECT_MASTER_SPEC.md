@@ -307,3 +307,6 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - **DMR-SVC-003** — Dados: remontagem delimitada, CRC, DPF/UDT, blocos 1/2, 3/4 e 1, timeout, deduplicação, suporte SMS por formatos de rádio comprovados, ACK apenas conforme protocolo; GPS/APRS (incluindo NMEA) e mensagens por opt-in, sem publicar conteúdo privado. Sem injeção até teste ENV/HW.
 - **DMR-SVC-004** — Health: estado observado, distinguir RX passivo, candidato existente comprovado, TX ativo e validação HW; não promover constantes do relatório a demonstração de recurso. Preservar monitor atual.
 - **DMR-SVC-005** — Serviços opcionais isolados (APRS bidirecional, SMS echo/consulta ID/clima/status, OpenBridge via parceria, métricas), com limites, consentimento quando aplicável e testes antes de ativação. Nunca substituir master, áudio ou módulos atuais. Ver backlog DMR-SVC.
+
+- **DMR-SVC-003A** — RX UDT passivo: CRC-CCITT sobre blocos de 1–4, somente contadores por formato, sem persistência do conteúdo, sem transmissão/ACK. Sessões limitadas e expiração; não equivale a SMS entregue nem GPS interpretado.
+- **DMR-SVC-002/005 gate** — entrega direcionada exige identidade autenticada e autorização por destinatário; manter compatibilidade do login atual até homologar migração isolada.
