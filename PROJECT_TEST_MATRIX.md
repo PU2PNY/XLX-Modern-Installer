@@ -154,3 +154,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+## DMR-SVC — gates adicionais (2026-12-21)
+| Requisito | Casos mínimos | Evidência |
+|---|---|---|
+| DMR-SVC-001 | LC normal preservado; alias curto/longos, reset de stream e late entry; DMR MMDVM e DMRPlus separados, payload AMBE bit-idêntico, EOT e crossmode; módulo C opt-in | RX self-test PASS (SW); TX PENDENTE (SW/ENV/HW/PROD) |
+| DMR-SVC-002 | dois clientes e terceiro ouvinte não recebe; destino ausente/duplicado/forjado; comandos 4000–4005, TG6/TG4003/TG4005, guard, TOT, RX e eco | DOC: filtros Group Call; PENDENTE |
+| DMR-SVC-003 | blocos/CRC válidos e inválidos, duplicatas, timeout, texto por fabricante, GPS NMEA/APRS, ACK, privacidade e limites; teste com rádios reais | PROD RX passivo: 223 headers válidos/0 inválidos; SMS TX/RX ponta a ponta PENDENTE |
+| DMR-SVC-004 | verificar símbolos/execução/flags e evidência dinâmica, não estado fixo; dashboard intacto | DOC: campos TA/Private Call constantes em health_monitor; correção PENDENTE |
+| DMR-SVC-005 | serviços externos offline, rate limit, isolamento, ausência de loop, teste de restore e zero regressão de voz/latência | PENDENTE |
+Todos os candidatos exigem baseline correspondente, build em WartyWallaby, regressão DMR/D-STAR/YSF inclusive VW, TOT180, bloqueios, conexões, crossmode, histórico, backup/restore testado e rollback. RF separado de teste sintético.
