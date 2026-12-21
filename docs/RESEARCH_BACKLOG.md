@@ -97,3 +97,5 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - Não afirmar ausência de todos os itens acima: ausência confirmada apenas para TA TX e encaminhamento Private Call no core inspecionado; monitor passivo não comprova serviço de SMS/dados. Ver DMR-SVC e matriz.
 
 - DMR-SVC-002/005: planejar autenticação opt-in por gateway, vínculo de identidade de assinante (gateway autenticado não prova sozinho o operador), rotas unicast sem broadcast, limites e testes HW. DMR-SVC-003A CRC UDT passivo implementado; UDT NMEA/texto, SMS e APRS bidirecional continuam em estudo, sem confundir CRC com interpretação/entrega.
+
+- DMR-SVC-002A: standalone authentication and destination-policy test passed; next actual isolated integration, rate limiting/replay risk review, gateway enrollment, revocation, real client and RF verification. No production forwarding. CSBK and NMEA header observation now displayed; these counts do not prove interpretation of messages.
