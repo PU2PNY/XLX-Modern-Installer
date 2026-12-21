@@ -206,3 +206,6 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## 2026-12-21 — DMR-SVC: ampliação incremental sem regressão
+O operador solicitou completar recursos DMR e pesquisar serviços adicionais, preservando integralmente os demais recursos. Não remover a condição de Group Call para simular chamada privada; comandos XLX e tráfego unicast precisam ser separados. TA TX deve ser opt-in, começar no módulo C, alternar LC normal e suplementar conforme ETSI, sem alterar voz ou identidade. Dados/SMS/APRS devem começar em sidecar isolado, sem instalar outro master nem ocupar portas atuais. Gates DMR-SVC-001..005 e seção de testes correspondente. Nenhuma autorização para ignorar laboratório, RF, restore ou privacidade. Não reativar modo apenas porque o painel tem uma indicação fixa.
