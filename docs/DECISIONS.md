@@ -209,3 +209,6 @@ Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrit
 
 ## 2026-12-21 — DMR-SVC: ampliação incremental sem regressão
 O operador solicitou completar recursos DMR e pesquisar serviços adicionais, preservando integralmente os demais recursos. Não remover a condição de Group Call para simular chamada privada; comandos XLX e tráfego unicast precisam ser separados. TA TX deve ser opt-in, começar no módulo C, alternar LC normal e suplementar conforme ETSI, sem alterar voz ou identidade. Dados/SMS/APRS devem começar em sidecar isolado, sem instalar outro master nem ocupar portas atuais. Gates DMR-SVC-001..005 e seção de testes correspondente. Nenhuma autorização para ignorar laboratório, RF, restore ou privacidade. Não reativar modo apenas porque o painel tem uma indicação fixa.
+
+### DMR-SVC-003A / gate de identidade (2026-12-21)
+Recepção UDT passiva pode avançar independentemente de entrega. Inspeção DOC do login MMDVM atual constatou que a prova criptográfica apresentada não é validada; não liberar encaminhamento privado ou SMS unicast até autenticação e autorização isoladas com regressão dos clientes existentes. Não publicar IDs pessoais nem payloads de teste real.
