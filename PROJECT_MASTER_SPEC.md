@@ -312,3 +312,5 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - **DMR-SVC-002/005 gate** — entrega direcionada exige identidade autenticada e autorização por destinatário; manter compatibilidade do login atual até homologar migração isolada.
 
 - **DMR-SVC-002A (lab only)** — staged authentication proof with individual gateway secret, endpoint binding, single-use challenge and expiration; source subscriber enrollment and uniquely authorized online destination. No core integration or production routing until security review and MMDVM/RF tests. Gateway identity is not independent RF subscriber authentication.
+
+- **DMR-SVC-002B** — core MMDVM strict authentication candidate integrated only in laboratory; flag absent preserves legacy behavior. Strict enrollment rejects unregistered gateways. Do not activate on shared PROD until segregated pilot, security review and real client tests; private delivery still depends on 002.
