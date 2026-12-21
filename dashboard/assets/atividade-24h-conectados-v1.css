@@ -431,3 +431,15 @@ body[data-page="ao-vivo"] .gateway-different .gateway-value{
     opacity:1 !important;
   }
 }
+
+/* Confirmed history repeater: distinguish actual registered gateway from ordinary hotspot. */
+body[data-page="ao-vivo"] #historyRows .gateway-confirmed-repeater .gateway-value {
+ color:#ffd84a !important;
+ -webkit-text-fill-color:currentColor !important;
+ font-weight:850;
+}
+html[data-theme="light"] body[data-page="ao-vivo"] #historyRows .gateway-confirmed-repeater .gateway-value,
+body[data-theme="light"][data-page="ao-vivo"] #historyRows .gateway-confirmed-repeater .gateway-value {
+ color:#755000 !important;
+ text-shadow:none !important;
+}

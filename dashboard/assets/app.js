@@ -804,15 +804,16 @@ function xlxmodernIndexGatewayLocalMeta(d){
  });
 }
 function xlxmodernStationProvesGateway(x){const src=String((x&&x.identity_source)||'');const conf=String((x&&x.identity_confidence)||'');return src.indexOf('xlxd-station')===0&&(conf==='station'||conf==='station-strict')}
-function xlxmodernRepeaterEligible(x,gatewayCall,callsign){const selfRepeater=gatewayCall&&callsign&&gatewayCall===callsign&&/^REPETIDORA\b/i.test(String((x&&x.name)||'').trim());const linkedRepeater=gatewayCall&&callsign&&gatewayCall!==callsign&&xlxmodernStationProvesGateway(x);return Boolean(selfRepeater||linkedRepeater)}
+function xlxmodernRepeaterEligible(x,gatewayCall,callsign){const selfRepeater=gatewayCall&&callsign&&gatewayCall===callsign&&/\b(REPETIDORA|REPEATER)\b/i.test(String((x&&x.name)||'').trim());const linkedRepeater=gatewayCall&&callsign&&gatewayCall!==callsign&&xlxmodernStationProvesGateway(x);return Boolean(selfRepeater||linkedRepeater)}
+let xlxmodernRepeaterQueue=Promise.resolve();
 async function xlxmodernRepeaterInfo(call){
  const key=xlxmodernBaseCall(call); if(!key)return null;
  if(xlxmodernRepeaterCache.has(key))return xlxmodernRepeaterCache.get(key);
- try{
-  const r=await fetch('/api/repeater.php?callsign='+encodeURIComponent(key),{cache:'no-store',headers:{Accept:'application/json'}});
-  const d=await r.json(); const v=(r.ok&&d&&d.ok&&d.repeater)?d.repeater:null;
-  xlxmodernRepeaterCache.set(key,v); return v;
- }catch(_e){xlxmodernRepeaterCache.set(key,null);return null}
+ const pending=xlxmodernRepeaterQueue.then(()=>fetch('/api/repeater.php?callsign='+encodeURIComponent(key),{cache:'no-store',headers:{Accept:'application/json'}}))
+  .then(async r=>{const d=await r.json();return (r.ok&&d&&d.ok&&d.repeater)?d.repeater:null}).catch(()=>null);
+ xlxmodernRepeaterQueue=pending.then(()=>undefined);
+ xlxmodernRepeaterCache.set(key,pending);
+ return pending;
 }
 function xlxmodernEnsureRepeaterDialog(){
  let d=document.getElementById('xlxmodernRepeaterDialog'); if(d)return d;
@@ -829,25 +830,37 @@ async function xlxmodernOpenRepeater(call){
  const place=[r.city,r.state].filter(Boolean).join(' / '), updated=r.fetched_at?new Date(Number(r.fetched_at)*1000).toLocaleString('pt-BR'):'—';
  body.innerHTML=`<div class="repeater-detail-grid">${xlxmodernRepeaterField('Frequência',r.frequency?`${r.frequency} MHz`:'')}${xlxmodernRepeaterField('Offset',r.offset?`${r.offset} MHz`:'')}${xlxmodernRepeaterField('Localização',place)}${xlxmodernRepeaterField('Color Code',r.color_code)}${xlxmodernRepeaterField('Status',r.status)}${xlxmodernRepeaterField('Cobertura',r.coverage)}${xlxmodernRepeaterField('Rede / modos',r.network)}${xlxmodernRepeaterField('Responsável',Array.isArray(r.trustee)?r.trustee.join(', '):'')}</div><div class="repeater-source"><b>Fonte:</b> RadioID.net<br><b>Última consulta:</b> ${esc(updated)}${r.cache==='stale'?'<br><span>Exibindo último cache disponível.</span>':''}</div>`;
 }
+function historyMarkConfirmedRepeater(n,call){
+ const row=n.closest('tr');
+ const cell=row?.querySelector('.history-status-cell');
+ if(!cell)return;
+ const target=cell.querySelector('[data-dmr-pause-fallback]')||cell;
+ if(!target.querySelector('.history-link-badge')){
+  const label=xlxmodernDistanceText('link');
+  target.innerHTML='<span class="history-link-badge" title="'+esc(label)+' — '+esc(call)+'" aria-label="'+esc(label)+' — '+esc(call)+'">LINK</span>';
+ }
+}
 async function xlxmodernEnableRepeaterButtons(root=document){
- const nodes=[...root.querySelectorAll('[data-repeater-call]')];
+ const nodes=[...root.querySelectorAll('[data-repeater-call]')].sort((a,b)=>Number(b.dataset.repeaterEligible==='1')-Number(a.dataset.repeaterEligible==='1'));
  for(const n of nodes){
   if(n.dataset.repeaterBound==='1')continue;
   n.dataset.repeaterBound='1';
   const call=xlxmodernBaseCall(n.dataset.repeaterCall||'');
-  if(!call||n.dataset.repeaterEligible!=='1')continue;
   const inHistory=Boolean(n.closest('#historyRows'));
-  if(inHistory&&!n.classList.contains('gateway-different'))continue;
+  if(!/^[A-Z0-9]{3,10}$/.test(call)||(!inHistory&&n.dataset.repeaterEligible!=='1'))continue;
   const info=await xlxmodernRepeaterInfo(call);
   if(!info){
    n.dataset.gatewayType='gateway-unknown';
-   n.title='Gateway/hotspot — sem cadastro de repetidora confirmado no RadioID.net';
+   n.title=n.dataset.gatewayUnconfirmed==='1'?'Gateway informado, vínculo não confirmado: '+n.dataset.gatewayReported:'Gateway/hotspot — sem cadastro de repetidora confirmado no RadioID.net';
    continue;
   }
   n.dataset.gatewayType='repeater';
   n.classList.add('has-repeater-info','gateway-confirmed-repeater');
   n.title='Repetidora confirmada no RadioID.net';
-  if(!n.querySelector('.gateway-repeater-badge')){
+  const gatewayValue=n.querySelector('.gateway-value');
+  if(gatewayValue&&n.dataset.gatewayReported)gatewayValue.textContent=n.dataset.gatewayReported;
+  if(inHistory)historyMarkConfirmedRepeater(n,call);
+  if(!inHistory&&!n.querySelector('.gateway-repeater-badge')){
    const badge=document.createElement('span');
    badge.className='gateway-repeater-badge';
    badge.textContent=xlxmodernDistanceText('repeater');
@@ -885,7 +898,7 @@ async function xlxmodernEnableRepeaterButtons(root=document){
   const b=document.createElement('button');
   b.type='button';
   b.className='repeater-info-button';
-  b.textContent='i';
+  b.textContent='I';
   b.title='Ver informações da repetidora confirmada';
   b.setAttribute('aria-label','Ver dados da repetidora '+call);
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();xlxmodernOpenRepeater(call)});
@@ -893,6 +906,10 @@ async function xlxmodernEnableRepeaterButtons(root=document){
  }
 }
 
+function xlxmodernHasVerifiedPeer(x,gateway){
+ const peer=String(x?.peer||'').trim();
+ return Boolean(peer&&peer!=='—'&&String(x?.origin_match||'')==='exata'&&xlxmodernBaseCall(x?.network_gateway||'')===gateway);
+}
 function hotspotRepeaterMarkup(x){
  const callsign=xlxmodernBaseCall((x&&x.callsign)||'');
  const raw=String((x&&x.gateway)||'').trim();
@@ -902,17 +919,17 @@ function hotspotRepeaterMarkup(x){
  if(unknown)return '<span class="hotspot-repeater-empty">—</span>';
 
  const different=callsign!==''&&gatewayCall!==''&&gatewayCall!==callsign;
- const stationConfirmed=xlxmodernStationProvesGateway(x);
- const verifiedLink=different&&stationConfirmed;
+ const verifiedLink=different&&xlxmodernHasVerifiedPeer(x,gatewayCall);
+ const unconfirmed=different&&!verifiedLink;
  const repeaterEligible=xlxmodernRepeaterEligible(x,gatewayCall,callsign);
  const gatewaySuffix=String((x&&x.gateway_suffix)||'').trim().toUpperCase();
  const rawParts=raw.split(/\s+/);
  const suffixAlreadyPresent=gatewaySuffix&&rawParts.length>1&&rawParts[1].toUpperCase()===gatewaySuffix;
  const displayed=[gatewayCall||raw,gatewaySuffix&&!suffixAlreadyPresent?gatewaySuffix:''].filter(Boolean).join(' ');
- const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'"':'';
+ const repAttr=gatewayCall?' data-repeater-call="'+esc(gatewayCall)+'" data-repeater-eligible="'+(repeaterEligible?'1':'0')+'" data-gateway-reported="'+esc(displayed)+'" data-gateway-unconfirmed="'+(unconfirmed?'1':'0')+'"':'';
  const linkLabel=xlxmodernDistanceText('link');
  const linkBadge=verifiedLink?'<span class="history-link-badge tx-link-badge" title="'+esc(linkLabel)+'" aria-label="'+esc(linkLabel)+'">LINK</span>':'';
- return '<span class="gateway-display'+(different?' gateway-different':'')+'"'+repAttr+'>'+linkBadge+'<span class="gateway-value">'+esc(displayed)+'</span></span>';
+ return '<span class="gateway-display'+(verifiedLink?' gateway-different':'')+'"'+repAttr+(unconfirmed?' title="'+esc('Gateway informado, vínculo não confirmado: '+displayed)+'"':'')+'>'+linkBadge+'<span class="gateway-value">'+esc(unconfirmed?'—':displayed)+'</span></span>';
 }
 
 function historyStatusMarkup(x){
@@ -921,9 +938,8 @@ function historyStatusMarkup(x){
  const gatewayRaw=String((x&&x.gateway)||'').trim();
  const gateway=xlxmodernBaseCall(gatewayRaw);
  const gatewayKnown=gateway!==''&&!/NÃO\s+IDENTIFICADO/i.test(gatewayRaw)&&!xlxmodernIsUnknownLabel(gatewayRaw);
- const stationConfirmed=xlxmodernStationProvesGateway(x);
- const viaLink=call!==''&&gatewayKnown&&gateway!==call&&stationConfirmed;
- if(online&&viaLink){
+ const viaLink=call!==''&&gatewayKnown&&gateway!==call&&xlxmodernHasVerifiedPeer(x,gateway);
+ if(viaLink){
   const label=xlxmodernDistanceText('link');
   return '<span class="history-link-badge" title="'+esc(label)+' — '+esc(gateway)+'" aria-label="'+esc(label)+' — '+esc(gateway)+'">LINK</span>';
  }

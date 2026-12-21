@@ -206,3 +206,9 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## DEC-2026-12-21-038 — Exibir repetidora confirmada inclusive sem operador identificado
+O filtro do histórico rejeitava gateway igual ao indicativo mesmo para repetidora cadastrada. Remover esse filtro apenas no histórico, confirmar pelos dados de cadastro, aplicar LINK e botão I inclusive no fallback; manter o ID/callsign do operador fornecido pela origem, sem substituir por nome arbitrário. Consultas em fila serial e cache por sessão; não criar polling novo ou reiniciar serviços. Extração adicional de redes externas é etapa separada que depende dos dados efetivamente presentes nos pacotes.
+
+## DEC-2026-12-21-039 — Não confundir via declarada com vínculo confirmado
+Em produção houve streams YSF de terceiros com duração 0–1 s atribuídos a um gateway não cadastrado. Journal, XML e monitor passivo concordaram sobre o campo informado; isso não prova link real e a nova captura de 60 s não reproduziu o caso. Corrigir a apresentação de vínculo de forma conservadora e global; preservar registros originais para investigação do emissor/pacotes. Sem alterar núcleo ou áudio. Gateways legítimos de terceiros sem cadastro/peer confirmado ficam não confirmados até evidência adicional.

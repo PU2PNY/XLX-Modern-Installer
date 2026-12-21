@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const src=fs.readFileSync(process.argv[2],'utf8'),p=src.includes('function xlx026HasVerifiedPeer')?'xlx026':'xlxmodern';
+const peer=src.slice(src.indexOf('function '+p+'HasVerifiedPeer'),src.indexOf('function hotspotRepeaterMarkup'));
+const block=src.slice(src.indexOf('function hotspotRepeaterMarkup'),src.indexOf('function historyToggleMarkup'));
+const ctx={esc:String,onlineBadge:v=>v?'Online':'Offline'};ctx[p+'BaseCall']=v=>String(v||'').trim().split(/\\s+/)[0].toUpperCase();ctx[p+'RepeaterEligible']=()=>true;ctx[p+'DistanceLabel']=ctx[p+'DistanceText']=()=> 'Link';ctx[p+'StationProvesGateway']=()=>true;ctx.xlxmodernIsUnknownLabel=()=>false;vm.createContext(ctx);vm.runInContext(peer+block,ctx);
+const direct={callsign:'OP123',gateway:'OP123',online:true},foreign={callsign:'OP123',gateway:'GW123',network_gateway:'GW123',identity_confidence:'station-strict',identity_source:'xlxd-station-stream',origin_match:'exata',online:true},verified={...foreign,peer:'XLX123'};
+assert.match(ctx.hotspotRepeaterMarkup(direct),/>OP123<\/span>/);assert.equal(ctx.historyStatusMarkup(direct),'Online');
+assert.match(ctx.hotspotRepeaterMarkup(foreign),/>—<\/span>/);assert.doesNotMatch(ctx.hotspotRepeaterMarkup(foreign),/gateway-different/);assert.equal(ctx.historyStatusMarkup(foreign),'Online');
+assert.match(ctx.hotspotRepeaterMarkup(verified),/>GW123<\/span>/);assert.match(ctx.historyStatusMarkup(verified),/LINK/);
+assert.equal(ctx.historyStatusMarkup({...verified,network_gateway:'OTHER'}),'Online');assert.equal(ctx.historyStatusMarkup({...foreign,online:false}),'Offline');
+console.log('PASS: direct station, unconfirmed foreign gateway, verified peer, mismatched peer, offline');
