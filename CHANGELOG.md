@@ -483,3 +483,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ## DMR-SVC-003A — 2026-12-21
 - Validação passiva de integridade UDT, agregados sem payload; health distingue recepção e entrega. Nenhuma mudança no núcleo/protocolo/áudio. Entrega privada aguarda autenticação e testes.
+
+## DMR-SVC-002A / 004 — 2026-12-21
+- Lab-only authentication proof and destination authorization prototype with synthetic regression. Production UI surfaces observed CSBK and NMEA header counts; no core changes or restart.
