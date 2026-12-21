@@ -489,3 +489,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## LIVE-029 — Repetidoras no histórico (2026-12-21)
+- Base main fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6. Overlay produção alterado cirurgicamente após backup e testes de fixture Node, PHP lint e hash guard. Publicação: página, assets, histórico e consulta de repetidora respondem HTTP; PID XLXD 452925 preservado. Não houve restart nem alteração de banco, áudio, core ou configuração de protocolo.
+- O histórico recebe metadados de operador e gateway separadamente; o parser DMR de referência lê source/repeater ID, porém captura de 25 s só encontrou um par com IDs iguais. Operador remoto/TGIF separado ainda não comprovado; não atribuir operador por suposição. Repositório genérico: CI e visual em navegador pendentes.

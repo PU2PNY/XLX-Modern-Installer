@@ -300,3 +300,9 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+### LIVE-029 — Repetidoras confirmadas no histórico de atividade
+- Exibir o indicativo real do operador na coluna Indicativo e o gateway de ingresso observado na coluna Gateway / Repetidora; não fundir os dois. Quando só houver identidade da repetidora, manter esse indicativo em ambas as colunas (sem atribuir operador fictício).
+- Repetidora confirmada pelo cadastro: gateway amarelo (ocre legível no claro), botão I circular de detalhes e status LINK, inclusive se gateway e indicativo forem iguais. Manter status de bloqueio e fallback LINK após o fim da pausa.
+- Consultas únicas por gateway por sessão, serializadas, aproveitando cache positivo/negativo do endpoint; ausência de cadastro não torna hotspot repetidora. Não implica cobertura de todos os cadastros YSF/D-STAR: fontes adicionais precisam ser validadas.
+- DMR/TGIF: distinguir source ID e gateway/repeater ID quando fornecidos e correlacionados à sessão; não inferir indicativo quando a rede o omite. Não alterar protocolo sem reprodução e regressões.
