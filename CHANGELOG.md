@@ -474,3 +474,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+## Pesquisa DMR-SVC — 2026-12-21 (não lançada)
+- Registra inventário de recursos e requisitos de TA TX, Private Call, SMS/UDT/GPS, serviços de dados isolados e estados Health verificáveis. Nenhuma mudança funcional ou implantação.
