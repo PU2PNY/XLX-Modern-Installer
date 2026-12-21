@@ -498,3 +498,6 @@ SW/ENV PASS: exact baseline rebuilt, C-only MMDVM Talker Alias encoder tested ag
 
 ### DMR-SVC-003A (2026-12-21)
 UDT CRC RX passivo implantado em XLX026; apenas monitores reiniciados, núcleo e normalizador ativos. Health exibe CRC válido/falha/incompleto. SW/ENV PASS; PROD ativação PASS; pacote real pós-implantação pendente. Private Call e SMS entrega continuam bloqueados por requisito de autenticação; ver experimental/dmr-ta/UDT-RX-20261221.md. Sem release geral.
+
+### DMR-SVC-002A / 004 (2026-12-21)
+Standalone authentication/destination-policy prototype tested with synthetic credentials on WartyWallaby; not integrated or listening, no gateway changed. Production health row now shows CSBK RX and NMEA header counters (observed 72/20 respectively), PHP lint/HTTP 200 PASS; XLXD PID 667317 unchanged. No additional DMR forwarding enabled. Evidence: experimental/dmr-ta/AUTH-LAB-20261221.md.
