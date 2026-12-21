@@ -177,3 +177,7 @@ Todos os candidatos exigem baseline correspondente, build em WartyWallaby, regre
 ### DMR-SVC-002A lab (2026-12-21)
 - Warty SW PASS: synthetic valid/invalid proof, wrong endpoint, replay against consumed challenge, expiry, offline destination, ambiguous destination, unauthorized source and unknown gateway. Prototype only; no real network handshake, RF, integration or production authentication proof. Rate limits, reconnects, NAT, enrollment/revocation, challenge collision risks, compatibility and full regressions remain gates.
 - PROD UI-only PASS PHP lint, HTTP 200 and unchanged XLXD PID: display observed CSBK and UDT NMEA header counts; no decoded GPS assertion. Authenticated visual rendering not directly tested.
+
+### DMR-SVC-002B — 2026-12-21
+- ENV isolated UDP PASS: baseline legacy, candidate legacy, strict proof/negative/replay/endpoint/keepalive/disconnect, rollback legacy; invalid config fail closed. TA/voice/header/EOT eight bit-exact comparisons PASS; YSF VW/Wires-X suite PASS. Actual binary rollback scratch SHA PASS. Full daemon/RF/production authentication PENDENTE.
+- PROD staged candidate non-executable and baseline backup/restore-to-temp PASS. Active core PID/hash unchanged. No live deployment or rollback invoked.
