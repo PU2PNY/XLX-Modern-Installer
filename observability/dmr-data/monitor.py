@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, datetime as dt, hashlib, json, os, re, socket, sqlite3, struct, subprocess, tempfile, time
+import binascii, argparse, datetime as dt, hashlib, json, os, re, socket, sqlite3, struct, subprocess, tempfile, time
 def default_iface():
     try:
         r=subprocess.run(['/usr/sbin/ip','route','show','default'],capture_output=True,text=True,timeout=3,check=False)
@@ -214,6 +214,39 @@ def bptc_decode(mode,burst):
     except Exception:
         return None
 
+# ETSI TS 102 361-1 V2.7.1, 9.17E/B.3.8: CRC-CCITT, no payload retention.
+def udt_begin(sessions,d,h,t):
+    key=(d['rpt'],d['src'],d['dst'],d['slot'],d['stream'])
+    sessions.pop(key,None)
+    if int(h.get('dpf','-1'))!=0:return
+    n=int(h.get('blocks','0'))
+    if not 1<=n<=4:return
+    if int(h.get('src','-1'))!=d['src'] or int(h.get('dst','-1'))!=d['dst']:return
+    if len(sessions)>=256:sessions.pop(next(iter(sessions)))
+    sessions[key]={'n':n,'seen':0,'seq':d['raw'][4],'crc':0,'t':t,'fmt':UDT_FORMATS.get(int(h.get('format','-1')),'UNKNOWN')}
+
+def udt_block(sessions,stats,d,blk,t):
+    key=(d['rpt'],d['src'],d['dst'],d['slot'],d['stream'])
+    sess=sessions.get(key)
+    if not sess:return
+    seq=d['raw'][4]
+    if seq==sess['seq']:return
+    if t-sess['t']>30 or seq!=(sess['seq']+1)%256 or not blk:
+        sessions.pop(key,None);stats['incomplete']+=1;return
+    try:raw=bytes.fromhex(blk.get('raw',''))
+    except ValueError:raw=b''
+    if len(raw)!=12:
+        sessions.pop(key,None);stats['incomplete']+=1;return
+    sess['seen']+=1;sess['seq']=seq;sess['t']=t
+    if sess['seen']==sess['n']:
+        crc=binascii.crc_hqx(raw[:-2],sess['crc'])^0xffff
+        result='crc_ok' if crc==int.from_bytes(raw[-2:],'big') else 'crc_fail'
+        stats[result]+=1
+        if result=='crc_ok':
+            by=stats.setdefault('by_format',{});by[sess['fmt']]=by.get(sess['fmt'],0)+1
+        sessions.pop(key,None)
+    else:sess['crc']=binascii.crc_hqx(raw,sess['crc'])
+
 def record_data_header(state,d,h,now):
     dh=state.setdefault('data_headers',{})
     stats=dh.setdefault('stats',{'valid':0,'invalid':0,'by_dpf':{},'by_udt_format':{}})
@@ -295,13 +328,17 @@ def main():
     metrics=state['metrics']
     for k in ('dmrd','voice','voice_sync','qr_ok','qr_fail','embedded_valid'): metrics.setdefault(k,0)
     metrics.setdefault('lcss',{});metrics.setdefault('flco',{})
-    streams={};tas={};data_sessions={};lastsave=0;last_id_check=0
+    streams={};tas={};data_sessions={};udt_sessions={};udt_stats=state["data_headers"].setdefault("udt_integrity",{});lastsave=0;last_id_check=0
+    for k in ("crc_ok","crc_fail","incomplete"):udt_stats.setdefault(k,0)
+    udt_stats["enabled"]=True
     try:id_mtime=os.path.getmtime(DMRID)
     except OSError:id_mtime=0
     def housekeeping(force=False):
         nonlocal ids,id_mtime,lastsave,last_id_check
         now_t=time.time()
         if force or now_t-lastsave>=60:
+            for uk,us in list(udt_sessions.items()):
+                if time.monotonic()-us["t"]>30:udt_sessions.pop(uk,None);udt_stats["incomplete"]+=1
             save_state(state);lastsave=now_t
         if force or now_t-last_id_check>=60:
             last_id_check=now_t
@@ -331,14 +368,16 @@ def main():
             if d['subtype']==6:
                 h=bptc_decode('header',d['burst'])
                 if h:
+                    udt_begin(udt_sessions,d,h,time.monotonic())
                     meta=record_data_header(state,d,h,now);meta['callsign']=ids.get(d['src'],'')
                     data_sessions[key]={'header':meta,'blocks_seen':0,'expected':int(h.get('blocks','0')),'last_seen':time.time()}
                     print(f"DATA_HEADER {meta['callsign'] or d['src']} {meta['dpf']} {meta['udt_format'] or '-'} blocks={meta['blocks']} dst={meta['dst']}",flush=True)
                 else:
                     st=state.setdefault('data_headers',{}).setdefault('stats',{'valid':0,'invalid':0,'by_dpf':{},'by_udt_format':{}});st['invalid']=int(st.get('invalid',0))+1
-            elif d['subtype']==7 and key in data_sessions:
+            elif d['subtype']==7 and (key in data_sessions or (d['rpt'],d['src'],d['dst'],d['slot'],d['stream']) in udt_sessions):
                 blk=bptc_decode('block',d['burst'])
-                if blk:
+                udt_block(udt_sessions,udt_stats,d,blk,time.monotonic())
+                if blk and key in data_sessions:
                     sess=data_sessions[key];sess['blocks_seen']=int(sess.get('blocks_seen',0))+1;sess['last_seen']=time.time()
                     state.setdefault('data_headers',{})['last_session']={'last_seen':now,'callsign':sess['header'].get('callsign',''),'dmr_id':d['src'],'dpf':sess['header'].get('dpf',''),'udt_format':sess['header'].get('udt_format',''),'expected_blocks':sess.get('expected',0),'blocks_seen':sess['blocks_seen'],'complete':bool(sess.get('expected',0) and sess['blocks_seen']>=sess.get('expected',0))}
             # Remove stale data sessions without retaining payload content.

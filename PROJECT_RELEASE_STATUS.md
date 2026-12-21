@@ -489,3 +489,18 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **Validação visual:** não houve captura de screenshot automatizada. A estrutura e os assets foram validados por CI/HTTP; confirmação visual final no navegador do operador permanece pendente.
 - **Limite de uso:** Open-Meteo free tier é apenas não comercial (600/min, 5.000/h, 10.000/dia; sem SLA). Dados meteorológicos CC BY 4.0; dados de geocodificação baseados em GeoNames CC BY-NC 4.0. Não usar comercialmente sem licença.
 
+
+## 2026-12-21 — auditoria DMR-SVC (sem implantação)
+DOC: main inspecionado fbb528085750decff8656ac5670b84e98f811425, VERSION 1.4.6. PROD: XLXD SHA-256 786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f; artefato idêntico encontrado em WartyWallaby e seu diretório de fontes. A fonte inspecionada restringe voz a Group Call e gera Embedded LC normal de TG9; TA TX não implementado no trecho ativo. Health usa valores fixos para Private Call/TA TX, inclusive candidato_validado; não se localizou candidato TA compatível e verificável no inventário consultado. Serviços de dados, meta, APRS, normalizador e XOMBE ativos. RX observado: 223 headers válidos/0 inválidos (20 UDT NMEA, 202 unconfirmed, 1 confirmed), 1.094 bursts, 12 GPS, 25 TA. Self-test do monitor passou para GPS, TA e QR (SW). Não é prova de SMS ponta a ponta nem TX. Nenhum serviço, arquivo ou configuração de produção foi modificado; nenhum restart. Próxima etapa: reproduzir build da fonte correspondente e recuperar/portar TA em laboratório; demais gates em matriz. Nenhum novo recurso homologado.
+
+## DMR-SVC-001 / 004 — 2026-12-21 canary update
+SW/ENV PASS: exact baseline rebuilt, C-only MMDVM Talker Alias encoder tested against baseline for disabled, module B, short and 7-char aliases; voice/header/EOT identical, independent LC decode PASS. Guard/echo exemption, VW/Wires-X, isolated TOT180 DCS/DMR/YSF baseline/candidate PASS. PROD canary deployed with operator restart authorization, backup hash/restore copy PASS, 13 UDP listeners and HTTP healthy, 100 reconnects and audio services preserved. Health snapshot dynamically reports TA TX active. Outbound sample did not yield valid LC; HW/RF and soak pending. Private Call, SMS and dedicated data services not activated. Evidence and rollback: experimental/dmr-ta/PRODUCTION-20261221.md.
+
+### DMR-SVC-003A (2026-12-21)
+UDT CRC RX passivo implantado em XLX026; apenas monitores reiniciados, núcleo e normalizador ativos. Health exibe CRC válido/falha/incompleto. SW/ENV PASS; PROD ativação PASS; pacote real pós-implantação pendente. Private Call e SMS entrega continuam bloqueados por requisito de autenticação; ver experimental/dmr-ta/UDT-RX-20261221.md. Sem release geral.
+
+### DMR-SVC-002A / 004 (2026-12-21)
+Standalone authentication/destination-policy prototype tested with synthetic credentials on WartyWallaby; not integrated or listening, no gateway changed. Production health row now shows CSBK RX and NMEA header counters (observed 72/20 respectively), PHP lint/HTTP 200 PASS; XLXD PID 667317 unchanged. No additional DMR forwarding enabled. Evidence: experimental/dmr-ta/AUTH-LAB-20261221.md.
+
+### DMR-SVC-002B (2026-12-21)
+Integrated optional strict MMDVM auth into exact TA candidate source in WartyWallaby. Isolated actual UDP handshake and regressions PASS, rollback scratch PASS. PROD baseline unchanged; non-executable candidate staged beside root-only verified backup. Not active; no enrolled production clients. See experimental/dmr-auth-integration/README.md.

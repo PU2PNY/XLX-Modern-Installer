@@ -154,3 +154,30 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+
+## DMR-SVC — gates adicionais (2026-12-21)
+| Requisito | Casos mínimos | Evidência |
+|---|---|---|
+| DMR-SVC-001 | LC normal preservado; alias curto/longos, reset de stream e late entry; DMR MMDVM e DMRPlus separados, payload AMBE bit-idêntico, EOT e crossmode; módulo C opt-in | RX self-test PASS (SW); TX PENDENTE (SW/ENV/HW/PROD) |
+| DMR-SVC-002 | dois clientes e terceiro ouvinte não recebe; destino ausente/duplicado/forjado; comandos 4000–4005, TG6/TG4003/TG4005, guard, TOT, RX e eco | DOC: filtros Group Call; PENDENTE |
+| DMR-SVC-003 | blocos/CRC válidos e inválidos, duplicatas, timeout, texto por fabricante, GPS NMEA/APRS, ACK, privacidade e limites; teste com rádios reais | PROD RX passivo: 223 headers válidos/0 inválidos; SMS TX/RX ponta a ponta PENDENTE |
+| DMR-SVC-004 | verificar símbolos/execução/flags e evidência dinâmica, não estado fixo; dashboard intacto | DOC: campos TA/Private Call constantes em health_monitor; correção PENDENTE |
+| DMR-SVC-005 | serviços externos offline, rate limit, isolamento, ausência de loop, teste de restore e zero regressão de voz/latência | PENDENTE |
+Todos os candidatos exigem baseline correspondente, build em WartyWallaby, regressão DMR/D-STAR/YSF inclusive VW, TOT180, bloqueios, conexões, crossmode, histórico, backup/restore testado e rollback. RF separado de teste sintético.
+
+## DMR-SVC-001/004 — canary update
+- PASS SW/ENV: 330 bursts each scenario, normal LC/TA decoding and voice/headers/EOT byte identity, module B and flag disabled fully identical, sequence wrapping, state resets. Isolated TOT180 three protocols, fifth TX guard, E exemption, VW/Wires-X transport regressions passed (see production evidence for isolation caveat).
+- PASS PROD activation/health snapshot: expected candidate SHA, exact opt-in and PID/start attestation, 13 previous UDP ports, HTTP OK, 100 reconnects in three protocols, unchanged audio/helper PIDs. PENDENTE HW/RF actual receiver, continuous soak and outbound LC observation.
+- DMR-SVC-002/003/005 still pending.
+
+### DMR-SVC-003A (2026-12-21)
+- SW/ENV PASS (WartyWallaby): BPTC helper igual ao PROD, cabeçalhos e blocos sintéticos 1–4, CRC válido/inválido, sequência perdida, duplicata, wrap e isolamento por gateway; regressão self-test GPS/TA/QR PASS.
+- PROD PASS somente ativação do monitor e serviços ativos, PHP lint PASS e PID do XLXD inalterado. HW/RF e UDT real após mudança pendentes; zero CRC observados inicialmente. SMS/Private Call não liberados.
+
+### DMR-SVC-002A lab (2026-12-21)
+- Warty SW PASS: synthetic valid/invalid proof, wrong endpoint, replay against consumed challenge, expiry, offline destination, ambiguous destination, unauthorized source and unknown gateway. Prototype only; no real network handshake, RF, integration or production authentication proof. Rate limits, reconnects, NAT, enrollment/revocation, challenge collision risks, compatibility and full regressions remain gates.
+- PROD UI-only PASS PHP lint, HTTP 200 and unchanged XLXD PID: display observed CSBK and UDT NMEA header counts; no decoded GPS assertion. Authenticated visual rendering not directly tested.
+
+### DMR-SVC-002B — 2026-12-21
+- ENV isolated UDP PASS: baseline legacy, candidate legacy, strict proof/negative/replay/endpoint/keepalive/disconnect, rollback legacy; invalid config fail closed. TA/voice/header/EOT eight bit-exact comparisons PASS; YSF VW/Wires-X suite PASS. Actual binary rollback scratch SHA PASS. Full daemon/RF/production authentication PENDENTE.
+- PROD staged candidate non-executable and baseline backup/restore-to-temp PASS. Active core PID/hash unchanged. No live deployment or rollback invoked.

@@ -474,3 +474,18 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+
+## Pesquisa DMR-SVC — 2026-12-21 (não lançada)
+- Registra inventário de recursos e requisitos de TA TX, Private Call, SMS/UDT/GPS, serviços de dados isolados e estados Health verificáveis. Nenhuma mudança funcional ou implantação.
+
+## DMR-SVC-001/004 — canary on XLX026 (2026-12-21)
+- Adds opt-in callsign-only Talker Alias TX in MMDVM module C, alternating normal LC with alias. No change to AMBE, group voice routing, DMRPlus or other modules. Runtime proof and honest health status; restart only XLXD and health monitor. SW/ENV tests and PROD activation evidence documented; RF pending. Not a general installer release.
+
+## DMR-SVC-003A — 2026-12-21
+- Validação passiva de integridade UDT, agregados sem payload; health distingue recepção e entrega. Nenhuma mudança no núcleo/protocolo/áudio. Entrega privada aguarda autenticação e testes.
+
+## DMR-SVC-002A / 004 — 2026-12-21
+- Lab-only authentication proof and destination authorization prototype with synthetic regression. Production UI surfaces observed CSBK and NMEA header counts; no core changes or restart.
+
+## DMR-SVC-002B — 2026-12-21
+- Optional strict gateway authentication integrated into lab core candidate, Linux SHA-256 and endpoint binding, legacy default retained. Isolated UDP and preservation tests passed. Candidate staged inactive; no private forwarding or production login changes.

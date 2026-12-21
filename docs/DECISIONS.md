@@ -206,3 +206,15 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+
+## 2026-12-21 — DMR-SVC: ampliação incremental sem regressão
+O operador solicitou completar recursos DMR e pesquisar serviços adicionais, preservando integralmente os demais recursos. Não remover a condição de Group Call para simular chamada privada; comandos XLX e tráfego unicast precisam ser separados. TA TX deve ser opt-in, começar no módulo C, alternar LC normal e suplementar conforme ETSI, sem alterar voz ou identidade. Dados/SMS/APRS devem começar em sidecar isolado, sem instalar outro master nem ocupar portas atuais. Gates DMR-SVC-001..005 e seção de testes correspondente. Nenhuma autorização para ignorar laboratório, RF, restore ou privacidade. Não reativar modo apenas porque o painel tem uma indicação fixa.
+
+### DMR-SVC-003A / gate de identidade (2026-12-21)
+Recepção UDT passiva pode avançar independentemente de entrega. Inspeção DOC do login MMDVM atual constatou que a prova criptográfica apresentada não é validada; não liberar encaminhamento privado ou SMS unicast até autenticação e autorização isoladas com regressão dos clientes existentes. Não publicar IDs pessoais nem payloads de teste real.
+
+### DMR-SVC-002A lab decision (2026-12-21)
+Keep existing public DMR group login untouched. Prototype secure opt-in enrollment separate from core; no production secrets or radio forwarding. Unique destination policy with explicit subscriber delegation, not RF cryptographic identity. A working challenge-response unit test alone is insufficient for private services; require real MMDVM integration and staged provisioning, with rollback.
+
+### DMR-SVC-002B (2026-12-21)
+Integrate strict auth as explicit opt-in core candidate; absent flag stays legacy. Strict mode requires all gateways enrolled; not suitable for shared production without a segregated test pilot and compatibility/security review. Candidate staged non-executable with verified baseline and test rollback. No private routing until subscriber identity, authorization and hardware gates fulfilled.
