@@ -300,3 +300,10 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+
+### DMR-SVC-001..005 — Serviços DMR complementares (propostos, 2026-12-21)
+- **DMR-SVC-001** — TA TX: recuperar candidato ou implementar sobre baseline exato; opt-in módulo C, LC normal intercalado com alias segundo ETSI; alias suplementar jamais substitui RadioID; sem alteração de bits de voz, header/EOT ou fluxo legado.
+- **DMR-SVC-002** — Private Call real: roteamento apenas ao destino DMR autenticado e online; nunca difundir em grupo, crossmode, painel público ou interlink sem contrato; preservar todos os comandos XLX de seleção/desvinculação e eco. Separar estado por endpoint, fonte e destino; falhar fechado se destino ambíguo.
+- **DMR-SVC-003** — Dados: remontagem delimitada, CRC, DPF/UDT, blocos 1/2, 3/4 e 1, timeout, deduplicação, suporte SMS por formatos de rádio comprovados, ACK apenas conforme protocolo; GPS/APRS (incluindo NMEA) e mensagens por opt-in, sem publicar conteúdo privado. Sem injeção até teste ENV/HW.
+- **DMR-SVC-004** — Health: estado observado, distinguir RX passivo, candidato existente comprovado, TX ativo e validação HW; não promover constantes do relatório a demonstração de recurso. Preservar monitor atual.
+- **DMR-SVC-005** — Serviços opcionais isolados (APRS bidirecional, SMS echo/consulta ID/clima/status, OpenBridge via parceria, métricas), com limites, consentimento quando aplicável e testes antes de ativação. Nunca substituir master, áudio ou módulos atuais. Ver backlog DMR-SVC.
