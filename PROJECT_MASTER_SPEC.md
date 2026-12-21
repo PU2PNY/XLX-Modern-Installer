@@ -310,3 +310,5 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - **DMR-SVC-003A** — RX UDT passivo: CRC-CCITT sobre blocos de 1–4, somente contadores por formato, sem persistência do conteúdo, sem transmissão/ACK. Sessões limitadas e expiração; não equivale a SMS entregue nem GPS interpretado.
 - **DMR-SVC-002/005 gate** — entrega direcionada exige identidade autenticada e autorização por destinatário; manter compatibilidade do login atual até homologar migração isolada.
+
+- **DMR-SVC-002A (lab only)** — staged authentication proof with individual gateway secret, endpoint binding, single-use challenge and expiration; source subscriber enrollment and uniquely authorized online destination. No core integration or production routing until security review and MMDVM/RF tests. Gateway identity is not independent RF subscriber authentication.
