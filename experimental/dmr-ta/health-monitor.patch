@@ -1,0 +1,57 @@
+--- a/health_monitor.py
++++ b/health_monitor.py
+@@ -1179,6 +1179,31 @@
+     }
+ 
+ 
++# DMR-SVC-004: verify the exact tested running binary and opt-in; fail closed if unknown.
++_DMR_TA_HASH = None
++def dmr_ta_tx_health():
++    global _DMR_TA_HASH
++    status = {"active": False, "candidate_validated": True, "scope": "módulo C / MMDVM",
++              "detail": "Candidato testado; não confirmado no processo ativo", "hw_validated": False}
++    try:
++        p = int(subprocess.check_output(["/usr/bin/systemctl", "show", "xlxd", "-p", "MainPID", "--value"], timeout=3, text=True).strip())
++        if p <= 0: return status
++        # This hardened unit lacks CAP_SYS_PTRACE. Bind privileged verification to PID/start ticks.
++        proof = json.loads(Path("/opt/xlx026_health_monitor/dmr-ta-runtime.json").read_text())
++        start = Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()[19]
++        exe = Path("/xlxd/xlxd")
++        st = exe.stat()
++        key = (p, st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size)
++        if _DMR_TA_HASH is None or _DMR_TA_HASH[0] != key:
++            _DMR_TA_HASH = (key, hashlib.sha256(exe.read_bytes()).hexdigest())
++        verified = _DMR_TA_HASH[1] == "87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea"
++        runtime_proven = proof.get("pid") == p and proof.get("start_ticks") == start and proof.get("sha256") == _DMR_TA_HASH[1] and proof.get("enabled") is True
++        status["active"] = verified and runtime_proven
++        status["detail"] = "Ativo em C/MMDVM; teste RF pendente" if status["active"] else ("Candidato instalado; confirmação do processo pendente" if verified else "Binário não verificado para TA TX")
++    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
++        status["detail"] = "Não foi possível verificar o processo"
++    return status
++
+ # XLX026_DMR_CAPABILITY_AUDIT_V1
+ def dmr_capability_summary():
+     ports = udp_open_ports()
+@@ -1203,12 +1228,7 @@
+             "private_call_forwarded": False,
+             "detail": "Streams do refletor são abertos apenas para Group Call",
+         },
+-        "talker_alias": {
+-            "active": False,
+-            "candidate_validated": True,
+-            "scope": "módulo C",
+-            "detail": "Patch candidato existe, mas não está no binário XLXD ativo; ativação exigiria troca de binário/restart",
+-        },
++        "talker_alias": dmr_ta_tx_health(),
+         "embedded_monitor": dmr_data_health(),
+         "data_monitor": dmr_data_health(),
+         "native_data": {
+@@ -2225,7 +2245,7 @@
+     checks["dmr_capabilities"] = {
+         "ok": bool(dmr.get("ok")),
+         "label": "DMR capabilities",
+-        "detail": "MMDVM/DMR+ ativos; TG 4001-4005; voz Group Call; TA e dados nativos ainda não ativos",
++        "detail": "MMDVM/DMR+ ativos; TG 4001-4005; voz Group Call; TA TX: " + str(dmr.get("talker_alias", {}).get("detail", "não verificado")) + "; SMS/dados nativos pendentes",
+     }
+ 
+     return checks
