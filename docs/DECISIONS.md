@@ -212,3 +212,6 @@ O operador solicitou completar recursos DMR e pesquisar serviços adicionais, pr
 
 ### DMR-SVC-003A / gate de identidade (2026-12-21)
 Recepção UDT passiva pode avançar independentemente de entrega. Inspeção DOC do login MMDVM atual constatou que a prova criptográfica apresentada não é validada; não liberar encaminhamento privado ou SMS unicast até autenticação e autorização isoladas com regressão dos clientes existentes. Não publicar IDs pessoais nem payloads de teste real.
+
+### DMR-SVC-002A lab decision (2026-12-21)
+Keep existing public DMR group login untouched. Prototype secure opt-in enrollment separate from core; no production secrets or radio forwarding. Unique destination policy with explicit subscriber delegation, not RF cryptographic identity. A working challenge-response unit test alone is insufficient for private services; require real MMDVM integration and staged provisioning, with rollback.
