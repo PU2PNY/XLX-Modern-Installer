@@ -480,3 +480,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 ## DMR-SVC-001/004 — canary on XLX026 (2026-12-21)
 - Adds opt-in callsign-only Talker Alias TX in MMDVM module C, alternating normal LC with alias. No change to AMBE, group voice routing, DMRPlus or other modules. Runtime proof and honest health status; restart only XLXD and health monitor. SW/ENV tests and PROD activation evidence documented; RF pending. Not a general installer release.
+
+## DMR-SVC-003A — 2026-12-21
+- Validação passiva de integridade UDT, agregados sem payload; health distingue recepção e entrega. Nenhuma mudança no núcleo/protocolo/áudio. Entrega privada aguarda autenticação e testes.
