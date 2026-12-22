@@ -171,3 +171,9 @@ A mudança não altera XLXD, transcoder, Helix, áudio, portas ou serviços de r
 - Cinco arquivos originais copiados e comparados por SHA-256; restore test em diretório temporário passou, incluindo PHP lint e Node syntax dos backups.
 - Rollback: restaurar atomicamente os cinco arquivos originais do diretório de backup e remover `assets/live-gateway-weather-distance-v1.css`. Confirmar hashes contra `manifest.json`, executar PHP lint/Node syntax e HTTP 200.
 - Não reiniciar XLXD, Nginx, PHP-FPM, Helix, transcoder ou áudio. Se necessário, apenas aguardar a expiração normal do OPcache; reload de PHP-FPM somente com evidência objetiva de cache incorreto e autorização operacional específica.
+
+## Rollback — Ranking: atividade de conexões (UI-033 / DATA-004)
+
+A mudança é limitada a ranking-v2-view.php, xlx026-ranking-v2.py (ou coletor equivalente provisionado pelo instalador) e ao schema aditivo connection_events no SQLite existente. Antes de promover, copiar os arquivos ativos para backup root-only, registrar SHA-256 e validar o restore por cópia. Criar também backup consistente do SQLite por Connection.backup(), incluindo WAL.
+
+Se houver regressão, restaurar atomicamente somente a view e o coletor anteriores, conferir hashes e validar /ranking e /api/ranking-v2.php. O coletor antigo ignora a tabela aditiva; não apagar connection_events, não recriar o banco e não restaurar a tabela TX a partir de uma cópia desatualizada. O timer existente continua atualizando o Ranking; não reiniciar XLXD, Nginx ou PHP-FPM por alteração de view/JSON. Validar que as métricas TX anteriores continuam idênticas e que o JSON volta ao formato anterior.
