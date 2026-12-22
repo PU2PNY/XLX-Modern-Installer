@@ -89,6 +89,7 @@ assert stats["coverage_complete"] is True
 assert connection_stats(conn, 0, 10, 20, True)["coverage_complete"] is False
 assert len(connected_a) == 7 and "192.0.2.1" not in connected_a
 assert "now_ts - 7 * 86400" in source, "initial backfill must stay bounded to seven days"
+assert '"source_start_label"' in source, "coverage date must use server timezone"
 
 view = open(view_path, encoding="utf-8").read()
 for required in (
