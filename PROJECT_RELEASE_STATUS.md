@@ -492,8 +492,8 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## UI-033 / DATA-004 — atividade de conexões no Ranking (2026-12-22)
 
 - **Base:** main `fbb528085750decff8656ac5670b84e98f811425`; versão declarada no projeto permanece 1.4.6.
-- **Branch:** `feature/ranking-connection-activity-v1-20261222`.
-- **PR:** [#165](https://github.com/PU2PNY/XLX-Modern-Installer/pull/165), aberta; ainda não integrada.
+- **Branch:** `feature/ranking-connection-activity-v1-ci-20261222`.
+- **PR:** [#166](https://github.com/PU2PNY/XLX-Modern-Installer/pull/166), aberta; ainda não integrada. PR #165 foi fechada e substituída por esta.
 - **Código:** dois cartões novos na view Ranking; total de sessões aceitas ontem e estações únicas conectadas/desconectadas com filtros Hoje, Ontem, 7 dias, Este mês e Anual. Reconexões são eventos distintos, mas a estação é contada uma vez por indicativo+sufixo.
 - **Coletor:** tabela SQLite aditiva `connection_events`; parser de eventos `New client` e `Client ... removed`; IDs idempotentes; backfill filtrado por `journalctl --grep`; não grava IP/endpoint e não altera a tabela TX.
 - **Cobertura:** o período anual será sinalizado como parcial se a primeira entrada disponível do journal for posterior a 1º de janeiro. Desconexões incluem encerramentos normais e timeouts/keepalive.
