@@ -501,3 +501,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - **SW/CI:** teste dedicado adicionado a `tests/run-all.sh`. Quatro workflows GitHub Actions foram criados para o head inicial e estavam `queued` na última consulta; não declarar PASS antes da conclusão.
 - **ENV/PROD:** nenhuma escrita no XLX026, nenhuma alteração no banco ou arquivos ativos, nenhum serviço reiniciado. A view de produção possui CSS local divergente; qualquer publicação deve ser cirúrgica, com backup/hash/restore, e não pode substituir o arquivo completo pelo template genérico.
 - **Próximo gate:** concluir CI e revisar a lógica do parser/backfill; depois testar em ENV, validar visual desktop/mobile e preparar promoção PROD com backup consistente do SQLite incluindo WAL.
+
+### Limite de custo do histórico de conexões
+
+- O bootstrap automático foi limitado à janela móvel de 7 dias com journalctl --grep; o timer existente não fará replay integral do journal. Ontem/7 dias ficam completos quando a retenção cobre essa janela; mês/ano são marcados como parciais desde a data inicial persistida. Backfill mais antigo fica fora desta entrega e exige medição/autorização separada.
