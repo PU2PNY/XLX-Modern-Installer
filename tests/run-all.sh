@@ -67,6 +67,8 @@ echo "[complete XML snapshots]"
 python3 "$ROOT/tests/test-xml-snapshot.py" || failures=$((failures+1))
 echo "[ranking rollover]"
 bash "$ROOT/tests/test-ranking-rollover.sh" || failures=$((failures+1))
+echo "[ranking connection activity]"
+bash "$ROOT/tests/test-ranking-connections.sh" || failures=$((failures+1))
 echo "[transmission analyzer]"
 bash "$ROOT/tests/test-transmission-analyzer.sh" || failures=$((failures+1))
 echo "[helix pcm fallback]"
