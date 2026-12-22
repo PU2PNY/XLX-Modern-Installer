@@ -196,7 +196,7 @@ def connection_journal(since, self_addresses=None):
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
             continue
         event = parse_connection(message, micro, self_addresses)
-        if event:
+        if event and event[1] >= since:
             result.append(event)
     p.wait()
     if p.returncode:
@@ -332,14 +332,21 @@ def main():
     start = earliest_required if not last else max(earliest_required, int(last) - 7200)
 
     connection_backfill_complete = get("connection_backfill_done") == "1"
+    connection_source_start = get("connection_source_start")
+    if connection_source_start is None:
+        oldest_available = int(first) if first is not None else now_ts - 7 * 86400
+        connection_source_start = max(oldest_available, now_ts - 7 * 86400)
+        put("connection_source_start", connection_source_start)
+    else:
+        connection_source_start = int(connection_source_start)
+
     self_addresses = xlxd_self_addresses()
     tx_events, connection_events = journal(
         start,
         self_addresses=self_addresses,
     )
     if not connection_backfill_complete:
-        backfill_start = max(0, int(first) - 7200) if first is not None else start
-        connection_events.extend(connection_journal(backfill_start, self_addresses))
+        connection_events.extend(connection_journal(connection_source_start, self_addresses))
         connection_backfill_complete = True
     for event in tx_events:
         conn.execute("INSERT OR IGNORE INTO tx VALUES(?,?,?,?,?,?,?)", event)
@@ -361,9 +368,6 @@ def main():
     conn.commit()
 
     source_start = int(first) if first else None
-    connection_source_start = (
-        max(source_start, now_ts - 400 * 86400) if source_start is not None else None
-    )
     connection_periods = {
         "today": connection_stats(
             conn, int(today.timestamp()), now_ts,
