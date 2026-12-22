@@ -492,13 +492,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## UI-033 / DATA-004 — atividade de conexões no Ranking (2026-12-22)
 
 - **Base:** main `fbb528085750decff8656ac5670b84e98f811425`; versão declarada no projeto permanece 1.4.6.
-- **Branch:** `feature/ranking-connection-activity-v1-ci-20261222`.
-- **PR:** [#166](https://github.com/PU2PNY/XLX-Modern-Installer/pull/166), aberta; ainda não integrada. PR #165 foi fechada e substituída por esta.
+- **Branch:** `feature/ranking-connection-activity-v1-verify-20261222`.
+- **PR:** [#167](https://github.com/PU2PNY/XLX-Modern-Installer/pull/167), aberta; ainda não integrada. PRs #165 e #166 foram fechadas e substituídas por esta.
 - **Código:** dois cartões novos na view Ranking; total de sessões aceitas ontem e estações únicas conectadas/desconectadas com filtros Hoje, Ontem, 7 dias, Este mês e Anual. Reconexões são eventos distintos, mas a estação é contada uma vez por indicativo+sufixo.
 - **Coletor:** tabela SQLite aditiva `connection_events`; parser de eventos `New client` e `Client ... removed`; IDs idempotentes; backfill filtrado por `journalctl --grep`; não grava IP/endpoint e não altera a tabela TX.
 - **Cobertura:** o período anual será sinalizado como parcial se a primeira entrada disponível do journal for posterior a 1º de janeiro. Desconexões incluem encerramentos normais e timeouts/keepalive.
 - **Documentação:** UI-033, DATA-004, DEC-2026-12-22-038, TEST-075, Operations, Recovery e Changelog registrados na branch.
-- **SW/CI:** teste dedicado adicionado a `tests/run-all.sh`. Quatro workflows GitHub Actions foram criados para o head inicial e estavam `queued` na última consulta; não declarar PASS antes da conclusão.
+- **SW/CI:** teste dedicado adicionado a `tests/run-all.sh`. No head de código `496d16ce27a6f694e8eecd7ec29248e003ff5425`, regression e parity: PASS; validate e debian12-runtime: em andamento na última consulta. Não declarar CI completo antes da conclusão.
 - **ENV/PROD:** nenhuma escrita no XLX026, nenhuma alteração no banco ou arquivos ativos, nenhum serviço reiniciado. A view de produção possui CSS local divergente; qualquer publicação deve ser cirúrgica, com backup/hash/restore, e não pode substituir o arquivo completo pelo template genérico.
 - **Próximo gate:** concluir CI e revisar a lógica do parser/backfill; depois testar em ENV, validar visual desktop/mobile e preparar promoção PROD com backup consistente do SQLite incluindo WAL.
 
