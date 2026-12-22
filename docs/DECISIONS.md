@@ -213,3 +213,7 @@ O Ranking terá dois cartões novos: sessões aceitas ontem e estações únicas
 Os eventos ficam em tabela SQLite separada e idempotente; não alterar nem reconstruir a tabela TX. Backfill usa journalctl --grep para limitar a leitura aos eventos de conexão e ocorre uma única vez quando a primeira data do journal está disponível. O JSON expõe cobertura por período e a UI sinaliza histórico parcial, sem converter ausência de dados em zero. O banco não armazena IP/endpoint. Nó DExtra interno é excluído quando o endpoint corresponde exatamente ao endereço do XLXD no ExecStart; DExtra remoto permanece válido.
 
 A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança em XLXD, protocolos, áudio, serviços de rádio ou outras páginas. Promoção exige CI, teste do parser, validação visual desktop/mobile, backup consistente do SQLite incluindo WAL, backup dos dois arquivos ativos e rollback cirúrgico.
+
+### Limite operacional do bootstrap
+
+O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
