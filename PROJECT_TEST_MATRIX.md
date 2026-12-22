@@ -164,3 +164,8 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Confirmar que a primeira recuperação usa somente linhas filtradas do journal, que o banco TX e seus totais existentes permanecem inalterados e que nenhum IP/endpoint é gravado.
 - Validar dois cartões, filtros próprios do cartão de atividade, desktop/mobile, estados sem histórico e aviso de desconexões por timeout/keepalive. Confirmar reutilização do refresh existente de 60 s, sem novo polling.
 - Executar tests/test-ranking-connections.sh, tests/test-ranking-rollover.sh e tests/run-all.sh; PHP lint/Node syntax quando aplicável. ENV/PROD e validação visual devem ser registrados separadamente; CI PASS não equivale a produção.
+
+### Complemento TEST-075 — limite de backfill
+
+- Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
+- Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
