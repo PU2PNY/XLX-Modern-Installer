@@ -23,6 +23,74 @@ OPEN_CURRENT = re.compile(
     re.I,
 )
 CLOSE = re.compile(r"Closing stream of module\s+(\S+)", re.I)
+CONNECTION_OPEN = re.compile(
+    r"^New client\s+(?P<callsign>\S+)(?:\s+(?P<suffix>\S+))?\s+at\s+"
+    r"(?P<endpoint>\S+)\s+added with protocol\s+(?P<protocol>\S+)"
+    r"(?:\s+on module\s+(?P<module>\S+))?$",
+    re.I,
+)
+CONNECTION_CLOSE = re.compile(
+    r"^Client\s+(?P<callsign>\S+)(?:\s+(?P<suffix>\S+))?\s+at\s+"
+    r"(?P<endpoint>\S+)\s+removed with protocol\s+(?P<protocol>\S+)"
+    r"(?:\s+on module\s+(?P<module>\S+))?$",
+    re.I,
+)
+
+
+def xlxd_self_addresses():
+    """Use the same local ExecStart address evidence as the Conectados page."""
+    addresses = set()
+    for path in (
+        "/etc/systemd/system/xlxd.service",
+        "/lib/systemd/system/xlxd.service",
+        "/usr/lib/systemd/system/xlxd.service",
+    ):
+        try:
+            raw = Path(path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        match = re.search(
+            r"^\s*ExecStart=.*?\s+XLX[A-Z0-9]{3}\s+([^\s]+)\s+[^\s]+",
+            raw,
+            re.I | re.M,
+        )
+        if match:
+            address = match.group(1).strip("[]")
+            if address:
+                addresses.add(address)
+    return addresses
+
+
+def parse_connection(message, realtime_microseconds, self_addresses=()):
+    """Parse authoritative XLXD client add/remove events without retaining IPs."""
+    for event_type, pattern in (
+        ("connected", CONNECTION_OPEN),
+        ("disconnected", CONNECTION_CLOSE),
+    ):
+        match = pattern.search(message.strip())
+        if not match:
+            continue
+        protocol = match.group("protocol").upper()
+        endpoint = match.group("endpoint").strip("[]")
+        # Internal DExtra nodes on the reflector's own endpoint are not user stations.
+        if protocol in {"DEXTRA", "DE"} and endpoint in self_addresses:
+            return None
+        callsign = match.group("callsign").upper()
+        suffix = (match.group("suffix") or "").upper()
+        module = (match.group("module") or "").upper()
+        event_id = hashlib.sha1(
+            f"{realtime_microseconds}|{event_type}|{message}".encode()
+        ).hexdigest()
+        return (
+            event_id,
+            int(realtime_microseconds // 1000000),
+            event_type,
+            callsign,
+            suffix,
+            protocol,
+            module,
+        )
+    return None
 
 
 def parse_open(message):
@@ -48,9 +116,13 @@ def first_journal():
         p.terminate()
 
 
-def journal(since):
+def journal(since, connection_since=None, self_addresses=None):
+    """Read TX history and connection events in one journal pass."""
+    connection_since = since if connection_since is None else connection_since
+    self_addresses = self_addresses or set()
+    read_since = min(since, connection_since)
     tz = datetime.now().astimezone().tzinfo
-    text = datetime.fromtimestamp(max(0, since - 7200), tz).strftime("%Y-%m-%d %H:%M:%S")
+    text = datetime.fromtimestamp(max(0, read_since - 7200), tz).strftime("%Y-%m-%d %H:%M:%S")
     p = subprocess.Popen(
         ["journalctl", "-u", JOURNAL_UNIT, "--since", text, "--no-pager", "-o", "json"],
         stdout=subprocess.PIPE,
@@ -58,6 +130,7 @@ def journal(since):
     )
     active = {}
     result = []
+    connection_result = []
     for line in p.stdout:
         try:
             obj = json.loads(line)
@@ -66,6 +139,13 @@ def journal(since):
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
             continue
         ts = micro / 1000000
+        if ts >= connection_since:
+            connection_event = parse_connection(msg, micro, self_addresses)
+            if connection_event:
+                connection_result.append(connection_event)
+        # Keep the existing TX parser limited to its original incremental window.
+        if ts < since:
+            continue
         opened = parse_open(msg)
         if opened:
             module, callsign, sid = opened
@@ -95,7 +175,7 @@ def journal(since):
     p.wait()
     if p.returncode:
         raise RuntimeError("journalctl failed")
-    return result
+    return result, connection_result
 
 
 def top(counter, limit=10):
@@ -131,6 +211,37 @@ def stats(conn, start, tz):
     }
 
 
+def connection_stats(conn, start, end, source_start, backfill_complete):
+    rows = conn.execute(
+        """
+        SELECT event_type, COUNT(*),
+               COUNT(DISTINCT callsign || char(31) || COALESCE(suffix, ''))
+        FROM connection_events
+        WHERE event_ts >= ? AND event_ts < ?
+        GROUP BY event_type
+        """,
+        (start, end),
+    )
+    values = {
+        "connected": {"events": 0, "stations": 0},
+        "disconnected": {"events": 0, "stations": 0},
+    }
+    for event_type, events, stations in rows:
+        if event_type in values:
+            values[event_type] = {"events": int(events), "stations": int(stations)}
+    return {
+        "start_ts": start,
+        "end_ts": end,
+        "connected_events": values["connected"]["events"],
+        "disconnected_events": values["disconnected"]["events"],
+        "connected_stations": values["connected"]["stations"],
+        "disconnected_stations": values["disconnected"]["stations"],
+        "coverage_complete": bool(
+            backfill_complete and source_start is not None and source_start <= start
+        ),
+    }
+
+
 def atomic(data):
     fd, tmp = tempfile.mkstemp(dir=D, prefix="ranking-", suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf8") as handle:
@@ -161,6 +272,11 @@ def main():
           id TEXT PRIMARY KEY,start_ts INTEGER,end_ts INTEGER,duration INTEGER,
           callsign TEXT,module TEXT,sid TEXT);
         CREATE INDEX IF NOT EXISTS tx_start ON tx(start_ts);
+        CREATE TABLE IF NOT EXISTS connection_events(
+          id TEXT PRIMARY KEY,event_ts INTEGER NOT NULL,event_type TEXT NOT NULL,
+          callsign TEXT NOT NULL,suffix TEXT NOT NULL,protocol TEXT NOT NULL,module TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS connection_events_ts ON connection_events(event_ts);
         CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT);
         """
     )
@@ -189,14 +305,61 @@ def main():
     )
     start = earliest_required if not last else max(earliest_required, int(last) - 7200)
 
-    for event in journal(start):
+    connection_backfill_complete = get("connection_backfill_done") == "1"
+    connection_since = (
+        max(0, int(first) - 7200)
+        if not connection_backfill_complete and first is not None
+        else start
+    )
+    tx_events, connection_events = journal(
+        start,
+        connection_since=connection_since,
+        self_addresses=xlxd_self_addresses(),
+    )
+    for event in tx_events:
         conn.execute("INSERT OR IGNORE INTO tx VALUES(?,?,?,?,?,?,?)", event)
+    for event in connection_events:
+        conn.execute(
+            "INSERT OR IGNORE INTO connection_events VALUES(?,?,?,?,?,?,?)",
+            event,
+        )
 
+    # The first successful full scan backfills only events retained by journald.
+    put("connection_backfill_done", 1)
     conn.execute("DELETE FROM tx WHERE start_ts<?", (now_ts - 400 * 86400,))
+    conn.execute(
+        "DELETE FROM connection_events WHERE event_ts<?",
+        (now_ts - 400 * 86400,),
+    )
     put("last_scan", now_ts)
     conn.commit()
 
     source_start = int(first) if first else None
+    connection_source_start = (
+        max(source_start, now_ts - 400 * 86400) if source_start is not None else None
+    )
+    connection_periods = {
+        "today": connection_stats(
+            conn, int(today.timestamp()), now_ts,
+            connection_source_start, connection_backfill_complete or bool(first),
+        ),
+        "yesterday": connection_stats(
+            conn, int((today - timedelta(days=1)).timestamp()), int(today.timestamp()),
+            connection_source_start, connection_backfill_complete or bool(first),
+        ),
+        "week": connection_stats(
+            conn, int(week.timestamp()), now_ts,
+            connection_source_start, connection_backfill_complete or bool(first),
+        ),
+        "month": connection_stats(
+            conn, int(month.timestamp()), now_ts,
+            connection_source_start, connection_backfill_complete or bool(first),
+        ),
+        "year": connection_stats(
+            conn, int(year.timestamp()), now_ts,
+            connection_source_start, connection_backfill_complete or bool(first),
+        ),
+    }
     payload = {
         "ok": True,
         "version": 3,
@@ -213,6 +376,11 @@ def main():
             "week": stats(conn, int(week.timestamp()), tz),
             "month": stats(conn, int(month.timestamp()), tz),
             "year": stats(conn, int(year.timestamp()), tz),
+        },
+        "connection_activity": {
+            "source_start": connection_source_start,
+            "backfill_complete": bool(connection_backfill_complete or first),
+            "periods": connection_periods,
         },
     }
     atomic(payload)
