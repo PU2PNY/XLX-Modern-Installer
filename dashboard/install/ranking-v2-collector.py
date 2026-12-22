@@ -178,6 +178,37 @@ def journal(since, connection_since=None, self_addresses=None):
     return result, connection_result
 
 
+def connection_journal(since, self_addresses=None):
+    """Backfill only XLXD add/remove records from the retained journal."""
+    self_addresses = self_addresses or set()
+    tz = datetime.now().astimezone().tzinfo
+    text = datetime.fromtimestamp(max(0, since - 7200), tz).strftime("%Y-%m-%d %H:%M:%S")
+    p = subprocess.Popen(
+        [
+            "journalctl", "-u", JOURNAL_UNIT, "--since", text,
+            "--grep=^(New client |Client .* removed with protocol)",
+            "--no-pager", "-o", "json",
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    result = []
+    for line in p.stdout:
+        try:
+            obj = json.loads(line)
+            message = str(obj.get("MESSAGE", ""))
+            micro = int(obj["__REALTIME_TIMESTAMP"])
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+            continue
+        event = parse_connection(message, micro, self_addresses)
+        if event:
+            result.append(event)
+    p.wait()
+    if p.returncode:
+        raise RuntimeError("journalctl connection backfill failed")
+    return result
+
+
 def top(counter, limit=10):
     return [{"label": key, "value": int(value)} for key, value in counter.most_common(limit)]
 
@@ -306,16 +337,16 @@ def main():
     start = earliest_required if not last else max(earliest_required, int(last) - 7200)
 
     connection_backfill_complete = get("connection_backfill_done") == "1"
-    connection_since = (
-        max(0, int(first) - 7200)
-        if not connection_backfill_complete and first is not None
-        else start
-    )
+    self_addresses = xlxd_self_addresses()
     tx_events, connection_events = journal(
         start,
-        connection_since=connection_since,
-        self_addresses=xlxd_self_addresses(),
+        connection_since=start,
+        self_addresses=self_addresses,
     )
+    if not connection_backfill_complete:
+        backfill_start = max(0, int(first) - 7200) if first is not None else start
+        connection_events.extend(connection_journal(backfill_start, self_addresses))
+        connection_backfill_complete = first is not None
     for event in tx_events:
         conn.execute("INSERT OR IGNORE INTO tx VALUES(?,?,?,?,?,?,?)", event)
     for event in connection_events:
@@ -324,8 +355,9 @@ def main():
             event,
         )
 
-    # The first successful full scan backfills only events retained by journald.
-    put("connection_backfill_done", 1)
+    # Mark the one-time backfill complete only when journald exposed its earliest record.
+    if connection_backfill_complete:
+        put("connection_backfill_done", 1)
     conn.execute("DELETE FROM tx WHERE start_ts<?", (now_ts - 400 * 86400,))
     conn.execute(
         "DELETE FROM connection_events WHERE event_ts<?",
@@ -341,23 +373,23 @@ def main():
     connection_periods = {
         "today": connection_stats(
             conn, int(today.timestamp()), now_ts,
-            connection_source_start, connection_backfill_complete or bool(first),
+            connection_source_start, connection_backfill_complete,
         ),
         "yesterday": connection_stats(
             conn, int((today - timedelta(days=1)).timestamp()), int(today.timestamp()),
-            connection_source_start, connection_backfill_complete or bool(first),
+            connection_source_start, connection_backfill_complete,
         ),
         "week": connection_stats(
             conn, int(week.timestamp()), now_ts,
-            connection_source_start, connection_backfill_complete or bool(first),
+            connection_source_start, connection_backfill_complete,
         ),
         "month": connection_stats(
             conn, int(month.timestamp()), now_ts,
-            connection_source_start, connection_backfill_complete or bool(first),
+            connection_source_start, connection_backfill_complete,
         ),
         "year": connection_stats(
             conn, int(year.timestamp()), now_ts,
-            connection_source_start, connection_backfill_complete or bool(first),
+            connection_source_start, connection_backfill_complete,
         ),
     }
     payload = {
@@ -379,7 +411,7 @@ def main():
         },
         "connection_activity": {
             "source_start": connection_source_start,
-            "backfill_complete": bool(connection_backfill_complete or first),
+            "backfill_complete": bool(connection_backfill_complete),
             "periods": connection_periods,
         },
     }
