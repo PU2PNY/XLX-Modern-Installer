@@ -409,6 +409,10 @@ def main():
         },
         "connection_activity": {
             "source_start": connection_source_start,
+            "source_start_label": (
+                datetime.fromtimestamp(connection_source_start, tz).strftime("%d/%m/%Y")
+                if connection_source_start is not None else None
+            ),
             "backfill_complete": bool(connection_backfill_complete),
             "periods": connection_periods,
         },
