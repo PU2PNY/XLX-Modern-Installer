@@ -481,3 +481,7 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - O coletor usa eventos 'New client' e 'Client ... removed', persiste contagens idempotentes no SQLite e informa quando a cobertura histórica é parcial.
 - Desconexões incluem encerramentos normais e timeout/keepalive. IPs não são armazenados.
 - Implementação em branch; CI, validação visual, deploy e evidência PROD ainda pendentes. Nenhuma alteração de produção nesta etapa.
+
+### Limite de recuperação histórica
+
+- O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
