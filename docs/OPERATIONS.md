@@ -214,3 +214,5 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O primeiro backfill usa journalctl --grep e começa na primeira entrada disponível do journal. A cobertura anual pode ser parcial se o journal começar depois de 1º de janeiro; a UI deve mostrar a data inicial observada.
 - Antes de backfill manual ou alteração do coletor, criar backup consistente do SQLite com Connection.backup() (incluindo WAL). Não editar meta.last_scan nem apagar registros para “zerar” a estatística.
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
+
+- O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
