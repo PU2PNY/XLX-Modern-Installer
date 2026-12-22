@@ -42,3 +42,42 @@ sudo /opt/xlx026-backups/NAV_MENU_ICONS_20261216T144718-0300/ROLLBACK.sh
 The rollback script verifies the backup hash, restores the original file atomically with owner `root:www-data` and mode `0640`, runs PHP lint and confirms the public Ao Vivo route returns HTTP 200. It does not restart XLXD, Nginx, PHP-FPM or any radio service.
 
 The unified diff is in `nav-icons-v1.patch`. Do not apply it blindly to a different dashboard revision: confirm the source hash and inspect the target file first.
+
+## Ranking — atividade de conexões e desconexões (2026-12-22)
+
+O overlay exato implantado no XLX026 está versionado em:
+
+- ranking-v2-view.php — cópia exata da view ativa após o deploy.
+- xlx026-ranking-v2.py — cópia exata do coletor ativo em /usr/local/sbin/xlx026-ranking-v2.py.
+
+A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ranking-v2-collector.py continuam sendo a base do instalador. Os arquivos deste diretório preservam a variante de produção, que já possuía personalizações locais; não substituir a view ativa pela cópia genérica sem comparar o overlay.
+
+### Escopo publicado
+
+- Cartão com total de sessões aceitas pelo XLXD ontem.
+- Cartão com estações únicas que conectaram/desconectaram e filtros Hoje, Ontem, 7 dias, Este mês e Anual.
+- Sessões são contadas por evento; estação única por indicativo+sufixo.
+- Desconexões incluem remoção normal e timeout/keepalive.
+- Bootstrap automático limitado a 7 dias; mês/ano sinalizados como parciais antes da data inicial.
+- Tabela SQLite aditiva connection_events; sem IP/endpoint e sem alteração da tabela tx.
+- Reutiliza o timer de 2 minutos e o refresh da página de 60 segundos; nenhum polling adicional.
+
+### Evidência PROD
+
+- PR #167 merged em 2026-12-22; merge commit 9ae99bebfa490756af0b9ef99ba3d39f3ce168a2.
+- View ativa SHA-256: e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b.
+- Coletor ativo SHA-256: 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
+- /ranking e /api/ranking-v2.php: HTTP 200; os IDs dos dois cartões e cinco filtros estão presentes no HTML.
+- Coletor oneshot: exit 0; timer, XLXD, Nginx e PHP-FPM: active.
+- Snapshot inicial de produção: 10.583 eventos em 7 dias (5.561 conexões e 5.022 desconexões); ontem 772 sessões conectadas, 665 encerradas, 171 estações únicas conectadas e 159 desconectadas.
+- Cobertura desde 15/12/2026; mês e ano permanecem parciais e são identificados na interface.
+- Screenshot automatizada não foi obtida; confirmação visual final em navegador permanece com o operador.
+
+### Backup e rollback
+
+- Backup root-only: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/.
+- Inclui view, coletor, JSON e snapshot SQLite consistente via Connection.backup().
+- Restore-to-temp e verificação de integridade: PASS.
+- ROLLBACK.py --check: PASS. Para rollback, executar sudo python3 /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/ROLLBACK.py --apply.
+- O rollback restaura somente view e coletor; preserva o SQLite e o JSON atuais, não apaga connection_events e não reinicia serviços.
+- XLXD, Nginx e PHP-FPM não foram reiniciados nesta publicação.

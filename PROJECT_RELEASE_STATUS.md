@@ -491,17 +491,15 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 ## UI-033 / DATA-004 — atividade de conexões no Ranking (2026-12-22)
 
-- **Base:** main `fbb528085750decff8656ac5670b84e98f811425`; versão declarada no projeto permanece 1.4.6.
-- **Branch:** `feature/ranking-connection-activity-v1-verify-20261222`.
-- **PR:** [#167](https://github.com/PU2PNY/XLX-Modern-Installer/pull/167), aberta; ainda não integrada. PRs #165 e #166 foram fechadas e substituídas por esta.
-- **Código:** dois cartões novos na view Ranking; total de sessões aceitas ontem e estações únicas conectadas/desconectadas com filtros Hoje, Ontem, 7 dias, Este mês e Anual. Reconexões são eventos distintos, mas a estação é contada uma vez por indicativo+sufixo.
-- **Coletor:** tabela SQLite aditiva `connection_events`; parser de eventos `New client` e `Client ... removed`; IDs idempotentes; backfill filtrado por `journalctl --grep`; não grava IP/endpoint e não altera a tabela TX.
-- **Cobertura:** o período anual será sinalizado como parcial se a primeira entrada disponível do journal for posterior a 1º de janeiro. Desconexões incluem encerramentos normais e timeouts/keepalive.
-- **Documentação:** UI-033, DATA-004, DEC-2026-12-22-038, TEST-075, Operations, Recovery e Changelog registrados na branch.
-- **SW/CI:** teste dedicado adicionado a `tests/run-all.sh`. No head de código `496d16ce27a6f694e8eecd7ec29248e003ff5425`, regression e parity: PASS; validate e debian12-runtime: em andamento na última consulta. Não declarar CI completo antes da conclusão.
-- **ENV/PROD:** nenhuma escrita no XLX026, nenhuma alteração no banco ou arquivos ativos, nenhum serviço reiniciado. A view de produção possui CSS local divergente; qualquer publicação deve ser cirúrgica, com backup/hash/restore, e não pode substituir o arquivo completo pelo template genérico.
-- **Próximo gate:** concluir CI e revisar a lógica do parser/backfill; depois testar em ENV, validar visual desktop/mobile e preparar promoção PROD com backup consistente do SQLite incluindo WAL.
-
-### Limite de custo do histórico de conexões
-
-- O bootstrap automático foi limitado à janela móvel de 7 dias com journalctl --grep; o timer existente não fará replay integral do journal. Ontem/7 dias ficam completos quando a retenção cobre essa janela; mês/ano são marcados como parciais desde a data inicial persistida. Backfill mais antigo fica fora desta entrega e exige medição/autorização separada.
+- Base: main 9ae99bebfa490756af0b9ef99ba3d39f3ce168a2; versão declarada permanece 1.4.6.
+- PR: #167 merged em 2026-12-22 20:44:40 UTC; merge commit 9ae99bebfa490756af0b9ef99ba3d39f3ce168a2.
+- Requisitos: UI-033 e DATA-004; decisão DEC-2026-12-22-038; TEST-075. Changelog, Operations, Recovery e overlay específico foram versionados.
+- Código: dois cartões publicados na página Ranking. O primeiro mostra sessões aceitas ontem. O segundo mostra estações únicas conectadas/desconectadas, com filtros Hoje, Ontem, 7 dias, Este mês e Anual. Estação única = indicativo+sufixo; reconexões/protocolos diferentes não multiplicam a estação.
+- Fonte: eventos XLXD New client ... added with protocol e Client ... removed with protocol. Desconexões podem ser normais ou por timeout/keepalive. DExtra interno é excluído pelo endereço local; IP/endpoint não é armazenado.
+- Custo/cobertura: bootstrap automático limitado aos últimos 7 dias com journalctl --grep; não há replay integral no timer. Cobertura inicial desde 15/12/2026; mês e ano aparecem como parciais. A coleta contínua amplia o histórico.
+- SW/CI: 8/8 check-runs concluídos com sucesso (validate, regression, parity e Debian 12 runtime, em duas execuções). Fixtures reais de YSF/DMRMmdvm, exclusão DExtra local, DExtra remoto e idempotência PASS em cópia de teste. Teste da cópia preservou todos os 160.512 IDs TX originais; um evento adicional foi capturado no catch-up.
+- PROD: view e coletor publicados cirurgicamente, preservando CSS e lógica locais da view. Coletor oneshot exit 0. /ranking e /api/ranking-v2.php responderam HTTP 200 e os cinco filtros/IDs estão presentes no HTML. Timer, XLXD, Nginx e PHP-FPM permaneceram active; nenhum serviço foi reiniciado.
+- Snapshot PROD: 10.583 eventos no período de 7 dias (5.561 conectados; 5.022 desconectados). Ontem: 772 sessões conectadas, 665 encerradas, 171 estações únicas conectadas e 159 desconectadas. Banco final: 160.513 linhas TX e 10.583 eventos de conexão.
+- Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
+- Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
+- Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.

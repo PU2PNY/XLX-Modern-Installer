@@ -169,3 +169,15 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+### TEST-075 — resultados SW/PROD (2026-12-22)
+
+- SW/CI: 8/8 check-runs concluídos com sucesso: validate, regression, parity e Debian 12 runtime em duas execuções.
+- Parser real: amostras do journal XLXD para YSF e DMRMmdvm reconhecidas; DExtra com endpoint local 82.152.175.30 excluído; DExtra remoto mantido.
+- Idempotência: replay dos mesmos eventos em cópia de teste não aumentou a contagem; nenhum IP/endpoint foi gravado no schema.
+- Integridade TX: na cópia de teste, todos os 160.512 IDs TX do backup permaneceram presentes após executar o candidato; uma sessão nova do journal foi adicionada.
+- PROD: coletor oneshot exit 0; timer, XLXD, Nginx e PHP-FPM active. Página Ranking e API HTTP 200. HTML contém os dois cartões e os cinco filtros exatamente uma vez.
+- Dados observados: 7 dias — 5.561 conexões / 5.022 desconexões; ontem — 772 conexões / 665 desconexões, 171 estações únicas conectadas / 159 desconectadas.
+- Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
+- Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
+- Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
