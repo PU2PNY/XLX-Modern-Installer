@@ -311,3 +311,8 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Reutilizar o JSON e o ciclo de atualização existentes do Ranking; não criar polling adicional, não alterar XLXD, protocolos, áudio, serviços de rádio ou layout de outras páginas. Layout desktop em dois cartões e empilhamento responsivo em telas estreitas.
 
 - DATA-004 — O coletor Ranking V2 deve persistir eventos de conexão/desconexão XLXD em tabela separada, com deduplicação idempotente, identificação por indicativo+sufixo, limites de período em horário local, metadados de cobertura e preservação integral da tabela TX existente. IPs e payloads de tráfego não são armazenados.
+
+### DATA-004 — Limite seguro de backfill de conexões
+
+- O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
+- Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.
