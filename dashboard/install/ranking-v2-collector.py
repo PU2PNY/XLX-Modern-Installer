@@ -340,7 +340,7 @@ def main():
     if not connection_backfill_complete:
         backfill_start = max(0, int(first) - 7200) if first is not None else start
         connection_events.extend(connection_journal(backfill_start, self_addresses))
-        connection_backfill_complete = first is not None
+        connection_backfill_complete = True
     for event in tx_events:
         conn.execute("INSERT OR IGNORE INTO tx VALUES(?,?,?,?,?,?,?)", event)
     for event in connection_events:
@@ -349,7 +349,7 @@ def main():
             event,
         )
 
-    # Mark the one-time backfill complete only when journald exposed its earliest record.
+    # The filtered backfill completed successfully, even if journald had no readable start marker.
     if connection_backfill_complete:
         put("connection_backfill_done", 1)
     conn.execute("DELETE FROM tx WHERE start_ts<?", (now_ts - 400 * 86400,))
