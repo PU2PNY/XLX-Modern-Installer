@@ -474,3 +474,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Remove chamadas NOAA/SWPC não utilizadas do endpoint de clima.
 - PR #148 merged; CI 4/4 PASS; implantação XLX026 validada em 2026-12-18, sem reiniciar serviços de rádio. Registro e hashes em production/xlx026/ui032-rx-weather-only-v1.md.
 
+## Unreleased — Ranking: conexões e desconexões das estações (2026-12-22)
+
+- Adiciona cartão com o total de sessões aceitas pelo XLXD ontem.
+- Adiciona cartão de estações únicas conectadas/desconectadas com filtros Hoje, Ontem, 7 dias, Este mês e Anual; sessões repetidas são informadas separadamente.
+- O coletor usa eventos 'New client' e 'Client ... removed', persiste contagens idempotentes no SQLite e informa quando a cobertura histórica é parcial.
+- Desconexões incluem encerramentos normais e timeout/keepalive. IPs não são armazenados.
+- Implementação em branch; CI, validação visual, deploy e evidência PROD ainda pendentes. Nenhuma alteração de produção nesta etapa.
