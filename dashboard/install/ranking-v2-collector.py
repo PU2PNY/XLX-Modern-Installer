@@ -333,11 +333,10 @@ def main():
 
     connection_backfill_complete = get("connection_backfill_done") == "1"
     connection_source_start = get("connection_source_start")
-    if connection_source_start is None:
-        oldest_available = int(first) if first is not None else now_ts - 7 * 86400
-        connection_source_start = max(oldest_available, now_ts - 7 * 86400)
+    if connection_source_start is None and first is not None:
+        connection_source_start = max(int(first), now_ts - 7 * 86400)
         put("connection_source_start", connection_source_start)
-    else:
+    elif connection_source_start is not None:
         connection_source_start = int(connection_source_start)
 
     self_addresses = xlxd_self_addresses()
@@ -345,7 +344,7 @@ def main():
         start,
         self_addresses=self_addresses,
     )
-    if not connection_backfill_complete:
+    if not connection_backfill_complete and connection_source_start is not None:
         connection_events.extend(connection_journal(connection_source_start, self_addresses))
         connection_backfill_complete = True
     for event in tx_events:
