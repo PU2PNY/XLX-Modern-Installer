@@ -180,10 +180,7 @@ body[data-page=ranking] .rv2-old{display:none!important}
  function renderConnectionActivity(){
   const activity=S.r?.connection_activity||{};
   const periods=activity.periods||{};
-  const sourceStart=Number(activity.source_start||0);
-  const sourceLabel=sourceStart
-    ? new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(sourceStart*1000))
-    : 'início do histórico disponível';
+  const sourceLabel=activity.source_start_label||'início do histórico disponível';
   const yesterday=periods.yesterday;
   if(yesterday){
     $('#rv2YesterdayConnections').textContent=num(yesterday.connected_events);
