@@ -116,13 +116,11 @@ def first_journal():
         p.terminate()
 
 
-def journal(since, connection_since=None, self_addresses=None):
-    """Read TX history and connection events in one journal pass."""
-    connection_since = since if connection_since is None else connection_since
+def journal(since, self_addresses=None):
+    """Read the original TX overlap window and its connection events."""
     self_addresses = self_addresses or set()
-    read_since = min(since, connection_since)
     tz = datetime.now().astimezone().tzinfo
-    text = datetime.fromtimestamp(max(0, read_since - 7200), tz).strftime("%Y-%m-%d %H:%M:%S")
+    text = datetime.fromtimestamp(max(0, since - 7200), tz).strftime("%Y-%m-%d %H:%M:%S")
     p = subprocess.Popen(
         ["journalctl", "-u", JOURNAL_UNIT, "--since", text, "--no-pager", "-o", "json"],
         stdout=subprocess.PIPE,
@@ -139,13 +137,10 @@ def journal(since, connection_since=None, self_addresses=None):
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
             continue
         ts = micro / 1000000
-        if ts >= connection_since:
-            connection_event = parse_connection(msg, micro, self_addresses)
-            if connection_event:
-                connection_result.append(connection_event)
-        # Keep the existing TX parser limited to its original incremental window.
-        if ts < since:
-            continue
+        connection_event = parse_connection(msg, micro, self_addresses)
+        if connection_event:
+            connection_result.append(connection_event)
+        # Preserve the existing TX parser and its full two-hour overlap unchanged.
         opened = parse_open(msg)
         if opened:
             module, callsign, sid = opened
@@ -340,7 +335,6 @@ def main():
     self_addresses = xlxd_self_addresses()
     tx_events, connection_events = journal(
         start,
-        connection_since=start,
         self_addresses=self_addresses,
     )
     if not connection_backfill_complete:
