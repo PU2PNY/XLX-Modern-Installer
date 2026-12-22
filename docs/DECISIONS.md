@@ -206,3 +206,14 @@ A localização continua automática por IP aproximado ou navegador autorizado. 
 
 Atribuição Open-Meteo e GeoNames fica visível. O endpoint gratuito é restrito a uso não comercial e sujeito aos limites publicados (600 chamadas/min, 5.000/h, 10.000/dia), sem garantia de disponibilidade. A licença dos dados meteorológicos é CC BY 4.0; a licença dos dados de geocodificação descrita no repositório geocoding-api é CC BY-NC 4.0. Não tratar a API como serviço comercial gratuito ou ilimitado. Mudança restrita à UI/API de clima, sem alterações no caminho de rádio.
 
+## DEC-2026-12-22-038 — Métricas de conexão no Ranking sem confundir sessões e estações
+
+O Ranking terá dois cartões novos: sessões aceitas ontem e estações únicas conectadas/desconectadas com filtros Hoje, Ontem, 7 dias, mês civil e ano civil. Sessões são eventos XLXD; estações únicas são indicativo+sufixo e não se multiplicam por reconexões, módulos ou protocolos. O contador de conexões usa somente 'New client ... added with protocol' e o de desconexões usa somente 'Client ... removed with protocol'. Handshake, login, monitor socket e pacotes de keepalive não contam como conexão. Remoção pode decorrer de timeout/keepalive e deve ser descrita como desconexão da sessão, não como ação manual do operador.
+
+Os eventos ficam em tabela SQLite separada e idempotente; não alterar nem reconstruir a tabela TX. Backfill usa journalctl --grep para limitar a leitura aos eventos de conexão e ocorre uma única vez quando a primeira data do journal está disponível. O JSON expõe cobertura por período e a UI sinaliza histórico parcial, sem converter ausência de dados em zero. O banco não armazena IP/endpoint. Nó DExtra interno é excluído quando o endpoint corresponde exatamente ao endereço do XLXD no ExecStart; DExtra remoto permanece válido.
+
+A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança em XLXD, protocolos, áudio, serviços de rádio ou outras páginas. Promoção exige CI, teste do parser, validação visual desktop/mobile, backup consistente do SQLite incluindo WAL, backup dos dois arquivos ativos e rollback cirúrgico.
+
+### Limite operacional do bootstrap
+
+O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.

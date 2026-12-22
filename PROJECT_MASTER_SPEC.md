@@ -300,3 +300,19 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Atribuir crédito visível a Open-Meteo e GeoNames. O endpoint gratuito Open-Meteo é apenas para uso não comercial (limites publicados: 600/min, 5.000/h e 10.000/dia, sem garantia de disponibilidade). Dados meteorológicos Open-Meteo são CC BY 4.0; dados de geocodificação baseados em GeoNames seguem a licença de dados indicada pelo repositório geocoding-api (CC BY-NC 4.0). Uso comercial exige licença/plano comercial.
 - Preservar seis idiomas, temas claro/escuro, acessibilidade e baixo consumo. Nenhuma mudança em XLXD, DMR, D-STAR, YSF, áudio, Helix, transcoder, portas ou serviços.
 
+### UI-033 — Atividade de conexões no Ranking
+
+- Adicionar dois cartões independentes sem alterar as métricas atuais do Ranking: (1) total de sessões aceitas pelo XLXD no dia civil anterior; (2) estações únicas que conectaram e que foram desconectadas no período selecionado.
+- O segundo cartão oferece Hoje, Ontem, 7 dias, Este mês e Anual. Estação única é identificada por indicativo + sufixo, independentemente de reconexões, protocolo ou módulo; os totais de eventos/sessões são apresentados como informação secundária.
+- A fonte de conexão é o journal do XLXD: somente eventos 'New client ... added with protocol' contam como conexão; somente 'Client ... removed with protocol' contam como desconexão. Pacotes de handshake, login, keepalive e sockets de monitor não contam como novas conexões.
+- Desconexões representam remoção da sessão pelo XLXD e podem decorrer de encerramento normal, timeout ou keepalive; a interface não pode afirmar que todas foram manuais.
+- O histórico é persistido no SQLite do coletor com IDs idempotentes, retenção limitada e backfill somente dos registros ainda retidos no journal. Cada período informa cobertura; nunca apresentar ausência de histórico como zero confirmado.
+- Excluir nós DExtra internos quando o endpoint do evento for exatamente o endereço local configurado no ExecStart do XLXD. Não persistir IP/endpoint no banco de estatísticas.
+- Reutilizar o JSON e o ciclo de atualização existentes do Ranking; não criar polling adicional, não alterar XLXD, protocolos, áudio, serviços de rádio ou layout de outras páginas. Layout desktop em dois cartões e empilhamento responsivo em telas estreitas.
+
+- DATA-004 — O coletor Ranking V2 deve persistir eventos de conexão/desconexão XLXD em tabela separada, com deduplicação idempotente, identificação por indicativo+sufixo, limites de período em horário local, metadados de cobertura e preservação integral da tabela TX existente. IPs e payloads de tráfego não são armazenados.
+
+### DATA-004 — Limite seguro de backfill de conexões
+
+- O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
+- Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.

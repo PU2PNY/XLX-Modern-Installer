@@ -154,3 +154,18 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - **PROD guardrails:** hash guard, backup dos cinco arquivos, restore-copy integrity, substituição atômica e verificação de serviços ativos; sem reinício de XLXD/Nginx/PHP-FPM.
 - **Visual pendente:** não foi obtida captura de tela do navegador. A validação de layout final deve ser confirmada visualmente pelo operador; não classificar como screenshot PASS.
 
+## TEST-075 — UI-033 / DATA-004: atividade de conexões no Ranking
+
+- Validar parser dos eventos reais 'New client ... added with protocol' e 'Client ... removed with protocol', incluindo sufixo opcional, módulo opcional, DMRMmdvm, DCS, YSF e DExtra.
+- Ignorar handshake/connect packet, login, monitor socket e mensagens que não sejam 'New client' ou 'Client ... removed'.
+- Excluir evento DExtra cujo endpoint seja exatamente o endereço local do XLXD; confirmar que DExtra remoto permanece contabilizado.
+- Validar ID idempotente, replay de journal sem duplicar sessões, chamadas únicas por indicativo+sufixo apesar de múltiplas reconexões/protocolos, contagem de eventos e limite de período [início, fim).
+- Validar Hoje, Ontem, últimos 7 dias, mês civil e ano civil no fuso local do servidor; cobertura parcial deve ser sinalizada, especialmente quando o journal disponível começa depois de 1º de janeiro.
+- Confirmar que a primeira recuperação usa somente linhas filtradas do journal, que o banco TX e seus totais existentes permanecem inalterados e que nenhum IP/endpoint é gravado.
+- Validar dois cartões, filtros próprios do cartão de atividade, desktop/mobile, estados sem histórico e aviso de desconexões por timeout/keepalive. Confirmar reutilização do refresh existente de 60 s, sem novo polling.
+- Executar tests/test-ranking-connections.sh, tests/test-ranking-rollover.sh e tests/run-all.sh; PHP lint/Node syntax quando aplicável. ENV/PROD e validação visual devem ser registrados separadamente; CI PASS não equivale a produção.
+
+### Complemento TEST-075 — limite de backfill
+
+- Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
+- Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.

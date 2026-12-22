@@ -204,3 +204,15 @@ O clima local reutiliza api/ham-weather.php e o widget atual. O IP do visitante 
 A distância usa o snapshot público /api/digital-lab.php e apenas uma posição APRS/D-PRS válida, única e com last_seen de até 15 minutos. O cálculo Haversine ocorre no navegador. O snapshot é armazenado em memória por até 30 segundos. Não usar o IP do transmissor, localização municipal do RadioID ou posição antiga para estimar a distância. Ausência de posição deve ser apresentada como indisponibilidade, não como zero quilômetro.
 
 O campo de redes do RadioID representa redes cadastradas/suportadas pela repetidora, não a rota efetivamente usada por uma sessão. Para a rota da sessão, usar somente o `Via node` observado no XLXD.
+
+## Ranking V2 — atividade de conexões
+
+- O coletor de atividade usa somente 'New client ... added with protocol' e 'Client ... removed with protocol' do journal do XLXD. Handshake, login, monitor socket e keepalive não representam uma nova sessão.
+- A métrica de ontem é a quantidade de sessões aceitas. O cartão por período apresenta estações únicas por indicativo+sufixo e, em texto secundário, quantidade de sessões abertas/encerradas.
+- “Desconectou” significa que o XLXD removeu a sessão; isso inclui desconexão normal, timeout e keepalive. Não interpretar como desligamento manual do rádio.
+- O SQLite mantém a tabela connection_events separada da tabela TX. Nunca apagar/recriar ranking.sqlite3 para corrigir contadores. A tabela nova não armazena IP/endpoint.
+- O primeiro backfill usa journalctl --grep e começa na primeira entrada disponível do journal. A cobertura anual pode ser parcial se o journal começar depois de 1º de janeiro; a UI deve mostrar a data inicial observada.
+- Antes de backfill manual ou alteração do coletor, criar backup consistente do SQLite com Connection.backup() (incluindo WAL). Não editar meta.last_scan nem apagar registros para “zerar” a estatística.
+- O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
+
+- O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
