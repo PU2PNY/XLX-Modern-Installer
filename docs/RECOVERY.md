@@ -177,3 +177,12 @@ A mudança não altera XLXD, transcoder, Helix, áudio, portas ou serviços de r
 A mudança é limitada a ranking-v2-view.php, xlx026-ranking-v2.py (ou coletor equivalente provisionado pelo instalador) e ao schema aditivo connection_events no SQLite existente. Antes de promover, copiar os arquivos ativos para backup root-only, registrar SHA-256 e validar o restore por cópia. Criar também backup consistente do SQLite por Connection.backup(), incluindo WAL.
 
 Se houver regressão, restaurar atomicamente somente a view e o coletor anteriores, conferir hashes e validar /ranking e /api/ranking-v2.php. O coletor antigo ignora a tabela aditiva; não apagar connection_events, não recriar o banco e não restaurar a tabela TX a partir de uma cópia desatualizada. O timer existente continua atualizando o Ranking; não reiniciar XLXD, Nginx ou PHP-FPM por alteração de view/JSON. Validar que as métricas TX anteriores continuam idênticas e que o JSON volta ao formato anterior.
+
+### Evidência do deploy PROD — 2026-12-22
+
+- Backup root-only: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/.
+- SHA-256 baseline da view: 81ae6ef8f9ece7a69ec554d85482575a213446104f0eadd5fcba07d3a55dcb51; do coletor: df617f0ec02111028abb6c4f3f0fe2786b662763e8e714492e94ea23283eb293.
+- SQLite foi copiado por Connection.backup(), incluindo WAL; backup e restore-to-temp foram verificados. Não usar o snapshot pré-deploy para restaurar o banco depois que novas estatísticas estiverem sendo gravadas.
+- Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
+- Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
+- O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
