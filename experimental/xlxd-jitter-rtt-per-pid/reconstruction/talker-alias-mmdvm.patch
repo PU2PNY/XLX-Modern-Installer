@@ -138,7 +138,7 @@
      void EncodeDvLastPacket(const CDvHeaderPacket &, uint8, CBuffer *) const;
    
      // dmr DstId to Module helper
-@@ -144,6 +146,7 @@
+@@ -144,5 +146,6 @@
      void AppendTerminatorLCToBuffer(CBuffer *, uint32) const;
      void ReplaceEMBInBuffer(CBuffer *, uint8, const uint8 *) const;
      void EncodeEmbeddedLC(uint8 *, uint32);
