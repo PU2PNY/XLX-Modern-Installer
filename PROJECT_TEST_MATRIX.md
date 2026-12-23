@@ -190,6 +190,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Confirmar que as quatro caixas existentes são Transmissões, Tempo total falando, Indicativos participantes e Estações que conectaram.
 - A quarta caixa deve mostrar connected_stations do período selecionado, contando indicativo+sufixo uma única vez, e sinalizar valor aproximado quando a cobertura for parcial.
 - Confirmar remoção dos cartões separados de conexão/desconexão, do segundo conjunto de filtros e de qualquer rótulo/contador de desconexão visível.
-- Validar as chaves ui.yesterday, ui.year e ui.connected_stations nos seis catálogos; builds en/es/fr/de/it não podem deixar vazar ONTEM ou Estaçōes que conectaram.
+- Validar as chaves ui.yesterday, ui.year e ui.connected_stations nos seis catálogos; builds en/es/fr/de/it não podem deixar vazar ONTEM ou Estações que conectaram.
 - Testar cliques Hoje/Ontem/7 dias/mês/ano, atualização do conteúdo, refresh único de 60 segundos e responsividade desktop/mobile sem sobreposição.
 - Executar tests/test-ranking-connections.sh, tests/test-ranking-rollover.sh e tests/run-all.sh. SW/CI, PROD HTTP e inspeção visual do navegador são níveis de evidência separados.
