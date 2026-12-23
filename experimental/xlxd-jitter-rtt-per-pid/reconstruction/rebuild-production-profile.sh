@@ -107,8 +107,16 @@ echo "RTT_CANDIDATE_SHA256=$candidate_sha"
 cp "$src/src/xlxd" "$out/xlxd-rtt-candidate"
 python3 "$here/../tests/test-rtt-per-pid.py" "$src/src"
 
-echo "PRODUCTION_BASELINE_REPRODUCTION=PASS"
-echo "ACTIVE_TALKER_ALIAS_REPRODUCTION=PASS"
+if [[ "$base_hash_match" == "1" ]]; then
+    echo "PRODUCTION_BASELINE_REPRODUCTION=PASS"
+else
+    echo "PRODUCTION_BASELINE_REPRODUCTION=INCOMPLETE"
+fi
+if [[ "$active_hash_match" == "1" ]]; then
+    echo "ACTIVE_PRODUCTION_BINARY_REPRODUCTION=PASS"
+else
+    echo "ACTIVE_PRODUCTION_BINARY_REPRODUCTION=INCOMPLETE"
+fi
 echo "RTT_PATCH_BUILD_AND_FOCUSED_TEST=PASS"
 echo "BASELINE_HASH_MATCH=$base_hash_match"
 echo "ACTIVE_HASH_MATCH=$active_hash_match"
