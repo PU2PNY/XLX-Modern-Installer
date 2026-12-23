@@ -43,8 +43,8 @@ cp "$root/experimental/dmr-tx-pause/txpause.h" "$src/src/txpause.h"
 apply_patch "$root/experimental/xombe/ysf-pause-cgatekeeper.patch"
 apply_patch "$here/production-local-config.patch"
 python3 "$root/experimental/xombe/apply-tot180-g3.py" "$src"
-# Chronology matters: native VW was ported before the later DMR/global burst guards.
-python3 "$here/port-g3-tot180-vw.py" "$src"
+# Use the original native VW implementation; the separate G3 port candidate differs in four production YSF methods.
+apply_patch "$here/ysf-vw-native.patch"
 apply_patch "$here/dmr-burst.patch"
 apply_patch "$here/global-burst.patch"
 
@@ -80,10 +80,10 @@ XLX_DMR_TX_PAUSE=1 "$tmp/burst-reflector"
 
 bash "$root/experimental/xombe/test-tot180-protocol-env.sh" "$src"
 
-# VW test runs only inside this disposable CI container; it writes its temporary key here.
+# Native VW transport test runs directly inside this disposable CI container.
 g++ -c -std=c++11 -pthread -iquote "$src/src" -Dmain=xlxd_original_main "$src/src/main.cpp" -o "$tmp/main-vw.o"
-g++ -std=c++11 -pthread -iquote "$src/src" "$here/test-g3-tot180-vw.cpp" "$tmp/main-vw.o" "${objects[@]}" -o "$tmp/test-vw"
-"$tmp/test-vw"
+g++ -std=c++11 -pthread -iquote "$src/src" "$here/test-vw-native.cpp" "$tmp/main-vw.o" "${objects[@]}" -o "$tmp/test-vw-native"
+"$tmp/test-vw-native"
 
 # The production active ELF is the baseline plus the DMR MMDVM Talker Alias patch.
 apply_patch "$here/talker-alias-mmdvm.patch"
