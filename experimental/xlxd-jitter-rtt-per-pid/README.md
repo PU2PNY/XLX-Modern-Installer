@@ -1,0 +1,40 @@
+# XLXD per-PID RTT sampling — laboratory only
+
+**Status: experimental; not approved for production.**
+
+## Finding
+
+The current adaptive jitter implementation correlates AMBEd responses by their echoed 8-bit PID, but measures RTT using one stream-wide `m_StatsTimer`. Phase 3 resets that timer for every outgoing frame; Phase 1 reads it for whichever response arrives next. When multiple requests are in flight or responses arrive out of order, the measured RTT is not necessarily the RTT of the response PID.
+
+This can contaminate the RTT sample window used by `RecomputeJitterTarget()`. It is a confirmed code-level measurement defect; it is **not yet proven to be the sole cause of all production overrun drops**.
+
+## Production observations (read-only, 2026-12-23)
+
+- Seven-day journal sample: 8,002 AMBEd stream summaries.
+- 2,271 summaries reported at least one jitter-buffer overrun drop.
+- 24,354 frames were counted as overrun drops.
+- One short stream reported 120 drops from 167 sent frames, with a peak buffer occupancy of 135.
+- These are production observations, not an audio-quality or RF validation.
+
+## Proposed change
+
+- Store the send timestamp by the exact PID immediately before sending the AMBEd UDP request.
+- On response, calculate RTT only from the timestamp for the echoed PID.
+- Remove the timestamp when the response is matched, when its packet is released/dropped, on late response, and when the stream closes.
+- Keep the existing jitter limits, buffer cadence, codec routing, audio gains, protocols and overrun thresholds unchanged.
+
+## Pinned source and laboratory build
+
+- Source: `ik4nzd/XLXD-2.6.0`
+- Base commit: `a79a3bf8d883bd35911a34648d71e6980726b4e8`
+- Patch: `patches/xlxd-jitter-rtt-per-pid.patch`
+- Run `bash build-lab.sh /tmp/xlxd-jitter-rtt-lab` as an unprivileged user on Debian 12. The script clones the pinned source, applies the patch, runs the focused regression test and compiles only. It does not install, start or restart services.
+
+## Evidence and promotion gate
+
+- SW: patch applies cleanly to the pinned commit; full `make -j2` completed successfully in an isolated source copy; focused PID/out-of-order-response model test passed.
+- PROD: unchanged.
+- HW/RF: not tested.
+- The active production executable SHA-256 is `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea`; its retained backup matches it. A build from the available working source tree produced `0d69b85f...`, and the isolated patched build produced `074e982f...`. The candidate binary retained with the 2026-12-21 integration backup is also different (`9caf0a96...`). Exact source-to-production-binary provenance remains unresolved.
+
+**Do not promote this patch to production until the active binary's exact source/build provenance is reconciled, a separate staging test covers D-STAR/DMR/YSF and concurrent/out-of-order responses, and a verified rollback point is prepared.** This patch is not claimed to eliminate every jitter-buffer drop.
