@@ -96,3 +96,14 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - SW patch apply/build and focused correlation test passed in isolation. No production change.
 - Blockers: exact active-binary source/build provenance; independent staging; protocol/concurrency/late-response/PID-wrap tests; soak and before/after measurements; verified rollback.
 - Do not promote solely because the laboratory build passes.
+
+
+### G — atualização final de laboratório (2026-12-23)
+
+- RTT candidate build e teste focado PASS; SHA 425ec0a3...
+- Baseline candidate 113cc5e9... não reproduz 786269c7...; 198/202 fingerprints coincidem, quatro funções YSF VW divergem.
+- Active candidate 8f68959a... não reproduz 87b46acb...; 198/203 fingerprints coincidem, quatro funções YSF VW e um construtor DMR TA divergem.
+- Patch VW nativa PP5PK não aplica ao perfil a79/G3-TOT; o port G3/TOT passa em transporte sintético, mas não equivale à implementação de produção.
+- O source snapshot de produção não foi encontrado em /usr/src, /tmp, /var/tmp, /root ou backups pesquisados. Não reverse-engineer nem promover sem revisão.
+- WartyWallaby é um host XLXD ativo, não staging. Nenhum staging independente foi confirmado.
+- Próximo gate: recuperar a fonte exata das cinco funções divergentes ou validar uma portabilidade com fingerprint e regressão; depois staging, RF/áudio, soak, métricas e rollback.
