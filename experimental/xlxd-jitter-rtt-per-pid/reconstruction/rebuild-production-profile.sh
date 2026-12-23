@@ -41,7 +41,6 @@ apply_patch "$root/experimental/xombe/xlxd-g3-nat-xombe-v13.patch"
 apply_patch "$root/experimental/dmr-tx-pause/core.patch"
 cp "$root/experimental/dmr-tx-pause/txpause.h" "$src/src/txpause.h"
 apply_patch "$root/experimental/xombe/ysf-pause-cgatekeeper.patch"
-apply_patch "$here/production-local-config.patch"
 python3 "$root/experimental/xombe/apply-tot180-g3.py" "$src"
 # Use the original native VW implementation; the separate G3 port candidate differs in four production YSF methods.
 apply_patch "$here/ysf-vw-native.patch"
