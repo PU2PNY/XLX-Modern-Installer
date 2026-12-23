@@ -229,3 +229,14 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - CI: 3/3 workflows PASS no head anterior do PR #171 (Debian 12 runtime, Installer CI, Stream identity regression).
 - PROD: nenhuma alteração; XLXD PID 667317 e softAMBE PID 2356478 ativos, `NRestarts=0`, hash do XLXD preservado.
 - Gate de promoção continua PENDENTE: recuperar fonte/receita exata do baseline, staging independente, testes D-STAR/DMR/YSF concorrentes e fora de ordem, soak, métricas antes/depois e rollback comprovado.
+
+
+### TEST-076 — atualização de testes de reconstrução (2026-12-23)
+
+- SW PASS: `port-g3-tot180-vw.py` aplicou e compilou no pinned XLXD 2.6.0/G3/TOT180.
+- SW PASS: DMR pause, repetitive burst e TOT180 em DCS, YSF e DMR-MMDVM.
+- SW PASS: VW sintético com opt-in, chave inválida, tamanho inválido, wire cloning, roteamento UDP idêntico de header/voice/EOT, isolamento por owner/module, rejeição de DN EOT e sem transcoder.
+- SW PASS: Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT.
+- SW NÃO PASS de proveniência: baseline SHA `113cc5e9...` versus esperado `786269c7...`; manifesto 198/202 iguais e quatro métodos YSF diferentes.
+- Talker Alias patch não foi aplicado na execução que reportou hunk inválido; hunk corrigido e aguarda nova CI. Não inferir teste ativo/RTT como PASS.
+- Nenhuma validação HW/PROD de VW ou áudio foi realizada.
