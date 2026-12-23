@@ -513,3 +513,12 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - O candidato RTT por PID foi compilado e passou nos testes focados de PID/out-of-order/PID-wrap/cleanup; SHA-256 425ec0a3...
 - A reconstrução ainda não reproduz os executáveis de produção: quatro métodos YSF VW e um construtor DMR Talker Alias diferem dos fingerprints preservados.
 - A correção permanece experimental e NÃO foi implantada. Nenhuma versão/release de produção foi incrementada.
+
+
+## 2026-12-23 — CORE-007: linhagem YSF VW e conclusão dos testes SW gerais (não publicado)
+
+- Identificada a origem histórica do patch nativo VW em PP5PK/xlxd@e69f2dc; a revisão 2.5.3 não reproduz o baseline XLX026 atual.
+- Os archives de fonte disponíveis não contêm a implementação YSF VW do ELF ativo; a proveniência exata permanece pendente.
+- GitHub Actions Debian 12 runtime gate, Installer CI e Stream identity regression passaram; tests/run-all.sh passou dentro do runtime gate.
+- O workflow de reconstrução continua falhando fechado nos hashes do baseline/ativo; candidato RTT e teste focado passaram.
+- Nenhuma alteração em produção; sem staging independente e sem validação RF/áudio/soak. CORE-007 permanece LAB ONLY.
