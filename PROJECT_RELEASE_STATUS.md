@@ -503,3 +503,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+
+## CORE-007 — correlação RTT AMBEd por PID (2026-12-23)
+
+- Branch de laboratório: `fix/xlxd-jitter-rtt-per-pid-20261223`.
+- Patch experimental versionado em `experimental/xlxd-jitter-rtt-per-pid/`, pinado a `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- SW: aplicação limpa do patch, build completo e teste focado de correlação/out-of-order PASS em cópia isolada.
+- PROD: NÃO ALTERADO. O executável ativo tem backup com SHA idêntico, mas a árvore-fonte disponível não reproduz o SHA do binário ativo. Proveniência exata permanece bloqueadora.
+- HW/RF, staging independente, soak, rollback de implantação e aceitação auditiva: PENDENTES.
+- Não atualizar nem reiniciar XLXD com este candidato até reconciliar a proveniência, concluir os gates de teste e obter autorização específica de promoção.
