@@ -207,3 +207,8 @@ A execução manual de `tests/run-all.sh` excedeu 180 segundos; não registrar c
 - All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
 - This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
 - Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
+
+
+### CORE-007 — build recipe result
+
+The corrected patch now has a final newline and passes `git apply --check`. The documented build script was run from a fresh PR-branch clone as an unprivileged user; patch application, focused test and full compile all passed. No installation or service restart occurred. The full production binary must not be replaced by this candidate because unrelated functions differ from the active executable.
