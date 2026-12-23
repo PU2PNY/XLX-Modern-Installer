@@ -67,18 +67,21 @@ def main() -> int:
     if stage not in expected_all:
         print("Unknown manifest stage:", stage, file=sys.stderr)
         return 2
+    scope = expected_all.get("scope", "full")
     expected = expected_all[stage]
     actual = parse_binary(binary)
 
     missing = sorted(set(expected) - set(actual))
-    extra = sorted(set(actual) - set(expected))
+    # Delta manifests intentionally cover only production-specific functions; do not
+    # classify every unrelated upstream/std function as an unexpected extra.
+    extra = sorted(set(actual) - set(expected)) if scope == "full" else []
     different = sorted(
         name for name in set(expected) & set(actual)
         if expected[name]["sha256"] != actual[name]["sha256"]
     )
     same = len(set(expected) & set(actual)) - len(different)
 
-    print(f"STAGE={stage}")
+    print(f"STAGE={stage} SCOPE={scope}")
     print(f"EXPECTED_FUNCTIONS={len(expected)} ACTUAL_FUNCTIONS={len(actual)}")
     print(f"IDENTICAL={same} DIFFERENT={len(different)} MISSING={len(missing)} EXTRA={len(extra)}")
     for name in different[:120]:
