@@ -71,3 +71,15 @@ Não publicar senhas, tokens, chaves privadas, certificados privados, bancos, ba
 - Produção permanece no hash 87b46acb...; XLXD e softAMBE não foram reiniciados.
 - Não há staging independente confirmado. WartyWallaby também é um host XLXD ativo; não o tratar como laboratório.
 - Consulte PROJECT_RELEASE_STATUS.md, PROJECT_TEST_MATRIX.md e experimental/xlxd-jitter-rtt-per-pid/reconstruction/VALIDATION-STATUS.md antes de retomar.
+
+
+## CORE-007 — continuação em 2026-12-23 (estado mais recente)
+
+- PR #171 continua draft e aberto na branch fix/xlxd-jitter-rtt-per-pid-20261223; não fazer merge.
+- A origem histórica do patch VW foi identificada em PP5PK/xlxd@e69f2dc, mas essa revisão 2.5.3 e o binário de outubro não reproduzem o baseline de produção de dezembro.
+- A fonte exata que gerou as quatro funções YSF VW do baseline 786269... e a função do construtor DMR TA ainda não foi recuperada.
+- CI Debian 12 runtime gate 51388628159 PASS, incluindo tests/run-all.sh; Installer CI 51388628078 PASS; Stream identity regression 51388628122 PASS.
+- Reconstrução de produção 51388610928 FAIL fechado por divergência dos hashes. Candidato RTT 425ec0a3... e teste focado PASS.
+- Produção: XLXD PID 667317 e softAMBE PID 2356478 ativos, NRestarts=0, hash XLXD 87b46acb...; nenhuma alteração/reinicialização.
+- Sem staging independente e sem sessão de hardware/radio. WartyWallaby é XLXD público ativo, não staging.
+- Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Ver docs/evidence/core-007-source-lineage-20261223.md e experimental/xlxd-jitter-rtt-per-pid/reconstruction/VALIDATION-STATUS.md.
