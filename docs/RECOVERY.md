@@ -199,3 +199,11 @@ If a future, separately authorized promotion is approved, first record the activ
 A cópia de backup `/opt/xlx026-backups/DMR_AUTH_INTEGRATION_20261221_o44dilr6/xlxd` tem o mesmo SHA-256 e Build ID do executável ativo. Isso protege o retorno ao binário atual, mas não identifica sua fonte exata. Os outros binários preservados de 07/12 e o candidato de 21/12 não correspondem ao ativo.
 
 A execução manual de `tests/run-all.sh` excedeu 180 segundos; não registrar como PASS nem FAIL. Os workflows CI concluídos e os testes focados estão discriminados no TEST-076. O estado de produção não foi alterado.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
