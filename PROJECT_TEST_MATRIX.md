@@ -253,3 +253,16 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Suíte completa manual tests/run-all.sh: INCOMPLETA após interrupção em 224,33 s para evitar contenção de CPU no VPS ativo.
 - PROD: não alterada. Nenhum serviço reiniciado; nenhum teste RF/áudio ou soak foi executado. Não classificar o candidato como homologado.
 - Bloqueios: recuperar fonte exata das quatro funções YSF VW e da função DMR TA; staging independente; testes concorrentes e de áudio; soak; medições antes/depois; backup/restore e rollback comprovados.
+
+
+### TEST-077 — CORE-007 linhagem, suíte geral e gates ENV/HW (2026-12-23)
+
+- SW PASS: GitHub Actions Debian 12 runtime gate 51388628159; inclui tests/run-all.sh, paridade de produção, certificados/APRS e snapshot Health.
+- SW PASS: Installer CI 51388628078 e Stream identity regression 51388628122.
+- SW PASS: candidato RTT SHA 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1; teste focado PID, respostas fora de ordem, wrap e cleanup.
+- SW PASS: testes sintéticos DMR pause/burst, TOT180, DG-ID/keepalive, Wires-X e VW transport.
+- SW FAIL fechado: reconstrução baseline 113cc5e9... não coincide com 786269...; reconstrução ativa 8f68959a... não coincide com 87b46... . Quatro funções YSF e um construtor DMR TA continuam divergentes.
+- DOC/ENV: patch nativo VW tem origem confirmada em PP5PK/xlxd@e69f2dc, mas essa revisão 2.5.3 e seu binário histórico não são equivalentes ao baseline atual.
+- ENV PENDENTE: sem VPS staging independente; WartyWallaby é público/ativo e não foi usado.
+- HW PENDENTE: sem teste de áudio RF real ou soak.
+- PROD: nenhuma alteração; XLXD/softAMBE ativos, NRestarts=0, hash XLXD 87b46acb...
