@@ -54,6 +54,7 @@ A matching baseline and active hash proves the reconstructed source and toolchai
 ## YSF VW source provenance (2026-12-23)
 
 - The earlier native YSF VW patch from `feature/ysf-vw-native-lab-20261023` targets the older XLXD 2.5.3 source and does not apply cleanly to the pinned 2.6.0 G3/TOT180 tree. CI confirmed conflicts in `cpacket.h`, `cpacketstream.cpp/.h`, `cprotocol.cpp/.h` and `cysfprotocol.cpp/.h`. It was not applied.
-- The G3/TOT180-specific strict transformer `port-g3-tot180-vw.py` is the available 2.6.0 port candidate. Its earlier manifest comparison showed four YSF function bodies differ from the preserved production ELF (198/202 matched). It is not an exact production-source reconstruction and cannot pass the provenance gate by itself.
-- The current CI run is using that transformer only to continue the isolated source/manifest investigation. Its anchors, compile, protocol tests and resulting function differences must be independently confirmed.
-- No YSF VW patch or reconstructed binary has been installed in production. Native VW radio/audio acceptance remains a separate HW/PROD gate.
+- The G3/TOT180-specific strict transformer `port-g3-tot180-vw.py` applies and compiles on the pinned 2.6.0 tree. Its baseline ELF hash is `113cc5e9...`, not the production pre-Talker-Alias hash `786269c7...`.
+- The production-specific function manifest reports 198/202 functions identical and four different: `CYsfProtocol::IsValidConnectPacket`, `CYsfProtocol::IsValidDvPacket`, `CYsfProtocol::OnVwPacketIn` and `CYsfProtocol::RxTask`. This is not exact source reproduction.
+- CI DMR pause, repetitive burst and TOT180 protocol tests passed in this run, including DCS and YSF cases. The run then failed because the reconstruction script paired the G3 port with a VW test targeting the older 2.5.3 API. The script now uses the G3/TOT180-specific test source; this correction still requires a fresh CI result.
+- The G3 port remains a diagnostic candidate only. No YSF VW patch or reconstructed binary has been installed in production. Native VW radio/audio acceptance remains a separate HW/PROD gate.
