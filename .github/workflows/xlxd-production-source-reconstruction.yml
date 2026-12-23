@@ -1,6 +1,9 @@
 name: XLXD production source reconstruction
 
 on:
+  push:
+    branches:
+      - "fix/xlxd-jitter-rtt-per-pid-20261223"
   pull_request:
     paths:
       - "experimental/xlxd-jitter-rtt-per-pid/**"
