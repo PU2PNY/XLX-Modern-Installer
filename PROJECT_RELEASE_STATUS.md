@@ -513,3 +513,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - PROD: NÃO ALTERADO. O executável ativo tem backup com SHA idêntico, mas a árvore-fonte disponível não reproduz o SHA do binário ativo. Proveniência exata permanece bloqueadora.
 - HW/RF, staging independente, soak, rollback de implantação e aceitação auditiva: PENDENTES.
 - Não atualizar nem reiniciar XLXD com este candidato até reconciliar a proveniência, concluir os gates de teste e obter autorização específica de promoção.
+
+
+### CORE-007 — atualização de evidências 2026-12-23
+
+- CI do PR #171: 3/3 workflows PASS (Debian 12 runtime, Installer CI, Stream identity regression); branch 13 ahead / 0 behind.
+- Testes focados no host: 6/6 PASS, incluindo teste RTT por PID, softAMBE lab-only, TX turn guard e três contratos Helix. Áudio real ENV não foi executado.
+- Suíte completa manual excedeu timeout de 180 s: INCOMPLETA, não falha. CI de regressão concluído com sucesso.
+- Proveniência continua bloqueadora: binário ativo SHA `87b46acb...` / Build ID `8756ae36...`; backup idêntico. Builds conhecidos de 07/12 e candidato de 21/12 possuem hashes/build IDs diferentes e não há snapshot que reproduza o ativo.
+- Inspeção do executável ativo é compatível com o caminho RTT compartilhado ainda presente. Isso fortalece a relevância do patch, mas não substitui proveniência e staging.
+- XLXD/softAMBE continuam ativos; nenhuma alteração ou reinício em PROD.
