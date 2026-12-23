@@ -186,3 +186,9 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## CORE-007 — experimental XLXD jitter RTT patch
+
+This patch is **not deployed**. No production rollback is currently required. The active `/xlxd/xlxd` executable and its retained backup have matching SHA-256; preserve both unchanged while source provenance is investigated.
+
+If a future, separately authorized promotion is approved, first record the active PID, executable hash, source commit, compiler/build flags, service unit and configuration hashes. Create a root-only backup of the executable and all files required to reproduce its build; verify the backup by restoring to a separate temporary path and comparing hashes. Build only from the reconciled source revision in staging, run protocol/concurrency/soak tests, then prepare an atomic executable replacement and a rollback command that restores the exact prior binary. Because XLXD must be restarted to load a replacement executable, coordinate a maintenance window and verify D-STAR, DMR, YSF, dashboard and AMBEd after restart. Do not use the experimental candidate while any provenance or rollback gate is unresolved.
