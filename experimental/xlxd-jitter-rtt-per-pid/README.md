@@ -38,3 +38,14 @@ This can contaminate the RTT sample window used by `RecomputeJitterTarget()`. It
 - The active production executable SHA-256 is `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea`; its retained backup matches it. A build from the available working source tree produced `0d69b85f...`, and the isolated patched build produced `074e982f...`. The candidate binary retained with the 2026-12-21 integration backup is also different (`9caf0a96...`). Exact source-to-production-binary provenance remains unresolved.
 
 **Do not promote this patch to production until the active binary's exact source/build provenance is reconciled, a separate staging test covers D-STAR/DMR/YSF and concurrent/out-of-order responses, and a verified rollback point is prepared.** This patch is not claimed to eliminate every jitter-buffer drop.
+
+
+## Follow-up validation (2026-12-23)
+
+- GitHub Actions on PR head `148a9df6db3e1d4c37eea2c27ac8976ac2423473`: 3/3 workflows PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression. Compare against `main`: 13 commits ahead, 0 behind.
+- Focused host-side SW tests PASS: per-PID/out-of-order/PID-wrap/cleanup regression; softAMBE lab-only contract; TX turn guard; Helix shadow monitor; Helix PCM fallback; Helix PCM total deadline.
+- The full repository `tests/run-all.sh` manual run exceeded its 180-second wrapper timeout. It is recorded as TIMEOUT/INCOMPLETE, not as a test failure. CI's regression workflow completed successfully.
+- Active binary metadata: SHA-256 `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea`, ELF Build ID `8756ae36e4420e7b6b4483c993353a75de9f4b13`, GCC 12.2.0. The exact same binary is retained in the 2026-12-21 DMR_AUTH backup.
+- The 2026-12-07 source/build record corresponds to a different executable (`0d69b85f...`, Build ID `139c1510...`). The 2026-12-21 DMR_AUTH backup's candidate is also different (`9caf0a96...`, Build ID `5a529964...`). Its backup contains no matching source snapshot or reproducible build manifest. Therefore exact source-to-active-binary provenance remains unresolved.
+- Disassembly of the active `CCodecStream::Task()` contains two calls to `CTimePoint::DurationSinceNow()`; the patched laboratory build contains one. This is consistent with the old RTT timer plus the separate timeout timer in the inspected source, but it does not establish the full source revision.
+- No production files were changed; XLXD and softAMBE remain active with their original PIDs and executable hash.
