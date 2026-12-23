@@ -191,3 +191,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - PROD: nenhuma alteração. O binário ativo SHA-256 `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea` coincide com o backup retido; o build da árvore-fonte disponível produziu `0d69b85f...` e o candidato da integração 2026-12-21 produziu `9caf0a96...`. A proveniência exata do executável ativo continua não reconciliada.
 - HW/RF: não testado. A correção não está homologada para produção e não prova, isoladamente, a causa de todos os descartes.
 - Gates pendentes: reconciliar fonte/build do binário ativo; repetir build pinado em staging independente; testar D-STAR, DMR e YSF com quadros simultâneos, respostas fora de ordem, atraso, perda, PID wrap, descarte e fechamento; soak e comparação de RTT/jitter/drops/áudio; backup e rollback comprovados antes de qualquer promoção.
+
+
+### Complemento TEST-076 — validação adicional (2026-12-23)
+
+- GitHub Actions no head do PR: 3/3 workflows PASS — Debian 12 runtime gate, Installer CI e Stream identity regression. Branch 13 commits à frente e 0 atrás de main.
+- Testes focados executados no host: per-PID/out-of-order/PID wrap/cleanup PASS; softAMBE lab-only contract PASS (ENV_AUDIO não executado); TX turn guard PASS; Helix shadow monitor PASS; Helix PCM fallback PASS; Helix PCM total deadline PASS.
+- Execução manual da suíte integral `tests/run-all.sh`: TIMEOUT após 180 s; resultado incompleto, não classificado como falha. O workflow CI de regressão terminou com sucesso.
+- Binário ativo identificado por SHA-256 `87b46acb...` e Build ID `8756ae36...`; cópia de backup idêntica. Build 2026-12-07 `0d69b85f...` e candidato DMR_AUTH 2026-12-21 `9caf0a96...` são diferentes. Não há snapshot de fonte/manifesto que reproduza o binário ativo.
+- Inspeção de `CCodecStream::Task()`: executável ativo contém duas chamadas a `CTimePoint::DurationSinceNow()`; build de laboratório corrigido contém uma. Compatível com a presença da medição RTT antiga e do cronômetro de timeout, mas sem resolver a revisão exata do fonte ativo.
+- PROD permaneceu inalterada. XLXD e softAMBE ativos, sem reinício; hash do executável em produção preservado.
