@@ -26,7 +26,8 @@ Base source: `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
 | TOT180 | same main ref | `apply-tot180-g3.py: 0078c7c88b73fc1410faab0d4477919444180113` |
 | DMR repetitive burst | `fix/dmr-repetitive-burst-158@cb6c91e5f8b311a11d4f21025c6d320df74d25c3` | `dmr-burst.patch: f6e21f96f2f5379c6ea0006516905fd7aa1c87e9` |
 | Global multiprotocol burst pause | same branch | `global-burst.patch: 203ffb0eb6903bd6dcfa17e5589e9a79e8ad8b0a` |
-| Native YSF VW port | `fix/ysf-vw-g3-tot180-20261220@ac4404cac1c8b8ae89ad386b7c5e18eda4e21769` | `port-g3-tot180-candidate.py: 677a271c11231321cbe5d2b2df3ec6deafa335cf` |
+| Native YSF VW implementation | `feature/ysf-vw-native-lab-20261023` | `ysf-vw-native.patch: 249e4d866dd4933c8caf30e36e757cb16f425928` |
+| Experimental G3/TOT VW port (not used for production reconstruction) | `fix/ysf-vw-g3-tot180-20261220` | `port-g3-tot180-candidate.py: 677a271c11231321cbe5d2b2df3ec6deafa335cf` |
 | DMR MMDVM Talker Alias | `research/dmr-services-safe-20261221@60d3da9751f3a372ac1f088f02388dc4f04ccc85` | `talker-alias-mmdvm.patch: e29c150047f8259ffe8ca00057c7a407932497c3` |
 | Per-PID RTT correction | this PR branch | `patches/xlxd-jitter-rtt-per-pid.patch` |
 
@@ -49,3 +50,8 @@ A matching baseline and active hash proves the reconstructed source and toolchai
 - Never run this reconstruction script on the live XLX026 VPS.
 - No D-STAR/DMR/YSF RF test, audio acceptance, soak, or production promotion is implied by a successful build.
 - A successful hash reproduction is source/build provenance evidence, not proof that the RTT correction improves real RF audio.
+
+
+## YSF VW source correction (2026-12-23)
+
+The first G3/TOT VW port candidate produced a baseline ELF hash different from production and four YSF function bodies differed from the preserved production function manifest: `CYsfProtocol::IsValidConnectPacket`, `IsValidDvPacket`, `OnVwPacketIn` and `RxTask`. The other 198 of 202 production-specific functions matched. The reconstruction now uses the earlier native YSF VW patch from `feature/ysf-vw-native-lab-20261023` and its native transport test. The G3/TOT port remains stored only as a comparison candidate and must not be treated as the production implementation.
