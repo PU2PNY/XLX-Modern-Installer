@@ -1,3 +1,9 @@
+## Unreleased — correlação RTT do jitter AMBEd por PID (2026-12-23)
+
+- Adicionada investigação e correção experimental para medir a resposta AMBEd pelo PID correspondente, em vez de um cronômetro único por stream.
+- Patch e build isolado pinados em `experimental/xlxd-jitter-rtt-per-pid/`; teste focado e compilação SW passaram.
+- Nenhuma alteração em produção. Promoção bloqueada até reconciliar a origem exata do binário ativo e concluir staging, regressão, soak e rollback.
+
 ## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
