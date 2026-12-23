@@ -302,16 +302,21 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 ### UI-033 — Atividade de conexões no Ranking
 
-- Adicionar dois cartões independentes sem alterar as métricas atuais do Ranking: (1) total de sessões aceitas pelo XLXD no dia civil anterior; (2) estações únicas que conectaram e que foram desconectadas no período selecionado.
-- O segundo cartão oferece Hoje, Ontem, 7 dias, Este mês e Anual. Estação única é identificada por indicativo + sufixo, independentemente de reconexões, protocolo ou módulo; os totais de eventos/sessões são apresentados como informação secundária.
-- A fonte de conexão é o journal do XLXD: somente eventos 'New client ... added with protocol' contam como conexão; somente 'Client ... removed with protocol' contam como desconexão. Pacotes de handshake, login, keepalive e sockets de monitor não contam como novas conexões.
-- Desconexões representam remoção da sessão pelo XLXD e podem decorrer de encerramento normal, timeout ou keepalive; a interface não pode afirmar que todas foram manuais.
+- A fonte de conexão é o journal do XLXD: somente eventos 'New client ... added with protocol' contam como conexão; handshake, login, keepalive e sockets de monitor não contam como novas conexões.
+- Estação única é identificada por indicativo + sufixo, independentemente de reconexões, protocolo ou módulo. O total de estações conectadas de cada período usa essa identidade única.
+- Desconexões representam remoção da sessão pelo XLXD e podem decorrer de encerramento normal, timeout ou keepalive. Podem continuar registradas no backend, mas a interface pública não deve exibir contadores de desconexão.
 - O histórico é persistido no SQLite do coletor com IDs idempotentes, retenção limitada e backfill somente dos registros ainda retidos no journal. Cada período informa cobertura; nunca apresentar ausência de histórico como zero confirmado.
 - Excluir nós DExtra internos quando o endpoint do evento for exatamente o endereço local configurado no ExecStart do XLXD. Não persistir IP/endpoint no banco de estatísticas.
-- Reutilizar o JSON e o ciclo de atualização existentes do Ranking; não criar polling adicional, não alterar XLXD, protocolos, áudio, serviços de rádio ou layout de outras páginas. Layout desktop em dois cartões e empilhamento responsivo em telas estreitas.
+- Reutilizar o JSON e o ciclo de atualização existentes do Ranking; não criar polling adicional, não alterar XLXD, protocolos, áudio ou serviços de rádio.
 
-- DATA-004 — O coletor Ranking V2 deve persistir eventos de conexão/desconexão XLXD em tabela separada, com deduplicação idempotente, identificação por indicativo+sufixo, limites de período em horário local, metadados de cobertura e preservação integral da tabela TX existente. IPs e payloads de tráfego não são armazenados.
+### UI-034 — Filtro Ontem e resumo compacto do Ranking
 
+- Manter uma única faixa de filtros nesta ordem: Hoje, Ontem, 7 dias, Este mês e Anual. Ontem seleciona o dia civil anterior no fuso local do servidor.
+- Ao selecionar Ontem, atualizar todas as estatísticas de transmissão já existentes (quantidade, tempo no ar, indicativos, rankings, horários e módulos) usando o intervalo [início de ontem, início de hoje), sem incluir transmissões de hoje.
+- Preservar as caixas existentes no mesmo padrão visual. Exibir quatro caixas na mesma faixa: Transmissões, Tempo total falando, Indicativos participantes e Estações que conectaram.
+- A quarta caixa apresenta estações únicas com conexão aceita no período selecionado. A contagem acompanha o filtro ativo. Se a cobertura for parcial, identificar o valor como aproximado.
+- Não exibir cartões separados de conexões/desconexões, contadores de desconexão nem um segundo conjunto de filtros.
+- No celular, os cinco filtros e as quatro caixas devem permanecer legíveis e sem sobreposição. Reutilizar o refresh existente de 60 segundos.
 ### DATA-004 — Limite seguro de backfill de conexões
 
 - O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.

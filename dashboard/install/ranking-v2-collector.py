@@ -208,16 +208,18 @@ def top(counter, limit=10):
     return [{"label": key, "value": int(value)} for key, value in counter.most_common(limit)]
 
 
-def stats(conn, start, tz):
+def stats(conn, start, tz, end=None):
     tx = Counter()
     airtime = Counter()
     hours = Counter()
     modules = Counter()
     total = 0
-    rows = conn.execute(
-        "SELECT start_ts,duration,callsign,module FROM tx WHERE start_ts>=?",
-        (start,),
-    )
+    query = "SELECT start_ts,duration,callsign,module FROM tx WHERE start_ts>=?"
+    params = [start]
+    if end is not None:
+        query += " AND start_ts<?"
+        params.append(end)
+    rows = conn.execute(query, params)
     for started, duration, callsign, module in rows:
         tx[callsign] += 1
         airtime[callsign] += duration
@@ -286,6 +288,7 @@ def main():
     tz = now.tzinfo
     now_ts = int(now.timestamp())
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    yesterday = today - timedelta(days=1)
     week = now - timedelta(days=7)
     month = today.replace(day=1)
     year = today.replace(month=1, day=1)
@@ -396,12 +399,14 @@ def main():
         "coverage": {
             "source_start": source_start,
             "today_complete": bool(source_start and source_start <= int(today.timestamp())),
+            "yesterday_complete": bool(source_start and source_start <= int(yesterday.timestamp())),
             "week_complete": bool(source_start and source_start <= int(week.timestamp())),
             "month_complete": bool(source_start and source_start <= int(month.timestamp())),
             "year_complete": bool(source_start and source_start <= int(year.timestamp())),
         },
         "periods": {
             "today": stats(conn, int(today.timestamp()), tz),
+            "yesterday": stats(conn, int(yesterday.timestamp()), tz, int(today.timestamp())),
             "week": stats(conn, int(week.timestamp()), tz),
             "month": stats(conn, int(month.timestamp()), tz),
             "year": stats(conn, int(year.timestamp()), tz),

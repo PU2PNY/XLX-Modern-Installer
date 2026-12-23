@@ -485,3 +485,11 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+## Unreleased — Ranking compacto com filtro Ontem (2026-12-23)
+
+- Inclui o botão ONTEM entre HOJE e 7 DIAS; ao selecioná-lo, todas as estatísticas do Ranking mostram somente o dia civil anterior.
+- Reorganiza a faixa existente em quatro caixas: Transmissões, Tempo total falando, Indicativos participantes e Estações que conectaram.
+- Remove os cartões separados de conexões/desconexões e o segundo conjunto de filtros. O total de estações conectadas acompanha o período selecionado.
+- Mantém a coleta interna de eventos, a persistência SQLite e o refresh existente, sem alterações nos serviços de rádio.
+- Traduz os novos rótulos Ontem, Anual e Estações que conectaram nos seis idiomas do painel.

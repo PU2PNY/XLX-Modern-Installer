@@ -186,3 +186,10 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## Rollback — Ranking Ontem compacto (UI-034 / 2026-12-23)
+
+- Backup root-only: /opt/xlx026-backups/RANKING_YESTERDAY_UI_20261223T084013-0300/.
+- Backup inclui view, coletor, JSON e snapshot SQLite consistente por Connection.backup(); hashes e cópia de restauração foram conferidos.
+- Rollback preparado em ROLLBACK.py. Ele restaura atomicamente apenas a view e o coletor para o estado imediatamente anterior, confere hashes e não restaura nem apaga SQLite/JSON. Não reinicia XLXD, Nginx ou PHP-FPM.
+- Após rollback, o coletor anterior ignora o campo periods.yesterday; a tabela connection_events permanece intacta. Validar /ranking e /api/ranking-v2.php HTTP 200 e preservar os registros TX acumulados.

@@ -503,3 +503,17 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## UI-034 — filtro Ontem e estatística compacta no Ranking (2026-12-23)
+
+- **Base:** main 01fdf847750361631f42cf4345eb53273a9d3f2c; versão declarada 1.4.6.
+- **Branch:** feat/ranking-yesterday-filter-compact-20261223.
+- **Requisitos/decisão:** UI-034 e DEC-2026-12-23-039; TEST-076. A alteração não remove DATA-004 nem a coleta interna de eventos de desconexão.
+- **Escopo:** botão Ontem entre Hoje e 7 dias; estatísticas TX usam intervalo [ontem 00:00, hoje 00:00) local. Quarta caixa da faixa existente mostra estações únicas conectadas no período selecionado. Cartões separados e contadores visíveis de desconexão removidos.
+- **SW:** candidato do coletor executado em cópia do SQLite; Ontem retornou 1.017 TX, 14.941 segundos, 62 indicativos; consulta SQL independente retornou os mesmos números. Todos os 160.926 IDs TX do snapshot permaneceram presentes.
+- **i18n SW:** chaves ui.yesterday, ui.year e ui.connected_stations adicionadas aos seis catálogos; builds de Ranking em en/es/fr/de/it confirmaram tradução dos três rótulos sem vazamento de ONTEM/Estações que conectaram.
+- **PROD:** view e coletor publicados de forma cirúrgica; PHP lint e Node syntax PASS; coletor oneshot exit 0; JSON e API agora incluem periods.yesterday e coverage.yesterday_complete. /ranking e /api/ranking-v2.php HTTP 200. Quatro caixas e cinco filtros presentes no HTML; cartões de desconexão removidos.
+- **PROD snapshot:** Ontem 1.017 TX, 14.941 s de áudio, 62 indicativos; 157 estações únicas conectadas. Hoje 112 TX, 477 s, 26 indicativos e 89 estações conectadas (valores do snapshot de 08:42 -03).
+- **Serviços:** XLXD, Nginx, PHP-FPM e timer Ranking permaneceram active. Nenhum serviço de rádio reiniciado; nenhum polling adicional.
+- **Backup/rollback:** /opt/xlx026-backups/RANKING_YESTERDAY_UI_20261223T084013-0300/; view, coletor, JSON e SQLite consistente copiados; restore-to-temp PASS. Script de rollback limitado a view/coletor preserva o banco.
+- **Visual:** Browser Use indisponível por insuficiência de créditos. Não foi feita screenshot nem interação visual desktop/mobile; confirmação visual permanece pendente.

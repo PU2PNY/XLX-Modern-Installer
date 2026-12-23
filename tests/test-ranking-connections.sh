@@ -15,6 +15,7 @@ exec(compile(source, collector_path, "exec"), namespace)
 
 parse_connection = namespace["parse_connection"]
 connection_stats = namespace["connection_stats"]
+transmission_stats = namespace["stats"]
 
 self_addresses = {"203.0.113.10"}
 connected_a = parse_connection(
@@ -92,21 +93,45 @@ assert "now_ts - 7 * 86400" in source, "initial backfill must stay bounded to se
 assert '"source_start_label"' in source, "coverage date must use server timezone"
 assert "connection_source_start is None and first is not None" in source, "missing journal must not be reported as complete coverage"
 
+# Yesterday must be a closed local-day interval [yesterday, today), not all rows after midnight.
+tx_conn = sqlite3.connect(":memory:")
+tx_conn.execute("CREATE TABLE tx(id TEXT,start_ts INTEGER,duration INTEGER,callsign TEXT,module TEXT)")
+tx_conn.executemany(
+    "INSERT INTO tx VALUES(?,?,?,?,?)",
+    [("before", 9, 100, "PU2AAA", "A"), ("y1", 10, 60, "PU2AAA", "A"),
+     ("y2", 19, 30, "PU2BBB", "B"), ("today", 20, 90, "PU2CCC", "C")],
+)
+from datetime import timezone
+yesterday_stats = transmission_stats(tx_conn, 10, timezone.utc, 20)
+assert yesterday_stats["tx_count"] == 2, yesterday_stats
+assert yesterday_stats["airtime_seconds"] == 90, yesterday_stats
+assert yesterday_stats["unique_callsigns"] == 2, yesterday_stats
+assert '"yesterday": stats(conn, int(yesterday.timestamp()), tz, int(today.timestamp()))' in source
+assert '"yesterday_complete"' in source
+
 view = open(view_path, encoding="utf-8").read()
 for required in (
-    'id="rv2YesterdayConnections"',
+    'data-p="today"',
+    'data-p="yesterday"',
+    'data-p="week"',
+    'data-p="month"',
+    'data-p="year"',
+    'id="rv2Users"',
     'id="rv2ConnectedStations"',
-    'id="rv2DisconnectedStations"',
-    'data-cp="today"',
-    'data-cp="yesterday"',
-    'data-cp="week"',
-    'data-cp="month"',
-    'data-cp="year"',
-    "connection_activity",
-    "Desconexões incluem encerramentos normais e timeouts/keepalive.",
 ):
     assert required in view, required
-assert view.count("setInterval(load,60000)") == 1, "connection cards must reuse the existing refresh cycle"
-print("[OK] XLXD connection/disconnection parsing, dedupe, unique stations, period boundaries and coverage")
-print("[OK] Ranking connection cards and filters reuse the existing 60-second refresh")
+for removed in (
+    "rv2-connection-summary",
+    "rv2DisconnectedStations",
+    "rv2DisconnectedEvents",
+    "rv2YesterdayConnections",
+    "data-cp=",
+):
+    assert removed not in view, removed
+assert view.count("setInterval(load,60000)") == 1, "ranking must reuse the existing refresh cycle"
+assert view.count('class="rv2-box"') == 4, "ranking must display exactly four existing-style summary boxes"
+assert view.index('data-p="today"') < view.index('data-p="yesterday"') < view.index('data-p="week"') < view.index('data-p="month"') < view.index('data-p="year"')
+print("[OK] XLXD connection parsing, dedupe, unique stations, period boundaries and coverage")
+print("[OK] Yesterday TX statistics use a closed local-day interval")
+print("[OK] Ranking has five period filters and four compact summary boxes; no disconnect card")
 PY

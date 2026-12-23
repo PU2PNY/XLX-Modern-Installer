@@ -43,41 +43,36 @@ The rollback script verifies the backup hash, restores the original file atomica
 
 The unified diff is in `nav-icons-v1.patch`. Do not apply it blindly to a different dashboard revision: confirm the source hash and inspect the target file first.
 
-## Ranking — atividade de conexões e desconexões (2026-12-22)
+## Ranking — filtro Ontem e estatística compacta (2026-12-23)
 
-O overlay exato implantado no XLX026 está versionado em:
+O overlay exato implantado no XLX026 está versionado neste diretório:
 
-- ranking-v2-view.php — cópia exata da view ativa após o deploy.
+- ranking-v2-view.php — cópia exata da view ativa.
 - xlx026-ranking-v2.py — cópia exata do coletor ativo em /usr/local/sbin/xlx026-ranking-v2.py.
 
-A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ranking-v2-collector.py continuam sendo a base do instalador. Os arquivos deste diretório preservam a variante de produção, que já possuía personalizações locais; não substituir a view ativa pela cópia genérica sem comparar o overlay.
+A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ranking-v2-collector.py continuam sendo a base do instalador. Os arquivos deste diretório preservam a variante customizada de produção; não substituir a view ativa pela cópia genérica sem comparar o overlay.
 
-### Escopo publicado
+### Layout publicado
 
-- Cartão com total de sessões aceitas pelo XLXD ontem.
-- Cartão com estações únicas que conectaram/desconectaram e filtros Hoje, Ontem, 7 dias, Este mês e Anual.
-- Sessões são contadas por evento; estação única por indicativo+sufixo.
-- Desconexões incluem remoção normal e timeout/keepalive.
-- Bootstrap automático limitado a 7 dias; mês/ano sinalizados como parciais antes da data inicial.
-- Tabela SQLite aditiva connection_events; sem IP/endpoint e sem alteração da tabela tx.
-- Reutiliza o timer de 2 minutos e o refresh da página de 60 segundos; nenhum polling adicional.
+- Uma única faixa de filtros: HOJE, ONTEM, 7 DIAS, ESTE MÊS, ANUAL.
+- ONTEM atualiza todas as métricas TX para o dia civil anterior no fuso local, usando [início de ontem, início de hoje).
+- Quatro caixas no padrão visual já existente: Transmissões, Tempo total falando, Indicativos participantes e Estações que conectaram.
+- A quarta caixa mostra estações únicas por indicativo+sufixo para o período selecionado; valor parcial recebe prefixo aproximado.
+- Não há cartões separados nem contadores de desconexão visíveis. Eventos de desconexão permanecem no backend.
+- Reutiliza o JSON e o refresh de 60 segundos existentes; sem polling adicional.
 
-### Evidência PROD
+### Evidência PROD — 2026-12-23
 
-- PR #167 merged em 2026-12-22; merge commit 9ae99bebfa490756af0b9ef99ba3d39f3ce168a2.
-- View ativa SHA-256: e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b.
-- Coletor ativo SHA-256: 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
-- /ranking e /api/ranking-v2.php: HTTP 200; os IDs dos dois cartões e cinco filtros estão presentes no HTML.
-- Coletor oneshot: exit 0; timer, XLXD, Nginx e PHP-FPM: active.
-- Snapshot inicial de produção: 10.583 eventos em 7 dias (5.561 conexões e 5.022 desconexões); ontem 772 sessões conectadas, 665 encerradas, 171 estações únicas conectadas e 159 desconectadas.
-- Cobertura desde 15/12/2026; mês e ano permanecem parciais e são identificados na interface.
-- Screenshot automatizada não foi obtida; confirmação visual final em navegador permanece com o operador.
-
-### Backup e rollback
-
-- Backup root-only: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/.
-- Inclui view, coletor, JSON e snapshot SQLite consistente via Connection.backup().
-- Restore-to-temp e verificação de integridade: PASS.
-- ROLLBACK.py --check: PASS. Para rollback, executar sudo python3 /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/ROLLBACK.py --apply.
-- O rollback restaura somente view e coletor; preserva o SQLite e o JSON atuais, não apaga connection_events e não reinicia serviços.
-- XLXD, Nginx e PHP-FPM não foram reiniciados nesta publicação.
+- Main de base: 01fdf847750361631f42cf4345eb53273a9d3f2c; versão declarada 1.4.6.
+- Backup root-only: /opt/xlx026-backups/RANKING_YESTERDAY_UI_20261223T084013-0300/.
+- View ativa SHA-256: dc319718ee7a70342d3fca8882b4335e6770394328689ba53b775ee933d63988.
+- Coletor ativo SHA-256: 37e778cc77f2330540756dda9c6612d41e15a454b77244dbabcc69be556642ef.
+- PHP lint e Node syntax: PASS. Coletor oneshot: exit 0.
+- /ranking e /api/ranking-v2.php: HTTP 200. HTML contém cinco filtros e quatro caixas; não contém os antigos cartões separados de conexões/desconexões.
+- Ontem no snapshot: 1.017 transmissões, 14.941 segundos de áudio (04:09:01), 62 indicativos e 157 estações únicas que conectaram.
+- Hoje no snapshot: 112 transmissões, 477 segundos de áudio, 26 indicativos e 89 estações conectadas.
+- A consulta SQL independente no banco de teste confirmou exatamente 1.017 TX, 14.941 segundos e 62 indicativos para ontem.
+- Backup SQLite consistente por Connection.backup(); 160.926 IDs TX preservados na cópia de teste. Restore-to-temp PASS.
+- ROLLBACK.py --check PASS; restaura apenas view/coletor, preserva SQLite/JSON e não reinicia serviços.
+- XLXD, Nginx, PHP-FPM e timer Ranking permaneceram active; nenhum serviço foi reiniciado.
+- Browser Use não pôde iniciar por insuficiência de créditos. Screenshot e confirmação visual desktop/mobile permanecem pendentes.

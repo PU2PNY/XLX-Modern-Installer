@@ -217,3 +217,11 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-23-039 — Ranking compacto com filtro Ontem
+
+O operador rejeitou a apresentação anterior em dois cartões separados para conexões/desconexões. A UI passa a manter uma única faixa de períodos na ordem Hoje, Ontem, 7 dias, Este mês e Anual. O filtro Ontem deve filtrar todas as métricas TX para o dia civil anterior, com intervalo [início de ontem, início de hoje) no fuso local do servidor.
+
+A faixa existente de estatísticas passa a ter quatro caixas do mesmo padrão visual: Transmissões, Tempo total falando, Indicativos participantes e Estações que conectaram. A última caixa usa o contador de estações únicas por indicativo+sufixo do período selecionado e acompanha os filtros. Não exibir cartão de desconexões, cartões separados de conexão ou um segundo conjunto de filtros. O backend mantém os eventos de desconexão apenas para preservar a coleta já implantada; nenhum dado de rádio, banco TX, XLXD ou áudio é alterado.
+
+A implementação deve limitar-se ao coletor do Ranking e à view do Ranking, preservar personalizações locais, reutilizar o refresh de 60 segundos, ter backup/rollback e validação estática/funcional. A validação visual desktop/mobile será registrada separadamente; falha ou indisponibilidade do Browser não pode ser declarada como screenshot PASS.
