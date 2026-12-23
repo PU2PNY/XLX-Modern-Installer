@@ -523,3 +523,11 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Proveniência continua bloqueadora: binário ativo SHA `87b46acb...` / Build ID `8756ae36...`; backup idêntico. Builds conhecidos de 07/12 e candidato de 21/12 possuem hashes/build IDs diferentes e não há snapshot que reproduza o ativo.
 - Inspeção do executável ativo é compatível com o caminho RTT compartilhado ainda presente. Isso fortalece a relevância do patch, mas não substitui proveniência e staging.
 - XLXD/softAMBE continuam ativos; nenhuma alteração ou reinício em PROD.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
