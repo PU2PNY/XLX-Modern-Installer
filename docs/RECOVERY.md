@@ -186,3 +186,21 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## Rollback AUDIO-001 — normalizador DMR adaptativo
+
+Backup privado: /opt/xlx026-backups/DMR_ADAPTIVE_AUDIO_20261223/.
+
+- Verificar: sudo /opt/xlx026-backups/DMR_ADAPTIVE_AUDIO_20261223/ROLLBACK.sh --check
+- Aplicar: sudo /opt/xlx026-backups/DMR_ADAPTIVE_AUDIO_20261223/ROLLBACK.sh --apply
+
+O rollback restaura /etc/xlx-dmr-normalizer.conf para global_natural_dmr=1 e reinicia somente xlx-dmr-normalizer.service. Não reinicia XLXD, AMBED/XOMBE, Helix, Nginx ou PHP-FPM.
+
+## Rollback AUDIO-002 — YSF→DMR neutro
+
+Backup privado: /opt/xlx026-backups/YSF_DMR_AUDIO_LEVEL_20261223/.
+
+- Verificar: sudo /opt/xlx026-backups/YSF_DMR_AUDIO_LEVEL_20261223/ROLLBACK.sh --check
+- Aplicar: sudo /opt/xlx026-backups/YSF_DMR_AUDIO_LEVEL_20261223/ROLLBACK.sh --apply
+
+O rollback exige active_count=0, restaura o binário XLXD anterior e a versão anterior de dmr-ta-runtime-proof.py, depois reinicia somente xlxd.service. O backup contém hash e manifesto. Não restaurar enquanto houver TX ativo; aguardar standby e verificar API Live.

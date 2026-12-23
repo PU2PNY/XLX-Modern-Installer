@@ -164,7 +164,7 @@ Uma mudança só é aceita se:
 ### SOFTAMBE / AUTHORIZED PRODUCTION OVERRIDE (2026-11-03)
 - **SOFT-006** — Após autorização expressa do operador para intervenção direta sem VPS de teste, registrar a exceção a CORE-004/SOFT-004, sem reclassificar testes no próprio servidor como ENV ou HW. Alterar somente o transcoder externo, nunca instalar o sistema completo de PP5PK sobre o XLXD e painel personalizados.
 - **SOFT-007** — O backend alternativo utiliza fonte e patch pinados com hashes verificados, SoftAMBE executável isolado, valores upstream de ganho/EQ/gate, serviço systemd hardened, conflito exclusivo com xuvd na porta 10100, retirada reversível do Helix e recuperação de falha com rollback. Preservar arquivo de backup privado, logar estado anterior e guardar evidência de restauração real.
-- **SOFT-008** — DMR↔YSF DN continua sem DSP exclusivo; não afirmar que a troca de AMBE D-STAR↔AMBE+2 melhora essa direção. A aceitação de áudio com rádio real, estudo de carga e soak são gates adicionais não satisfeitos pelo deploy técnico.
+- **SOFT-008** — DMR↔YSF DN não possui um DSP dedicado ao par de protocolos; isso não impede um processador independente na entrada DMR. A normalização adaptativa de DMR é uma etapa separada, aplicada antes do encaminhamento aos demais codecs, e não deve ser descrita como equalização específica DMR↔YSF. A aceitação de áudio com rádio real, estudo de carga e soak continuam gates separados.
 
 ### SOFTAMBE / OPERATOR REJECTION AND RESTORE (2026-11-03)
 - **SOFT-009** — Se o operador rejeitar qualidade do codec substituto em tráfego real, efetuar rollback comprovado para o transcoder conhecido-bom; não ajustar por tentativa em PROD após avaliação negativa. Desabilitar SoftAMBE, restaurar xuvd + Helix em shadow, validar hash/processos/soak e manter XLXD sem restart.
@@ -316,3 +316,18 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
 - Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.
+
+### AUDIO-001 — Normalização adaptativa na entrada DMR
+
+- O normalizador DMR V7 deve operar em modo adaptativo (global_natural_dmr=0): aprender o nível de cada transmissão e processar somente outliers cujo RMS mediano fique abaixo de -33 dBFS ou acima de -20 dBFS.
+- A janela inicial de aprendizagem permanece em passthrough; transmissões dentro da faixa natural permanecem byte-exact e não recebem re-encode.
+- Usar o perfil DSP versionado em /etc/xlx-dmr-normalizer.conf; não impor redução fixa de -3 dB, ganho por indicativo ou alteração de equalização sem evidência independente.
+- Preservar DMR MMDVM e DMR+; registrar separadamente quando um dos formatos não tiver tráfego observado.
+- A classificação VU é nível de entrada. Não equivale a medição de saída, clipping acústico ou aprovação por rádio real.
+
+### AUDIO-002 — Neutralizar reforço YSF→DMR
+
+- Na entrada YSF destinada a clientes DMR, GAIN_YSF_TO_DMR deve ser neutro (0 dB), sem o reforço positivo anterior de +1 dB.
+- GAIN_DMR_TO_YSF permanece inalterado (-0,4 dB).
+- A mudança não altera YSF nativo→YSF nativo, YSF VW, DMR nativo, D-STAR, XOMBE, SoftAMBE ou Helix.
+- Qualquer ajuste futuro exige medição por stream, build reproduzível, backup, rollback e validação com rádios reais; não inferir clipping somente do RMS.

@@ -217,3 +217,15 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-23-039 — Áudio DMR adaptativo e ganho YSF→DMR neutro
+
+**Problema observado:** o normalizador DMR V7 estava ativo, mas global_natural_dmr=1 o mantinha em medição-only. O código já possuía aprendizagem por stream e DSP limitado a outliers. Separadamente, o XLXD aplicava +1,0 dB ao caminho YSF→DMR (GAIN_YSF_TO_DMR=10, dividido por 10 no uso).
+
+**Decisão:**
+- Ativar global_natural_dmr=0 para habilitar a classificação adaptativa. Os primeiros frames continuam byte-exact; somente streams com RMS mediano abaixo de -33 dBFS ou acima de -20 dBFS entram no DSP/re-encode. Streams dentro da faixa natural permanecem inalterados.
+- Tornar YSF→DMR neutro em 0 dB, removendo o reforço de +1 dB. Preservar DMR→YSF em -0,4 dB.
+- Não aplicar atenuação fixa de -3 dB, não alterar YSF nativo/VW e não trocar o transcoder.
+- A validação de campo continua obrigatória: os níveis RMS/peak do VU são medidas de entrada, não prova de saída sem clipping.
+
+**Evidência inicial PROD:** normalizador iniciou com global_natural=0; um stream DMR MMDVM foi classificado processed com RMS de entrada -19,5 dBFS e peak -10,9 dBFS. O XLXD candidato foi compilado e publicado com macro YSF→DMR=0 dB. O serviço, as portas UDP principais e a API Live foram verificados ativos após a troca.

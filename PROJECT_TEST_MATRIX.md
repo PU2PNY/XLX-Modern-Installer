@@ -181,3 +181,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — AUDIO-001/002: DMR adaptativo e ganho YSF→DMR neutro
+
+- SW: compilar XLXD em cópia isolada do source observado, preservando as modificações locais preexistentes e alterando somente GAIN_YSF_TO_DMR de 10 para 0. Verificar diff de uma linha, build limpo, ELF e bibliotecas.
+- SW: validar global_natural_dmr=0, aprendizagem byte-exact, limiares -33/-20 dBFS, passthrough de streams normais e processamento apenas de outliers; verificar que não há ganho fixo de -3 dB.
+- PROD DMR: confirmar serviço ativo, configuração carregada, logs sem parse_errors, VU telemetry com mode=processed apenas quando classificado como outlier. O VU representa entrada, não saída.
+- PROD XLXD: confirmar hash candidato, API Live ok=true, listeners UDP 42000/62030/8880/10100 e prova DMR-TA compatível com o novo hash.
+- HW/OPERATOR: comparar DMR MMDVM e YSF→DMR com rádios reais; ouvir inteligibilidade, distorção, volume, finais de palavra e múltiplas estações. Verificar separadamente YSF nativo→YSF, que não é alterado por AUDIO-002.
+- Rollback: restaurar config DMR anterior e reiniciar somente xlx-dmr-normalizer; restaurar XLXD anterior e prova DMR-TA anterior, reiniciando somente xlxd.
+- Resultado 2026-12-23: build SW PASS; DMR adaptive ativo PROD e um stream real classificado processed; XLXD candidato ativo PROD, API/portas PASS; tests/run-all.sh parcial (0 falhas antes de timeout durante dashboard long-text i18n). ENV independente e HW/OPERATOR pendentes.
