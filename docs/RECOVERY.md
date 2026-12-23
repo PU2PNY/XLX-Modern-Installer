@@ -192,3 +192,10 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 This patch is **not deployed**. No production rollback is currently required. The active `/xlxd/xlxd` executable and its retained backup have matching SHA-256; preserve both unchanged while source provenance is investigated.
 
 If a future, separately authorized promotion is approved, first record the active PID, executable hash, source commit, compiler/build flags, service unit and configuration hashes. Create a root-only backup of the executable and all files required to reproduce its build; verify the backup by restoring to a separate temporary path and comparing hashes. Build only from the reconciled source revision in staging, run protocol/concurrency/soak tests, then prepare an atomic executable replacement and a rollback command that restores the exact prior binary. Because XLXD must be restarted to load a replacement executable, coordinate a maintenance window and verify D-STAR, DMR, YSF, dashboard and AMBEd after restart. Do not use the experimental candidate while any provenance or rollback gate is unresolved.
+
+
+### CORE-007 — verificação de continuidade (2026-12-23)
+
+A cópia de backup `/opt/xlx026-backups/DMR_AUTH_INTEGRATION_20261221_o44dilr6/xlxd` tem o mesmo SHA-256 e Build ID do executável ativo. Isso protege o retorno ao binário atual, mas não identifica sua fonte exata. Os outros binários preservados de 07/12 e o candidato de 21/12 não correspondem ao ativo.
+
+A execução manual de `tests/run-all.sh` excedeu 180 segundos; não registrar como PASS nem FAIL. Os workflows CI concluídos e os testes focados estão discriminados no TEST-076. O estado de produção não foi alterado.
