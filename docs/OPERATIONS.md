@@ -225,3 +225,8 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - Do not copy the candidate over `/xlxd/xlxd`, do not alter the AMBEd/Helix/xuvd services, and do not restart XLXD as part of this experiment.
 - Production binary provenance is unresolved: a retained backup matches the active executable, but the available source build does not. Reconcile exact source, compiler/build flags and any local patches before considering promotion.
 - Any later promotion requires independent staging tests across D-STAR/DMR/YSF, concurrent and out-of-order AMBEd responses, timeout/drop/close cleanup, soak, measured before/after jitter/drop/latency, verified backup/rollback and explicit operator authorization.
+
+
+### CORE-007 — build recipe verification
+
+The documented `experimental/xlxd-jitter-rtt-per-pid/build-lab.sh` was run from a fresh PR-branch clone as an unprivileged user. The script applied the patch, passed the focused test and built XLXD successfully (exit 0). It performs no installation or service restart. Final lab SHA-256: `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080`. Final patch head CI: 3/3 PASS. Do not promote the whole binary because unrelated active protocol/DMR functions do not match the pinned upstream build.
