@@ -50,7 +50,7 @@ jobs:
           JOBS: "2"
         run: |
           bash experimental/xlxd-jitter-rtt-per-pid/reconstruction/rebuild-production-profile.sh \
-            "$RUNNER_TEMP/xlxd-source-reconstruction"
+            "$GITHUB_WORKSPACE/.ci-artifacts/xlxd-source-reconstruction"
 
       - name: Preserve failed reconstruction evidence
         if: always()
@@ -58,8 +58,6 @@ jobs:
         with:
           name: xlxd-source-reconstruction-debug
           path: |
-            ${{ runner.temp }}/xlxd-source-reconstruction/xlxd-baseline-786
-            ${{ runner.temp }}/xlxd-source-reconstruction/source/src/xlxd
-            ${{ runner.temp }}/xlxd-source-reconstruction/source/src/*.o
+            .ci-artifacts/xlxd-source-reconstruction/**
           if-no-files-found: warn
           retention-days: 7
