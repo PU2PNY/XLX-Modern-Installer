@@ -551,3 +551,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - A execução manual de `tests/run-all.sh` foi interrompida após 224,33 s para evitar contenção prolongada de CPU com a compilação isolada no VPS ativo. Os testes exibidos antes da interrupção passaram; a suíte completa permanece INCOMPLETA, não PASS nem FAIL. GitHub Actions do head anterior: 3/3 PASS.
 - PROD não foi alterada: XLXD PID 667317 e softAMBE PID 2356478 ativos, ambos `NRestarts=0`; hash ativo `87b46acb...` preservado.
 - Promoção bloqueada até recuperar a fonte/receita exata do baseline `786269...`, integrar RTT sem perder recursos e concluir staging, regressão de protocolos, soak e rollback.
+
+
+### CORE-007 — nova evidência SW de VW e bloqueio de proveniência (2026-12-23)
+
+- O transformer G3/TOT180 aplicou e compilou no Debian 12. O baseline resultou em SHA `113cc5e9...`, diferente do binário pré-Talker-Alias preservado `786269c7...`.
+- O manifesto de 202 funções específicas da produção encontrou 198 idênticas e quatro divergentes: `CYsfProtocol::IsValidConnectPacket`, `CYsfProtocol::IsValidDvPacket`, `CYsfProtocol::OnVwPacketIn` e `CYsfProtocol::RxTask`.
+- SW PASS: pausa DMR, rajada repetitiva, TOT180 em DCS/YSF/DMR-MMDVM, transporte VW sintético (cabeçalho/voz/EOT byte a byte, isolamento por dono/módulo, sem transcoder) e comandos Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT.
+- O patch Talker Alias foi interrompido antes da aplicação por contagem incorreta de um hunk; contagem corrigida e nova CI pendente. Nenhum binário novo foi instalado.
+- PROD segue inalterada: XLXD PID 667317 e softAMBE PID 2356478 ativos, `NRestarts=0`, hash ativo `87b46acb...`.
+- Gate de promoção permanece BLOQUEADO: recuperar as quatro funções YSF exatas, reproduzir o baseline e o ELF ativo, executar RTT-focused/full suite, staging, soak e rollback comprovado.
