@@ -57,3 +57,13 @@ This can contaminate the RTT sample window used by `RecomputeJitterTarget()`. It
 - All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
 - This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
 - Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
+
+
+### Final reproducibility gate (2026-12-23)
+
+- Corrected the patch file's missing final newline; GitHub now stores it with the newline and `git apply --check` accepts it.
+- Executed the documented `build-lab.sh` from a fresh clone of the PR branch as an unprivileged user. The script cloned pinned upstream source, checked out the exact commit, applied the patch, ran the focused test, completed the full XLXD build and exited 0.
+- Final laboratory binary SHA-256: `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080` (1,883,432 bytes).
+- Final patch head CI: 3/3 PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression.
+- The earlier manual `tests/run-all.sh` timeout remains INCOMPLETE; it is not converted into PASS or FAIL.
+- This remains a laboratory artifact only. No service, production executable, configuration or live protocol was changed.
