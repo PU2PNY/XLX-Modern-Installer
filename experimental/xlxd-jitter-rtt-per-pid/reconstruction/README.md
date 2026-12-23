@@ -60,3 +60,13 @@ A matching baseline and active hash proves the reconstructed source and toolchai
 - After switching to the matching G3/TOT180 test source, CI passed synthetic VW transport and Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT checks, plus the DMR, YSF and DMR-MMDVM TOT180 protocol tests. This is SW evidence only; it does not validate real RF/audio.
 - The next gate exposed a malformed hunk count in the copied Talker Alias patch before application. The hunk count has been corrected; a fresh isolated CI run is pending. The active production hash has not yet been reproduced from the reconstructed source.
 - The G3 port remains a diagnostic candidate only. No YSF VW patch or reconstructed binary has been installed in production. Native VW radio/audio acceptance remains a separate HW/PROD gate.
+
+
+## Final laboratory result (2026-12-23)
+
+- Baseline build from the known patch stack: SHA-256 `113cc5e91a513ce044eb8570b265c0479c531e9c8f4f4789c14fe174593261cf`, expected production baseline `786269c7...`; mismatch.
+- Function comparison against baseline: 198/202 identical; four YSF VW methods differ.
+- DMR Talker Alias build: SHA-256 `8f68959a5c78421d92803f264f5efda1f187511c2c64e8d5abb07878e1435601`, expected active production `87b46acb...`; mismatch.
+- Function comparison against active: 198/203 identical; the same four YSF VW methods plus `CDmrmmdvmStreamCacheItem::CDmrmmdvmStreamCacheItem()` differ.
+- RTT candidate: SHA-256 `425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1`; full compile and focused PID/out-of-order/PID-wrap/cleanup test PASS.
+- The candidate is LAB ONLY. It must not replace production because the source profile does not reproduce the YSF VW and DMR Talker Alias implementation.
