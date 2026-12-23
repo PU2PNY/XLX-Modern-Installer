@@ -499,3 +499,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - A árvore-fonte disponível a79 + alterações locais não reproduz o baseline de produção; build experimental com RTT patch foi mantido fora da produção.
 - A suíte manual completa foi interrompida por contenção de recursos e permanece INCOMPLETA; GitHub Actions do head anterior passaram 3/3.
 - Nenhuma alteração ou reinicialização em produção. Promoção segue bloqueada até recuperar a fonte/receita exata do baseline e concluir staging, regressão, soak e rollback.
+
+
+## 2026-12-23 — CORE-007: evidência adicional da reconstrução XLXD
+
+- Testes sintéticos DMR pause, rajadas, TOT180, YSF VW e Wires-X passaram no laboratório Debian 12.
+- O baseline ainda não reproduz o SHA de produção; quatro funções YSF divergem do manifesto preservado.
+- Patch Talker Alias teve contagem de hunk corrigida; nova CI pendente. Nenhuma alteração em produção.
