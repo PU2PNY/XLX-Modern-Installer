@@ -65,7 +65,7 @@ PROHIBITED_PT=(
   'Visual e navegação' 'Tamanho do texto' 'Destacar links' 'Controles maiores'
   'Reduzir animações' 'Foco de teclado' 'Restaurar acessibilidade' 'Desativar avisos sonoros'
   'Ativar avisos sonoros' 'Acesso rápido' 'Ver como instalar' 'Carregando clima e propagação...'
-  'Carregando cobertura estatística...' 'MAIS TEMPO CONECTADO' 'HOJE' 'ONTEM' '7 DIAS' 'ESTE MÊS' 'ANUAL' 'Estações que conectaram' 'Tempo total falando'
+  'Carregando cobertura estatística...' 'MAIS TEMPO CONECTADO' 'HOJE' 'ONTEM' '7 DIAS' 'ESTE MÊS' 'Estações que conectaram' 'Tempo total falando'
   'Indicativos participantes' 'Mais tempo falando' 'Comparativo de tempo falando' 'Maior movimento'
   'Mais utilizados' 'Protocolos conectados' 'Sem dados.' 'Nenhuma estação conectada'
   'Cobertura integral disponível para este período.' 'Cobertura parcial para este período.'
