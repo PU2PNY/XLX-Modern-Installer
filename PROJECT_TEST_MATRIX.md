@@ -181,3 +181,14 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — UI-034: filtro Ontem e estatística compacta do Ranking
+
+- Confirmar a ordem única dos filtros: Hoje, Ontem, 7 dias, Este mês e Anual.
+- Validar que Ontem usa [início do dia anterior, início do dia atual) no fuso local e não inclui TX de hoje.
+- Comparar tx_count, airtime_seconds e unique_callsigns de Ontem com consulta SQL direta no mesmo intervalo.
+- Confirmar que as quatro caixas existentes são Transmissões, Tempo total falando, Indicativos participantes e Estações que conectaram.
+- A quarta caixa deve mostrar connected_stations do período selecionado, contando indicativo+sufixo uma única vez, e sinalizar valor aproximado quando a cobertura for parcial.
+- Confirmar remoção dos cartões separados de conexão/desconexão, do segundo conjunto de filtros e de qualquer rótulo/contador de desconexão visível.
+- Testar cliques Hoje/Ontem/7 dias/mês/ano, atualização do conteúdo, refresh único de 60 segundos e responsividade desktop/mobile sem sobreposição.
+- Executar tests/test-ranking-connections.sh, tests/test-ranking-rollover.sh e tests/run-all.sh. SW/CI, PROD HTTP e inspeção visual do navegador são níveis de evidência separados.
