@@ -8,16 +8,24 @@
      int jitterQueueLost = 0;
      while ( !m_JitterBuffer.empty() )
      {
-@@ -583,7 +584,7 @@
- // m_uiReturnedPackets, m_uiResponseLookupMisses, m_uiUnfilledReleases) is
- // protected by CCodecStream::Lock(). The single-threaded counters touched
+@@ -579,11 +580,12 @@
+ //             buffer + lookup index, send the AMBE+ data to ambed.
+ //   Phase 4 — bookkeeping for slow-ambed stats.
+ //
+-// All shared state (m_JitterBuffer, m_PendingTranscode, m_pLastVoiceInJitter,
+-// m_uiReturnedPackets, m_uiResponseLookupMisses, m_uiUnfilledReleases) is
+-// protected by CCodecStream::Lock(). The single-threaded counters touched
++// All shared state (m_JitterBuffer, m_PendingTranscode,
++// m_PendingTranscodeSentAt, m_pLastVoiceInJitter, m_uiReturnedPackets,
++// m_uiResponseLookupMisses, m_uiUnfilledReleases) is protected by
++// CCodecStream::Lock(). The single-threaded counters touched
  // only here in Task() (m_uiTotalPackets, m_uiTimeoutPackets, m_uiPid,
 -// m_StatsTimer, m_TimeoutTimer, m_SlowData, m_uiSlowDataCycle) are not
 +// m_TimeoutTimer, m_SlowData, m_uiSlowDataCycle) are not
  // locked because Task() runs on a single thread.
  
  void CCodecStream::Task(void)
-@@ -614,49 +615,46 @@
+@@ -614,49 +616,46 @@
          {
              m_TimeoutTimer.Now();
  
@@ -99,7 +107,7 @@
                  // Per-slot Has-flag guard. Slots that arrived
                  // pre-populated from a multi-codec wire frame
                  // (XLX interlink in particular — see CXlxProtocol
-@@ -710,6 +708,7 @@
+@@ -710,6 +709,7 @@
                  // D-Star pass-through audio was unaffected. Count for
                  // the close-time health log.
                  m_uiResponseLookupMisses++;
@@ -107,7 +115,7 @@
              }
              Unlock();
          }
-@@ -823,6 +822,7 @@
+@@ -823,6 +823,7 @@
                  {
                      if ( mIt->second == (CDvFramePacket *)oldest )
                      {
@@ -115,7 +123,7 @@
                          m_PendingTranscode.erase(mIt);
                          break;
                      }
-@@ -882,6 +882,7 @@
+@@ -882,6 +883,7 @@
              {
                  if ( mIt->second == (CDvFramePacket *)p )
                  {
@@ -123,7 +131,7 @@
                      m_PendingTranscode.erase(mIt);
                      m_uiUnfilledReleases++;
                      break;
-@@ -946,7 +947,6 @@
+@@ -946,7 +948,6 @@
      for ( CPacket *Packet : toSend )
      {
          CDvFramePacket *fp = (CDvFramePacket *)Packet;
@@ -131,7 +139,7 @@
          m_uiTotalPackets++;
  
          // ---- D-Star slow-data synthesis (cross-mode → AMBE+ egress) ----
-@@ -1159,6 +1159,9 @@
+@@ -1159,6 +1160,9 @@
          if ( ambeData != NULL )
          {
              EncodeAmbePacket(&Buffer, ambeData);
