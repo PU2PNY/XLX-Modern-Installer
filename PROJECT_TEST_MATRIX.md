@@ -181,3 +181,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — CORE-007: correlação RTT AMBEd por PID
+
+- Evidência PROD somente leitura (janela de 7 dias em 2026-12-23): 8.002 resumos de streams; 2.271 com ao menos um descarte de overrun; 24.354 quadros descartados. Um stream curto registrou 120 descartes em 167 quadros enviados, pico de buffer 135. Os dados comprovam descartes, não atribuem todos eles ao erro RTT.
+- Inspeção DOC: Phase 3 sobrescrevia `m_StatsTimer` a cada envio; Phase 1 media cada resposta usando esse único timer, apesar de a resposta trazer PID. A medição não era necessariamente do mesmo pedido.
+- SW: patch aplicado sem conflito sobre `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`; build completo `make -j2` PASS em cópia isolada. Binário de laboratório SHA-256 `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080`.
+- SW: teste de correlação por PID com respostas fora de ordem, wrap de PID e limpeza de timestamp PASS; verificações estáticas de inserção antes do UDP send e limpeza nos caminhos de resposta, descarte, liberação e close PASS.
+- PROD: nenhuma alteração. O binário ativo SHA-256 `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea` coincide com o backup retido; o build da árvore-fonte disponível produziu `0d69b85f...` e o candidato da integração 2026-12-21 produziu `9caf0a96...`. A proveniência exata do executável ativo continua não reconciliada.
+- HW/RF: não testado. A correção não está homologada para produção e não prova, isoladamente, a causa de todos os descartes.
+- Gates pendentes: reconciliar fonte/build do binário ativo; repetir build pinado em staging independente; testar D-STAR, DMR e YSF com quadros simultâneos, respostas fora de ordem, atraso, perda, PID wrap, descarte e fechamento; soak e comparação de RTT/jitter/drops/áudio; backup e rollback comprovados antes de qualquer promoção.
