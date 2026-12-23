@@ -86,3 +86,35 @@ O operador autorizou a execução direta em produção sem laboratório, registr
 ## F — szechyjs/mbelib (2026-11-03; issue #95)
 O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com decoder/sintetizador IMBE/AMBE, copyright ISC e aviso de possíveis patentes. O código xuvd do XLX026 já inclui cabeçalho e funções \`mbe_*\` derivadas da família mbelib/OP25; o ELF ativo mostrou funções incorporadas sem \`libmbe.so\` dinâmica. **Não confundir equivalência de API/linhagem com correspondência binária exata ao upstream.** Instalar um segundo libmbe1 não altera o xuvd estaticamente compilado, podendo criar ABI/origem duplicada. Por enquanto, somente estudo/proveniência; sem mudança de áudio, porta, core, systemd ou instalador. Lacuna futura exigiria corpus com direção, clipping, FEC e resultados reproduzíveis, testes de hardware e rollback. Documento: experimental/mbelib/README.md.
 
+
+
+## G — XLXD adaptive jitter RTT correlation (2026-12-23): LAB ONLY
+
+- Confirmed code-level defect in the available source: one stream-wide `m_StatsTimer` is reset for each outgoing AMBEd frame and read for each response, even though responses carry an echoed PID.
+- Production journal shows repeated overrun drops, but the RTT defect is not yet proven to explain every drop or the largest burst events.
+- Candidate patch stores send time by PID and removes it on matched response, release/drop and stream close. Pinned source/build recipe: `experimental/xlxd-jitter-rtt-per-pid/`.
+- SW patch apply/build and focused correlation test passed in isolation. No production change.
+- Blockers: exact active-binary source/build provenance; independent staging; protocol/concurrency/late-response/PID-wrap tests; soak and before/after measurements; verified rollback.
+- Do not promote solely because the laboratory build passes.
+
+
+### G — atualização final de laboratório (2026-12-23)
+
+- RTT candidate build e teste focado PASS; SHA 425ec0a3...
+- Baseline candidate 113cc5e9... não reproduz 786269c7...; 198/202 fingerprints coincidem, quatro funções YSF VW divergem.
+- Active candidate 8f68959a... não reproduz 87b46acb...; 198/203 fingerprints coincidem, quatro funções YSF VW e um construtor DMR TA divergem.
+- Patch VW nativa PP5PK não aplica ao perfil a79/G3-TOT; o port G3/TOT passa em transporte sintético, mas não equivale à implementação de produção.
+- O source snapshot de produção não foi encontrado em /usr/src, /tmp, /var/tmp, /root ou backups pesquisados. Não reverse-engineer nem promover sem revisão.
+- WartyWallaby é um host XLXD ativo, não staging. Nenhum staging independente foi confirmado.
+- Próximo gate: recuperar a fonte exata das cinco funções divergentes ou validar uma portabilidade com fingerprint e regressão; depois staging, RF/áudio, soak, métricas e rollback.
+
+
+### G — atualização de linhagem e ambiente (2026-12-23)
+
+- Origem do patch VW nativo confirmada: PP5PK/xlxd@e69f2dcdd9cf004d5ad199f85c27f1fa1e7e5004, revisão 2.5.3. O binário histórico de outubro não coincide nos fingerprints YSF com o baseline atual de dezembro.
+- Os archives ysf-vw-source-lab-20261023.tgz e vw-baseline-source-20261023.tgz não preservam OnVwPacketIn; a árvore atual a79 também não. A fonte/patch que gerou as funções YSF VW do baseline 786269... permanece ausente.
+- A suíte geral tests/run-all.sh passou em CI Debian 12 (51388628159); Installer CI e Stream identity também passaram.
+- Reconstrução exata continua FAIL fechado nos hashes; candidato RTT por PID e teste focado PASS.
+- Sem staging independente: SentinelX não possui integração de provisionamento cloud; WartyWallaby é XLXD público ativo e não foi usado.
+- Sem acesso a hardware/radio remoto: áudio RF e soak permanecem pendentes.
+- Próxima ação: obter a fonte/patch da build de dezembro, disponibilizar VPS staging Debian 12 isolada e acesso de teste a rádios YSF VW/DMR/D-STAR. Não promover por inferência.

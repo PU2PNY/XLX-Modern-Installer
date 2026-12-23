@@ -1,0 +1,147 @@
+--- a/src/cdmrmmdvmprotocol.cpp
++++ b/src/cdmrmmdvmprotocol.cpp
+@@ -24,6 +24,8 @@
+ 
+ #include "main.h"
+ #include <string.h>
++#include <cstring>
++#include <cstdlib>
+ #include <random>
+ #include "cdmrmmdvmclient.h"
+ #include "cdmrmmdvmprotocol.h"
+@@ -576,6 +578,7 @@
+             m_StreamsCache[iModId].m_uiSeqId = 0;
+             m_StreamsCache[iModId].m_uiLastSubid = 0;
+             EncodeEmbeddedLC(m_StreamsCache[iModId].m_embeddedLC, m_StreamsCache[iModId].m_dvHeader.GetMyCallsign().GetDmrid());
++            PrepareTalkerAlias(m_StreamsCache[iModId], m_StreamsCache[iModId].m_dvHeader.GetMyCallsign(), packet->GetModuleId());
+             m_StreamsCache[iModId].m_uiOutboundStreamId = packet->GetStreamId();
+             // capture stream owner IP for send-time exclusion
+             m_StreamsCache[iModId].m_bHasOwner = false;
+@@ -1153,7 +1156,7 @@
+ void CDmrmmdvmProtocol::EncodeDvPacket(
+       const CDvHeaderPacket &Header,
+       const CDvFramePacket &DvFrame0, const CDvFramePacket &DvFrame1, const CDvFramePacket &DvFrame2,
+-      uint8 seqid, CBuffer *Buffer) const
++      uint8 seqid, CBuffer *Buffer)
+ {
+     uint8 tag[] = { 'D','M','R','D' };
+     Buffer->Set(tag, sizeof(tag));
+@@ -1203,7 +1206,16 @@
+     int iModId = g_Reflector.GetModuleIndex(Header.GetModuleId());
+     
+     // sync or embedded signaling
+-    ReplaceEMBInBuffer(Buffer, DvFrame0.GetDmrPacketId(), m_StreamsCache[iModId].m_embeddedLC);
++    auto &cache = m_StreamsCache[iModId];
++    if (DvFrame0.GetDmrPacketId() == 0 && cache.m_aliasCount != 0)
++    {
++        cache.m_aliasSelected = cache.m_aliasNext;
++        cache.m_aliasNext = (cache.m_aliasNext + 1) % (2 * cache.m_aliasCount);
++    }
++    const uint8 *lc = cache.m_embeddedLC;
++    if (cache.m_aliasCount != 0 && (cache.m_aliasSelected & 1))
++        lc = cache.m_aliasLC[cache.m_aliasSelected / 2];
++    ReplaceEMBInBuffer(Buffer, DvFrame0.GetDmrPacketId(), lc);
+ 
+     // debug
+     //CBuffer dump;
+@@ -1434,17 +1446,8 @@
+     }
+ }
+ 
+-void CDmrmmdvmProtocol::EncodeEmbeddedLC(uint8 *embeddedLC, uint32 uiSrcId)
+-{
+-    uint8 lc[9];
+-    ::memset(lc, 0, sizeof(lc));
+-    // uiDstId = TG9
+-    lc[5] = 9;
+-    // uiSrcId
+-    lc[6] = (uint8)LOBYTE(HIWORD(uiSrcId));
+-    lc[7] = (uint8)HIBYTE(LOWORD(uiSrcId));
+-    lc[8] = (uint8)LOBYTE(LOWORD(uiSrcId));
+-    
++static void EncodeRawEmbeddedLC(uint8 *embeddedLC, const uint8 *lc)
++{
+     bool lc_b[72];
+     for (uint32 a = 0; a < 9; a++)
+         CUtils::byteToBitsBE(lc[a], lc_b + a*8);
+@@ -1497,6 +1500,44 @@
+         CUtils::bitsToByteBE(raw + a*8, embeddedLC[a]);
+ }
+ 
++void CDmrmmdvmProtocol::EncodeEmbeddedLC(uint8 *embeddedLC, uint32 uiSrcId)
++{
++    uint8 lc[9] = {};
++    lc[5] = 9;
++    lc[6] = (uint8)LOBYTE(HIWORD(uiSrcId));
++    lc[7] = (uint8)HIBYTE(LOWORD(uiSrcId));
++    lc[8] = (uint8)LOBYTE(LOWORD(uiSrcId));
++    EncodeRawEmbeddedLC(embeddedLC, lc);
++}
++
++void CDmrmmdvmProtocol::PrepareTalkerAlias(CDmrmmdvmStreamCacheItem &cache, const CCallsign &call, char module)
++{
++    cache.m_aliasCount = cache.m_aliasSelected = cache.m_aliasNext = 0;
++    const char *enabled = std::getenv("XLX_DMR_TA_TX");
++    if (!enabled || std::strcmp(enabled, "1") != 0 || module != 'C' || !call.GetDmrid() || !call.IsValid())
++        return;
++    char alias[CALLSIGN_LEN + 1] = {};
++    call.GetCallsignString(alias);
++    const size_t n = std::strlen(alias);
++    if (n == 0 || n > CALLSIGN_LEN) return;
++    for (size_t i = 0; i < n; ++i)
++        if (!((alias[i] >= 'A' && alias[i] <= 'Z') || (alias[i] >= '0' && alias[i] <= '9'))) return;
++    uint8 lc[9] = {};
++    lc[0] = 4; // Talker Alias header, 8-bit ISO format; callsign only.
++    lc[2] = (1 << 6) | (n << 1);
++    std::memcpy(lc + 3, alias, n > 6 ? 6 : n);
++    EncodeRawEmbeddedLC(cache.m_aliasLC[0], lc);
++    cache.m_aliasCount = 1;
++    if (n > 6)
++    {
++        std::memset(lc, 0, sizeof(lc));
++        lc[0] = 5;
++        std::memcpy(lc + 2, alias + 6, n - 6);
++        EncodeRawEmbeddedLC(cache.m_aliasLC[1], lc);
++        cache.m_aliasCount = 2;
++    }
++}
++
+ void CDmrmmdvmProtocol::AppendDmrIdToBuffer(CBuffer *buffer, uint32 id) const
+ {
+     buffer->Append((uint8)LOBYTE(HIWORD(id)));
+--- a/src/cdmrmmdvmprotocol.h
++++ b/src/cdmrmmdvmprotocol.h
+@@ -57,7 +57,7 @@
+ class CDmrmmdvmStreamCacheItem
+ {
+ public:
+-    CDmrmmdvmStreamCacheItem()     { m_uiSeqId = 0; m_uiLastSubid = 0; m_uiOutboundStreamId = 0; m_bHasOwner = false; }
++    CDmrmmdvmStreamCacheItem()     { m_uiSeqId = 0; m_uiLastSubid = 0; m_uiOutboundStreamId = 0; m_bHasOwner = false; m_aliasCount = m_aliasNext = m_aliasSelected = 0; }
+     ~CDmrmmdvmStreamCacheItem()    {}
+ 
+     CDvHeaderPacket m_dvHeader;
+@@ -65,6 +65,8 @@
+     CDvFramePacket  m_dvFrame1;
+ 
+     uint8  m_embeddedLC[16];
++    uint8  m_aliasLC[2][16];
++    uint8  m_aliasCount, m_aliasNext, m_aliasSelected;
+     uint8  m_uiSeqId;
+     uint8  m_uiLastSubid;          // tracks triplet position (0=none, 1=frame0 cached, 2=frame0+1 cached)
+     uint16 m_uiOutboundStreamId;
+@@ -132,7 +134,7 @@
+     void EncodeNackPacket(CBuffer *, const CCallsign &);
+     void EncodeClosePacket(CBuffer *, CClient *);
+     bool EncodeDvHeaderPacket(const CDvHeaderPacket &, uint8, CBuffer *) const;
+-    void EncodeDvPacket(const CDvHeaderPacket &, const CDvFramePacket &, const CDvFramePacket &, const CDvFramePacket &, uint8, CBuffer *) const;
++    void EncodeDvPacket(const CDvHeaderPacket &, const CDvFramePacket &, const CDvFramePacket &, const CDvFramePacket &, uint8, CBuffer *);
+     void EncodeDvLastPacket(const CDvHeaderPacket &, uint8, CBuffer *) const;
+   
+     // dmr DstId to Module helper
+@@ -144,5 +146,6 @@
+     void AppendTerminatorLCToBuffer(CBuffer *, uint32) const;
+     void ReplaceEMBInBuffer(CBuffer *, uint8, const uint8 *) const;
+     void EncodeEmbeddedLC(uint8 *, uint32);
++    void PrepareTalkerAlias(CDmrmmdvmStreamCacheItem &, const CCallsign &, char);
+     void AppendDmrIdToBuffer(CBuffer *, uint32) const;
+     void AppendDmrRptrIdToBuffer(CBuffer *, uint32) const;

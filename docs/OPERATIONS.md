@@ -216,3 +216,17 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
+
+
+## XLXD adaptive jitter — RTT correlation experiment (CORE-007)
+
+- The experiment is isolated under `experimental/xlxd-jitter-rtt-per-pid/` and pinned to source commit `a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- Run `bash experimental/xlxd-jitter-rtt-per-pid/build-lab.sh NEW_OUTPUT_DIRECTORY` only as an unprivileged user on a separate laboratory checkout. It clones, applies the patch, runs the focused test and compiles; it does not install or start services.
+- Do not copy the candidate over `/xlxd/xlxd`, do not alter the AMBEd/Helix/xuvd services, and do not restart XLXD as part of this experiment.
+- Production binary provenance is unresolved: a retained backup matches the active executable, but the available source build does not. Reconcile exact source, compiler/build flags and any local patches before considering promotion.
+- Any later promotion requires independent staging tests across D-STAR/DMR/YSF, concurrent and out-of-order AMBEd responses, timeout/drop/close cleanup, soak, measured before/after jitter/drop/latency, verified backup/rollback and explicit operator authorization.
+
+
+### CORE-007 — build recipe verification
+
+The documented `experimental/xlxd-jitter-rtt-per-pid/build-lab.sh` was run from a fresh PR-branch clone as an unprivileged user. The script applied the patch, passed the focused test and built XLXD successfully (exit 0). It performs no installation or service restart. Final lab SHA-256: `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080`. Final patch head CI: 3/3 PASS. Do not promote the whole binary because unrelated active protocol/DMR functions do not match the pinned upstream build.

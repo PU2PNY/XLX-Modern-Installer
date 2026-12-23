@@ -186,3 +186,45 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## CORE-007 — experimental XLXD jitter RTT patch
+
+This patch is **not deployed**. No production rollback is currently required. The active `/xlxd/xlxd` executable and its retained backup have matching SHA-256; preserve both unchanged while source provenance is investigated.
+
+If a future, separately authorized promotion is approved, first record the active PID, executable hash, source commit, compiler/build flags, service unit and configuration hashes. Create a root-only backup of the executable and all files required to reproduce its build; verify the backup by restoring to a separate temporary path and comparing hashes. Build only from the reconciled source revision in staging, run protocol/concurrency/soak tests, then prepare an atomic executable replacement and a rollback command that restores the exact prior binary. Because XLXD must be restarted to load a replacement executable, coordinate a maintenance window and verify D-STAR, DMR, YSF, dashboard and AMBEd after restart. Do not use the experimental candidate while any provenance or rollback gate is unresolved.
+
+
+### CORE-007 — verificação de continuidade (2026-12-23)
+
+A cópia de backup `/opt/xlx026-backups/DMR_AUTH_INTEGRATION_20261221_o44dilr6/xlxd` tem o mesmo SHA-256 e Build ID do executável ativo. Isso protege o retorno ao binário atual, mas não identifica sua fonte exata. Os outros binários preservados de 07/12 e o candidato de 21/12 não correspondem ao ativo.
+
+A execução manual de `tests/run-all.sh` excedeu 180 segundos; não registrar como PASS nem FAIL. Os workflows CI concluídos e os testes focados estão discriminados no TEST-076. O estado de produção não foi alterado.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
+
+
+### CORE-007 — build recipe result
+
+The corrected patch now has a final newline and passes `git apply --check`. The documented build script was run from a fresh PR-branch clone as an unprivileged user; patch application, focused test and full compile all passed. No installation or service restart occurred. The full production binary must not be replaced by this candidate because unrelated functions differ from the active executable.
+
+
+### CORE-007 — atualização de backup e proveniência (2026-12-23)
+
+O binário ativo `/xlxd/xlxd` (`87b46acb...`) coincide com o backup `/opt/xlx026-backups/DMR_AUTH_INTEGRATION_20261221_o44dilr6/xlxd`. O backup `/opt/xlx026-backups/DMR_TA_TX_20261221_mtwc2_y1/xlxd` (`786269c7...`) é o baseline imediatamente anterior ao Talker Alias; comparação de disassembly identifica somente cinco funções alteradas por essa implementação. Preserve os dois arquivos.
+
+A árvore de fonte disponível em `/usr/src/xlxd` não reconstrói esse baseline: é a79 com duas alterações locais e o build + RTT patch produziu `eed091c3...`. Não use esse binário. O baseline 786269 também difere materialmente de build limpo a79; a fonte/receita exata continua pendente.
+
+A execução manual da suíte completa foi interrompida após 224,33 s para reduzir contenção de CPU no VPS ativo; o resultado é INCOMPLETO. Nenhum serviço foi reiniciado nem binário/configuração de produção foi alterado. Para qualquer promoção futura, recuperar a fonte exata do baseline, preparar build/testes em staging separado, validar D-STAR/DMR/YSF e testar rollback restaurando o binário ativo 87b46 com hash conferido.
+
+
+### CORE-007 — resultado atualizado de recuperação (2026-12-23)
+
+O candidato RTT de laboratório 425ec0a3... compila e passa no teste focado, mas não pode substituir o binário ativo. Os builds reconstruídos 113cc5e9... e 8f68959a... não reproduzem os hashes de produção 786269c7... e 87b46acb.... Quatro funções YSF VW e um construtor DMR TA divergem. A produção continua no hash 87b46acb...; o backup retido tem hash idêntico.
+
+Não há rollback a executar porque nada foi implantado. Não usar WartyWallaby como staging: ele também executa XLXD ativo. A promoção exige recuperar a fonte exata, staging independente, testes D-STAR/DMR/YSF e áudio real, soak, backup com restore testado e rollback.

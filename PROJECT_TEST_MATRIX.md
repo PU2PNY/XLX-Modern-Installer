@@ -181,3 +181,88 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — CORE-007: correlação RTT AMBEd por PID
+
+- Evidência PROD somente leitura (janela de 7 dias em 2026-12-23): 8.002 resumos de streams; 2.271 com ao menos um descarte de overrun; 24.354 quadros descartados. Um stream curto registrou 120 descartes em 167 quadros enviados, pico de buffer 135. Os dados comprovam descartes, não atribuem todos eles ao erro RTT.
+- Inspeção DOC: Phase 3 sobrescrevia `m_StatsTimer` a cada envio; Phase 1 media cada resposta usando esse único timer, apesar de a resposta trazer PID. A medição não era necessariamente do mesmo pedido.
+- SW: patch aplicado sem conflito sobre `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`; build completo `make -j2` PASS em cópia isolada. Binário de laboratório SHA-256 `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080`.
+- SW: teste de correlação por PID com respostas fora de ordem, wrap de PID e limpeza de timestamp PASS; verificações estáticas de inserção antes do UDP send e limpeza nos caminhos de resposta, descarte, liberação e close PASS.
+- PROD: nenhuma alteração. O binário ativo SHA-256 `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea` coincide com o backup retido; o build da árvore-fonte disponível produziu `0d69b85f...` e o candidato da integração 2026-12-21 produziu `9caf0a96...`. A proveniência exata do executável ativo continua não reconciliada.
+- HW/RF: não testado. A correção não está homologada para produção e não prova, isoladamente, a causa de todos os descartes.
+- Gates pendentes: reconciliar fonte/build do binário ativo; repetir build pinado em staging independente; testar D-STAR, DMR e YSF com quadros simultâneos, respostas fora de ordem, atraso, perda, PID wrap, descarte e fechamento; soak e comparação de RTT/jitter/drops/áudio; backup e rollback comprovados antes de qualquer promoção.
+
+
+### Complemento TEST-076 — validação adicional (2026-12-23)
+
+- GitHub Actions no head do PR: 3/3 workflows PASS — Debian 12 runtime gate, Installer CI e Stream identity regression. Branch 13 commits à frente e 0 atrás de main.
+- Testes focados executados no host: per-PID/out-of-order/PID wrap/cleanup PASS; softAMBE lab-only contract PASS (ENV_AUDIO não executado); TX turn guard PASS; Helix shadow monitor PASS; Helix PCM fallback PASS; Helix PCM total deadline PASS.
+- Execução manual da suíte integral `tests/run-all.sh`: TIMEOUT após 180 s; resultado incompleto, não classificado como falha. O workflow CI de regressão terminou com sucesso.
+- Binário ativo identificado por SHA-256 `87b46acb...` e Build ID `8756ae36...`; cópia de backup idêntica. Build 2026-12-07 `0d69b85f...` e candidato DMR_AUTH 2026-12-21 `9caf0a96...` são diferentes. Não há snapshot de fonte/manifesto que reproduza o binário ativo.
+- Inspeção de `CCodecStream::Task()`: executável ativo contém duas chamadas a `CTimePoint::DurationSinceNow()`; build de laboratório corrigido contém uma. Compatível com a presença da medição RTT antiga e do cronômetro de timeout, mas sem resolver a revisão exata do fonte ativo.
+- PROD permaneceu inalterada. XLXD e softAMBE ativos, sem reinício; hash do executável em produção preservado.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
+
+
+### Final reproducibility gate (2026-12-23)
+
+- Corrected the patch file's missing final newline; GitHub now stores it with the newline and `git apply --check` accepts it.
+- Executed the documented `build-lab.sh` from a fresh clone of the PR branch as an unprivileged user. The script cloned pinned upstream source, checked out the exact commit, applied the patch, ran the focused test, completed the full XLXD build and exited 0.
+- Final laboratory binary SHA-256: `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080` (1,883,432 bytes).
+- Final patch head CI: 3/3 PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression.
+- The earlier manual `tests/run-all.sh` timeout remains INCOMPLETE; it is not converted into PASS or FAIL.
+- This remains a laboratory artifact only. No service, production executable, configuration or live protocol was changed.
+
+
+### TEST-076 — complemento de proveniência e suíte (2026-12-23)
+
+- SW/disassembly: ELF ativo `87b46acb...` versus baseline preservado `786269c7...`: 5 funções mudaram, todas da implementação DMR MMDVM Talker Alias; 5.688 corpos de função coincidem.
+- DOC/SW: checkout de fonte disponível está em upstream a79 com alterações locais em `cgatekeeper.cpp` e `main.h`. Build isolado com RTT patch produziu `eed091c3...`, não reproduz o ELF ativo. O baseline `786269...` difere materialmente de build limpo a79; fonte completa e flags de produção não foram recuperadas.
+- Suíte completa manual: INCOMPLETA. Execução interrompida após 224,33 s para evitar contenção de CPU no VPS de produção; os testes mostrados antes da interrupção passaram. Não classificar como PASS nem FAIL.
+- CI: 3/3 workflows PASS no head anterior do PR #171 (Debian 12 runtime, Installer CI, Stream identity regression).
+- PROD: nenhuma alteração; XLXD PID 667317 e softAMBE PID 2356478 ativos, `NRestarts=0`, hash do XLXD preservado.
+- Gate de promoção continua PENDENTE: recuperar fonte/receita exata do baseline, staging independente, testes D-STAR/DMR/YSF concorrentes e fora de ordem, soak, métricas antes/depois e rollback comprovado.
+
+
+### TEST-076 — atualização de testes de reconstrução (2026-12-23)
+
+- SW PASS: `port-g3-tot180-vw.py` aplicou e compilou no pinned XLXD 2.6.0/G3/TOT180.
+- SW PASS: DMR pause, repetitive burst e TOT180 em DCS, YSF e DMR-MMDVM.
+- SW PASS: VW sintético com opt-in, chave inválida, tamanho inválido, wire cloning, roteamento UDP idêntico de header/voice/EOT, isolamento por owner/module, rejeição de DN EOT e sem transcoder.
+- SW PASS: Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT.
+- SW NÃO PASS de proveniência: baseline SHA `113cc5e9...` versus esperado `786269c7...`; manifesto 198/202 iguais e quatro métodos YSF diferentes.
+- Talker Alias patch não foi aplicado na execução que reportou hunk inválido; hunk corrigido e aguarda nova CI. Não inferir teste ativo/RTT como PASS.
+- Nenhuma validação HW/PROD de VW ou áudio foi realizada.
+
+
+### TEST-076 — resultado final da reconstrução e candidato RTT (2026-12-23)
+
+- SW: compilação integral do candidato RTT PASS; teste focado de correlação por PID, respostas fora de ordem, wrap de PID e limpeza PASS. Candidato SHA-256 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1.
+- SW: testes DMR pause, rajada repetitiva, TOT180 DCS/YSF/DMR-MMDVM, DG-ID/keepalive, Wires-X e transporte VW sintético PASS. Isso não comprova áudio RF.
+- Proveniência baseline: build candidato SHA 113cc5e91a513ce044eb8570b265c0479c531e9c8f4f4789c14fe174593261cf, esperado 786269c7...; hash NÃO coincide. Manifesto: 198/202 funções específicas coincidem; divergências em quatro métodos YSF VW (IsValidConnectPacket, IsValidDvPacket, OnVwPacketIn, RxTask).
+- Proveniência ativo/DMR TA: build candidato SHA 8f68959a5c78421d92803f264f5efda1f187511c2c64e8d5abb07878e1435601, esperado 87b46acb...; hash NÃO coincide. Manifesto: 198/203 funções coincidem; quatro métodos YSF VW e CDmrmmdvmStreamCacheItem::CDmrmmdvmStreamCacheItem() divergem.
+- A patch VW nativa de PP5PK não se aplica ao perfil G3/TOT baseado em a79. O port G3/TOT é somente candidato de laboratório e não representa o código VW de produção.
+- CI: Debian 12 runtime gate, Installer CI e Stream identity regression PASS. O workflow de reconstrução termina em FAIL/INCOMPLETE pelos hashes divergentes, embora compile e execute os testes focados.
+- Suíte completa manual tests/run-all.sh: INCOMPLETA após interrupção em 224,33 s para evitar contenção de CPU no VPS ativo.
+- PROD: não alterada. Nenhum serviço reiniciado; nenhum teste RF/áudio ou soak foi executado. Não classificar o candidato como homologado.
+- Bloqueios: recuperar fonte exata das quatro funções YSF VW e da função DMR TA; staging independente; testes concorrentes e de áudio; soak; medições antes/depois; backup/restore e rollback comprovados.
+
+
+### TEST-077 — CORE-007 linhagem, suíte geral e gates ENV/HW (2026-12-23)
+
+- SW PASS: GitHub Actions Debian 12 runtime gate 51388628159; inclui tests/run-all.sh, paridade de produção, certificados/APRS e snapshot Health.
+- SW PASS: Installer CI 51388628078 e Stream identity regression 51388628122.
+- SW PASS: candidato RTT SHA 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1; teste focado PID, respostas fora de ordem, wrap e cleanup.
+- SW PASS: testes sintéticos DMR pause/burst, TOT180, DG-ID/keepalive, Wires-X e VW transport.
+- SW FAIL fechado: reconstrução baseline 113cc5e9... não coincide com 786269...; reconstrução ativa 8f68959a... não coincide com 87b46... . Quatro funções YSF e um construtor DMR TA continuam divergentes.
+- DOC/ENV: patch nativo VW tem origem confirmada em PP5PK/xlxd@e69f2dc, mas essa revisão 2.5.3 e seu binário histórico não são equivalentes ao baseline atual.
+- ENV PENDENTE: sem VPS staging independente; WartyWallaby é público/ativo e não foi usado.
+- HW PENDENTE: sem teste de áudio RF real ou soak.
+- PROD: nenhuma alteração; XLXD/softAMBE ativos, NRestarts=0, hash XLXD 87b46acb...

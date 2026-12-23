@@ -217,3 +217,24 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2026-12-23-039 — RTT adaptativo do AMBEd correlacionado por PID
+
+A resposta AMBEd ecoa o PID da solicitação. O tempo RTT usado pelo jitter adaptativo deve ser calculado com o timestamp de envio daquele mesmo PID, não com um timer compartilhado por stream. Registrar o timestamp imediatamente antes do envio UDP; consumir ao receber a resposta correspondente; remover em descarte, liberação, resposta tardia e fechamento do stream. Respostas sem solicitação pendente não alimentam a janela RTT.
+
+A mudança não altera cadence de 20 ms, limites de jitter, overrun, codec, ganho, roteamento ou protocolos. O patch fica em laboratório, fixado em `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`. A promoção fica bloqueada até a proveniência do binário ativo ser reconciliada e todos os gates SW/ENV/HW/rollback aplicáveis serem concluídos.
+
+
+## DEC-2026-12-23-040 — bloquear promoção RTT enquanto o core de produção não for reproduzido
+
+A correção RTT por PID permanece LAB ONLY. O build de laboratório compila e passa no teste focado, mas a reconstrução do baseline e do binário ativo não coincide com os hashes preservados. O manifesto aponta quatro divergências YSF VW e uma divergência no construtor do cache DMR Talker Alias. O patch VW nativo disponível é de outra revisão PP5PK e não se aplica ao perfil G3/TOT baseado em a79; o port alternativo não é equivalente à produção.
+
+Não substituir o ELF ativo, não reiniciar XLXD e não mesclar/publicar como release enquanto a fonte exata dessas funções não for recuperada ou uma portabilidade equivalente for revisada e comprovada. Exigir staging independente, testes de protocolos concorrentes, áudio RF, soak, métricas antes/depois e rollback restaurado. WartyWallaby é outro host XLXD ativo, não staging. A produção permanece no SHA 87b46acb... com backup idêntico.
+
+
+## DEC-2026-12-23-041 — não promover CORE-007 sem recuperar a linhagem atual do XLXD
+
+A origem histórica do patch VW foi identificada como PP5PK/xlxd@e69f2dc, mas essa revisão 2.5.3 e o binário de outubro não equivalem ao baseline atual 786269... . Os archives disponíveis e a árvore a79 não contêm a implementação YSF VW incorporada no ELF ativo. Não reconstruir as funções por engenharia reversa nem substituir a implementação por uma port não equivalente.
+
+A suíte geral do repositório passou no GitHub Actions Debian 12, e o candidato RTT por PID passou compilação/teste focado. Isso não supera a falha de proveniência do XLXD. A promoção exige fonte/patch atual ou port revisada com equivalência comprovada, staging Debian 12 independente, teste de rádio/áudio real, soak e rollback completo. WartyWallaby é um XLXD público ativo e não pode ser usado como staging. Até esses gates serem concluídos, produção permanece no hash 87b46acb... sem alteração.

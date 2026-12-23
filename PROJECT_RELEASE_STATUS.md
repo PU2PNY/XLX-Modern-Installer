@@ -503,3 +503,87 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+
+## CORE-007 — correlação RTT AMBEd por PID (2026-12-23)
+
+- Branch de laboratório: `fix/xlxd-jitter-rtt-per-pid-20261223`.
+- Patch experimental versionado em `experimental/xlxd-jitter-rtt-per-pid/`, pinado a `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- SW: aplicação limpa do patch, build completo e teste focado de correlação/out-of-order PASS em cópia isolada.
+- PROD: NÃO ALTERADO. O executável ativo tem backup com SHA idêntico, mas a árvore-fonte disponível não reproduz o SHA do binário ativo. Proveniência exata permanece bloqueadora.
+- HW/RF, staging independente, soak, rollback de implantação e aceitação auditiva: PENDENTES.
+- Não atualizar nem reiniciar XLXD com este candidato até reconciliar a proveniência, concluir os gates de teste e obter autorização específica de promoção.
+
+
+### CORE-007 — atualização de evidências 2026-12-23
+
+- CI do PR #171: 3/3 workflows PASS (Debian 12 runtime, Installer CI, Stream identity regression); branch 13 ahead / 0 behind.
+- Testes focados no host: 6/6 PASS, incluindo teste RTT por PID, softAMBE lab-only, TX turn guard e três contratos Helix. Áudio real ENV não foi executado.
+- Suíte completa manual excedeu timeout de 180 s: INCOMPLETA, não falha. CI de regressão concluído com sucesso.
+- Proveniência continua bloqueadora: binário ativo SHA `87b46acb...` / Build ID `8756ae36...`; backup idêntico. Builds conhecidos de 07/12 e candidato de 21/12 possuem hashes/build IDs diferentes e não há snapshot que reproduza o ativo.
+- Inspeção do executável ativo é compatível com o caminho RTT compartilhado ainda presente. Isso fortalece a relevância do patch, mas não substitui proveniência e staging.
+- XLXD/softAMBE continuam ativos; nenhuma alteração ou reinício em PROD.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
+
+
+### Final reproducibility gate (2026-12-23)
+
+- Corrected the patch file's missing final newline; GitHub now stores it with the newline and `git apply --check` accepts it.
+- Executed the documented `build-lab.sh` from a fresh clone of the PR branch as an unprivileged user. The script cloned pinned upstream source, checked out the exact commit, applied the patch, ran the focused test, completed the full XLXD build and exited 0.
+- Final laboratory binary SHA-256: `074e982f1c380a59aef77e573347614b0ee01c37f51aab7204d00ae53c135080` (1,883,432 bytes).
+- Final patch head CI: 3/3 PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression.
+- The earlier manual `tests/run-all.sh` timeout remains INCOMPLETE; it is not converted into PASS or FAIL.
+- This remains a laboratory artifact only. No service, production executable, configuration or live protocol was changed.
+
+
+### CORE-007 — reconciliação adicional da origem (2026-12-23)
+
+- O ELF ativo `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea` é idêntico ao candidato DMR_TA_TX preservado. Comparado ao baseline binário `786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f`, a disassembly normalizada mostra somente 5 funções alteradas e 5.688 corpos de função idênticos; as alterações são exclusivamente o Talker Alias DMR MMDVM registrado em 21/12.
+- A árvore disponível `/usr/src/xlxd` está em `a79a3bf8...`, detached, com alterações locais apenas em `cgatekeeper.cpp` e `main.h`. Build limpo dessa árvore + RTT patch gerou `eed091c3...`, diferente do ELF de produção e sem recursos presentes no executável ativo.
+- O baseline `786269...` também difere materialmente de um build limpo a79: 157 funções comuns diferem, 537 símbolos existem somente no baseline e 594 somente no upstream. Portanto a79 não reconstrói a base de produção. O snapshot/fonte e flags exatos que geraram `786269...` ainda não foram recuperados.
+- A execução manual de `tests/run-all.sh` foi interrompida após 224,33 s para evitar contenção prolongada de CPU com a compilação isolada no VPS ativo. Os testes exibidos antes da interrupção passaram; a suíte completa permanece INCOMPLETA, não PASS nem FAIL. GitHub Actions do head anterior: 3/3 PASS.
+- PROD não foi alterada: XLXD PID 667317 e softAMBE PID 2356478 ativos, ambos `NRestarts=0`; hash ativo `87b46acb...` preservado.
+- Promoção bloqueada até recuperar a fonte/receita exata do baseline `786269...`, integrar RTT sem perder recursos e concluir staging, regressão de protocolos, soak e rollback.
+
+
+### CORE-007 — nova evidência SW de VW e bloqueio de proveniência (2026-12-23)
+
+- O transformer G3/TOT180 aplicou e compilou no Debian 12. O baseline resultou em SHA `113cc5e9...`, diferente do binário pré-Talker-Alias preservado `786269c7...`.
+- O manifesto de 202 funções específicas da produção encontrou 198 idênticas e quatro divergentes: `CYsfProtocol::IsValidConnectPacket`, `CYsfProtocol::IsValidDvPacket`, `CYsfProtocol::OnVwPacketIn` e `CYsfProtocol::RxTask`.
+- SW PASS: pausa DMR, rajada repetitiva, TOT180 em DCS/YSF/DMR-MMDVM, transporte VW sintético (cabeçalho/voz/EOT byte a byte, isolamento por dono/módulo, sem transcoder) e comandos Wires-X DX/ALL/SEARCH/CONNECT/DISCONNECT.
+- O patch Talker Alias foi interrompido antes da aplicação por contagem incorreta de um hunk; contagem corrigida e nova CI pendente. Nenhum binário novo foi instalado.
+- PROD segue inalterada: XLXD PID 667317 e softAMBE PID 2356478 ativos, `NRestarts=0`, hash ativo `87b46acb...`.
+- Gate de promoção permanece BLOQUEADO: recuperar as quatro funções YSF exatas, reproduzir o baseline e o ELF ativo, executar RTT-focused/full suite, staging, soak e rollback comprovado.
+
+
+### CORE-007 — resultado final de laboratório (2026-12-23)
+
+- Patch RTT por PID compilado em candidato XLXD completo; teste focado de PID, respostas fora de ordem, wrap e limpeza: PASS.
+- Candidato RTT SHA-256: 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1.
+- Reconstrução do baseline pré-TA falhou em reproduzir o hash: candidato 113cc5e9..., esperado 786269c7.... Manifesto: 198/202 funções coincidem; quatro funções YSF VW divergem.
+- Reconstrução do binário ativo com DMR TA falhou em reproduzir o hash: candidato 8f68959a..., esperado 87b46acb.... Manifesto: 198/203 funções coincidem; além das quatro YSF VW, diverge CDmrmmdvmStreamCacheItem::CDmrmmdvmStreamCacheItem().
+- Testes SW de DMR pause/burst, TOT180, DG-ID/keepalive, Wires-X e transporte VW sintético: PASS. Áudio RF não testado.
+- A patch VW nativa de PP5PK não se aplica ao perfil a79/G3-TOT; o port G3/TOT permanece apenas candidato de laboratório. A fonte exata das quatro funções VW e da função DMR TA não foi recuperada.
+- CI geral 3/3 PASS; workflow de reconstrução falha fechado nos hashes. Suíte manual completa INCOMPLETA após 224,33 s.
+- PROD: NÃO ALTERADA; XLXD PID 667317 e softAMBE PID 2356478 permaneceram ativos, NRestarts=0; hash ativo 87b46acb... e backup idêntico.
+- WartyWallaby foi observado como outro host XLXD ativo e público; não foi usado como staging. Nenhum staging independente foi confirmado.
+- Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Não instalar, reiniciar, mesclar ou publicar o candidato como release.
+
+
+### CORE-007 — linhagem YSF VW e bloqueios restantes (2026-12-23)
+
+- Identificada a base histórica exata do patch VW: PP5PK/xlxd@e69f2dcdd9cf004d5ad199f85c27f1fa1e7e5004; o blob src/cysfprotocol.cpp corresponde ao índice-base do patch nativo.
+- Essa linhagem é XLXD 2.5.3 e não reproduz o baseline atual. O binário histórico de outubro tem fingerprints YSF diferentes do baseline 786269...
+- Os dois archives históricos de fonte preservados no servidor contêm o mesmo cysfprotocol.cpp sem OnVwPacketIn; a árvore atual a79 e seu objeto compilado também não contêm o método, embora o ELF ativo o contenha. A fonte exata de produção segue não recuperada.
+- CI no head 8b7c5422...: Debian 12 runtime gate 51388628159 PASS, incluindo tests/run-all.sh; Installer CI 51388628078 PASS; Stream identity 51388628122 PASS.
+- Workflow de reconstrução 51388610928 FAIL fechado: baseline 113cc5e9... != 786269...; ativo 8f68959a... != 87b46... . Candidato RTT 425ec0a3... e teste focado PASS.
+- Produção sem alteração: XLXD PID 667317 e softAMBE PID 2356478 ativos, NRestarts=0, hash ativo 87b46acb...
+- Não existe host de staging independente disponível. WartyWallaby é um XLXD público ativo e não foi usado. Não há sessão de rádio/hardware para validar áudio RF nem soak.
+- Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Não instalar, reiniciar ou mesclar até recuperar a fonte/port equivalente, obter staging dedicado, testar áudio real, soak e restore completo.

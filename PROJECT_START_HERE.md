@@ -60,3 +60,26 @@ Não publicar senhas, tokens, chaves privadas, certificados privados, bancos, ba
 - Transcoder ativo: `xlx-softambe.service`, binário `ambed-xombe-v13-noise-gate-20261130`; normalizador DMR ativo. Não modificar esses serviços nesta correção.
 - A pausa DMR está compilada no patch versionado, mas `XLX_DMR_TX_PAUSE=1` não estava presente no ambiente do XLXD na inspeção; não habilitar sem autorização específica.
 - Candidata TOT180: branch `fix/tot180-g3-xombe-v13-20261208`. Testes de laboratório e promoção PROD devem ser confirmados em `PROJECT_RELEASE_STATUS.md` antes de declarar o limite ativo.
+
+
+## Trabalho ativo — CORE-007 RTT AMBEd (2026-12-23)
+
+- PR de laboratório: https://github.com/PU2PNY/XLX-Modern-Installer/pull/171, ainda draft, não mergeado.
+- O patch RTT por PID compila e passa no teste focado de respostas fora de ordem, wrap de PID e limpeza.
+- O candidato final de laboratório é 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1.
+- NÃO PROMOVER: a reconstrução não reproduz os hashes de produção. Permanecem quatro funções YSF VW divergentes e uma função de Talker Alias DMR divergente.
+- Produção permanece no hash 87b46acb...; XLXD e softAMBE não foram reiniciados.
+- Não há staging independente confirmado. WartyWallaby também é um host XLXD ativo; não o tratar como laboratório.
+- Consulte PROJECT_RELEASE_STATUS.md, PROJECT_TEST_MATRIX.md e experimental/xlxd-jitter-rtt-per-pid/reconstruction/VALIDATION-STATUS.md antes de retomar.
+
+
+## CORE-007 — continuação em 2026-12-23 (estado mais recente)
+
+- PR #171 continua draft e aberto na branch fix/xlxd-jitter-rtt-per-pid-20261223; não fazer merge.
+- A origem histórica do patch VW foi identificada em PP5PK/xlxd@e69f2dc, mas essa revisão 2.5.3 e o binário de outubro não reproduzem o baseline de produção de dezembro.
+- A fonte exata que gerou as quatro funções YSF VW do baseline 786269... e a função do construtor DMR TA ainda não foi recuperada.
+- CI Debian 12 runtime gate 51388628159 PASS, incluindo tests/run-all.sh; Installer CI 51388628078 PASS; Stream identity regression 51388628122 PASS.
+- Reconstrução de produção 51388610928 FAIL fechado por divergência dos hashes. Candidato RTT 425ec0a3... e teste focado PASS.
+- Produção: XLXD PID 667317 e softAMBE PID 2356478 ativos, NRestarts=0, hash XLXD 87b46acb...; nenhuma alteração/reinicialização.
+- Sem staging independente e sem sessão de hardware/radio. WartyWallaby é XLXD público ativo, não staging.
+- Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Ver docs/evidence/core-007-source-lineage-20261223.md e experimental/xlxd-jitter-rtt-per-pid/reconstruction/VALIDATION-STATUS.md.

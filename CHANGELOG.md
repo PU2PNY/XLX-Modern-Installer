@@ -1,3 +1,9 @@
+## Unreleased — correlação RTT do jitter AMBEd por PID (2026-12-23)
+
+- Adicionada investigação e correção experimental para medir a resposta AMBEd pelo PID correspondente, em vez de um cronômetro único por stream.
+- Patch e build isolado pinados em `experimental/xlxd-jitter-rtt-per-pid/`; teste focado e compilação SW passaram.
+- Nenhuma alteração em produção. Promoção bloqueada até reconciliar a origem exata do binário ativo e concluir staging, regressão, soak e rollback.
+
 ## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
@@ -485,3 +491,34 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+
+## 2026-12-23 — CORE-007: proveniência do XLXD e RTT AMBEd por PID
+
+- Comparação do ELF ativo com o baseline DMR_TA_TX preservado identificou somente cinco funções alteradas, todas do Talker Alias DMR MMDVM; 5.688 corpos de função coincidem.
+- A árvore-fonte disponível a79 + alterações locais não reproduz o baseline de produção; build experimental com RTT patch foi mantido fora da produção.
+- A suíte manual completa foi interrompida por contenção de recursos e permanece INCOMPLETA; GitHub Actions do head anterior passaram 3/3.
+- Nenhuma alteração ou reinicialização em produção. Promoção segue bloqueada até recuperar a fonte/receita exata do baseline e concluir staging, regressão, soak e rollback.
+
+
+## 2026-12-23 — CORE-007: evidência adicional da reconstrução XLXD
+
+- Testes sintéticos DMR pause, rajadas, TOT180, YSF VW e Wires-X passaram no laboratório Debian 12.
+- O baseline ainda não reproduz o SHA de produção; quatro funções YSF divergem do manifesto preservado.
+- Patch Talker Alias teve contagem de hunk corrigida; nova CI pendente. Nenhuma alteração em produção.
+
+
+### Atualização de evidências — CORE-007 (2026-12-23, não publicado)
+
+- O candidato RTT por PID foi compilado e passou nos testes focados de PID/out-of-order/PID-wrap/cleanup; SHA-256 425ec0a3...
+- A reconstrução ainda não reproduz os executáveis de produção: quatro métodos YSF VW e um construtor DMR Talker Alias diferem dos fingerprints preservados.
+- A correção permanece experimental e NÃO foi implantada. Nenhuma versão/release de produção foi incrementada.
+
+
+## 2026-12-23 — CORE-007: linhagem YSF VW e conclusão dos testes SW gerais (não publicado)
+
+- Identificada a origem histórica do patch nativo VW em PP5PK/xlxd@e69f2dc; a revisão 2.5.3 não reproduz o baseline XLX026 atual.
+- Os archives de fonte disponíveis não contêm a implementação YSF VW do ELF ativo; a proveniência exata permanece pendente.
+- GitHub Actions Debian 12 runtime gate, Installer CI e Stream identity regression passaram; tests/run-all.sh passou dentro do runtime gate.
+- O workflow de reconstrução continua falhando fechado nos hashes do baseline/ativo; candidato RTT e teste focado passaram.
+- Nenhuma alteração em produção; sem staging independente e sem validação RF/áudio/soak. CORE-007 permanece LAB ONLY.
