@@ -42,8 +42,8 @@ apply_patch "$root/experimental/dmr-tx-pause/core.patch"
 cp "$root/experimental/dmr-tx-pause/txpause.h" "$src/src/txpause.h"
 apply_patch "$root/experimental/xombe/ysf-pause-cgatekeeper.patch"
 python3 "$root/experimental/xombe/apply-tot180-g3.py" "$src"
-# Use the original native VW implementation; the separate G3 port candidate differs in four production YSF methods.
-apply_patch "$here/ysf-vw-native.patch"
+# Port native VW onto the exact G3/TOT180 source profile using the strict, anchored transformer.
+python3 "$here/port-g3-tot180-vw.py" "$src"
 apply_patch "$here/dmr-burst.patch"
 apply_patch "$here/global-burst.patch"
 
