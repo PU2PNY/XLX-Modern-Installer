@@ -10,7 +10,8 @@ fail(){ printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 ok(){ printf '[OK] %s\n' "$*"; }
 
 grep -Fq 'data-p="year">ANUAL</button>' "$VIEW" || fail 'annual ranking tab missing'
-grep -Fq "grid-template-columns:repeat(4,1fr)" "$VIEW" || fail 'mobile ranking tabs are not four columns'
+grep -Fq "grid-template-columns:repeat(5,minmax(0,1fr))" "$VIEW" || fail 'mobile ranking tabs are not five columns'
+grep -Fq 'data-p="yesterday">ONTEM</button>' "$VIEW" || fail 'yesterday ranking tab missing'
 grep -Fq "rolled&&!S.manualPeriod&&S.p==='today'" "$VIEW" || fail 'live midnight rollover guard missing'
 grep -Fq "Ainda não houve transmissões hoje; exibindo automaticamente os últimos 7 dias." "$VIEW" || fail 'midnight fallback explanation missing'
 ok 'ranking view exposes annual period and midnight fallback'
@@ -28,6 +29,8 @@ ast.parse(s)
 for needle in (
     'year = today.replace(month=1, day=1)',
     '"year_complete"',
+    '"yesterday_complete"',
+    '"yesterday": stats(conn, int(yesterday.timestamp()), tz, int(today.timestamp()))',
     '"year": stats(conn, int(year.timestamp()), tz)',
     '400 * 86400',
 ):
