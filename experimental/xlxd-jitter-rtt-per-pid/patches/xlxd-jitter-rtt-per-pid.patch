@@ -1,0 +1,162 @@
+--- a/src/ccodecstream.cpp
++++ b/src/ccodecstream.cpp
+@@ -184,6 +184,7 @@
+     // the deletes because the map doesn't own the packets.
+     m_pLastVoiceInJitter = NULL;
+     m_PendingTranscode.clear();
++    m_PendingTranscodeSentAt.clear();
+     int jitterQueueLost = 0;
+     while ( !m_JitterBuffer.empty() )
+     {
+@@ -583,7 +584,7 @@
+ // m_uiReturnedPackets, m_uiResponseLookupMisses, m_uiUnfilledReleases) is
+ // protected by CCodecStream::Lock(). The single-threaded counters touched
+ // only here in Task() (m_uiTotalPackets, m_uiTimeoutPackets, m_uiPid,
+-// m_StatsTimer, m_TimeoutTimer, m_SlowData, m_uiSlowDataCycle) are not
++// m_TimeoutTimer, m_SlowData, m_uiSlowDataCycle) are not
+ // locked because Task() runs on a single thread.
+ 
+ void CCodecStream::Task(void)
+@@ -614,49 +615,46 @@
+         {
+             m_TimeoutTimer.Now();
+ 
+-            // update ping statistics
+-            double ping = m_StatsTimer.DurationSinceNow();
+-            if ( m_fPingMin == -1 )
+-            {
+-                m_fPingMin = ping;
+-                m_fPingMax = ping;
+-            }
+-            else
+-            {
+-                m_fPingMin = MIN(m_fPingMin, ping);
+-                m_fPingMax = MAX(m_fPingMax, ping);
+-            }
+-            m_fPingSum += ping;
+-            m_fPingCount += 1;
+-
+             uint8 responsePid = Buffer.data()[TRANSCODER_PACKET_PID_OFFSET];
+ 
+             Lock();
+-
+-            // Push RTT into the adaptive jitter buffer's sliding-window
+-            // sample ring. ping is in seconds (per CTimePoint); convert
+-            // to microseconds for storage. uint32 fits ~71 minutes —
+-            // way more than any sane RTT.
+-            //
+-            // Guard against negative ping: m_StatsTimer uses steady_clock
+-            // so ping should never go backwards, but if a future change
+-            // ever switches to system_clock and the wall clock steps
+-            // backwards mid-stream, the negative cast to uint32 becomes
+-            // a huge value and pins the buffer at the ceiling for ~2
+-            // seconds. Cheap guard.
+-            double pingClamped = (ping > 0.0) ? ping : 0.0;
+-            uint32 pingUs = (uint32)(pingClamped * 1.0e6);
+-            m_RttSamplesUs[m_RttSampleIdx] = pingUs;
+-            m_RttSampleIdx = (m_RttSampleIdx + 1) % JITTER_SAMPLE_WINDOW;
+-            if ( m_RttSampleCount < JITTER_SAMPLE_WINDOW )
+-            {
+-                m_RttSampleCount++;
+-            }
+ 
+             auto it = m_PendingTranscode.find(responsePid);
+             if ( it != m_PendingTranscode.end() )
+             {
+                 CDvFramePacket *Packet = it->second;
++
++                // Measure against this exact request PID. A stream-wide timer
++                // is invalid while several frames are in flight because each
++                // later send overwrites the timestamp of earlier requests.
++                auto sentAt = m_PendingTranscodeSentAt.find(responsePid);
++                if ( sentAt != m_PendingTranscodeSentAt.end() )
++                {
++                    auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(
++                        std::chrono::steady_clock::now() - sentAt->second).count();
++                    m_PendingTranscodeSentAt.erase(sentAt);
++                    if ( elapsedUs > 0 && elapsedUs <= 0xFFFFFFFFLL )
++                    {
++                        double ping = (double)elapsedUs / 1.0e6;
++                        if ( m_fPingMin == -1 )
++                        {
++                            m_fPingMin = ping;
++                            m_fPingMax = ping;
++                        }
++                        else
++                        {
++                            m_fPingMin = MIN(m_fPingMin, ping);
++                            m_fPingMax = MAX(m_fPingMax, ping);
++                        }
++                        m_fPingSum += ping;
++                        m_fPingCount += 1;
++
++                        m_RttSamplesUs[m_RttSampleIdx] = (uint32)elapsedUs;
++                        m_RttSampleIdx = (m_RttSampleIdx + 1) % JITTER_SAMPLE_WINDOW;
++                        if ( m_RttSampleCount < JITTER_SAMPLE_WINDOW )
++                            m_RttSampleCount++;
++                    }
++                }
+                 // Per-slot Has-flag guard. Slots that arrived
+                 // pre-populated from a multi-codec wire frame
+                 // (XLX interlink in particular — see CXlxProtocol
+@@ -710,6 +708,7 @@
+                 // D-Star pass-through audio was unaffected. Count for
+                 // the close-time health log.
+                 m_uiResponseLookupMisses++;
++                m_PendingTranscodeSentAt.erase(responsePid);
+             }
+             Unlock();
+         }
+@@ -823,6 +822,7 @@
+                 {
+                     if ( mIt->second == (CDvFramePacket *)oldest )
+                     {
++                        m_PendingTranscodeSentAt.erase(mIt->first);
+                         m_PendingTranscode.erase(mIt);
+                         break;
+                     }
+@@ -882,6 +882,7 @@
+             {
+                 if ( mIt->second == (CDvFramePacket *)p )
+                 {
++                    m_PendingTranscodeSentAt.erase(mIt->first);
+                     m_PendingTranscode.erase(mIt);
+                     m_uiUnfilledReleases++;
+                     break;
+@@ -946,7 +947,6 @@
+     for ( CPacket *Packet : toSend )
+     {
+         CDvFramePacket *fp = (CDvFramePacket *)Packet;
+-        m_StatsTimer.Now();
+         m_uiTotalPackets++;
+ 
+         // ---- D-Star slow-data synthesis (cross-mode → AMBE+ egress) ----
+@@ -1159,6 +1159,9 @@
+         if ( ambeData != NULL )
+         {
+             EncodeAmbePacket(&Buffer, ambeData);
++            Lock();
++            m_PendingTranscodeSentAt[sendPid] = std::chrono::steady_clock::now();
++            Unlock();
+             m_Socket.Send(Buffer, m_Ip, m_uiPort);
+         }
+         else
+--- a/src/ccodecstream.h
++++ b/src/ccodecstream.h
+@@ -305,7 +305,6 @@
+     std::atomic<bool> m_bStopThread;
+     std::thread     *m_pThread;
+     CTimePoint      m_TimeoutTimer;
+-    CTimePoint      m_StatsTimer;
+     
+     // statistics
+     double          m_fPingMin;
+@@ -383,6 +382,8 @@
+     // by PID. The previous m_LocalQueue.pop_front() approach silently
+     // mis-paired transcoded slots when any single response was dropped.
+     std::unordered_map<uint8, CDvFramePacket *> m_PendingTranscode;
++    // Per-request send timestamps, correlated by the PID echoed by AMBEd.
++    std::unordered_map<uint8, std::chrono::steady_clock::time_point> m_PendingTranscodeSentAt;
+ 
+     // Adaptive jitter buffer state — see the JITTER_* constants block
+     // at the top of this file for the algorithm rationale.
