@@ -212,3 +212,12 @@ A execução manual de `tests/run-all.sh` excedeu 180 segundos; não registrar c
 ### CORE-007 — build recipe result
 
 The corrected patch now has a final newline and passes `git apply --check`. The documented build script was run from a fresh PR-branch clone as an unprivileged user; patch application, focused test and full compile all passed. No installation or service restart occurred. The full production binary must not be replaced by this candidate because unrelated functions differ from the active executable.
+
+
+### CORE-007 — atualização de backup e proveniência (2026-12-23)
+
+O binário ativo `/xlxd/xlxd` (`87b46acb...`) coincide com o backup `/opt/xlx026-backups/DMR_AUTH_INTEGRATION_20261221_o44dilr6/xlxd`. O backup `/opt/xlx026-backups/DMR_TA_TX_20261221_mtwc2_y1/xlxd` (`786269c7...`) é o baseline imediatamente anterior ao Talker Alias; comparação de disassembly identifica somente cinco funções alteradas por essa implementação. Preserve os dois arquivos.
+
+A árvore de fonte disponível em `/usr/src/xlxd` não reconstrói esse baseline: é a79 com duas alterações locais e o build + RTT patch produziu `eed091c3...`. Não use esse binário. O baseline 786269 também difere materialmente de build limpo a79; a fonte/receita exata continua pendente.
+
+A execução manual da suíte completa foi interrompida após 224,33 s para reduzir contenção de CPU no VPS ativo; o resultado é INCOMPLETO. Nenhum serviço foi reiniciado nem binário/configuração de produção foi alterado. Para qualquer promoção futura, recuperar a fonte exata do baseline, preparar build/testes em staging separado, validar D-STAR/DMR/YSF e testar rollback restaurando o binário ativo 87b46 com hash conferido.
