@@ -561,3 +561,17 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - O patch Talker Alias foi interrompido antes da aplicação por contagem incorreta de um hunk; contagem corrigida e nova CI pendente. Nenhum binário novo foi instalado.
 - PROD segue inalterada: XLXD PID 667317 e softAMBE PID 2356478 ativos, `NRestarts=0`, hash ativo `87b46acb...`.
 - Gate de promoção permanece BLOQUEADO: recuperar as quatro funções YSF exatas, reproduzir o baseline e o ELF ativo, executar RTT-focused/full suite, staging, soak e rollback comprovado.
+
+
+### CORE-007 — resultado final de laboratório (2026-12-23)
+
+- Patch RTT por PID compilado em candidato XLXD completo; teste focado de PID, respostas fora de ordem, wrap e limpeza: PASS.
+- Candidato RTT SHA-256: 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1.
+- Reconstrução do baseline pré-TA falhou em reproduzir o hash: candidato 113cc5e9..., esperado 786269c7.... Manifesto: 198/202 funções coincidem; quatro funções YSF VW divergem.
+- Reconstrução do binário ativo com DMR TA falhou em reproduzir o hash: candidato 8f68959a..., esperado 87b46acb.... Manifesto: 198/203 funções coincidem; além das quatro YSF VW, diverge CDmrmmdvmStreamCacheItem::CDmrmmdvmStreamCacheItem().
+- Testes SW de DMR pause/burst, TOT180, DG-ID/keepalive, Wires-X e transporte VW sintético: PASS. Áudio RF não testado.
+- A patch VW nativa de PP5PK não se aplica ao perfil a79/G3-TOT; o port G3/TOT permanece apenas candidato de laboratório. A fonte exata das quatro funções VW e da função DMR TA não foi recuperada.
+- CI geral 3/3 PASS; workflow de reconstrução falha fechado nos hashes. Suíte manual completa INCOMPLETA após 224,33 s.
+- PROD: NÃO ALTERADA; XLXD PID 667317 e softAMBE PID 2356478 permaneceram ativos, NRestarts=0; hash ativo 87b46acb... e backup idêntico.
+- WartyWallaby foi observado como outro host XLXD ativo e público; não foi usado como staging. Nenhum staging independente foi confirmado.
+- Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Não instalar, reiniciar, mesclar ou publicar o candidato como release.
