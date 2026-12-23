@@ -240,3 +240,16 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - SW NÃO PASS de proveniência: baseline SHA `113cc5e9...` versus esperado `786269c7...`; manifesto 198/202 iguais e quatro métodos YSF diferentes.
 - Talker Alias patch não foi aplicado na execução que reportou hunk inválido; hunk corrigido e aguarda nova CI. Não inferir teste ativo/RTT como PASS.
 - Nenhuma validação HW/PROD de VW ou áudio foi realizada.
+
+
+### TEST-076 — resultado final da reconstrução e candidato RTT (2026-12-23)
+
+- SW: compilação integral do candidato RTT PASS; teste focado de correlação por PID, respostas fora de ordem, wrap de PID e limpeza PASS. Candidato SHA-256 425ec0a3d6b9bfd0e2c92f0217be8a680e68ce0f69977480457ab2ebcb4098c1.
+- SW: testes DMR pause, rajada repetitiva, TOT180 DCS/YSF/DMR-MMDVM, DG-ID/keepalive, Wires-X e transporte VW sintético PASS. Isso não comprova áudio RF.
+- Proveniência baseline: build candidato SHA 113cc5e91a513ce044eb8570b265c0479c531e9c8f4f4789c14fe174593261cf, esperado 786269c7...; hash NÃO coincide. Manifesto: 198/202 funções específicas coincidem; divergências em quatro métodos YSF VW (IsValidConnectPacket, IsValidDvPacket, OnVwPacketIn, RxTask).
+- Proveniência ativo/DMR TA: build candidato SHA 8f68959a5c78421d92803f264f5efda1f187511c2c64e8d5abb07878e1435601, esperado 87b46acb...; hash NÃO coincide. Manifesto: 198/203 funções coincidem; quatro métodos YSF VW e CDmrmmdvmStreamCacheItem::CDmrmmdvmStreamCacheItem() divergem.
+- A patch VW nativa de PP5PK não se aplica ao perfil G3/TOT baseado em a79. O port G3/TOT é somente candidato de laboratório e não representa o código VW de produção.
+- CI: Debian 12 runtime gate, Installer CI e Stream identity regression PASS. O workflow de reconstrução termina em FAIL/INCOMPLETE pelos hashes divergentes, embora compile e execute os testes focados.
+- Suíte completa manual tests/run-all.sh: INCOMPLETA após interrupção em 224,33 s para evitar contenção de CPU no VPS ativo.
+- PROD: não alterada. Nenhum serviço reiniciado; nenhum teste RF/áudio ou soak foi executado. Não classificar o candidato como homologado.
+- Bloqueios: recuperar fonte exata das quatro funções YSF VW e da função DMR TA; staging independente; testes concorrentes e de áudio; soak; medições antes/depois; backup/restore e rollback comprovados.
