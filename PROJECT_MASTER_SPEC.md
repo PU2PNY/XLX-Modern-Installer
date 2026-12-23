@@ -196,6 +196,7 @@ Configurar -0.5 log2 apenas quando D-STAR é codec de entrada e AMBE+2 é codec 
 ## Sincronização de referência XLX026 — 2026-11-27
 
 - **CORE-006** — Fixar a revisão do XLXD da instalação padrão e oferecer receita limpa separada para o core de referência com TOT180, TX Turn Guard e YSF VW. Reinstalação só do painel preserva o XLXD em uso.
+- **CORE-007** — Cada amostra RTT usada pelo jitter adaptativo do AMBEd deve ser calculada a partir do timestamp de envio do mesmo PID ecoado na resposta. É proibido usar um cronômetro único por stream para correlacionar múltiplos quadros em voo. Limpar timestamps em resposta correspondente, descarte/liberação e encerramento; respostas tardias ou sem correspondência não alimentam a janela RTT. Não alterar cadência, codec, ganho, protocolos ou limites de overrun como parte desta correção.
 - **UI-021** — O histórico de 24 h mostra Sufixo entre Indicativo e Nome, apenas com valor explícito da estação correlacionada dentro da TX. O botão de expansão usa +/− e mantém seu estado acessível. Leituras parciais do XML preservam o último estado íntegro.
 - **DATA-002** — Certificado mantém a validação existente ao trocar o layout. A consulta Anatel usa uma base local opcional, fora do webroot, e oferece a fonte oficial quando indisponível.
 - **XOMBE-003** — O perfil de recuperação V9 é explícito, isolado, reproduzível e sem instalação de serviço. O perfil V4 continua padrão do script experimental.
