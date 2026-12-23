@@ -1,0 +1,157 @@
+--- a/src/txpause.h
++++ b/src/txpause.h
+@@ -5,6 +5,7 @@
+ #include <cstdlib>
+ #include <cstring>
+ #include <map>
++#include <deque>
+ #include <string>
+ 
+ namespace txpause {
+@@ -40,12 +41,52 @@
+     }
+ };
+ 
++// Independent burst detector: six distinct short streams in 25 seconds,
++// each no longer than five seconds, with at most five seconds between them.
++class Burst {
++    struct Entry { unsigned sid; Time opened; };
++    std::deque<Entry> history;
++    std::string station;
++    Time opened{}, lastClose{};
++    unsigned pending = 0;
++    bool active = false;
++public:
++    void reset() { history.clear(); station.clear(); active=false; pending=0; }
++    void begin(const std::string &call, unsigned sid, Time now) {
++        if (station != call || (!history.empty() && now-lastClose > Seconds(5))) {
++            reset(); station=call;
++        }
++        opened=now; pending=sid; active=true;
++    }
++    bool finish(const std::string &call, unsigned sid, Time now) {
++        if (!active || station!=call || pending!=sid) return false;
++        active=false;
++        if (now-opened > Seconds(5)) { reset(); return false; }
++        while (!history.empty() && now-history.front().opened > Seconds(25))
++            history.pop_front();
++        for (const auto &e : history) if(e.sid==sid) return false;
++        lastClose=now;
++        history.push_back({sid,opened});
++        if(history.size()<6) return false;
++        reset();
++        return true;
++    }
++};
+ struct Record { bool paused; Time until; };
+ class Stations {
+ public:
+     bool blocked(const std::string &call, Time now) const {
+         auto i = records.find(call);
+         return i != records.end() && i->second.paused && now < i->second.until;
++    }
++    bool pause(const std::string &call, Time now) {
++        if (blocked(call, now)) return false;
++        for (auto i=records.begin(); i!=records.end();) {
++            if (i->second.until <= now) i=records.erase(i); else ++i;
++        }
++        if (!records.count(call) && records.size()>=1024) return false;
++        records[call]={true,now+Seconds(300)};
++        return true;
+     }
+     bool episode(const std::string &call, Time now) {
+         for (auto i = records.begin(); i != records.end();) {
+--- a/src/creflector.cpp
++++ b/src/creflector.cpp
+@@ -31,13 +31,23 @@
+ #include <ctime>
+ namespace {
+ txpause::Stations reconnectStations;
++std::array<txpause::Burst, 26> txBursts;
++
+ std::string stationKey(const CCallsign &call) {
+     char key[16] = {};
+     call.GetCallsignString(key);
+     return key;
+ }
+-bool pausedDmr(const CClient *client, const CCallsign &user) {
+-    return txpause::enabled() && client && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++void burstBegin(const CClient *client, const CCallsign &user, unsigned sid, char module) {
++    if (module<'A' || module>'Z') return;
++    auto &burst=txBursts[module-'A'];
++    if (!txpause::enabled() || module=='E' || client->GetProtocol()!=PROTOCOL_DMRMMDVM) {
++        burst.reset(); return;
++    }
++    burst.begin(stationKey(user),sid,txpause::Clock::now());
++}
++bool pausedDmr(const CClient *client, const CCallsign &user, char module) {
++    return module!='E' && txpause::enabled() && client && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
+         reconnectStations.blocked(stationKey(user), txpause::Clock::now());
+ }
+ // Called only on entry into a new pause, under the clients lock.
+@@ -249,7 +259,7 @@
+     if ( IsTotBlocked(&(client->GetIp()), true) )
+         return NULL;
+ 
+-    if (pausedDmr(client, DvHeader->GetMyCallsign())) return NULL;
++    if (pausedDmr(client, DvHeader->GetMyCallsign(), DvHeader->GetRpt2Module())) return NULL;
+ 
+     // check if no stream with same streamid already open (prevent loops)
+     if ( IsStreamOpen(DvHeader) )
+@@ -281,7 +291,8 @@
+         client->SetMasterOfModule(module);
+         client->Heard();
+         retStream = stream;
+-        if (txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++        burstBegin(client, DvHeader->GetMyCallsign(), DvHeader->GetStreamId(), module);
++        if (module!='E' && txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
+             client->GetCallsign().HasSameCallsign(DvHeader->GetMyCallsign()))
+             static_cast<CDmrmmdvmClient *>(client)->reconnectSession.begin(
+                 DvHeader->GetStreamId(), txpause::Clock::now());
+@@ -582,7 +593,18 @@
+         userCallsign = stream->GetUserCallsign();
+         packetCount = stream->GetPacketCount();
+         clientIsPeer = client->IsPeer();
+-        if (txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++        if (txpause::enabled() && module>='A' && module<='Z' && module!='E' &&
++            client->GetProtocol() == PROTOCOL_DMRMMDVM) {
++            const auto now=txpause::Clock::now();
++            const auto call=stationKey(userCallsign);
++            if (txBursts[module-'A'].finish(call,stream->GetStreamId(),now) &&
++                reconnectStations.pause(call,now)) {
++                startedTxPause=true;
++                publishPauses(now);
++                std::cout << "DMR TX burst pause 300s for " << call << std::endl;
++            }
++        }
++        if (module!='E' && txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
+             client->GetCallsign().HasSameCallsign(userCallsign)) {
+             const auto now = txpause::Clock::now();
+             const auto call = stationKey(userCallsign);
+@@ -680,7 +702,7 @@
+ {
+     // clients MUST be locked by caller
+     if ( IsTotBlocked(&(client->GetIp()), true) ) return false;
+-    if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;
++    if (pausedDmr(client, DvHeader->GetMyCallsign(), DvHeader->GetRpt2Module())) return false;
+     char module = DvHeader->GetRpt2Module();
+     int idx = GetModuleIndex(module);
+     if ( idx < 0 )
+@@ -809,7 +831,7 @@
+     CClient *client = pending.GetClient();
+ 
+     if ( !m_Clients.IsClient(client) || client->IsAMaster() ||
+-         pausedDmr(client, pending.GetHeader()->GetMyCallsign()) ||
++         pausedDmr(client, pending.GetHeader()->GetMyCallsign(), GetModuleLetter(moduleIdx)) ||
+          IsTotBlocked(&(client->GetIp()), true) )
+     {
+         std::cout << "Late entry: client no longer valid on module " << GetModuleLetter(moduleIdx) << std::endl;
+@@ -826,6 +848,8 @@
+         // mark client as master
+         client->SetMasterOfModule(GetModuleLetter(moduleIdx));
+         client->Heard();
++        burstBegin(client, pending.GetHeader()->GetMyCallsign(),
++                   pending.GetHeader()->GetStreamId(), GetModuleLetter(moduleIdx));
+ 
+         // The header is emitted by AttachCodecStream() below via the new
+         // m_bHasPendingHeader mechanism (set inside Open()). We previously
