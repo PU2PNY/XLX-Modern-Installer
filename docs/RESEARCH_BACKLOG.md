@@ -86,3 +86,13 @@ O operador autorizou a execução direta em produção sem laboratório, registr
 ## F — szechyjs/mbelib (2026-11-03; issue #95)
 O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com decoder/sintetizador IMBE/AMBE, copyright ISC e aviso de possíveis patentes. O código xuvd do XLX026 já inclui cabeçalho e funções \`mbe_*\` derivadas da família mbelib/OP25; o ELF ativo mostrou funções incorporadas sem \`libmbe.so\` dinâmica. **Não confundir equivalência de API/linhagem com correspondência binária exata ao upstream.** Instalar um segundo libmbe1 não altera o xuvd estaticamente compilado, podendo criar ABI/origem duplicada. Por enquanto, somente estudo/proveniência; sem mudança de áudio, porta, core, systemd ou instalador. Lacuna futura exigiria corpus com direção, clipping, FEC e resultados reproduzíveis, testes de hardware e rollback. Documento: experimental/mbelib/README.md.
 
+
+
+## G — XLXD adaptive jitter RTT correlation (2026-12-23): LAB ONLY
+
+- Confirmed code-level defect in the available source: one stream-wide `m_StatsTimer` is reset for each outgoing AMBEd frame and read for each response, even though responses carry an echoed PID.
+- Production journal shows repeated overrun drops, but the RTT defect is not yet proven to explain every drop or the largest burst events.
+- Candidate patch stores send time by PID and removes it on matched response, release/drop and stream close. Pinned source/build recipe: `experimental/xlxd-jitter-rtt-per-pid/`.
+- SW patch apply/build and focused correlation test passed in isolation. No production change.
+- Blockers: exact active-binary source/build provenance; independent staging; protocol/concurrency/late-response/PID-wrap tests; soak and before/after measurements; verified rollback.
+- Do not promote solely because the laboratory build passes.
