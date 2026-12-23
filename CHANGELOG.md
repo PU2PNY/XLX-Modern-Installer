@@ -491,3 +491,11 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+
+## 2026-12-23 — CORE-007: proveniência do XLXD e RTT AMBEd por PID
+
+- Comparação do ELF ativo com o baseline DMR_TA_TX preservado identificou somente cinco funções alteradas, todas do Talker Alias DMR MMDVM; 5.688 corpos de função coincidem.
+- A árvore-fonte disponível a79 + alterações locais não reproduz o baseline de produção; build experimental com RTT patch foi mantido fora da produção.
+- A suíte manual completa foi interrompida por contenção de recursos e permanece INCOMPLETA; GitHub Actions do head anterior passaram 3/3.
+- Nenhuma alteração ou reinicialização em produção. Promoção segue bloqueada até recuperar a fonte/receita exata do baseline e concluir staging, regressão, soak e rollback.
