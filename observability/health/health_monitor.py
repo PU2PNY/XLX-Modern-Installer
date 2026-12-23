@@ -589,6 +589,15 @@ def radioid_data_health():
     }
 
 
+def identity_gateway_mismatch_is_unsafe(source, origin, evidence):
+    # A differing gateway is safe when STATION or exact log/XML proves it.
+    station_proven = str(source or '').startswith('xlxd-station')
+    exact_connection = (
+        str(origin or '') == 'exata'
+        and str(evidence or '') == 'xlxd-log+xml-connection'
+    )
+    return not (station_proven or exact_connection)
+
 # XLX Modern_IDENTITY_HEALTH_V1
 def identity_health_summary():
     try:
@@ -617,7 +626,8 @@ def identity_health_summary():
         gateway=str(item.get("gateway", "")).split()[0].upper()
         if call and gateway and call!=gateway:
             gateway_different+=1
-            if not source.startswith("xlxd-station"): unsafe+=1
+            evidence=str(item.get("identity_evidence", "") or "")
+            if identity_gateway_mismatch_is_unsafe(source, origin, evidence): unsafe+=1
     coverage=(station*100.0/total) if total else 0.0
     return {
         "ok": unsafe==0,

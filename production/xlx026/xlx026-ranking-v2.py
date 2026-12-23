@@ -159,10 +159,14 @@ def connection_journal(since,self_addresses=None):
 def top(c,n=10):
     return [{"label":k,"value":int(v)} for k,v in c.most_common(n)]
 
-def stats(c,start,tz):
+def stats(c,start,tz,end=None):
     tx=Counter(); air=Counter(); hrs=Counter(); mods=Counter(); total=0
-    rows=c.execute("SELECT start_ts,duration,callsign,module FROM tx WHERE start_ts>=?",
-                   (start,))
+    query="SELECT start_ts,duration,callsign,module FROM tx WHERE start_ts>=?"
+    args=[start]
+    if end is not None:
+        query+=" AND start_ts<?"
+        args.append(end)
+    rows=c.execute(query,args)
     for st,dur,call,mod in rows:
         tx[call]+=1; air[call]+=dur; total+=dur
         hrs[datetime.fromtimestamp(st,tz).strftime("%H:00")]+=1
@@ -301,12 +305,14 @@ def main():
       "coverage":{
         "source_start":first,
         "today_complete":bool(first and first<=int(today.timestamp())),
+        "yesterday_complete":bool(first and first<=int(yesterday.timestamp())),
         "week_complete":bool(first and first<=int(week.timestamp())),
         "month_complete":bool(first and first<=int(month.timestamp())),
         "year_complete":bool(first and first<=int(year.timestamp()))
       },
       "periods":{
         "today":stats(c,int(today.timestamp()),tz),
+        "yesterday":stats(c,int(yesterday.timestamp()),tz,int(today.timestamp())),
         "week":stats(c,int(week.timestamp()),tz),
         "month":stats(c,int(month.timestamp()),tz),
         "year":stats(c,int(year.timestamp()),tz)

@@ -60,6 +60,8 @@ Fornecer um instalador público, reproduzível e seguro para refletor XLXD em De
 - **OBS-001** — Serviços críticos devem ter estado verificável por health/status/logs.
 - **OBS-002** — Erros operacionais devem ser diagnosticáveis sem expor segredos.
 - **OBS-003** — O analisador de transmissão deve ser passivo: pode observar metadados e temporização de frames para diagnosticar integridade, mas não pode alterar, atrasar, retransmitir ou substituir o caminho de áudio/protocolo. O V1 cobre transporte YSF e não deve declarar análise acústica sem decodificação comprovada do áudio.
+
+- **OBS-004** — O Identity Engine do health monitor só classifica um gateway diferente como não comprovado quando não existe fonte STATION (xlxd-station*) nem o par de evidências origin_match=exata + identity_evidence=xlxd-log+xml-connection. Campos isolados não bastam. Esta regra não altera a identidade pública nem a seleção de gateway.
 - **PERF-001** — Evitar polling, loops, gravações, consultas e chamadas externas desnecessárias.
 - **PERF-002** — Não sacrificar estabilidade do Live por efeitos visuais ou coleta excessiva.
 - **PERF-003** — Mudanças de performance exigem comparação contra baseline.
@@ -84,6 +86,10 @@ Fornecer um instalador público, reproduzível e seguro para refletor XLXD em De
 - **ST-008** — Produção com `PROCESS_CANARY`/`PROCESS` exige autorização comercial/jurídica escrita do fornecedor para refletor multiusuário, definição de “instance”/contextos e uso de SDK/servidor público, além de licença runtime válida.
 - **ST-009** — A primeira etapa permitida é fundação de laboratório e validação estática. `READY_FOR_SANDBOX` não equivale a artifact aprovado, licença válida, qualidade aprovada, `SHADOW` ou `PROCESS`.
 - **ST-010** — Stereo Tool e Helix não devem ser empilhados automaticamente no caminho de áudio. Qualquer comparação/combinação futura requer corpus comum, benchmark, A/B e gate de rollback independente.
+
+### OPERATIONS / PRODUCTION RECONCILIATION
+- **OPS-001** — Atualização de pacotes críticos em produção exige simulação revisada, snapshot ou backup integral com restauração testada, lista de serviços que serão reiniciados, validação pós-atualização e rollback. Não atualizar XLXD, protocolos ou transcoder como efeito colateral; não executar reboot automático.
+- **GOV-003** — Personalizações ativas do XLX026 devem ser reconciliadas como overlay específico e revisado. Não substituir arquivos do painel ou binários do XLXD por templates genéricos sem equivalência, revisão de segredos, backup/restore e gates correspondentes.
 
 ### BACKUP / RECOVERY
 - **BACKUP-001** — Backups preventivos devem existir antes de mudanças críticas.

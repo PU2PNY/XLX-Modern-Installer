@@ -217,3 +217,17 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-23-039 — Manutenção segura, prova de identidade e reconciliação XLX026
+
+**Contexto:** a inspeção de produção encontrou dois alertas obsoletos no monitoramento, 120 pacotes Debian atualizáveis e diferenças entre os arquivos ativos do XLX026 e os templates genéricos versionados. A produção usa um overlay próprio; substituí-lo por arquivos genéricos pode remover recursos específicos. A atualização de pacotes inclui kernel, libc, OpenSSL, Nginx e PHP, portanto exige recuperação real, não apenas cópia de scripts.
+
+**Decisão:**
+
+1. **Identity Engine:** um gateway diferente do callsign não será classificado como inseguro quando houver prova suficiente: fonte STATION (xlxd-station*) ou o par exato origin_match=exata + identity_evidence=xlxd-log+xml-connection. origin_match isolado ou evidência isolada não bastam. A mudança é exclusiva do health monitor; não altera seleção pública de identidade, API, XLXD ou rádio.
+2. **Self-test XLX026:** a cópia de produção deve testar os nomes de unidades realmente implantados, incluindo xlx-softambe.service, e não emitir aviso por xlx-unified-voice.service legado intencionalmente desabilitado. O self-test não inicia, para ou reinicia serviços de rádio.
+3. **Pacotes Debian:** atualização de índices e simulação podem ocorrer separadamente. A instalação de pacotes críticos só será executada com snapshot de VPS ou backup integral cuja restauração tenha sido testada em ambiente separado. A atualização não pode incluir atualização do XLXD, mudanças de protocolo/áudio, remoção de Apache legado ou reboot automático. A simulação deve ser revisada por pacote e por serviço que será reiniciado.
+4. **Reconciliação do painel/core:** preservar os arquivos e binários ativos; manter overlay XLX026 separado dos templates genéricos; inventariar divergências por hash/diff; só incorporar código ao repositório depois de revisão de segredos e proveniência. Nenhuma cópia genérica pode substituir arquivos ativos por conveniência.
+5. **Promoção:** cada alteração deve ter backup hash-verificado, teste de restauração aplicável, validação de sintaxe, self-test e verificação HTTP/serviços. Nenhuma mudança no core XLXD ou transcoder faz parte desta decisão.
+
+**Critério de parada:** sem snapshot/restauração integral comprovada, a atualização dos 120 pacotes permanece preparada, mas não é instalada em produção. Sem equivalência de código comprovada, o XLXD ativo não é substituído.

@@ -29,7 +29,7 @@ Níveis de evidência: DOC / SW / ENV / HW / PROD / OPERATOR.
 
 | TEST-021 | UI-010 | Ranking preserva histórico na virada de dia/mês, inclui período anual e mantém persistência no instalador | PR #67: cinco workflows PASS no head `468638a8...`; PROD 2026-10-01: API v3 com `year`, `/ranking` HTTP 200 e botão ANUAL, XLXD PID 1093634 preservado; próxima virada 23:59→00:00 ainda não foi reobservada em PROD | PASS (SW/CI) + PARCIAL (PROD) |
 
-| TEST-028 | UI-011 | Conectados elimina sessões XML duplicadas sem perder protocolo/módulo/sufixo distintos e preserva endpoints brutos para correlação de TX | WartyWallaby: teste específico PASS e `tests/run-all.sh` final com `failures=0`; PR #72 e follow-up de alias PR #73: quatro workflows CI PASS em cada head. PROD XLX026: primeira validação deixou 1 alias duplicado; após alias-before-canonicalization, 106/106 linhas, 0 grupos duplicados, rotas HTTP 200, XLXD PID 1093634 e xuvd PID 3729899 preservados. | PASS (SW/CI/PROD) |
+| TEST-028 | UI-011 | Conectados elimina sessões XML duplicadas sem perder protocolo/módulo/sufixo distintos e preserva endpoints brutos para correlação de TX | WartyWallaby: teste específico PASS e `tests/run-all.sh` final com `failures=0`; PR #72 e follow-up de alias PR #73: quatro workflows CI PASS em cada head. PROD XLX026: primeira validação deixou 1 alias duplicado; após alias-before-canonicalization, 106/106 linhas, 0 grupos duplicados, rotas HTTP 200, XLXD PID 1093634 e xuvd PID 3729899 preservados. | PASS (SW/PROD) |
 | TEST-029 | UI-012 | Conectados exclui nós DExtra internos do próprio XLXD sem esconder DExtra remoto nem outros protocolos locais | WartyWallaby: teste específico PASS, PHP lint/governança PASS; CallingHome isolado PASS, embora a suíte local completa tenha falhado no harness `mock CallingHome server did not start`. PR #75: quatro workflows CI PASS. PROD XLX026: dry-run 89→84, deploy 84/84, 0 self-DExtra público, D-STAR/DCS + C4FM/YSF legítimos preservados, rotas HTTP 200, PIDs XLXD/xuvd preservados. | PASS (SW específico/CI/PROD); suíte local completa não promovida |
 
 ## Como registrar PASS
@@ -181,3 +181,28 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — OBS-004 / Identity Engine e self-test XLX026
+
+- Fixtures de gateway diferente: STATION válido; origem exata + evidência xlxd-log+xml-connection; origin_match sem evidência; evidência sem origem exata; log-client sem STATION.
+- Somente os dois primeiros casos podem deixar de ser classificados como inseguros. O teste não altera nem infere a identidade pública.
+- Validar que o overlay de self-test usa os nomes reais dos serviços XLX026, observa xlx-softambe.service e não sinaliza o xlx-unified-voice.service legado inativo.
+- SW: teste unitário, Python compile, Bash syntax e teste de contrato incluídos em tests/run-all.sh.
+- PROD: backup/restore-to-temp, hash guard, reinício somente do health monitor, self-test manual e confirmação do estado operacional.
+- SW: tests/run-all.sh PASS (failures=0); testes unitários de cinco casos PASS; public-release-audit.sh PASS. PROD: backup root-only e restore-to-temp/hash PASS; health monitor atualizado e reiniciado isoladamente; identity_health ok=true, unsafe_gateway_different=0; self-test 42 PASS / 0 WARN / 0 FAIL; XLXD PID 667317 e SoftAMBE PID 2356478 inalterados. | PASS (SW/PROD)
+
+## TEST-077 — OPS-001 / Atualização de segurança Debian
+
+- Registrar Debian/kernel, pacote instalado e candidato, apt update, lista completa, simulação e serviços com scripts de restart.
+- Antes de instalar: snapshot da VPS ou backup integral; restaurar em ambiente separado e validar boot, Nginx/PHP-FPM, XLXD e dados.
+- Aplicar em lotes revisados, sem XLXD, sem atualização de protocolos/transcoder e sem reboot automático.
+- Após cada lote: dpkg --audit, apt check, nginx -t, PHP-FPM config test, serviços, APIs, portas, logs e self-test.
+- PROD 2026-12-23: índices atualizados e simulação apt -s upgrade revisada; 121 pacotes candidatos, 122 ações Inst/Conf, zero Remv. Inclui kernel 6.1.195, OpenSSL/libssl3, libc6, Nginx, PHP 8.2 e Apache legado desabilitado. Nenhum pacote instalado. Não há integração de snapshot do provedor; WartyWallaby está com 92% de disco e 3,9 GB livres, portanto não é staging seguro. | PENDENTE — instalação bloqueada até snapshot/restauração integral comprovada.
+
+## TEST-078 — GOV-003 / Reconciliação do painel e XLXD
+
+- Registrar branch/commit/hash do instalador, dashboard standalone, fonte XLXD e binário de produção.
+- Comparar arquivos do painel por hash e diff, identificando overlays customizados e arquivos ausentes; revisar segredos antes de versionar.
+- Para XLXD, comprovar proveniência e equivalência do executável ativo com a fonte/patched tree antes de qualquer build ou promoção.
+- Não substituir arquivo ativo por template genérico. Deploy exige patch cirúrgico, backup restore-tested e regressões aplicáveis.
+- PROD 2026-12-23: snapshot exato de 11 arquivos-chave do painel e coletor Ranking versionado em production/xlx026/runtime-snapshot/, SHA256SUMS verificado, zero correspondências nos padrões comuns de segredo; PHP lint e Python AST PASS. Inventário de divergências contra instalador e dashboard standalone registrado em DRIFT_AUDIT_20261223.md. Fonte XLXD a79a3bf detached/dirty (cgatekeeper.cpp e main.h); patch observado versionado; ELF ativo SHA-256 87b46acb... e equivalência não comprovada. Nenhum arquivo do webroot ou XLXD foi substituído. | PARCIAL (PROD inventário/snapshot); PENDENTE (equivalência XLXD e reconciliação funcional).

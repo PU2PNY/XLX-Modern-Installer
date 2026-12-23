@@ -1,3 +1,11 @@
+## Unreleased — auditoria geral e reconciliação segura do XLX026 (2026-12-23)
+
+- Corrige falso alerta do Identity Engine: conexão log/XML exata passa a ser evidência válida junto com STATION; cinco casos de regressão cobrem evidência válida e insuficiente.
+- Corrige o self-test de produção para observar xlx-softambe.service em vez do serviço legado desativado; resultado PROD: 42 PASS, 0 WARN, 0 FAIL.
+- Versiona snapshot SHA-256 dos principais arquivos ativos do painel/coletor e o delta de fonte XLXD observado, sem substituir o webroot nem o executável ativo.
+- Registra plano de 121 pacotes Debian pendentes. Nenhum pacote foi instalado por falta de snapshot/restauração integral testada.
+- tests/run-all.sh e public-release-audit.sh PASS; nenhuma alteração em protocolos, áudio, transcoder ou XLXD.
+
 ## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.
