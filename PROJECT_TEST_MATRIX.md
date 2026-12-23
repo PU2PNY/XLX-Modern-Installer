@@ -201,3 +201,11 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Binário ativo identificado por SHA-256 `87b46acb...` e Build ID `8756ae36...`; cópia de backup idêntica. Build 2026-12-07 `0d69b85f...` e candidato DMR_AUTH 2026-12-21 `9caf0a96...` são diferentes. Não há snapshot de fonte/manifesto que reproduza o binário ativo.
 - Inspeção de `CCodecStream::Task()`: executável ativo contém duas chamadas a `CTimePoint::DurationSinceNow()`; build de laboratório corrigido contém uma. Compatível com a presença da medição RTT antiga e do cronômetro de timeout, mas sem resolver a revisão exata do fonte ativo.
 - PROD permaneceu inalterada. XLXD e softAMBE ativos, sem reinício; hash do executável em produção preservado.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
