@@ -51,6 +51,9 @@ A matching baseline and active hash proves the reconstructed source and toolchai
 - A successful hash reproduction is source/build provenance evidence, not proof that the RTT correction improves real RF audio.
 
 
-## YSF VW source correction (2026-12-23)
+## YSF VW source provenance (2026-12-23)
 
-The first G3/TOT VW port candidate produced a baseline ELF hash different from production and four YSF function bodies differed from the preserved production function manifest: `CYsfProtocol::IsValidConnectPacket`, `IsValidDvPacket`, `OnVwPacketIn` and `RxTask`. The other 198 of 202 production-specific functions matched. The reconstruction now uses the earlier native YSF VW patch from `feature/ysf-vw-native-lab-20261023` and its native transport test. The G3/TOT port remains stored only as a comparison candidate and must not be treated as the production implementation.
+- The earlier native YSF VW patch from `feature/ysf-vw-native-lab-20261023` targets the older XLXD 2.5.3 source and does not apply cleanly to the pinned 2.6.0 G3/TOT180 tree. CI confirmed conflicts in `cpacket.h`, `cpacketstream.cpp/.h`, `cprotocol.cpp/.h` and `cysfprotocol.cpp/.h`. It was not applied.
+- The G3/TOT180-specific strict transformer `port-g3-tot180-vw.py` is the available 2.6.0 port candidate. Its earlier manifest comparison showed four YSF function bodies differ from the preserved production ELF (198/202 matched). It is not an exact production-source reconstruction and cannot pass the provenance gate by itself.
+- The current CI run is using that transformer only to continue the isolated source/manifest investigation. Its anchors, compile, protocol tests and resulting function differences must be independently confirmed.
+- No YSF VW patch or reconstructed binary has been installed in production. Native VW radio/audio acceptance remains a separate HW/PROD gate.
