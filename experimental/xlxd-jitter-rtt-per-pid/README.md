@@ -49,3 +49,11 @@ This can contaminate the RTT sample window used by `RecomputeJitterTarget()`. It
 - The 2026-12-07 source/build record corresponds to a different executable (`0d69b85f...`, Build ID `139c1510...`). The 2026-12-21 DMR_AUTH backup's candidate is also different (`9caf0a96...`, Build ID `5a529964...`). Its backup contains no matching source snapshot or reproducible build manifest. Therefore exact source-to-active-binary provenance remains unresolved.
 - Disassembly of the active `CCodecStream::Task()` contains two calls to `CTimePoint::DurationSinceNow()`; the patched laboratory build contains one. This is consistent with the old RTT timer plus the separate timeout timer in the inspected source, but it does not establish the full source revision.
 - No production files were changed; XLXD and softAMBE remain active with their original PIDs and executable hash.
+
+
+### Component provenance reconciliation (2026-12-23)
+
+- Compared the complete demangled disassembly of the active `/xlxd/xlxd` against a clean unpatched build of `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
+- All 30 `CCodecStream::*` methods match exactly after normalizing relocation addresses (30/30 identical). In particular, `CCodecStream::Task()` has 997 identical normalized instructions and retains the shared-timer RTT path.
+- This reconciles the source basis for the class touched by the patch. It does **not** reconcile the entire XLXD executable: the whole binaries differ in many other protocol, DMR and stream functions, and the active build's complete source/flags remain unavailable.
+- Do not replace the complete production executable with the lab build from upstream a79; doing so would risk reverting unrelated DMR/YSF, stream and protocol changes. A production-safe promotion still requires recovering/reconstructing the exact full source/build for the active executable, or a separately reviewed method to integrate the class change without replacing unrelated code.
