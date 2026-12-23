@@ -53,10 +53,14 @@ make -C "$src/src" -j"$jobs"
 base_sha="$(sha256sum "$src/src/xlxd" | awk '{print $1}')"
 echo "BASELINE_786_SHA256=$base_sha"
 cp "$src/src/xlxd" "$out/xlxd-baseline-786"
+base_hash_match=1
 if [[ "$base_sha" != "$expected_base" ]]; then
     echo "BASELINE_HASH_MISMATCH expected=$expected_base actual=$base_sha" >&2
-    exit 21
+    base_hash_match=0
+else
+    echo "BASELINE_HASH_MATCH=YES"
 fi
+python3 "$here/compare-function-manifest.py" "$src/src/xlxd" baseline786 "$here/production-function-manifest.json.gz.b64" || true
 
 # Regression tests for the preserved production profile, before applying RTT.
 g++ -std=c++11 -iquote "$src/src" "$root/experimental/dmr-tx-pause/test.cpp" -o "$tmp/dmr-pause-unit"
@@ -86,10 +90,14 @@ make -C "$src/src" -j"$jobs"
 active_sha="$(sha256sum "$src/src/xlxd" | awk '{print $1}')"
 echo "ACTIVE_87B_SHA256=$active_sha"
 cp "$src/src/xlxd" "$out/xlxd-active-87b"
+active_hash_match=1
 if [[ "$active_sha" != "$expected_active" ]]; then
     echo "ACTIVE_HASH_MISMATCH expected=$expected_active actual=$active_sha" >&2
-    exit 22
+    active_hash_match=0
+else
+    echo "ACTIVE_HASH_MATCH=YES"
 fi
+python3 "$here/compare-function-manifest.py" "$src/src/xlxd" active87b "$here/production-function-manifest.json.gz.b64" || true
 
 # Apply only the per-PID RTT correction on top of the reconstructed active source.
 apply_patch "$here/../patches/xlxd-jitter-rtt-per-pid.patch"
@@ -102,5 +110,12 @@ python3 "$here/../tests/test-rtt-per-pid.py" "$src/src"
 echo "PRODUCTION_BASELINE_REPRODUCTION=PASS"
 echo "ACTIVE_TALKER_ALIAS_REPRODUCTION=PASS"
 echo "RTT_PATCH_BUILD_AND_FOCUSED_TEST=PASS"
+echo "BASELINE_HASH_MATCH=$base_hash_match"
+echo "ACTIVE_HASH_MATCH=$active_hash_match"
 echo "LAB_ONLY=YES"
 echo "No install, service start/restart, production file or production configuration was changed."
+if [[ "$base_hash_match" != "1" || "$active_hash_match" != "1" ]]; then
+    echo "SOURCE_PROVENANCE_REPRODUCTION=INCOMPLETE" >&2
+    exit 23
+fi
+echo "SOURCE_PROVENANCE_REPRODUCTION=PASS"
