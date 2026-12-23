@@ -2,7 +2,7 @@ diff --git a/src/main.h b/src/main.h
 index 5b35945..9bd8ea9 100644
 --- a/src/main.h
 +++ b/src/main.h
-@@ -142,15 +142,15 @@ static_assert(DSCP_VALUE >= 0 && DSCP_VALUE <= 63,
+@@ -142,18 +142,18 @@ static_assert(DSCP_VALUE >= 0 && DSCP_VALUE <= 63,
  // DMRMmdvm
  #define DMRMMDVM_PORT                   62030                               // UDP port
  #define DMRMMDVM_KEEPALIVE_PERIOD       10                                  // in seconds
@@ -24,3 +24,6 @@ index 5b35945..9bd8ea9 100644
 +#define YSF_DEFAULT_NODE_RX_FREQ        433125000                           // in Hz
 +#define YSF_AUTOLINK_ENABLE             1                                   // 1 = enable, 0 = disable auto-link
 +#define YSF_AUTOLINK_MODULE             'C'                                 // module for client to auto-link to
+ 
+ // YSF Reflector Peering
+ #define YSF_PEER_KEEPALIVE_PERIOD       5                                   // in seconds (poll interval)
