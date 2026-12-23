@@ -47,7 +47,7 @@
              uint8 responsePid = Buffer.data()[TRANSCODER_PACKET_PID_OFFSET];
  
              Lock();
--
+ 
 -            // Push RTT into the adaptive jitter buffer's sliding-window
 -            // sample ring. ping is in seconds (per CTimePoint); convert
 -            // to microseconds for storage. uint32 fits ~71 minutes —
@@ -67,7 +67,7 @@
 -            {
 -                m_RttSampleCount++;
 -            }
- 
+-
              auto it = m_PendingTranscode.find(responsePid);
              if ( it != m_PendingTranscode.end() )
              {
