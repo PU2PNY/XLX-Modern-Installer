@@ -1,0 +1,68 @@
+name: XLXD production source reconstruction v2
+
+on:
+  push:
+    branches:
+      - "fix/xlxd-jitter-rtt-per-pid-20261223"
+  pull_request:
+    paths:
+      - "experimental/xlxd-jitter-rtt-per-pid/**"
+      - "experimental/dmr-tx-pause/**"
+      - "experimental/xombe/**"
+      - "experimental/ysf-vw/**"
+      - ".github/workflows/xlxd-production-source-reconstruction-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconstruct:
+    name: Rebuild XLX026 baseline and RTT candidate
+    runs-on: ubuntu-latest
+    container:
+      image: debian:12
+    timeout-minutes: 20
+    steps:
+      - name: Bootstrap tools required by checkout
+        shell: sh
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            bash git ca-certificates tar gzip
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Debian 12 build tools
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential python3 binutils
+
+      - name: Reconstruct baseline, active DMR TA and RTT candidate
+        shell: bash
+        env:
+          CI: "true"
+          JOBS: "2"
+        run: |
+          bash experimental/xlxd-jitter-rtt-per-pid/reconstruction/rebuild-production-profile.sh \
+            "$RUNNER_TEMP/xlxd-source-reconstruction"
+
+      - name: Preserve failed reconstruction evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xlxd-source-reconstruction-debug
+          path: |
+            ${{ runner.temp }}/xlxd-source-reconstruction/xlxd-baseline-786
+            ${{ runner.temp }}/xlxd-source-reconstruction/xlxd-active-87b
+            ${{ runner.temp }}/xlxd-source-reconstruction/xlxd-rtt-candidate
+            ${{ runner.temp }}/xlxd-source-reconstruction/source/src/*.cpp
+            ${{ runner.temp }}/xlxd-source-reconstruction/source/src/*.h
+            ${{ runner.temp }}/xlxd-source-reconstruction/source/src/*.o
+          if-no-files-found: warn
+          retention-days: 7
