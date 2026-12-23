@@ -221,3 +221,10 @@ O binário ativo `/xlxd/xlxd` (`87b46acb...`) coincide com o backup `/opt/xlx026
 A árvore de fonte disponível em `/usr/src/xlxd` não reconstrói esse baseline: é a79 com duas alterações locais e o build + RTT patch produziu `eed091c3...`. Não use esse binário. O baseline 786269 também difere materialmente de build limpo a79; a fonte/receita exata continua pendente.
 
 A execução manual da suíte completa foi interrompida após 224,33 s para reduzir contenção de CPU no VPS ativo; o resultado é INCOMPLETO. Nenhum serviço foi reiniciado nem binário/configuração de produção foi alterado. Para qualquer promoção futura, recuperar a fonte exata do baseline, preparar build/testes em staging separado, validar D-STAR/DMR/YSF e testar rollback restaurando o binário ativo 87b46 com hash conferido.
+
+
+### CORE-007 — resultado atualizado de recuperação (2026-12-23)
+
+O candidato RTT de laboratório 425ec0a3... compila e passa no teste focado, mas não pode substituir o binário ativo. Os builds reconstruídos 113cc5e9... e 8f68959a... não reproduzem os hashes de produção 786269c7... e 87b46acb.... Quatro funções YSF VW e um construtor DMR TA divergem. A produção continua no hash 87b46acb...; o backup retido tem hash idêntico.
+
+Não há rollback a executar porque nada foi implantado. Não usar WartyWallaby como staging: ele também executa XLXD ativo. A promoção exige recuperar a fonte exata, staging independente, testes D-STAR/DMR/YSF e áudio real, soak, backup com restore testado e rollback.
