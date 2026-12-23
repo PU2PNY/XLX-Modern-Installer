@@ -217,3 +217,10 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2026-12-23-039 — RTT adaptativo do AMBEd correlacionado por PID
+
+A resposta AMBEd ecoa o PID da solicitação. O tempo RTT usado pelo jitter adaptativo deve ser calculado com o timestamp de envio daquele mesmo PID, não com um timer compartilhado por stream. Registrar o timestamp imediatamente antes do envio UDP; consumir ao receber a resposta correspondente; remover em descarte, liberação, resposta tardia e fechamento do stream. Respostas sem solicitação pendente não alimentam a janela RTT.
+
+A mudança não altera cadence de 20 ms, limites de jitter, overrun, codec, ganho, roteamento ou protocolos. O patch fica em laboratório, fixado em `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`. A promoção fica bloqueada até a proveniência do binário ativo ser reconciliada e todos os gates SW/ENV/HW/rollback aplicáveis serem concluídos.
