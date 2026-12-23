@@ -541,3 +541,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Final patch head CI: 3/3 PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression.
 - The earlier manual `tests/run-all.sh` timeout remains INCOMPLETE; it is not converted into PASS or FAIL.
 - This remains a laboratory artifact only. No service, production executable, configuration or live protocol was changed.
+
+
+### CORE-007 — reconciliação adicional da origem (2026-12-23)
+
+- O ELF ativo `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea` é idêntico ao candidato DMR_TA_TX preservado. Comparado ao baseline binário `786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f`, a disassembly normalizada mostra somente 5 funções alteradas e 5.688 corpos de função idênticos; as alterações são exclusivamente o Talker Alias DMR MMDVM registrado em 21/12.
+- A árvore disponível `/usr/src/xlxd` está em `a79a3bf8...`, detached, com alterações locais apenas em `cgatekeeper.cpp` e `main.h`. Build limpo dessa árvore + RTT patch gerou `eed091c3...`, diferente do ELF de produção e sem recursos presentes no executável ativo.
+- O baseline `786269...` também difere materialmente de um build limpo a79: 157 funções comuns diferem, 537 símbolos existem somente no baseline e 594 somente no upstream. Portanto a79 não reconstrói a base de produção. O snapshot/fonte e flags exatos que geraram `786269...` ainda não foram recuperados.
+- A execução manual de `tests/run-all.sh` foi interrompida após 224,33 s para evitar contenção prolongada de CPU com a compilação isolada no VPS ativo. Os testes exibidos antes da interrupção passaram; a suíte completa permanece INCOMPLETA, não PASS nem FAIL. GitHub Actions do head anterior: 3/3 PASS.
+- PROD não foi alterada: XLXD PID 667317 e softAMBE PID 2356478 ativos, ambos `NRestarts=0`; hash ativo `87b46acb...` preservado.
+- Promoção bloqueada até recuperar a fonte/receita exata do baseline `786269...`, integrar RTT sem perder recursos e concluir staging, regressão de protocolos, soak e rollback.
