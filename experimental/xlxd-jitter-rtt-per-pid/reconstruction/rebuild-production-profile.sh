@@ -79,10 +79,10 @@ XLX_DMR_TX_PAUSE=1 "$tmp/burst-reflector"
 
 bash "$root/experimental/xombe/test-tot180-protocol-env.sh" "$src"
 
-# Native VW transport test runs directly inside this disposable CI container.
+# G3/TOT180 VW transport test matches the pinned 2.6.0 source API.
 g++ -c -std=c++11 -pthread -iquote "$src/src" -Dmain=xlxd_original_main "$src/src/main.cpp" -o "$tmp/main-vw.o"
-g++ -std=c++11 -pthread -iquote "$src/src" "$here/test-vw-native.cpp" "$tmp/main-vw.o" "${objects[@]}" -o "$tmp/test-vw-native"
-"$tmp/test-vw-native"
+g++ -std=c++11 -pthread -iquote "$src/src" "$here/test-g3-tot180-vw.cpp" "$tmp/main-vw.o" "${objects[@]}" -o "$tmp/test-vw-g3-tot180"
+"$tmp/test-vw-g3-tot180"
 
 # The production active ELF is the baseline plus the DMR MMDVM Talker Alias patch.
 apply_patch "$here/talker-alias-mmdvm.patch"
