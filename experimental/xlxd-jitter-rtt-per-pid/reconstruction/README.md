@@ -22,7 +22,6 @@ Base source: `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`.
 | DMR-PAUSE-001 core | `feature/dmr-reconnect-tx-pause@cab97282b9cc477359b0f007528514c3af7927c0` | `core.patch: 1fd95be7458077aa6f4da0214d471679237c0c81` |
 | DMR pause state header | same branch | `txpause.h: a7e62aa5cbcbc46a3508b10f9786e1800eb7f3ef` |
 | YSF keep-link pause | `main@01fdf847750361631f42cf4345eb53273a9d3f2c` | `ysf-pause-cgatekeeper.patch: b197d6313eacb4e20446e129c389506427933f2a` |
-| Production DMR/YSF keepalive and YSF auto-link settings | `main@01fdf847750361631f42cf4345eb53273a9d3f2c` | `production-local-config.patch` (captured exact diff from `/usr/src/xlxd`; DMR timeout 180s, YSF timeout 90s, 433.125 MHz, autolink C) |
 | TOT180 | same main ref | `apply-tot180-g3.py: 0078c7c88b73fc1410faab0d4477919444180113` |
 | DMR repetitive burst | `fix/dmr-repetitive-burst-158@cb6c91e5f8b311a11d4f21025c6d320df74d25c3` | `dmr-burst.patch: f6e21f96f2f5379c6ea0006516905fd7aa1c87e9` |
 | Global multiprotocol burst pause | same branch | `global-burst.patch: 203ffb0eb6903bd6dcfa17e5589e9a79e8ad8b0a` |
