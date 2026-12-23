@@ -19,7 +19,7 @@ REQUIRED_KEYS=(
   ui.menu ui.close ui.disable_sound_alerts ui.enable_sound_alerts ui.beep_enabled ui.beep_disabled
   ui.quick_access ui.install ui.install_title ui.install_ios_description ui.show_install_steps ui.got_it
   ui.browser_install_description ui.browser_install_steps ui.loading_weather ui.loading_statistics
-  ui.longest_connection ui.today ui.days_7 ui.this_month ui.total_talk_time ui.participating_callsigns
+  ui.longest_connection ui.today ui.yesterday ui.days_7 ui.this_month ui.year ui.total_talk_time ui.participating_callsigns ui.connected_stations
   ui.most_transmissions ui.most_talk_time ui.talk_time_comparison ui.busiest ui.most_used ui.connected_protocols
   ui.no_data ui.no_connected_station ui.full_coverage ui.partial_coverage ui.statistics_updated
   ui.temporary_statistics_failure ui.day ui.days ui.modules_prefix ui.logo
@@ -65,7 +65,7 @@ PROHIBITED_PT=(
   'Visual e navegação' 'Tamanho do texto' 'Destacar links' 'Controles maiores'
   'Reduzir animações' 'Foco de teclado' 'Restaurar acessibilidade' 'Desativar avisos sonoros'
   'Ativar avisos sonoros' 'Acesso rápido' 'Ver como instalar' 'Carregando clima e propagação...'
-  'Carregando cobertura estatística...' 'MAIS TEMPO CONECTADO' 'ESTE MÊS' 'Tempo total falando'
+  'Carregando cobertura estatística...' 'MAIS TEMPO CONECTADO' 'HOJE' 'ONTEM' '7 DIAS' 'ESTE MÊS' 'ANUAL' 'Estações que conectaram' 'Tempo total falando'
   'Indicativos participantes' 'Mais tempo falando' 'Comparativo de tempo falando' 'Maior movimento'
   'Mais utilizados' 'Protocolos conectados' 'Sem dados.' 'Nenhuma estação conectada'
   'Cobertura integral disponível para este período.' 'Cobertura parcial para este período.'
