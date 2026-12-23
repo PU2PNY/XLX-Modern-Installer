@@ -85,6 +85,12 @@ echo "[softambe lab-only contract]"
 bash "$ROOT/tests/test-softambe-lab-only.sh" || failures=$((failures+1))
 echo "[project governance]"
 bash "$ROOT/tests/test-project-governance.sh" || failures=$((failures+1))
+echo "[identity health evidence]"
+python3 "$ROOT/tests/test-identity-health-evidence.py" || failures=$((failures+1))
+echo "[XLX026 production overlays]"
+bash "$ROOT/tests/test-xlx026-production-overlays.sh" || failures=$((failures+1))
+echo "[XLX026 runtime snapshot]"
+bash "$ROOT/tests/test-xlx026-runtime-snapshot.sh" || failures=$((failures+1))
 echo "[release hardening]"
 bash "$ROOT/tests/test-release-hardening.sh" || failures=$((failures+1))
 echo "[forbidden permissions]"

@@ -1,6 +1,6 @@
 # PROJECT_RELEASE_STATUS — fotografia atual
 
-Atualizado em: 2026-12-08
+Atualizado em: 2026-12-23
 
 ## Repositório
 - Repositório: `PU2PNY/XLX-Modern-Installer`
@@ -503,3 +503,58 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## Auditoria geral e reconciliação XLX026 — 2026-12-23
+
+Branch de manutenção: fix/xlx026-health-reconciliation-20261223, baseada no main 01fdf847750361631f42cf4345eb53273a9d3f2c. A alteração não foi aplicada diretamente em main.
+PR #172 aberto para revisão; commit inicial 3f3b61706e7532ec1d27a032200b1cf3cc6079e7. A branch está 1 commit à frente e 0 atrás de main no momento da comparação.
+
+### OBS-004 — correção do falso alerta do Identity Engine
+
+- Backup root-only: /opt/xlx026-backups/GENERAL_AUDIT_20261223T192744-0300.
+- Arquivos de monitor e self-test tiveram SHA-256 conferido; restore-to-temp com cmp PASS.
+- Health monitor de produção recebeu somente a regra de evidência: STATION ou o par origin_match=exata + identity_evidence=xlxd-log+xml-connection.
+- O health monitor foi reiniciado isoladamente. XLXD permaneceu PID 667317 e SoftAMBE PID 2356478; Nginx/PHP-FPM permaneceram ativos.
+- Snapshot operacional após a atualização: identity_health ok=true, gateway_different=10, unsafe_gateway_different=0.
+- Self-test de produção: 42 PASS, 0 WARN, 0 FAIL. O teste agora observa xlx-softambe.service e não sinaliza o serviço legado xlx-unified-voice.service.
+- Rollback dos dois arquivos e reinício isolado do health monitor: /opt/xlx026-backups/GENERAL_AUDIT_20261223T192744-0300/ROLLBACK.sh.
+
+### SW / segurança do repositório
+
+- tests/run-all.sh (SW): exit 0, failures=0, incluindo cinco casos de evidência de identidade e contratos dos overlays XLX026.
+- tests/test-xlx026-runtime-snapshot.sh: hashes, PHP lint e Python AST PASS.
+- scripts/public-release-audit.sh: PASS, 0 falhas e 0 avisos.
+- git diff --check, Bash syntax, Python compile/AST, PHP lint e reverse-check do patch de fonte XLXD: PASS.
+- O run-all apresentou um aviso PHP não fatal no teste de paridade de locale porque dashboard/config/site.php não existe no checkout de teste; os sete testes Python ainda concluíram PASS. Isso não foi observado no runtime público.
+
+### GOV-003 — snapshot e divergência do painel
+
+- 11 arquivos-chave de produção, mais o coletor Ranking V2, foram copiados byte a byte para production/xlx026/runtime-snapshot/ com SHA256SUMS.
+- A varredura de padrões comuns de segredo retornou zero correspondências nos arquivos capturados. O release audit completo do repositório também passou.
+- index.php, app.js, app.css, common.php, status.php, live.php, ranking e APIs selecionadas divergem dos templates do instalador e/ou do dashboard standalone. Duas APIs de produção (presence.php e rx-quality.php) não existiam nos templates comparados.
+- O snapshot é referência de proveniência, não pacote de deploy. Nenhum arquivo ativo do painel foi substituído.
+- A cópia exata da view Ranking e do coletor foi atualizada no overlay versionado de produção.
+
+### XLXD — fonte e executável
+
+- Checkout observado: ik4nzd/XLXD-2.6.0, commit base a79a3bf8d883bd35911a34648d71e6980726b4e8, HEAD detached e worktree modificado em src/cgatekeeper.cpp e src/main.h.
+- O delta foi preservado em production/xlx026/xlxd-source-observed.patch e o reverse-check PASS.
+- Executável ativo: /xlxd/xlxd, PID 667317, SHA-256 87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea.
+- A equivalência entre esse ELF e a árvore-fonte observada não foi comprovada. Nenhum build, substituição ou restart do XLXD foi feito.
+
+### OPS-001 — atualizações Debian preparadas, não instaladas
+
+- apt update e simulação apt -s upgrade concluídos; 121 pacotes candidatos, 122 ações Inst/Conf, zero remoções.
+- Candidatos incluem kernel 6.1.195, OpenSSL/libssl3, libc6, Nginx e PHP 8.2; Apache está instalado, mas desabilitado.
+- Nenhum pacote foi instalado e nenhum reboot foi feito.
+- Não existe integração de snapshot do provedor conectada. O host WartyWallaby não é staging seguro nesta janela (92% de disco, 3,9 GB livres e serviços falhados).
+- A atualização permanece bloqueada até snapshot da VPS ou backup integral com restauração testada fora da produção.
+
+### Estado final desta rodada
+
+- Monitoramento: PROD PASS.
+- Testes de código e auditoria de publicação: SW PASS.
+- Snapshot/reconciliação do painel: PROD inventariado e preservado; deploy não realizado.
+- Proveniência do XLXD: PENDENTE.
+- Atualização de pacotes: PENDENTE por falta de rollback integral comprovado.
+- Nenhuma mudança no core, protocolos, áudio, transcoder ou webroot ativo.

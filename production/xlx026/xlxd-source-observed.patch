@@ -1,0 +1,81 @@
+diff --git a/src/cgatekeeper.cpp b/src/cgatekeeper.cpp
+index e8bc820..d604254 100644
+--- a/src/cgatekeeper.cpp
++++ b/src/cgatekeeper.cpp
+@@ -25,6 +25,8 @@
+ #include "main.h"
+ #include "ctimepoint.h"
+ #include "cgatekeeper.h"
++#include <fstream>
++#include <ctime>
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+ 
+@@ -363,6 +365,11 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
+ 
+ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, uint32 frameCount, bool isPeer)
+ {
++    // Module E is reserved for tests/echo and is deliberately exempt
++    // from loop-detection TX penalties.
++    if ( module == 'E' )
++        return false;
++
+     std::lock_guard<std::mutex> lock(m_LoopMutex);
+ 
+     int moduleIdx = module - 'A';
+@@ -445,16 +452,17 @@ bool CGateKeeper::ReportStreamClose(char module, const CCallsign &myCallsign, ui
+         else
+         {
+             penalty.m_BlockUntil.SetFutureSeconds(LOOP_BACKOFF_3_SEC);
++            // Keep the reflector link online. Suppression is enforced at
++            // MayTransmit()/IsLoopSuppressed for each new TX header only.
++            // Publish the expiry for the public panel countdown (tmpfs).
++            std::ofstream pauseFile("/run/xlxd-tx-pause/loop-active", std::ios::app);
++            char pauseCallsign[CALLSIGN_LEN + 1] = {0};
++            myCallsign.GetCallsignString(pauseCallsign);
++            if ( pauseFile.good() )
++                pauseFile << pauseCallsign << " " << (std::time(NULL) + LOOP_BACKOFF_3_SEC) << std::endl;
+             std::cout << "Loop detection: " << myCallsign << " on module " << module
+-                      << " - strike 3, TX blocked for " << LOOP_BACKOFF_3_SEC << "s";
+-
+-            if ( !isPeer )
+-            {
+-                penalty.m_bLinkBlocked = true;
+-                shouldDisconnect = true;
+-                std::cout << ", link blocked, disconnecting client";
+-            }
+-            std::cout << std::endl;
++                      << " - strike 3, TX blocked for " << LOOP_BACKOFF_3_SEC
++                      << "s, link kept online" << std::endl;
+         }
+     }
+ 
+diff --git a/src/main.h b/src/main.h
+index 5b35945..9bd8ea9 100644
+--- a/src/main.h
++++ b/src/main.h
+@@ -142,18 +142,18 @@ static_assert(DSCP_VALUE >= 0 && DSCP_VALUE <= 63,
+ // DMRMmdvm
+ #define DMRMMDVM_PORT                   62030                               // UDP port
+ #define DMRMMDVM_KEEPALIVE_PERIOD       10                                  // in seconds
+-#define DMRMMDVM_KEEPALIVE_TIMEOUT      (DMRMMDVM_KEEPALIVE_PERIOD*10)      // in seconds
++#define DMRMMDVM_KEEPALIVE_TIMEOUT      180                                 // in seconds
+ #define DMRMMDVM_REFLECTOR_SLOT         DMR_SLOT2
+ #define DMRMMDVM_REFLECTOR_COLOUR       1
+ 
+ // YSF
+ #define YSF_PORT                        42000                               // UDP port
+ #define YSF_KEEPALIVE_PERIOD            3                                   // in seconds
+-#define YSF_KEEPALIVE_TIMEOUT           (YSF_KEEPALIVE_PERIOD*10)           // in seconds
+-#define YSF_DEFAULT_NODE_TX_FREQ        437000000                           // in Hz
+-#define YSF_DEFAULT_NODE_RX_FREQ        437000000                           // in Hz
+-#define YSF_AUTOLINK_ENABLE             0                                   // 1 = enable, 0 = disable auto-link
+-#define YSF_AUTOLINK_MODULE             'B'                                 // module for client to auto-link to
++#define YSF_KEEPALIVE_TIMEOUT           90                                  // in seconds
++#define YSF_DEFAULT_NODE_TX_FREQ        433125000                           // in Hz
++#define YSF_DEFAULT_NODE_RX_FREQ        433125000                           // in Hz
++#define YSF_AUTOLINK_ENABLE             1                                   // 1 = enable, 0 = disable auto-link
++#define YSF_AUTOLINK_MODULE             'C'                                 // module for client to auto-link to
+ 
+ // YSF Reflector Peering
+ #define YSF_PEER_KEEPALIVE_PERIOD       5                                   // in seconds (poll interval)

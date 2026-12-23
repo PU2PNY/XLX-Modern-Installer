@@ -1,0 +1,28 @@
+--- a/health_monitor.py
++++ b/health_monitor.py
+@@ -774,6 +774,15 @@
+     }
+ 
+ 
++def identity_gateway_mismatch_is_unsafe(source, origin, evidence):
++    # A differing gateway is safe when STATION or exact log/XML proves it.
++    station_proven = str(source or '').startswith('xlxd-station')
++    exact_connection = (
++        str(origin or '') == 'exata'
++        and str(evidence or '') == 'xlxd-log+xml-connection'
++    )
++    return not (station_proven or exact_connection)
++
+ # XLX026_IDENTITY_HEALTH_V1
+ def identity_health_summary():
+     """IDENTITY_ENGINE_V2: proveniência + enriquecimento + evidência MMDVM."""
+@@ -819,7 +828,8 @@
+             if call in metadata_by_call: dmr_meta_rows+=1
+         if call and gateway and call!=gateway:
+             gateway_different+=1
+-            if not source.startswith("xlxd-station"): unsafe+=1
++            evidence=str(item.get("identity_evidence", "") or "")
++            if identity_gateway_mismatch_is_unsafe(source, origin, evidence): unsafe+=1
+     coverage=(station*100.0/total) if total else 0.0
+     enrichment=(enriched*100.0/total) if total else 0.0
+     dmr_meta_cov=(dmr_meta_rows*100.0/dmr_rows) if dmr_rows else 0.0

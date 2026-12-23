@@ -81,3 +81,17 @@ A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ran
 - ROLLBACK.py --check: PASS. Para rollback, executar sudo python3 /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/ROLLBACK.py --apply.
 - O rollback restaura somente view e coletor; preserva o SQLite e o JSON atuais, não apaga connection_events e não reinicia serviços.
 - XLXD, Nginx e PHP-FPM não foram reiniciados nesta publicação.
+
+## Snapshot exato do runtime de produção — 2026-12-23
+
+O diretório runtime-snapshot/ contém cópias byte a byte dos arquivos-chave ativos do painel XLX026 e do coletor Ranking V2. O manifesto runtime-snapshot/SHA256SUMS registra os hashes completos. Foram incluídos index.php, app.js, app.css, CSS da atividade de conexões, common.php, status.php, live.php, ranking-v2.php, presence.php, rx-quality.php, ranking-v2-view.php e o coletor Python.
+
+Este snapshot é uma referência para revisão e recuperação de proveniência, **não um pacote de deploy**. Ele não deve ser copiado em bloco para o webroot nem substituir templates genéricos. Todos os arquivos-chave comparados divergiam dos templates genéricos no momento da captura; as diferenças do XLX026 são deliberadas ou precisam de revisão individual.
+
+A auditoria de padrões comuns de segredos retornou zero correspondências nos arquivos capturados e no coletor. Isso não substitui revisão antes de qualquer publicação futura.
+
+## XLXD — delta de fonte observado
+
+O arquivo xlxd-source-observed.patch registra as duas modificações locais encontradas no checkout /usr/src/xlxd (commit base a79a3bf8d883bd35911a34648d71e6980726b4e8). O checkout está detached e dirty. O patch não comprova que o binário ativo seja reproduzido por essa fonte. O SHA-256 do executável de produção e o inventário de divergência estão em DRIFT_AUDIT_20261223.md.
+
+Não compilar, substituir ou reiniciar XLXD com base apenas nesse patch. A equivalência do ELF, os testes de protocolos/áudio e o rollback precisam ser demonstrados primeiro.

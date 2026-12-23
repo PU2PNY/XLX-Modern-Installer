@@ -216,3 +216,9 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
+
+### Auditoria XLX026 — snapshot e manutenção de pacotes (2026-12-23)
+
+O overlay exato dos arquivos-chave ativos está em production/xlx026/runtime-snapshot/ com SHA256SUMS e inventário em DRIFT_AUDIT_20261223.md. É uma referência de proveniência, não um pacote de deploy. Não substituir o webroot ativo por templates genéricos; comparar e promover apenas patches cirúrgicos.
+
+A atualização Debian foi apenas simulada. Kernel, libc, OpenSSL, Nginx e PHP exigem snapshot/backup integral com restauração testada antes da instalação. Backup de scripts/configuração não é rollback suficiente para esses pacotes.

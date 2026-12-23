@@ -186,3 +186,14 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## Atualização de pacotes do sistema
+
+Antes de atualizar kernel, libc, OpenSSL, Nginx, PHP ou bibliotecas que possam reiniciar serviços:
+- obter snapshot da VPS ou backup integral com procedimento de restore testado em ambiente separado;
+- registrar pacote/versão, serviços ativos, PIDs e checksums dos componentes XLX026;
+- simular a transação e revisar instalação, remoções e scripts de restart;
+- aplicar em lotes, sem atualizar XLXD/transcoder como efeito colateral e sem reboot automático;
+- validar APIs, portas, logs, self-test e rollback antes de avançar.
+
+Sem snapshot/restore integral comprovado, não instalar atualizações críticas em produção.

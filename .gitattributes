@@ -1,0 +1,3 @@
+production/xlx026/runtime-snapshot/** whitespace=-blank-at-eol,-blank-at-eof
+production/xlx026/xlxd-source-observed.patch whitespace=-blank-at-eol,-blank-at-eof
+observability/production-overlays/xlx026/health-monitor-identity.patch whitespace=-blank-at-eol,-blank-at-eof
