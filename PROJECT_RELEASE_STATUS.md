@@ -575,3 +575,15 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - PROD: NÃO ALTERADA; XLXD PID 667317 e softAMBE PID 2356478 permaneceram ativos, NRestarts=0; hash ativo 87b46acb... e backup idêntico.
 - WartyWallaby foi observado como outro host XLXD ativo e público; não foi usado como staging. Nenhum staging independente foi confirmado.
 - Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Não instalar, reiniciar, mesclar ou publicar o candidato como release.
+
+
+### CORE-007 — linhagem YSF VW e bloqueios restantes (2026-12-23)
+
+- Identificada a base histórica exata do patch VW: PP5PK/xlxd@e69f2dcdd9cf004d5ad199f85c27f1fa1e7e5004; o blob src/cysfprotocol.cpp corresponde ao índice-base do patch nativo.
+- Essa linhagem é XLXD 2.5.3 e não reproduz o baseline atual. O binário histórico de outubro tem fingerprints YSF diferentes do baseline 786269...
+- Os dois archives históricos de fonte preservados no servidor contêm o mesmo cysfprotocol.cpp sem OnVwPacketIn; a árvore atual a79 e seu objeto compilado também não contêm o método, embora o ELF ativo o contenha. A fonte exata de produção segue não recuperada.
+- CI no head 8b7c5422...: Debian 12 runtime gate 51388628159 PASS, incluindo tests/run-all.sh; Installer CI 51388628078 PASS; Stream identity 51388628122 PASS.
+- Workflow de reconstrução 51388610928 FAIL fechado: baseline 113cc5e9... != 786269...; ativo 8f68959a... != 87b46... . Candidato RTT 425ec0a3... e teste focado PASS.
+- Produção sem alteração: XLXD PID 667317 e softAMBE PID 2356478 ativos, NRestarts=0, hash ativo 87b46acb...
+- Não existe host de staging independente disponível. WartyWallaby é um XLXD público ativo e não foi usado. Não há sessão de rádio/hardware para validar áudio RF nem soak.
+- Status: LAB ONLY / PROMOÇÃO BLOQUEADA. Não instalar, reiniciar ou mesclar até recuperar a fonte/port equivalente, obter staging dedicado, testar áudio real, soak e restore completo.
