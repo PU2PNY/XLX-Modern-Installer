@@ -67,3 +67,13 @@ This can contaminate the RTT sample window used by `RecomputeJitterTarget()`. It
 - Final patch head CI: 3/3 PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression.
 - The earlier manual `tests/run-all.sh` timeout remains INCOMPLETE; it is not converted into PASS or FAIL.
 - This remains a laboratory artifact only. No service, production executable, configuration or live protocol was changed.
+
+
+### Source provenance follow-up (2026-12-23)
+
+- The active production ELF SHA-256 `87b46acb678fa9c7c314d72ffa046782c8fe624cc569ec6bd4877975e52329ea` is byte-for-byte the retained DMR_TA_TX candidate. Compared with its preserved baseline ELF `786269c7312b51e490f3afc10f196c56493d6ff259497009e6222ffb76f7144f`, normalized disassembly shows 5 changed functions only; 5,688 function bodies match. All five changes are the documented DMR MMDVM Talker Alias implementation (`HandleQueue`, `EncodeEmbeddedLC`, stream-cache constructor and associated encode/helper symbols). This identifies the production binary's final delta over that preserved baseline.
+- The available `/usr/src/xlxd` checkout is detached at `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`, with only local modifications in `src/cgatekeeper.cpp` and `src/main.h`. A clean lab rebuild of this tree plus the RTT patch produced SHA-256 `eed091c37960f1701d906e4a99bc574c58e6f185d4d5b096be27492da139edfc`, not the production ELF. It is not a safe replacement.
+- The preserved baseline ELF `786269...` also differs materially from a clean a79 build (157 shared function bodies differ; 537 symbols are baseline-only and 594 upstream-only). Therefore a79 is not a complete source reconstruction of the production baseline. The exact source tree/build recipe that generated baseline `786269...` remains unresolved.
+- The manually launched full `tests/run-all.sh` run was stopped after 224.33 s to avoid sustained CPU contention with the isolated rebuild on the live VPS. All output before termination was successful, but the full suite is INCOMPLETE, not PASS or FAIL. Final GitHub Actions for the prior PR head completed 3/3 PASS.
+- PROD remains unchanged: `xlxd.service` PID 667317 and `xlx-softambe.service` PID 2356478 remain active with `NRestarts=0`; active ELF SHA remains `87b46acb...`. No installation, service restart or live protocol test occurred.
+- Promotion remains blocked until the exact source/build recipe for baseline `786269...` is recovered, the RTT patch is integrated without losing any existing features, and independent staging protocol/soak/rollback gates pass.
