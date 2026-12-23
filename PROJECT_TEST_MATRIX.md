@@ -219,3 +219,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Final patch head CI: 3/3 PASS — Debian 12 runtime gate, XLX Modern Installer CI, Stream identity regression.
 - The earlier manual `tests/run-all.sh` timeout remains INCOMPLETE; it is not converted into PASS or FAIL.
 - This remains a laboratory artifact only. No service, production executable, configuration or live protocol was changed.
+
+
+### TEST-076 — complemento de proveniência e suíte (2026-12-23)
+
+- SW/disassembly: ELF ativo `87b46acb...` versus baseline preservado `786269c7...`: 5 funções mudaram, todas da implementação DMR MMDVM Talker Alias; 5.688 corpos de função coincidem.
+- DOC/SW: checkout de fonte disponível está em upstream a79 com alterações locais em `cgatekeeper.cpp` e `main.h`. Build isolado com RTT patch produziu `eed091c3...`, não reproduz o ELF ativo. O baseline `786269...` difere materialmente de build limpo a79; fonte completa e flags de produção não foram recuperadas.
+- Suíte completa manual: INCOMPLETA. Execução interrompida após 224,33 s para evitar contenção de CPU no VPS de produção; os testes mostrados antes da interrupção passaram. Não classificar como PASS nem FAIL.
+- CI: 3/3 workflows PASS no head anterior do PR #171 (Debian 12 runtime, Installer CI, Stream identity regression).
+- PROD: nenhuma alteração; XLXD PID 667317 e softAMBE PID 2356478 ativos, `NRestarts=0`, hash do XLXD preservado.
+- Gate de promoção continua PENDENTE: recuperar fonte/receita exata do baseline, staging independente, testes D-STAR/DMR/YSF concorrentes e fora de ordem, soak, métricas antes/depois e rollback comprovado.
