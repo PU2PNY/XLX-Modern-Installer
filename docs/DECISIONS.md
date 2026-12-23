@@ -224,3 +224,10 @@ O coletor não fará replay integral do journal histórico dentro do timer de do
 A resposta AMBEd ecoa o PID da solicitação. O tempo RTT usado pelo jitter adaptativo deve ser calculado com o timestamp de envio daquele mesmo PID, não com um timer compartilhado por stream. Registrar o timestamp imediatamente antes do envio UDP; consumir ao receber a resposta correspondente; remover em descarte, liberação, resposta tardia e fechamento do stream. Respostas sem solicitação pendente não alimentam a janela RTT.
 
 A mudança não altera cadence de 20 ms, limites de jitter, overrun, codec, ganho, roteamento ou protocolos. O patch fica em laboratório, fixado em `ik4nzd/XLXD-2.6.0@a79a3bf8d883bd35911a34648d71e6980726b4e8`. A promoção fica bloqueada até a proveniência do binário ativo ser reconciliada e todos os gates SW/ENV/HW/rollback aplicáveis serem concluídos.
+
+
+## DEC-2026-12-23-040 — bloquear promoção RTT enquanto o core de produção não for reproduzido
+
+A correção RTT por PID permanece LAB ONLY. O build de laboratório compila e passa no teste focado, mas a reconstrução do baseline e do binário ativo não coincide com os hashes preservados. O manifesto aponta quatro divergências YSF VW e uma divergência no construtor do cache DMR Talker Alias. O patch VW nativo disponível é de outra revisão PP5PK e não se aplica ao perfil G3/TOT baseado em a79; o port alternativo não é equivalente à produção.
+
+Não substituir o ELF ativo, não reiniciar XLXD e não mesclar/publicar como release enquanto a fonte exata dessas funções não for recuperada ou uma portabilidade equivalente for revisada e comprovada. Exigir staging independente, testes de protocolos concorrentes, áudio RF, soak, métricas antes/depois e rollback restaurado. WartyWallaby é outro host XLXD ativo, não staging. A produção permanece no SHA 87b46acb... com backup idêntico.
