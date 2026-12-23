@@ -107,3 +107,14 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - O source snapshot de produção não foi encontrado em /usr/src, /tmp, /var/tmp, /root ou backups pesquisados. Não reverse-engineer nem promover sem revisão.
 - WartyWallaby é um host XLXD ativo, não staging. Nenhum staging independente foi confirmado.
 - Próximo gate: recuperar a fonte exata das cinco funções divergentes ou validar uma portabilidade com fingerprint e regressão; depois staging, RF/áudio, soak, métricas e rollback.
+
+
+### G — atualização de linhagem e ambiente (2026-12-23)
+
+- Origem do patch VW nativo confirmada: PP5PK/xlxd@e69f2dcdd9cf004d5ad199f85c27f1fa1e7e5004, revisão 2.5.3. O binário histórico de outubro não coincide nos fingerprints YSF com o baseline atual de dezembro.
+- Os archives ysf-vw-source-lab-20261023.tgz e vw-baseline-source-20261023.tgz não preservam OnVwPacketIn; a árvore atual a79 também não. A fonte/patch que gerou as funções YSF VW do baseline 786269... permanece ausente.
+- A suíte geral tests/run-all.sh passou em CI Debian 12 (51388628159); Installer CI e Stream identity também passaram.
+- Reconstrução exata continua FAIL fechado nos hashes; candidato RTT por PID e teste focado PASS.
+- Sem staging independente: SentinelX não possui integração de provisionamento cloud; WartyWallaby é XLXD público ativo e não foi usado.
+- Sem acesso a hardware/radio remoto: áudio RF e soak permanecem pendentes.
+- Próxima ação: obter a fonte/patch da build de dezembro, disponibilizar VPS staging Debian 12 isolada e acesso de teste a rádios YSF VW/DMR/D-STAR. Não promover por inferência.
