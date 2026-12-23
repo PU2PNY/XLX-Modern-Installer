@@ -8,18 +8,7 @@ body[data-page=ranking] .rv2-name{color:#88a9b9;font-size:10px}
 body[data-page=ranking] .rv2-tabs{display:flex;justify-content:center;gap:8px;margin-top:18px}
 body[data-page=ranking] .rv2-tab{padding:9px 18px;border:1px solid #28556b;border-radius:8px;background:#071923;color:#b7cfda;font-weight:900;font-size:10px;cursor:pointer}
 body[data-page=ranking] .rv2-tab.active{color:#fff;border-color:#00d8ff;background:rgba(0,216,255,.12);box-shadow:0 0 16px rgba(0,216,255,.25)}
-body[data-page=ranking] .rv2-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-body[data-page=ranking] .rv2-connection-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-body[data-page=ranking] .rv2-connection-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-body[data-page=ranking] .rv2-connection-stat{padding:12px;border:1px solid #1a3a4c;border-radius:10px;background:rgba(3,12,18,.45)}
-body[data-page=ranking] .rv2-connection-stat small{display:block;color:#88a9b9;font-size:9px;line-height:1.4}
-body[data-page=ranking] .rv2-connection-stat b{display:block;margin-top:6px;color:#fff;font:900 26px "Courier New",monospace;font-variant-numeric:tabular-nums}
-body[data-page=ranking] .rv2-connection-stat span{display:block;margin-top:4px;color:#88a9b9;font-size:9px}
-body[data-page=ranking] .rv2-connection-total{color:#21eaa0;font:900 30px "Courier New",monospace;font-variant-numeric:tabular-nums}
-body[data-page=ranking] .rv2-connection-periods{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-body[data-page=ranking] .rv2-connection-tab{padding:7px 10px;border:1px solid #28556b;border-radius:7px;background:#071923;color:#b7cfda;font-weight:900;font-size:9px;cursor:pointer}
-body[data-page=ranking] .rv2-connection-tab.active{color:#fff;border-color:#00d8ff;background:rgba(0,216,255,.12)}
-body[data-page=ranking] .rv2-connection-note{margin-top:10px;color:#94b2bf;font-size:9px;line-height:1.5}
+body[data-page=ranking] .rv2-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 body[data-page=ranking] .rv2-box,.rv2-card{border:1px solid #1a3a4c;border-radius:14px;background:linear-gradient(145deg,#0e2330,#071721)}
 body[data-page=ranking] .rv2-box{padding:14px}
 body[data-page=ranking] .rv2-box small{display:block;color:#88a9b9;font-size:8px;text-transform:uppercase;letter-spacing:.1em}
@@ -43,11 +32,11 @@ body[data-page=ranking] .rv2-small strong{color:#21eaa0;font-family:"Courier New
 body[data-page=ranking] .rv2-note{padding:11px 13px;border-left:3px solid #21eaa0;background:rgba(33,234,160,.05);color:#94b2bf;font-size:10px}
 body[data-page=ranking] .rv2-old{display:none!important}
 @media(max-width:820px){
- body[data-page=ranking] .rv2-summary,body[data-page=ranking] .rv2-grid,body[data-page=ranking] .rv2-aux,body[data-page=ranking] .rv2-connection-summary{grid-template-columns:1fr}
+ body[data-page=ranking] .rv2-summary,body[data-page=ranking] .rv2-grid,body[data-page=ranking] .rv2-aux{grid-template-columns:1fr}
  body[data-page=ranking] .rv2-call{font-size:25px}
  body[data-page=ranking] .rv2-clock{font-size:22px;letter-spacing:.02em}
- body[data-page=ranking] .rv2-tabs{display:grid;grid-template-columns:repeat(4,1fr)}
- body[data-page=ranking] .rv2-tab{padding:9px 4px}
+ body[data-page=ranking] .rv2-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ body[data-page=ranking] .rv2-tab{padding:9px 2px;font-size:9px;white-space:nowrap}
  body[data-page=ranking] .rv2-barrow{grid-template-columns:65px 1fr 70px}
 }
 </style>
@@ -61,6 +50,7 @@ body[data-page=ranking] .rv2-old{display:none!important}
   <div class="rv2-name" id="rv2Name">Carregando...</div>
   <div class="rv2-tabs">
    <button class="rv2-tab active" data-p="today">HOJE</button>
+   <button class="rv2-tab" data-p="yesterday">ONTEM</button>
    <button class="rv2-tab" data-p="week">7 DIAS</button>
    <button class="rv2-tab" data-p="month">ESTE MÊS</button>
    <button class="rv2-tab" data-p="year">ANUAL</button>
@@ -71,37 +61,7 @@ body[data-page=ranking] .rv2-old{display:none!important}
   <div class="rv2-box"><small>Transmissões</small><b id="rv2Tx">—</b></div>
   <div class="rv2-box"><small>Tempo total falando</small><b id="rv2Air">—</b></div>
   <div class="rv2-box"><small>Indicativos participantes</small><b id="rv2Users">—</b></div>
- </section>
-
- <section class="rv2-connection-summary">
-  <article class="rv2-card">
-   <h2><small>CONEXÕES</small>Total de conexões ontem</h2>
-   <div class="rv2-connection-total" id="rv2YesterdayConnections">—</div>
-   <div class="rv2-connection-note" id="rv2YesterdayNote">Aguardando histórico de conexões...</div>
-  </article>
-  <article class="rv2-card">
-   <h2><small>ATIVIDADE DAS ESTAÇÕES</small>Conectaram e desconectaram</h2>
-   <div class="rv2-connection-periods" id="rv2ConnectionPeriods">
-    <button class="rv2-connection-tab active" data-cp="today">HOJE</button>
-    <button class="rv2-connection-tab" data-cp="yesterday">ONTEM</button>
-    <button class="rv2-connection-tab" data-cp="week">7 DIAS</button>
-    <button class="rv2-connection-tab" data-cp="month">ESTE MÊS</button>
-    <button class="rv2-connection-tab" data-cp="year">ANUAL</button>
-   </div>
-   <div class="rv2-connection-stat-grid">
-    <div class="rv2-connection-stat">
-     <small>Estações que conectaram</small>
-     <b id="rv2ConnectedStations">—</b>
-     <span id="rv2ConnectedEvents">— conexões registradas</span>
-    </div>
-    <div class="rv2-connection-stat">
-     <small>Estações que desconectaram</small>
-     <b id="rv2DisconnectedStations">—</b>
-     <span id="rv2DisconnectedEvents">— encerramentos registrados</span>
-    </div>
-   </div>
-   <div class="rv2-connection-note" id="rv2ConnectionNote">Desconexões incluem encerramentos normais e timeouts/keepalive.</div>
-  </article>
+  <div class="rv2-box"><small>Estações que conectaram</small><b id="rv2ConnectedStations">—</b></div>
  </section>
 
  <section class="rv2-grid">
@@ -131,7 +91,7 @@ body[data-page=ranking] .rv2-old{display:none!important}
 <script>
 (()=>{
  if(document.body.dataset.page!=='ranking')return;
- const S={p:'today',connectionPeriod:'today',r:null,status:null,long:null,autoFallback:false,initialPeriodPending:true,todayStart:null,manualPeriod:false},$=s=>document.querySelector(s);
+ const S={p:'today',r:null,status:null,long:null,autoFallback:false,initialPeriodPending:true,todayStart:null,manualPeriod:false},$=s=>document.querySelector(s);
  const dur=n=>{n=Math.max(0,+n||0);let h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=Math.floor(n%60);return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')};
 
  /* XLXMODERN_RANKING_CONNECTED_DHM_V22
@@ -177,49 +137,16 @@ body[data-page=ranking] .rv2-old{display:none!important}
   }
   S.initialPeriodPending=false;
  }
- function renderConnectionActivity(){
-  const activity=S.r?.connection_activity||{};
-  const periods=activity.periods||{};
-  const sourceLabel=activity.source_start_label||'início do histórico disponível';
-  const yesterday=periods.yesterday;
-  if(yesterday){
-    $('#rv2YesterdayConnections').textContent=num(yesterday.connected_events);
-    $('#rv2YesterdayNote').textContent=yesterday.coverage_complete
-      ? num(yesterday.connected_stations)+' estações únicas; cada reconexão conta como uma nova conexão.'
-      : 'Histórico parcial desde '+sourceLabel+'; o total pode estar incompleto.';
-  }else{
-    $('#rv2YesterdayConnections').textContent='—';
-    $('#rv2YesterdayNote').textContent='Histórico de conexões indisponível.';
-  }
-
-  const selected=periods[S.connectionPeriod];
-  document.querySelectorAll('.rv2-connection-tab').forEach(button=>{
-    button.classList.toggle('active',button.dataset.cp===S.connectionPeriod);
-  });
-  if(!selected){
-    $('#rv2ConnectedStations').textContent='—';
-    $('#rv2DisconnectedStations').textContent='—';
-    $('#rv2ConnectedEvents').textContent='Dados indisponíveis';
-    $('#rv2DisconnectedEvents').textContent='Dados indisponíveis';
-    $('#rv2ConnectionNote').textContent='Aguardando dados do coletor de conexões.';
-    return;
-  }
-  $('#rv2ConnectedStations').textContent=num(selected.connected_stations);
-  $('#rv2DisconnectedStations').textContent=num(selected.disconnected_stations);
-  $('#rv2ConnectedEvents').textContent=num(selected.connected_events)+' conexões registradas';
-  $('#rv2DisconnectedEvents').textContent=num(selected.disconnected_events)+' encerramentos registrados';
-  $('#rv2ConnectionNote').textContent=(selected.coverage_complete
-    ? 'Cobertura completa para o período selecionado. '
-    : 'Histórico parcial desde '+sourceLabel+'; os totais podem estar incompletos. ')
-    +'Desconexões incluem encerramentos normais e timeouts/keepalive.';
- }
  function render(){
   if(!S.r)return;
-  renderConnectionActivity();
   let p=S.r.periods[S.p];
   $('#rv2Tx').textContent=num(p.tx_count);
   $('#rv2Air').textContent=dur(p.airtime_seconds);
   $('#rv2Users').textContent=num(p.unique_callsigns);
+  const connected=S.r.connection_activity?.periods?.[S.p];
+  $('#rv2ConnectedStations').textContent=connected&&connected.coverage_complete
+    ? num(connected.connected_stations)
+    : connected ? '≈ '+num(connected.connected_stations) : '—';
   $('#rv2TopTx').innerHTML=rows(p.top_tx,v=>num(v)+' TX');
   $('#rv2TopAir').innerHTML=rows(p.top_airtime,dur);
   let a=(p.top_airtime||[]).slice(0,8),mx=Math.max(1,...a.map(x=>+x.value||0));
@@ -228,7 +155,7 @@ body[data-page=ranking] .rv2-old{display:none!important}
   $('#rv2Mods').innerHTML=small(p.modules,v=>num(v)+' TX');
   let mp=new Map;for(let x of S.status?.connections||[]){if(x.protocol)mp.set(x.protocol,(mp.get(x.protocol)||0)+1)}
   $('#rv2Proto').innerHTML=small([...mp].sort((a,b)=>b[1]-a[1]).map(x=>({label:x[0],value:x[1]})),num);
-  let c=S.r.coverage,ok=S.p==='today'?c.today_complete:S.p==='week'?c.week_complete:S.p==='month'?c.month_complete:c.year_complete;
+  let c=S.r.coverage,ok=S.p==='today'?c.today_complete:S.p==='yesterday'?c.yesterday_complete:S.p==='week'?c.week_complete:S.p==='month'?c.month_complete:c.year_complete;
   let prefix=S.autoFallback?'Ainda não houve transmissões hoje; exibindo automaticamente os últimos 7 dias. ':'';
   $('#rv2Note').textContent=prefix+(ok?'Cobertura integral disponível para este período.':'Cobertura parcial para este período.')+' Estatísticas atualizadas há '+num(S.r.age_seconds)+' s.';
   longest();
@@ -244,10 +171,6 @@ body[data-page=ranking] .rv2-old{display:none!important}
  }
  document.querySelectorAll('.rv2-tab').forEach(b=>b.onclick=()=>{
   S.initialPeriodPending=false;S.manualPeriod=true;setPeriod(b.dataset.p,false);render();
- });
- document.querySelectorAll('.rv2-connection-tab').forEach(b=>b.onclick=()=>{
-  S.connectionPeriod=b.dataset.cp;
-  renderConnectionActivity();
  });
  load();setInterval(clock,1000);setInterval(load,60000);
 })();
