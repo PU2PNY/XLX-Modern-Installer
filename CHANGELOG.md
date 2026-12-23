@@ -506,3 +506,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Testes sintéticos DMR pause, rajadas, TOT180, YSF VW e Wires-X passaram no laboratório Debian 12.
 - O baseline ainda não reproduz o SHA de produção; quatro funções YSF divergem do manifesto preservado.
 - Patch Talker Alias teve contagem de hunk corrigida; nova CI pendente. Nenhuma alteração em produção.
+
+
+### Atualização de evidências — CORE-007 (2026-12-23, não publicado)
+
+- O candidato RTT por PID foi compilado e passou nos testes focados de PID/out-of-order/PID-wrap/cleanup; SHA-256 425ec0a3...
+- A reconstrução ainda não reproduz os executáveis de produção: quatro métodos YSF VW e um construtor DMR Talker Alias diferem dos fingerprints preservados.
+- A correção permanece experimental e NÃO foi implantada. Nenhuma versão/release de produção foi incrementada.
