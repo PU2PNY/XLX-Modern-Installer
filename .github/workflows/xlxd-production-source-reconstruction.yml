@@ -21,18 +21,27 @@ jobs:
       image: debian:12
     timeout-minutes: 20
     steps:
+      - name: Bootstrap tools required by checkout
+        shell: sh
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            bash git ca-certificates tar gzip
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - name: Install Debian 12 build tools
+        shell: bash
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential git python3 ca-certificates binutils
+            build-essential python3 binutils
 
       - name: Reconstruct baseline, active DMR TA and RTT candidate
+        shell: bash
         env:
           CI: "true"
           JOBS: "2"
