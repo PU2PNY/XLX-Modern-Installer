@@ -83,6 +83,8 @@ echo "[tx turn guard]"
 bash "$ROOT/tests/test-tx-turn-guard.sh" || failures=$((failures+1))
 echo "[softambe lab-only contract]"
 bash "$ROOT/tests/test-softambe-lab-only.sh" || failures=$((failures+1))
+echo "[XLXD per-PID jitter RTT correlation]"
+python3 "$ROOT/experimental/xlxd-jitter-rtt-per-pid/tests/test-rtt-per-pid.py" || failures=$((failures+1))
 echo "[project governance]"
 bash "$ROOT/tests/test-project-governance.sh" || failures=$((failures+1))
 echo "[release hardening]"
