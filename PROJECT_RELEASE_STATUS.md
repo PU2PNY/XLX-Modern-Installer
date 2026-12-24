@@ -543,3 +543,11 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Medir fala ativa, cortes, clipping, ruído, latência e regressão em múltiplos streams.
 - Reconciliar o hash/proveniência do XLXD PROD com branch/commit/build reproduzível.
 - Issue #176. Não alterar o core XLXD nem reativar DSP global antes desses gates.
+
+## AUD-001 — atualização pós-canário: overrun residual (2026-12-24)
+
+A desativação do expansor XOMBE não eliminou todos os descartes internos. Nove streams concluídos após o canário agregaram 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled e 16 drops. Dois streams concentraram 7 e 9 drops; peak 24/25; arrival_max 109/122 ms.
+
+A fonte de referência disponível em laboratório documenta que cada overrun drop cria uma lacuna de 20 ms na cadência do ouvinte. O XLXD PROD contém a instrumentação correspondente (GetPeakBufferOccupancy e drops@first/last), mas o source/build exato do executável PROD ainda precisa ser reconciliado.
+
+**Estado:** canário XOMBE sem expansor ativo; normalizador DMR em medição-only; continuidade parcial observada; zero drops não atendido; HW áudio PENDENTE. Não aumentar headroom/ratio no core PROD: isso pode aumentar latência. Build reproduzível do perfil atual está em execução isolada em WartyWallaby (job SentinelX job_c3177976acde). Issue #176 e TEST-077.
