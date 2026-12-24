@@ -217,3 +217,53 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-24-039 — Canário reversível para áudio multiprotocolo intermitente
+
+Em 2026-12-24, o operador relatou áudio muito ruim e intermitente para vários participantes. A arquitetura exige separar DMR↔YSF DN (adaptação AMBE+2 no XLXD) de D-STAR↔DMR/YSF (XOMBE/AMBED); YSF VW permanece caminho independente.
+
+**Decisão temporária para o incidente:**
+- Restaurar o normalizador DMR para global_natural_dmr=1 (somente medição, preservando AMBE+2 original).
+- Desativar os dois expansores XOMBE por configuração (AMBED_SOFT_GATE_DSTAR_TO_DMR=0 e AMBED_SOFT_GATE_DMR_TO_DSTAR=0), sem alterar ganhos, EQ ou binário V13.
+- Manter XLXD e VW intactos. Não aplicar ganho/EQ global e não alegar que a alteração corrige DMR↔YSF DN, que não passa por XOMBE.
+- Tratar o estado como canário PROD, não como novo padrão do instalador. Manter os expansores desligados até A/B auditivo ou rollback explícito; não promover como solução permanente sem validação HW.
+- O hash XLXD PROD a4058ea0... corresponde ao candidato no backup privado XOMBE_V13_HANDSHAKE_FIX_20261223; a origem/commit exato deve ser reconciliado antes de rebuild.
+
+**Evidência e limites:** WartyWallaby confirmou apenas startup/bind isolado, sem frames de voz. PROD observou dois streams com expander off e um stream com 182/182 retornados, 0 late/unfilled/drops. Isso prova continuidade daquele stream, não qualidade acústica. TEST-076 e Issue #176 acompanham a validação. Backups/rollback em docs/RECOVERY.md.
+
+## DEC-2026-12-24-040 — Não alterar jitter buffer PROD sem reconciliar o build
+
+Após o canário AUD-001, nove streams concluídos registraram 16 drops em dois streams, sem late/unfilled. A fonte de referência documenta um gap de 20 ms por overrun drop; o binário PROD contém a instrumentação correspondente, mas a origem/commit exato do executável ainda não foi reconciliada.
+
+**Decisão:**
+- Manter o core XLXD PROD e seus parâmetros de jitter buffer intactos.
+- Não elevar ratio/headroom nem aumentar o delay do buffer por aproximação; isso pode reduzir drops e ao mesmo tempo prejudicar latência/conversação.
+- Reproduzir primeiro o perfil XLX026 a partir da receita versionada e comparar o SHA com o binário PROD.
+- Só então criar candidato isolado, testar rajadas de 100–500 ms, overrun, latência, DMR/YSF/D-STAR e múltiplos streams em SW/ENV.
+- Exigir escuta A/B HW antes de qualquer promoção.
+- Issue #176; TEST-077.
+
+## DEC-2026-12-24-041 — Preservar frames do replay inicial antes do overrun eviction
+
+A evidência PROD pós-canário mostrou drops no jitter buffer. A implementação de referência habilitava overrun eviction após o primeiro release, embora frames do replay pré-codec ainda pudessem estar pendentes de liberação.
+
+**Decisão para candidato, não para PROD:**
+- Contar os frames AMBE transcodáveis do pre-codec buffer em AttachCodecStream.
+- Manter a evicção de overrun desabilitada até todos esses frames serem liberados; em seguida, reativar a proteção normal.
+- Não aumentar headroom/ratio nem modificar ganho/EQ.
+- Manter o patch em branch/PR e exigir build limpo, testes SW/ENV e A/B HW antes de qualquer implantação.
+- Não instalar o binário candidato em PROD nesta etapa.
+- Preservar a diferença de perfil de ganho conhecida: GAIN_YSF_TO_DMR=0 dB em PROD, +1 dB no main build; este patch não deve alterar esse parâmetro.
+- Issue #176; TEST-078.
+
+## DEC-2026-12-24-042 — Preservar ganhos PROD no candidato de jitter
+
+A comparação binária identificou GAIN_YSF_TO_DMR=0 dB em PROD e +1 dB no build main original; GAIN_DMR_TO_YSF=-4 dB em ambos.
+
+**Decisão:** o build do jitter replay guard deve aplicar xlxd-prod-gain-profile.patch e falhar se os valores não forem exatamente 0 e -4. Nenhum ajuste de ganho/EQ faz parte do AUD-001. O build manual ccdb4383 e o job iniciado antes deste patch não podem ser promovidos. Exigir novo build limpo e A/B HW.
+
+## DEC-2026-12-24-043 — Latência é gate obrigatório para o replay guard
+
+O pre-codec buffer aceita até 100 frames (~2 s). Preservar o replay inteiro pode evitar stutters, mas aumentar o atraso inicial. O pico observado de 25 frames não limita o pior caso.
+
+**Decisão:** nenhum deploy do replay guard sem medição do atraso inicial e da latência estável para replay de 0/25/100 frames, comparação com o baseline e A/B auditivo em DMR/YSF/D-STAR. Se o áudio ficar contínuo mas a latência prejudicar o QSO, rejeitar a promoção e redesenhar a política de replay.

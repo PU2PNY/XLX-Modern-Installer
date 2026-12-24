@@ -485,3 +485,33 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+## Unreleased — AUD-001: canário de áudio multiprotocolo (2026-12-24)
+
+- Normalizador DMR retornado ao modo de observação (global_natural_dmr=1).
+- Expansores XOMBE desativados nas duas direções como canário reversível; ganho, EQ, binário XOMBE V13 e core XLXD preservados.
+- Um stream PROD observado retornou 182/182 frames sem late/unfilled/drops.
+- Qualidade acústica em rádios reais continua pendente; não declarar o áudio corrigido até validação HW.
+- Issue #176; TEST-076; DEC-2026-12-24-039.
+
+## Unreleased — AUD-001 atualização de buffer (2026-12-24)
+
+- Após o canário, foram observados 16 drops em dois de nove streams; a investigação aponta para overrun do jitter buffer, com possível lacuna de 20 ms por descarte.
+- Nenhuma alteração no core XLXD foi aplicada. Build reproduzível e teste de rajada estão em andamento; áudio HW ainda pendente.
+
+## Unreleased — AUD-001 candidato de jitter replay (2026-12-24)
+
+- Adicionado candidato de proteção para não descartar frames do replay inicial AMBE antes de serem liberados aos ouvintes.
+- Incluído teste unitário do guard e integração no build de laboratório.
+- Candidato ainda não instalado; áudio real e latência pendentes de validação HW.
+
+## Unreleased — preservar perfil de ganho PROD no build (2026-12-24)
+
+- Build experimental agora aplica explicitamente YSF→DMR 0 dB e DMR→YSF -4 dB, evitando mudança colateral de volume ao testar o jitter replay guard.
+- Candidato manual anterior ao patch de ganho não é promovível.
+
+- Build limpo do candidato de jitter replay passou; candidato anterior ao patch de ganho PROD foi retido e não promovido. Novo build com perfil de ganho PROD está em andamento.
+
+- Gate de latência documentado para o jitter replay guard: medir backlog 0/25/100 frames e comparar com o baseline antes de qualquer promoção.
+
+- Build limpo final do candidato com perfil de ganho PROD e jitter replay guard passou (SHA 8ab1a057...); não instalado, pois áudio/latência reais ainda precisam de validação HW.

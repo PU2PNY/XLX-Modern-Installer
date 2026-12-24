@@ -316,3 +316,41 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
 - Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.
+
+### AUD-001 — Estabilidade de áudio multiprotocolo e processamento reversível
+
+- Objetivo: investigar e reduzir áudio intermitente, cortes de sílabas e mudanças abruptas de qualidade sem mascarar defeitos de RF, origem, transporte ou vocoder.
+- Separar caminhos antes de propor DSP:
+  - DMR↔YSF DN: adaptação/reempacotamento AMBE+2 no XLXD; normalmente não passa por PCM, XOMBE ou Helix.
+  - D-STAR↔DMR/YSF: transcoding AMBE/AMBE+2 por XOMBE/AMBED.
+  - D-STAR nativo e YSF VW: caminhos distintos; não alterar para corrigir outro crossmode.
+- Durante o incidente de 2026-12-24, o normalizador DMR foi retornado a global_natural_dmr=1 (somente medição) e os dois expansores XOMBE foram desligados como canário. Ganhos, EQ, binário XOMBE e core XLXD foram preservados.
+- Esse estado é um canário de produção, não um padrão permanente do instalador até aprovação HW. Não reativar gate, normalização global ou novos filtros sem A/B auditivo, medições por direção e rollback.
+- Não aplicar ganho/EQ global, não converter métricas RMS em prova de inteligibilidade e não considerar contadores AMBED isolados como perda RF audível.
+- Critérios de aceite: A/B com rádios reais nos caminhos nativos e crossmode; ausência de cortes de sílabas, clipping e robotização adicional; ruído de pausa aceitável; frames retornados sem late/unfilled/drops nas amostras correlacionadas; latência/CPU dentro do baseline; VW, DN, D-STAR e múltiplos streams sem regressão.
+- Evidência e estado atual: Issue #176; testes e limites em TEST-076; decisão DEC-2026-12-24-039.
+
+### AUD-001 — adendo de buffer adaptativo
+
+- Overrun drops do jitter buffer são uma falha de continuidade: a implementação de referência documenta uma lacuna de 20 ms por frame descartado.
+- Não aumentar multiplicador, headroom ou limite de buffer em PROD sem build reproduzível, teste de rajada, medição de latência e regressão multiprotocolo. Buffer maior pode trocar cortes por atraso excessivo.
+- Preservar o canário XOMBE sem expansor e DMR normalizer em medição-only enquanto a causa residual é investigada.
+
+### AUD-001 — requisito adicional: preservar o replay inicial do transcoder
+
+- O jitter-buffer overrun guard não pode descartar frames AMBE do replay pré-codec ainda pendentes de liberação aos ouvintes.
+- A proteção normal contra crescimento de fila deve voltar a atuar somente depois que todos os frames transcodáveis do replay inicial tiverem sido liberados; streams sem replay mantêm o comportamento normal após o primeiro release.
+- Não aumentar headroom, multiplicador ou atraso do buffer como substituto desta correção sem medição de latência e teste de rajada.
+- O requisito é candidato SW/ENV até validação HW; não autoriza instalação automática em PROD.
+
+### AUD-001 — preservar o perfil de ganho conhecido
+
+- A correção do jitter replay não pode alterar ganhos de protocolo. Perfil PROD observado a preservar: GAIN_YSF_TO_DMR=0 dB e GAIN_DMR_TO_YSF=-4 dB (-0,4 dB).
+- O build candidato deve aplicar e testar explicitamente esse perfil; nenhuma alteração de ganho/EQ faz parte do AUD-001.
+
+### AUD-001 — gate de latência do replay inicial
+
+- A preservação dos frames iniciais não pode degradar a baixa latência do XLX026. O pre-codec buffer admite até 100 frames (~2 s); o candidato pode reter esse backlog.
+- Antes de produção, medir o atraso entre início do TX de origem e primeiro áudio recebido, tanto com replay de 0, 25 e 100 frames quanto em regime estável.
+- Comparar com o baseline operacional; rejeitar a promoção se a latência percebida aumentar de forma incompatível com a conversação, mesmo que os drops diminuam.
+- Exigir A/B auditivo em DMR, YSF e D-STAR; SW PASS não substitui HW.

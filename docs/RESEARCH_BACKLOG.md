@@ -86,3 +86,53 @@ O operador autorizou a execução direta em produção sem laboratório, registr
 ## F — szechyjs/mbelib (2026-11-03; issue #95)
 O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com decoder/sintetizador IMBE/AMBE, copyright ISC e aviso de possíveis patentes. O código xuvd do XLX026 já inclui cabeçalho e funções \`mbe_*\` derivadas da família mbelib/OP25; o ELF ativo mostrou funções incorporadas sem \`libmbe.so\` dinâmica. **Não confundir equivalência de API/linhagem com correspondência binária exata ao upstream.** Instalar um segundo libmbe1 não altera o xuvd estaticamente compilado, podendo criar ABI/origem duplicada. Por enquanto, somente estudo/proveniência; sem mudança de áudio, porta, core, systemd ou instalador. Lacuna futura exigiria corpus com direção, clipping, FEC e resultados reproduzíveis, testes de hardware e rollback. Documento: experimental/mbelib/README.md.
 
+## G — Incidente de áudio multiprotocolo intermitente (2026-12-24; Issue #176)
+
+- Sintoma OPERATOR: áudio ruim e oscilante para vários operadores; ainda é necessário separar protocolo nativo, crossmode, origem, transporte e receptor.
+- DMR↔YSF DN é adaptação AMBE+2 no XLXD e não passa pelo expansor XOMBE/PCM; o canário XOMBE não pode corrigir esse caminho.
+- D-STAR↔DMR/YSF usa XOMBE/AMBED. Logs pré-canário registraram atenuação em 60.236/179.648 frames de 380 streams; inclui frames silenciosos/baixos e não prova fala cortada.
+- O normalizador DMR estava em modo global ativo; foi retornado a medição-only (global_natural_dmr=1). Os expansores XOMBE foram desligados em ambas as direções como canário, sem mudar ganhos/EQ.
+- WartyWallaby confirmou somente inicialização/bind; PROD confirmou continuidade de um stream. HW A/B, ruído, inteligibilidade e regressão permanecem pendentes.
+- Preservar o core XLXD atual; o hash PROD a4058ea0... corresponde ao candidato em backup privado, mas o manifesto não identifica commit exato. Não reconstruir até reconciliar proveniência.
+- Relacionados: #91 (DMR↔YSF DN), #97 (corpus/calibração), #118 (cortes D-STAR). Critérios e estado em TEST-076 / RELEASE_STATUS / DECISIONS.
+
+### G.1 — Jitter-buffer overrun após canário (2026-12-24)
+
+- Pós-canário: 9 streams, 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled, 16 drops em 2 streams (7 e 9); peak 24/25; arrival_max 109/122 ms.
+- A fonte de referência em WartyWallaby associa cada overrun drop a uma lacuna de 20 ms. O binário PROD contém instrumentação de peak occupancy e drops@first/last; ainda falta provar source/build exato.
+- Hipótese a testar: rajadas de entrega fazem a ocupação ultrapassar max(2x alvo, alvo + 12 frames). Não assumir que aumentar headroom é solução: pode acrescentar até centenas de ms de latência.
+- Reproduzir primeiro o build XLX026 da branch main em WartyWallaby e comparar SHA com PROD; job ativo: job_c3177976acde. Não duplicar o build.
+- Nenhuma mudança de jitter buffer em PROD. Relacionado à Issue #176 e DEC-2026-12-24-040.
+
+### G.2 — Replay pré-codec e overrun do jitter buffer (2026-12-24)
+
+- Hipótese de implementação: o primeiro release não garante que o replay pré-codec tenha sido totalmente liberado; a proteção atual pode descartar frames desse replay.
+- Candidato lab: CJitterReplayGuard conta frames AMBE transcodáveis antes do replay e só habilita overrun depois de liberados todos.
+- Unit test PASS; build manual PASS; regressão TOT180 DCS/YSF/DMR PASS. Build limpo versionado ainda em execução; DMR pause status publication warning não resolvido em laboratório.
+- Nenhum áudio real testado e nenhum binário instalado. Exigir HW A/B e medição de latência antes de promover.
+- Issue #176; TEST-078; DEC-2026-12-24-041.
+
+### G.3 — Perfil de ganho no build reproduzível
+
+- O binário PROD codifica YSF→DMR 0 dB; o build main original codifica +1 dB. DMR→YSF -0,4 dB permanece igual.
+- Patch de build xlxd-prod-gain-profile.patch adicionado para preservar o perfil conhecido; o candidato manual anterior e o job iniciado antes do patch não são promovíveis.
+- Novo build limpo e teste HW ainda necessários.
+
+### G.4 — Build limpo e reconciliação do perfil de ganho
+
+- Build limpo com jitter replay guard passou em job_ead0ef6fed26; candidato e04c5576 contém +1 dB YSF→DMR e foi retido.
+- Build final com perfil PROD 0 dB YSF→DMR / -4 dB DMR→YSF em andamento: job_a6492bbdd36a.
+- Nenhum dos candidatos foi instalado; HW continua pendente.
+
+### G.5 — Gate de latência do replay guard
+
+- O pre-codec buffer pode reter até 100 frames (~2 s); a nova guarda pode aumentar o atraso inicial ao preservar o replay.
+- Medir 0/25/100 frames, latência de primeiro áudio e latência estável contra baseline. Pico PROD observado de 25 frames (~500 ms) não limita o pior caso.
+- Não promover sem A/B HW e confirmação de que a continuidade melhorou sem comprometer a conversação.
+
+### G.6 — Build final com perfil de ganho PROD
+
+- job_a6492bbdd36a PASS; SHA 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f.
+- GAIN_YSF_TO_DMR=0 e GAIN_DMR_TO_YSF=-4 preservados; unit test e TOT180 DCS/YSF/DMR PASS.
+- Sem AMBED no laboratório; áudio real não testado. Replay buffer pode adicionar até ~2 s no pior caso; latência/HW obrigatórios antes da promoção.
+- Não instalado em PROD.

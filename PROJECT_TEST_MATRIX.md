@@ -181,3 +181,59 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — AUD-001: áudio multiprotocolo intermitente (2026-12-24)
+
+| Etapa | Critério / método | Resultado | Evidência / limite |
+|---|---|---|---|
+| DOC | Distinguir DMR↔YSF DN direto, XOMBE crossmode e YSF VW; fixar main e VERSION | PASS | main observado 01fdf847750361631f42cf4345eb53273a9d3f2c; VERSION 1.4.6; issue #176 |
+| SW/ENV | Iniciar o binário XOMBE V13 em loopback isolado 127.0.0.2 com expansores 0, sem tocar serviço/porta de produção | PASS limitado | Inicialização e bind UDP; nenhum frame de voz ou rádio foi reproduzido |
+| PROD | DMR normalizer em global_natural_dmr=1 e serviço ativo | PASS de configuração | Backup e hash verificados; não prova qualidade sonora |
+| PROD | XOMBE V13 com os dois gates em 0; XLXD sem restart | PASS de configuração | Dois streams reportaram expander off; um stream concluído: 182/182 retornados, 0 late, 0 unfilled, 0 drops; AMBED 0/182 packets lost |
+| PROD | Serviços XLXD, XOMBE e DMR normalizer ativos, NRestarts=0 | PASS | XLXD PID 1591068 preservado; XOMBE PID 1866326 após restart isolado; normalizer PID 1865456 |
+| HW | Escuta A/B real em DMR, YSF DN, D-STAR nativo e D-STAR crossmode nas duas direções; avaliar cortes, inteligibilidade, clipping e ruído | PENDENTE | Não afirmar correção de áudio sem validação pelo operador/radio |
+| DOC/PROD | Reconciliar origem/commit do XLXD PROD SHA-256 a4058ea0... com a receita reproduzível | PENDENTE | Hash corresponde ao xlxd.candidate do backup privado XOMBE_V13_HANDSHAKE_FIX_20261223; manifesto não registra commit de origem |
+
+### Limites do TEST-076
+
+- Os 60.236/179.648 frames atenuados pelo expansor em 380 streams nas seis horas anteriores incluíam frames de baixo nível/silêncio; não provam, sozinhos, fala cortada.
+- Os contadores XLXD/AMBED de drops/late não devem ser traduzidos automaticamente em perda audível de RF.
+- VU RMS é medição passiva de nível, não avaliação de timbre, inteligibilidade ou qualidade acústica.
+- Canário PROD ativo; aceite HW continua pendente. Relacionado: Issue #176.
+
+## TEST-077 — AUD-001: overrun do jitter buffer pós-canário
+
+| Etapa | Critério / método | Resultado | Evidência / limite |
+|---|---|---|---|
+| PROD | Nove streams após canário, correlacionar sent/returned/late/unfilled/drops | FAIL para zero drops | 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled, 16 drops |
+| PROD | Localizar drops por stream | FAIL em 2 streams | 7 e 9 drops; peak 24/25; arrival_max 109/122 ms |
+| DOC/SW | Correlacionar semântica do contador com código de referência | PARCIAL | Fonte lab documenta 20 ms de gap por overrun drop; binário PROD tem símbolos GetPeakBufferOccupancy e drops@first/last; source/build exato ainda pendente |
+| SW/ENV | Reproduzir build XLX026 G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180 e comparar SHA com PROD | EM EXECUÇÃO | Job WartyWallaby job_c3177976acde; não iniciar outro build enquanto este estiver ativo |
+| HW | Escuta real depois do canário e eventual ajuste de buffer | PENDENTE | Não aumentar buffer sem confirmar latência e ausência de stutter |
+
+**Decisão de segurança:** manter o core PROD intocado. Não aumentar jitter buffer/overrun ratio até reconciliar source/build e concluir SW/ENV; depois exigir HW A/B antes de promoção.
+
+## TEST-078 — AUD-001: proteção do replay inicial do jitter buffer
+
+| Etapa | Critério / método | Resultado | Evidência / limite |
+|---|---|---|---|
+| SW | CJitterReplayGuard: sem replay, replay 1/25/100 frames; overrun só após liberar o último frame inicial | PASS | JITTER_REPLAY_GUARD_PASS com g++ C++11, -Wall -Wextra -Werror |
+| SW | Compilar XLXD com patch de integração em ccodecstream/cpacketstream | PASS manual | SHA candidato ccdb4383c4856809ae7a7e57fc8dbe55da8c450122cc5e667aae3fa5efca8221; 1.737.576 bytes |
+| SW/ENV | Regressão sintética DCS, YSF e DMR + TOT180 | PASS | TOT180 protocol PASS para protocol=3, 7 e 6 |
+| SW/ENV | Regressão DMR TX pause | PASS lógica, aviso | O teste observou a pausa; mensagem de status publication failed no ambiente de laboratório permanece não validada |
+| SW/ENV | Build limpo pelo build-xlxd-g3-nat-v13-combined.sh com patch integrado | EM EXECUÇÃO | Job SentinelX job_ead0ef6fed26; não duplicar |
+| HW | Reproduzir stream com replay pré-codec e comparar áudio/latência em rádios reais | PENDENTE | Laboratório não tinha AMBED/rádio real; nenhum áudio foi validado |
+| PROD | Instalar candidato | NÃO EXECUTADO | XLXD PROD permanece intacto |
+
+### TEST-078 — comparação de binário
+
+- XLXD PROD SHA a4058ea0... e build canônico SHA 6dd580b5... têm .text byte-idêntico.
+- Diferença funcional identificada: GAIN_YSF_TO_DMR PROD=0 dB; main=+1 dB. GAIN_DMR_TO_YSF=-0,4 dB em ambos.
+- Não alterar ganho nesta correção; preservar perfil PROD quando o candidato for promovido.
+
+| SW/ENV | Build candidato preserva o perfil de ganho PROD (YSF→DMR 0 dB; DMR→YSF -4 dB) | PENDENTE novo build | Patch xlxd-prod-gain-profile.patch adicionado após o build manual ccdb4383; candidato manual anterior não deve ser promovido |
+
+| SW/ENV | Build limpo com jitter replay patch, regressão DCS/YSF/DMR e TOT180 | PASS | job_ead0ef6fed26; candidato e04c5576; unit test PASS; DMR pause status publication warning |
+| SW/ENV | Build limpo com patch de ganho PROD YSF→DMR 0 dB / DMR→YSF -4 dB | PASS | job_a6492bbdd36a; SHA 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f; JITTER_REPLAY_GUARD_PASS; TOT180 DCS/YSF/DMR PASS; AMBED indisponível, sem teste de áudio |
+
+| HW/ENV | Medir atraso inicial e latência estável para replay 0/25/100 frames contra baseline | PENDENTE | O pre-codec buffer pode chegar a 100 frames (~2 s); não promover apenas com teste unitário |

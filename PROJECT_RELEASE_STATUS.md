@@ -503,3 +503,89 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## AUD-001 — áudio multiprotocolo: canário de produção (2026-12-24)
+
+**Estado:** canário PROD ativo; continuidade técnica observada; qualidade acústica HW PENDENTE. Não declarar o problema resolvido até A/B com rádios reais.
+
+### Baseline DOC e runtime observado
+
+- Repositório: main@01fdf847750361631f42cf4345eb53273a9d3f2c; VERSION 1.4.6.
+- XLXD PROD: PID 1591068, NRestarts=0, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
+- O hash XLXD corresponde ao arquivo xlxd.candidate do backup privado XOMBE_V13_HANDSHAKE_FIX_20261223. O manifesto identifica o perfil G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180, mas não registra branch/commit de origem. Reconciliar proveniência antes de qualquer rebuild.
+- XOMBE V13: PID 1866326 após canário, SHA-256 5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48.
+- Normalizador DMR: PID 1865456, binário SHA-256 c44bd7114e2b65552fa5c4e4688335bad19d9a2453c8bb97643aa7dd449ece66; global_natural_dmr=1 (somente medição).
+
+### Mudanças controladas em PROD
+
+1. Normalizador DMR retornado de global_natural_dmr=0 para global_natural_dmr=1, usando backup anterior verificado. Reiniciado somente xlx-dmr-normalizer.service; XLXD e XOMBE não foram reiniciados nesta etapa.
+2. XOMBE: somente AMBED_SOFT_GATE_DSTAR_TO_DMR e AMBED_SOFT_GATE_DMR_TO_DSTAR alterados de -50 para 0. Ganhos, EQ, razão/limites, binário XOMBE V13 e core XLXD preservados.
+3. XOMBE reiniciado isoladamente com active_count=0. XLXD permaneceu PID 1591068; serviço XOMBE e normalizador ativos, NRestarts=0.
+
+### Evidência
+
+- WartyWallaby: binário XOMBE V13 iniciou e fez bind UDP em loopback isolado com expansores 0. Sem frames de voz; teste limitado a inicialização.
+- PROD: dois streams registraram XOMBE Direct expander: off. Um stream fechado teve 182 enviados / 182 retornados, 0 late, 0 unfilled, 0 drops; AMBED registrou 0 of 182 packets lost.
+- Antes do canário, janela de 6h: 60.236/179.648 frames atenuados em 380 streams. Inclui silêncio/baixo nível e não comprova fala cortada.
+- Interface de rede sem erros/drops e delta UDP/RcvbufErrors igual a zero na amostra.
+- VU classificou uma entrada DMR observada como nível ideal; RMS não comprova timbre ou inteligibilidade.
+
+### Backup / rollback
+
+- XOMBE: /opt/xlx026-backups/XOMBE_EXPANDER_OFF_CANARY_20261224T183559/ROLLBACK.sh
+- DMR normalizer: /opt/xlx026-backups/DMR_NORMALIZER_PRE_ROLLBACK_20261224T183350/RESTORE_PREVIOUS_ACTIVE_MODE.sh (restore do modo anterior, somente se explicitamente necessário); baseline atual permanece mode=1.
+- A mudança não alterou portas, dashboard, Nginx, PHP-FPM, XLXD, YSF VW ou histórico.
+
+### Pendências para promover
+
+- HW A/B: DMR nativo, YSF DN nativo, D-STAR nativo, DMR/YSF→D-STAR e D-STAR→DMR/YSF.
+- Confirmar se DMR↔YSF DN (fora do XOMBE) apresenta o mesmo sintoma.
+- Medir fala ativa, cortes, clipping, ruído, latência e regressão em múltiplos streams.
+- Reconciliar o hash/proveniência do XLXD PROD com branch/commit/build reproduzível.
+- Issue #176. Não alterar o core XLXD nem reativar DSP global antes desses gates.
+
+## AUD-001 — atualização pós-canário: overrun residual (2026-12-24)
+
+A desativação do expansor XOMBE não eliminou todos os descartes internos. Nove streams concluídos após o canário agregaram 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled e 16 drops. Dois streams concentraram 7 e 9 drops; peak 24/25; arrival_max 109/122 ms.
+
+A fonte de referência disponível em laboratório documenta que cada overrun drop cria uma lacuna de 20 ms na cadência do ouvinte. O XLXD PROD contém a instrumentação correspondente (GetPeakBufferOccupancy e drops@first/last), mas o source/build exato do executável PROD ainda precisa ser reconciliado.
+
+**Estado:** canário XOMBE sem expansor ativo; normalizador DMR em medição-only; continuidade parcial observada; zero drops não atendido; HW áudio PENDENTE. Não aumentar headroom/ratio no core PROD: isso pode aumentar latência. Build reproduzível do perfil atual está em execução isolada em WartyWallaby (job SentinelX job_c3177976acde). Issue #176 e TEST-077.
+
+## AUD-001 — candidato de correção do jitter replay (2026-12-24)
+
+**Estado:** candidato SW manual PASS; build limpo versionado em execução; HW PENDENTE; não instalado em PROD.
+
+- Patch novo: experimental/xombe/xlxd-jitter-replay-guard.patch.
+- Integração: CPacketStream conta os frames AMBE transcodáveis no pre-codec buffer e arma CJitterReplayGuard; CCodecStream mantém overrun eviction desativado até liberar todos esses frames e depois restaura a proteção normal.
+- Teste unitário C++11: JITTER_REPLAY_GUARD_PASS para 0, 25 e 100 frames.
+- Build manual: SHA-256 ccdb4383c4856809ae7a7e57fc8dbe55da8c450122cc5e667aae3fa5efca8221; 1.737.576 bytes.
+- Regressão sintética TOT180 DCS/YSF/DMR: PASS.
+- DMR TX pause: lógica observada PASS; o ambiente exibiu aviso de status publication failed, portanto a publicação de status continua não validada.
+- Build limpo via script versionado: job_ead0ef6fed26, ainda em execução no momento deste registro.
+- Ambiente não tinha AMBED disponível na regressão e não reproduziu áudio real. Não declarar correção acústica aprovada.
+- PROD permanece com o binário XLXD original; nenhum core foi substituído. Canário de configuração XOMBE sem expansor e DMR normalizer em medição-only permanece ativo.
+- Proveniência: comparação de binários mostrou seção .text idêntica; diferença funcional conhecida é GAIN_YSF_TO_DMR PROD=0 dB vs main=+1 dB. Preservar 0 dB ao promover build, sem mexer no ganho neste patch.
+- Issue #176; TEST-078; DEC-2026-12-24-041.
+
+### Preservação de ganho antes da promoção
+
+A comparação binária identificou GAIN_YSF_TO_DMR=0 dB no XLXD PROD e +1 dB no build main original; GAIN_DMR_TO_YSF=-4 dB em ambos. O patch experimental/xombe/xlxd-prod-gain-profile.patch foi adicionado ao build script para preservar o perfil PROD e há verificações fail-closed no script.
+
+O build manual ccdb4383 foi gerado antes dessa preservação e não é candidato de promoção. O job job_ead0ef6fed26 também iniciou antes do patch de ganho; mesmo que termine PASS, serve apenas para validar a etapa anterior. É necessário um novo build limpo após a conclusão desse job, com o script atualizado, antes de considerar qualquer instalação.
+
+### Build limpo e perfil de ganho
+
+O job job_ead0ef6fed26 concluiu PASS com jitter replay patch, teste unitário e regressão sintética DCS/YSF/DMR + TOT180. O candidato e04c5576... foi compilado com o perfil main original (+1 dB YSF→DMR), portanto não é promovível.
+
+O build final com xlxd-prod-gain-profile.patch (YSF→DMR 0 dB; DMR→YSF -4 dB) está em execução no job_a6492bbdd36a. Aguardar esse resultado antes de qualquer decisão sobre promoção. Mesmo com SW/ENV PASS, HW áudio continua obrigatório e PROD não foi alterado.
+
+**Risco adicional:** o pre-codec buffer pode conter até 100 frames (~2 s). Ao impedir o descarte desses frames, o candidato pode aumentar o atraso inicial. O pico PROD observado foi 25 frames (~500 ms), mas o pior caso documentado é maior. A promoção depende de medir atraso inicial e latência estável contra o baseline, além de escuta A/B em rádios reais. Até lá, o patch permanece candidato não implantado.
+
+## Resultado final do build com perfil PROD — 2026-12-24
+
+O job job_a6492bbdd36a concluiu PASS com os três patches: XOMBE V13, perfil de ganho PROD e jitter replay guard. SHA-256 do candidato: 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f; tamanho 1.737.576 bytes. Perfil confirmado: GAIN_YSF_TO_DMR=0 dB e GAIN_DMR_TO_YSF=-4 dB. JITTER_REPLAY_GUARD_PASS e TOT180 DCS/YSF/DMR PASS.
+
+O ambiente não tinha AMBED; mensagens de teste indicam same-mode only. DMR TX pause de 300 s foi observada, mas o ambiente ainda imprimiu aviso de status publication failed. Portanto, o build é SW/ENV PASS, não áudio HW PASS.
+
+**Não instalado em PROD.** O pre-codec buffer pode reter até100 frames (~2 s), então o replay guard pode aumentar o atraso inicial. Medir latência inicial e estável e fazer A/B com rádios reais antes de promoção. O canário de configuração permanece; XLXD PROD não foi substituído.
