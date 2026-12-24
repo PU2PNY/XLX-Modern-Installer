@@ -342,3 +342,8 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - A proteção normal contra crescimento de fila deve voltar a atuar somente depois que todos os frames transcodáveis do replay inicial tiverem sido liberados; streams sem replay mantêm o comportamento normal após o primeiro release.
 - Não aumentar headroom, multiplicador ou atraso do buffer como substituto desta correção sem medição de latência e teste de rajada.
 - O requisito é candidato SW/ENV até validação HW; não autoriza instalação automática em PROD.
+
+### AUD-001 — preservar o perfil de ganho conhecido
+
+- A correção do jitter replay não pode alterar ganhos de protocolo. Perfil PROD observado a preservar: GAIN_YSF_TO_DMR=0 dB e GAIN_DMR_TO_YSF=-4 dB (-0,4 dB).
+- O build candidato deve aplicar e testar explicitamente esse perfil; nenhuma alteração de ganho/EQ faz parte do AUD-001.
