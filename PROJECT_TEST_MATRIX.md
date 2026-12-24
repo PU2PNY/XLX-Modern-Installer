@@ -181,3 +181,12 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-078 — XLX026 15-day passive soak
+
+- SW: bash tests/test-xlx026-soak15.sh valida sintaxe Python, parser de perda de pacotes, padrões de falha, cobertura dos serviços, unidades systemd e ausência de comandos de mutação do core.
+- PROD: xlx026-soak15.timer ativo; amostragem a cada 5 min; primeira amostra grava hash/PID baseline; API Live consultada localmente; permissões root-only verificadas.
+- PROD: cada amostra armazena estado de serviços/NRestarts, API, UDP kernel, contadores de interface, sockets, load/memória/disco e hash/PID XLXD/XOMBE. Journal incremental é deduplicado por cursor; UFW BLOCK rotineiro é excluído.
+- PROD: relatório diário agrupa eventos, timeout AMBED, aberturas, perdas explícitas e deltas UDP/interface; não infere perda de áudio a partir de contador cumulativo.
+- Safety: coletor não reinicia nem altera serviços de rádio; ao completar 15 dias, para somente seu próprio timer.
+- HW: áudio RF, qualidade subjetiva e BER real permanecem fora da inferência do coletor; exigem rádio/teste específico.

@@ -107,3 +107,9 @@ main
 ```
 
 Security fixes should be applied to the maintained branch and documented in the project changelog when they affect users.
+
+### Monitoramento operacional / logs
+
+- Logs e amostras de produção podem conter callsigns, endereços IP e metadados de operação; mantenha-os fora do GitHub.
+- O coletor SOAK15 grava somente em /var/lib/xlx026-soak15, diretório root:root 0700, arquivos 0600.
+- Relatórios devem permanecer privados. Para issues/PRs, publicar somente métricas agregadas e evidência sanitizada; nunca anexar logs brutos, endpoints, dados pessoais, tokens ou configurações privadas.

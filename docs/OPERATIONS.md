@@ -216,3 +216,19 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
+
+## SOAK passivo XLX026 — 15 dias
+
+Instalação de produção atual:
+- Script: /usr/local/sbin/xlx026-soak15.py
+- Serviço oneshot: xlx026-soak15.service
+- Timer: xlx026-soak15.timer (amostra a cada 5 min)
+- Dados privados: /var/lib/xlx026-soak15/ (root-only)
+- Relatório sob demanda: sudo /usr/bin/python3 /usr/local/sbin/xlx026-soak15.py report
+- Estado: sudo /usr/bin/python3 /usr/local/sbin/xlx026-soak15.py status
+- Verificar timer: systemctl list-timers xlx026-soak15.timer
+- Ver logs: journalctl -u xlx026-soak15.service --since today --no-pager
+
+O coletor não altera serviços nem o caminho de rádio. Captura logs relevantes dos serviços XLXD/XOMBE/normalizador/VU e kernel, estados e reinícios, API Live, UDP/interface counters, sockets, CPU/memória/disco. Os erros UDP são analisados por delta; o valor cumulativo não significa que houve erro novo no intervalo. A janela termina automaticamente após 15 dias e o coletor para somente o próprio timer.
+
+Análises diárias às 08:00 BRT devem comparar a janela móvel de 24 h com os dias anteriores. Correções automáticas só podem usar ações determinísticas, reversíveis e previamente autorizadas; alterações no core, áudio, codecs, portas, rede, firewall ou regras TX exigem o processo de mudança e rollback do projeto.

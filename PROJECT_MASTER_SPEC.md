@@ -316,3 +316,13 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
 - Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.
+
+### OBS-004 — SOAK passivo XLX026 por 15 dias
+
+- O coletor de soak do XLX026 deve operar por 15 dias, com amostras a cada 5 minutos, persistência local e encerramento automático no prazo.
+- Observar journal do XLXD, XOMBE/AMBED, normalizador, VU Tap e kernel; registrar timeout de transcodificação, abertura/fechamento de streams, perdas de pacotes explícitas, falhas/keepalive, erros e drops UDP/interface por delta, reinícios, estado de serviços, API Live, CPU, memória e disco.
+- Contadores cumulativos nunca devem ser tratados como falhas novas sem delta entre amostras.
+- Coleta é passiva e não pode interferir no caminho de rádio, alterar áudio, protocolo, ganho, rede, firewall, porta, regra TX ou reiniciar serviço crítico.
+- Dados operacionais (incluindo callsigns/IPs em logs) permanecem fora do GitHub, em diretório root-only (0700, arquivos 0600).
+- Análise diária às 08:00 America/Sao_Paulo compara a janela de 24 h com o histórico acumulado; relatório final consolida os 15 dias.
+- Correção automática limita-se a ações determinísticas, reversíveis e já autorizadas por requisito explícito (incluindo AI-004); XLXD/XOMBE/áudio/rede/firewall exigem evidência, backup, teste e gate específico antes de produção.

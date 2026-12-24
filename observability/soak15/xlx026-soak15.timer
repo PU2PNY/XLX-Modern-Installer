@@ -1,0 +1,13 @@
+[Unit]
+Description=Collect XLX026 deep-soak telemetry every five minutes
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+AccuracySec=20s
+RandomizedDelaySec=10s
+Persistent=true
+Unit=xlx026-soak15.service
+
+[Install]
+WantedBy=timers.target

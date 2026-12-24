@@ -186,3 +186,13 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## SOAK15 — pausa e recuperação do coletor
+
+- Estado: sudo /usr/bin/python3 /usr/local/sbin/xlx026-soak15.py status
+- Reiniciar somente o coletor: sudo systemctl restart xlx026-soak15.service
+- Pausar coleta: sudo systemctl stop xlx026-soak15.timer
+- Retomar coleta: sudo systemctl start xlx026-soak15.timer
+- Relatório: sudo /usr/bin/python3 /usr/local/sbin/xlx026-soak15.py report
+
+Não apagar /var/lib/xlx026-soak15/ durante a janela: contém início/fim, cursores de journal, amostras e eventos. O coletor não toca no XLXD, XOMBE, normalizador, VU Tap ou serviços web. O timer encerra sozinho no prazo de 15 dias.

@@ -503,3 +503,16 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## OBS-004 — monitoramento passivo SOAK de 15 dias (2026-12-24)
+
+- DOC/PROD baseline: branch fix/xlx026-audio-levels-20261223, HEAD 4ae20b494ff908c58a861db127b52b122d08b75b; versão declarada 1.4.6.
+- Baseline PROD: XLXD PID 1591068, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8; XOMBE PID 2356478. Serviços XLXD/XOMBE, normalizador, VU Tap, Nginx e PHP-FPM ativos.
+- Implementação PROD: /usr/local/sbin/xlx026-soak15.py; xlx026-soak15.service + xlx026-soak15.timer; estado privado em /var/lib/xlx026-soak15/. Timer ativo, intervalo 5 min, iniciou 2026-12-24 05:59:56 -03, término automático 2027-01-08 05:59:56 -03.
+- Amostragem inicial: 4 amostras; API Live ok=true; nenhum serviço observado fora de active; XLXD/XOMBE sem restart; interface ens192 e loopback sem RX/TX errors ou drops. UDP kernel acumulado InErrors=35, RcvbufErrors=35, SndbufErrors=0; delta medido no último intervalo: zero para esses contadores.
+- Eventos iniciais: YSF keepalive timeout de PR2OM e desconexão de monitor socket; ambos são eventos a investigar, não prova isolada de falha no core. Nenhum timeout AMBED novo ou perda explícita de pacote capturada na janela inicial.
+- Correção de implementação do coletor: journal de serviços e kernel é consultado em chamadas separadas; deduplicação por cursor; UFW BLOCK de rotina excluído; arquivos JSONL validados; contadores com delta por amostra.
+- Privacidade: /var/lib/xlx026-soak15 root-only; nenhum log, IP, callsign, backup ou estado privado é versionado.
+- Agendamento: análise diária às 08:00 America/Sao_Paulo, primeira execução 2026-12-25, 15 execuções até 2027-01-08.
+- Limite: observação passiva não é teste de áudio RF; não aplicar automaticamente alterações no XLXD/XOMBE, codecs, áudio, rede, firewall ou regras TX. Correções de risco seguem gates canônicos.
+- Estado do período: EM ANDAMENTO; não declarar soak concluído antes de 15 dias e relatório final.
