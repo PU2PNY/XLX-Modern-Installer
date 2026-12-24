@@ -234,6 +234,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | SW/ENV | Build candidato preserva o perfil de ganho PROD (YSF→DMR 0 dB; DMR→YSF -4 dB) | PENDENTE novo build | Patch xlxd-prod-gain-profile.patch adicionado após o build manual ccdb4383; candidato manual anterior não deve ser promovido |
 
 | SW/ENV | Build limpo com jitter replay patch, regressão DCS/YSF/DMR e TOT180 | PASS | job_ead0ef6fed26; candidato e04c5576; unit test PASS; DMR pause status publication warning |
-| SW/ENV | Build limpo com patch de ganho PROD YSF→DMR 0 dB / DMR→YSF -4 dB | EM EXECUÇÃO | job_a6492bbdd36a; somente este resultado poderá ser considerado para promoção SW/ENV |
+| SW/ENV | Build limpo com patch de ganho PROD YSF→DMR 0 dB / DMR→YSF -4 dB | PASS | job_a6492bbdd36a; SHA 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f; JITTER_REPLAY_GUARD_PASS; TOT180 DCS/YSF/DMR PASS; AMBED indisponível, sem teste de áudio |
 
 | HW/ENV | Medir atraso inicial e latência estável para replay 0/25/100 frames contra baseline | PENDENTE | O pre-codec buffer pode chegar a 100 frames (~2 s); não promover apenas com teste unitário |
