@@ -97,3 +97,10 @@ O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-
 - Foi adicionado experimental/xombe/xlxd-prod-gain-profile.patch e o build script agora fixa esses valores para preservar o comportamento PROD.
 - O build manual anterior ccdb4383 foi compilado antes desse patch e contém +1 dB YSF→DMR; não usar para promoção.
 - O job limpo job_ead0ef6fed26 iniciou antes da inclusão do perfil de ganho; seu resultado não será candidato de promoção. Após terminar, executar um novo build limpo com o script atualizado.
+
+### Resultado do build limpo sem perfil de ganho PROD — 2026-12-24
+
+- Job job_ead0ef6fed26 concluiu PASS: build completo, JITTER_REPLAY_GUARD_PASS e regressão sintética TOT180 DCS/YSF/DMR PASS.
+- Candidato e04c55767050e506f95916b3276392cd41b2d63f81d237b762d19b0161b31991, 1.737.576 bytes.
+- Esse build começou antes do patch de ganho PROD e contém o perfil main YSF→DMR +1 dB; não é promovível.
+- Build limpo final com perfil PROD YSF→DMR 0 dB e DMR→YSF -4 dB está em execução: job_a6492bbdd36a.
