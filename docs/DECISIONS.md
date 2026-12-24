@@ -242,3 +242,16 @@ Após o canário AUD-001, nove streams concluídos registraram 16 drops em dois 
 - Só então criar candidato isolado, testar rajadas de 100–500 ms, overrun, latência, DMR/YSF/D-STAR e múltiplos streams em SW/ENV.
 - Exigir escuta A/B HW antes de qualquer promoção.
 - Issue #176; TEST-077.
+
+## DEC-2026-12-24-041 — Preservar frames do replay inicial antes do overrun eviction
+
+A evidência PROD pós-canário mostrou drops no jitter buffer. A implementação de referência habilitava overrun eviction após o primeiro release, embora frames do replay pré-codec ainda pudessem estar pendentes de liberação.
+
+**Decisão para candidato, não para PROD:**
+- Contar os frames AMBE transcodáveis do pre-codec buffer em AttachCodecStream.
+- Manter a evicção de overrun desabilitada até todos esses frames serem liberados; em seguida, reativar a proteção normal.
+- Não aumentar headroom/ratio nem modificar ganho/EQ.
+- Manter o patch em branch/PR e exigir build limpo, testes SW/ENV e A/B HW antes de qualquer implantação.
+- Não instalar o binário candidato em PROD nesta etapa.
+- Preservar a diferença de perfil de ganho conhecida: GAIN_YSF_TO_DMR=0 dB em PROD, +1 dB no main build; este patch não deve alterar esse parâmetro.
+- Issue #176; TEST-078.
