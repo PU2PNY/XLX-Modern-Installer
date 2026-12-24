@@ -331,3 +331,11 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - GAIN_DMR_TO_YSF permanece inalterado (-0,4 dB).
 - A mudança não altera YSF nativo→YSF nativo, YSF VW, DMR nativo, D-STAR, XOMBE, SoftAMBE ou Helix.
 - Qualquer ajuste futuro exige medição por stream, build reproduzível, backup, rollback e validação com rádios reais; não inferir clipping somente do RMS.
+
+### XOMBE-013 — Compatibilidade obrigatória do handshake AMBEDOS V13
+
+- O XOMBE V13 instalado aceita somente o pedido AMBEDOS legado de 17 bytes: AMBEDOS (7) + callsign (8) + codec de entrada (1) + codec de saída (1).
+- XLXD deve enviar exatamente um codec de saída para os caminhos AMBE/AMBE+2. Não anexar os dois codecs adicionais do protocolo multi-codec.
+- M17/Codec2 e P25/IMBE não são encaminhados por este XOMBE legado; preservar áudio same-mode para esses codecs.
+- Não substituir nem reiniciar XOMBE para corrigir incompatibilidade do lado XLXD.
+- Todo build de produção deve usar o perfil combinado versionado e executar test-xombe-v13-legacy-handshake.sh antes da compilação/promoção.

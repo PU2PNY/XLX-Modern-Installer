@@ -1,3 +1,10 @@
+## Unreleased — restauração do crossmode XOMBE V13 (2026-12-23)
+
+- Corrige a incompatibilidade de handshake entre XLXD e XOMBE V13: pedido AMBEDOS volta ao formato legado de 17 bytes.
+- Mantém XOMBE sem reinstalação/restart; preserva os perfis de DMR, YSF, TOT180, pausa DMR e ganho YSF neutro.
+- Acrescenta teste de build para impedir que uma compilação futura remova a compatibilidade.
+- Handshake técnico PROD confirmado; escuta crossmode em rádios reais ainda pendente.
+
 ## Unreleased — áudio DMR adaptativo e ganho YSF→DMR neutro (2026-12-23)
 
 - Ativa o classificador adaptativo já existente no normalizador DMR: aprendizagem inicial em passthrough e DSP apenas para streams fora da faixa. Sem redução fixa de -3 dB.

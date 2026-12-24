@@ -204,3 +204,12 @@ Backup privado: /opt/xlx026-backups/YSF_DMR_AUDIO_LEVEL_20261223/.
 - Aplicar: sudo /opt/xlx026-backups/YSF_DMR_AUDIO_LEVEL_20261223/ROLLBACK.sh --apply
 
 O rollback exige active_count=0, restaura o binário XLXD anterior e a versão anterior de dmr-ta-runtime-proof.py, depois reinicia somente xlxd.service. O backup contém hash e manifesto. Não restaurar enquanto houver TX ativo; aguardar standby e verificar API Live.
+
+## XOMBE V13 handshake — rollback 2026-12-23
+
+Backup privado: /opt/xlx026-backups/XOMBE_V13_HANDSHAKE_FIX_20261223/.
+
+- Verificar: sudo /opt/xlx026-backups/XOMBE_V13_HANDSHAKE_FIX_20261223/ROLLBACK.sh --check
+- Aplicar: sudo /opt/xlx026-backups/XOMBE_V13_HANDSHAKE_FIX_20261223/ROLLBACK.sh --apply
+
+O fallback restaura o XLXD anterior conhecido por abrir streams XOMBE e a prova DMR-TA correspondente. Ele reverte também o ganho YSF→DMR neutro (0 dB) para o valor anterior. Reinicia somente xlxd.service; não reinicia nem substitui XOMBE. Executar apenas após confirmar active_count=0.

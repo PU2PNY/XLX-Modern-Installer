@@ -229,3 +229,11 @@ O coletor não fará replay integral do journal histórico dentro do timer de do
 - A validação de campo continua obrigatória: os níveis RMS/peak do VU são medidas de entrada, não prova de saída sem clipping.
 
 **Evidência inicial PROD:** normalizador iniciou com global_natural=0; um stream DMR MMDVM foi classificado processed com RMS de entrada -19,5 dBFS e peak -10,9 dBFS. O XLXD candidato foi compilado e publicado com macro YSF→DMR=0 dB. O serviço, as portas UDP principais e a API Live foram verificados ativos após a troca.
+
+## DEC-2026-12-23-040 — Restaurar handshake legado do XOMBE V13
+
+A implantação anterior do XLXD foi compilada diretamente da árvore upstream local, sem reaplicar experimental/xombe/xlxd-g3-nat-xombe-v13.patch. O XLXD passou a enviar pedidos AMBEDOS com 19 bytes (AMBEDOS + callsign + input + três outputs), enquanto o XOMBE V13 instalado aceita somente 17 bytes. Captura UDP em PROD confirmou os pedidos de 19 bytes e ausência de resposta; o XOMBE continuou respondendo a AMBEDPING e manteve-se ativo.
+
+Decisão: restaurar no XLXD o formato legado de 17 bytes, com um codec de saída para AMBE/AMBE+2; manter M17/Codec2 e P25/IMBE em same-mode, sem prometer crossmode nesses codecs. Não trocar nem reiniciar XOMBE. Compilar pelo perfil combinado G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180. Acrescentar teste estático do handshake aos scripts de build para evitar nova omissão.
+
+Evidência PROD: pedido sintético de 17 bytes ao XOMBE respondeu AMBEDSTD (14 bytes), stream 37/porta 10137 aberto e fechado, 0 pacotes perdidos. XLXD candidato ativo com hash a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8; API Live OK; Transcoder connected at 127.0.0.1; PID XOMBE preservado. Áudio RF crossmode ainda requer teste de rádio real.

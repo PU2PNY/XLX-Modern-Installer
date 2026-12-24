@@ -191,3 +191,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - HW/OPERATOR: comparar DMR MMDVM e YSF→DMR com rádios reais; ouvir inteligibilidade, distorção, volume, finais de palavra e múltiplas estações. Verificar separadamente YSF nativo→YSF, que não é alterado por AUDIO-002.
 - Rollback: restaurar config DMR anterior e reiniciar somente xlx-dmr-normalizer; restaurar XLXD anterior e prova DMR-TA anterior, reiniciando somente xlxd.
 - Resultado 2026-12-23: build SW PASS; DMR adaptive ativo PROD e um stream real classificado processed; XLXD candidato ativo PROD, API/portas PASS; tests/run-all.sh parcial (0 falhas antes de timeout durante dashboard long-text i18n). ENV independente e HW/OPERATOR pendentes.
+
+## TEST-077 — XOMBE-013: AMBEDOS V13 legacy handshake
+
+- SW: test-xombe-v13-legacy-handshake.sh deve rejeitar source que envie três codecs e aprovar o pedido legado de 17 bytes (um codec de entrada + um de saída).
+- SW: build combinado build-xlxd-g3-nat-v13-combined.sh deve aplicar o patch XOMBE, o patch DMR TX Pause, o patch YSF keep-link e TOT180; executar regressões DMR pause e TOT180.
+- PROD protocol: pedido sintético de 17 bytes enviado ao XOMBE V13 ativo retornou AMBEDSTD (14 bytes), stream 37/porta 10137, fechamento aceito, 0 pacotes perdidos.
+- PROD XLXD: candidato a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, PID 1591068; Transcoder connected at 127.0.0.1; API Live ok=true; UDP 42000/62030/8880/10100 presentes; prova DMR-TA compatível com o hash.
+- XOMBE permaneceu no PID 2356478; nenhum binário ou configuração do transcoder foi alterado.
+- HW/OPERATOR: teste auditivo crossmode com rádios reais após a correção ainda pendente. A confirmação do handshake não equivale à homologação de áudio RF.
+- Rollback: /opt/xlx026-backups/XOMBE_V13_HANDSHAKE_FIX_20261223/ROLLBACK.sh --check|--apply; fallback restaura o binário anterior conhecido por abrir streams XOMBE, mas reverte o ganho YSF neutro da mudança AUDIO-002.
