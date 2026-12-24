@@ -21,7 +21,7 @@ if [[ -n "$(printenv JOBS || true)" ]]; then
     jobs="$(printenv JOBS)"
 fi
 
-echo "XLX026 G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180 + jitter replay guard"
+echo "XLX026 G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180 + production gain profile + jitter replay guard"
 echo "Fonte: ik4nzd/XLXD-2.6.0 @ $base_commit"
 echo "Build isolado: $out"
 echo "Jobs: $jobs"
@@ -39,6 +39,7 @@ apply_patch() {
 
 # Preserve the exact production profile and apply changes in the tested order.
 apply_patch "$here/xlxd-g3-nat-xombe-v13.patch"
+apply_patch "$here/xlxd-prod-gain-profile.patch"
 apply_patch "$here/xlxd-jitter-replay-guard.patch"
 apply_patch "$root/experimental/dmr-tx-pause/core.patch"
 cp "$root/experimental/dmr-tx-pause/txpause.h" "$out/src/txpause.h"
@@ -52,6 +53,8 @@ grep -q 'TX time limit reached for stream' "$out/src/cprotocol.cpp"
 grep -q 'BlockTotEndpoint' "$out/src/creflector.cpp"
 grep -q 'loop-active' "$out/src/cgatekeeper.cpp"
 grep -q 'txpause' "$out/src/creflector.cpp"
+grep -Eq '^#define GAIN_YSF_TO_DMR[[:space:]]+0[[:space:]]+' "$out/src/main.h"
+grep -Eq '^#define GAIN_DMR_TO_YSF[[:space:]]+-4[[:space:]]+' "$out/src/main.h"
 
 make -C "$out/src" clean
 make -C "$out/src" -j"$jobs"
