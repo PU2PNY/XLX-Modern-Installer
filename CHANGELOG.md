@@ -1,4 +1,4 @@
-## Unreleased — Controle v1.6.1 · SOAK15 e manutenção da área privada (2026-12-24)
+## Unreleased — Controle v1.6.2 · SOAK15 e manutenção da área privada (2026-12-24)
 
 - Adiciona a seção Monitoramento 15 dias à área Controle, com filtros 24h/7d/15d, eventos, serviços, rede, recursos e resumo diário.
 - Inclui downloads autenticados de pacote completo, eventos JSONL, amostras JSONL e último relatório.

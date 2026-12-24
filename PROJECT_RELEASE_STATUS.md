@@ -520,10 +520,10 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 ## OBS-005 — Painel SOAK15 na área Controle (2026-12-24)
 
 - DOC/base: branch ops/xlx026-15day-soak-20261224, derivada do PR #174 (base main 01fdf847750361631f42cf4345eb53273a9d3f2c, head antes desta alteração c94919ada1ec71dc93ed7c5ae714539d438e3ee3).\n- GitHub: implementação da integração de Controle registrada no commit fe84c24aa35dfa3179db0bb39482928bbcbc318b, PR #174 aberta. Na última consulta, regression PASS; validate e debian12-runtime ainda em execução.
-- Página de produção: /var/www/html/xlxd/controle/index.php, Controle v1.6.1, SHA-256 8a4ee48caa00e2b6a85abb065f6ef76d825215b31f0ebf54854870095c7353c4.
+- Página de produção: /var/www/html/xlxd/controle/index.php, Controle v1.6.2, SHA-256 f77d3ca47e636d5cb268e31a6006861aa283222decd3813e5737e4101afc7660.
 - Adapter read-only: /usr/local/sbin/xlx026-soak15-control.py, SHA-256 2671cdb61a396b8bc5e31ba9ff2bb6ba206cd6b8070c2800c72d0e657c0872c5.
 - Wrapper sudo restrito: /usr/local/sbin/xlx026-control-helper, SHA-256 65f63d5b5cbb8fe1397a1f91933e5a90914245fd5f8ac6d8a9af9384be1d063a.
-- Durante a validação houve atualização concorrente da página para 1.6.1. O arquivo foi reconciliado sem perder a view SOAK; X-Frame-Options DENY, X-Content-Type-Options nosniff e Referrer-Policy no-referrer foram restaurados. Página preserva owner root:www-data e mode 0660.
+- Durante a validação houve atualização concorrente da página para 1.6.1. O arquivo foi reconciliado sem perder a view SOAK; X-Frame-Options DENY, X-Content-Type-Options nosniff e Referrer-Policy no-referrer foram restaurados. Página preserva owner root:www-data e mode 0660. Uma segunda publicação concorrente elevou a versão a 1.6.2; essa versão foi preservada e os mesmos cabeçalhos foram novamente restaurados.
 - Sudoers dedicado: /etc/sudoers.d/xlx026-soak15-control, SHA-256 be2ae6ba29e739cbe3444a2eff156d46ae28b8ad12b856fcd21d6c3d6257ab47; comandos permitidos são apenas dashboard 24h/7d/15d e quatro exportações fixas.
 - UI: novo item Monitoramento 15 dias; filtros 24h/7d/15d; progresso; eventos; timeout AMBED; streams; perda explícita; API; keepalive; monitor sockets; estado/PID/restarts dos serviços; UDP acumulado e delta; erros/drops por interface; load, memória, disco, uptime; resumo diário; últimas amostras e eventos por serviço.
 - Downloads autenticados: pacote .tar.gz, eventos .jsonl, amostras .jsonl e último relatório .md. state.json no pacote omite cursores internos. Logs brutos podem conter callsigns/IPs; permanecem fora do GitHub.

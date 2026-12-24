@@ -84,7 +84,7 @@ A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ran
 
 ## Controle privado — SOAK15
 
-- Página exata de produção: controle-index.php (Controle v1.6.1).
+- Página exata de produção: controle-index.php (Controle v1.6.2).
 - Wrapper: xlx026-control-helper (inclui apenas os comandos SOAK15 explicitamente allowlisted).
 - Adapter: observability/soak15/xlx026-soak15-control.py.
 - Sudoers dedicado: xlx026-control-sudoers-soak15; instalar como /etc/sudoers.d/xlx026-soak15-control, owner root:root, mode 0440, validar com visudo -cf /etc/sudoers.

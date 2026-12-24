@@ -195,7 +195,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 - SW: bash tests/test-xlx026-soak15-control.sh valida agregação 24h, parsing de métricas, deltas zero, perdas explícitas, estado dos serviços, exportação JSONL/Markdown/TAR.GZ e remoção de cursores privados do state.json exportado.
 - SW: php -l production/xlx026/controle-index.php; bash -n production/xlx026/xlx026-control-helper; python3 -m py_compile observability/soak15/xlx026-soak15-control.py; git diff --check.
-- PROD: Controle v1.6.1 publicado com backup root-only e rollback por hash. Página PHP lint PASS; sudoers visudo -cf PASS.
+- PROD: Controle v1.6.2 publicado com backup root-only e rollback por hash. Página PHP lint PASS; sudoers visudo -cf PASS.
 - PROD: comandos de dashboard e pacote exportado executados como www-data via sudoers exato; nenhum acesso genérico a shell/caminho.
 - PROD: sessões de teste autenticadas abriram home, health, access, radioid e soak sem Fatal error/Warning; janela 24h/7d/15d retornou conteúdo; pacote TAR.GZ e eventos JSONL baixaram e foram validados.
 - PROD: sem autenticação, /controle/ e os endpoints de download continuam apresentando o login; download exige sessão autenticada. Nenhum serviço XLXD/XOMBE/Nginx/PHP-FPM foi reiniciado.

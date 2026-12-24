@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-const CTRL_VER='1.6.1';
+const CTRL_VER='1.6.2';
 const CFG='/etc/xlx026-control/config.php';
 const STATE='/var/lib/xlx026-control';
 const HELPER='/usr/local/sbin/xlx026-control-helper';
