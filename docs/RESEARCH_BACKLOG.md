@@ -129,3 +129,10 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - O pre-codec buffer pode reter até 100 frames (~2 s); a nova guarda pode aumentar o atraso inicial ao preservar o replay.
 - Medir 0/25/100 frames, latência de primeiro áudio e latência estável contra baseline. Pico PROD observado de 25 frames (~500 ms) não limita o pior caso.
 - Não promover sem A/B HW e confirmação de que a continuidade melhorou sem comprometer a conversação.
+
+### G.6 — Build final com perfil de ganho PROD
+
+- job_a6492bbdd36a PASS; SHA 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f.
+- GAIN_YSF_TO_DMR=0 e GAIN_DMR_TO_YSF=-4 preservados; unit test e TOT180 DCS/YSF/DMR PASS.
+- Sem AMBED no laboratório; áudio real não testado. Replay buffer pode adicionar até ~2 s no pior caso; latência/HW obrigatórios antes da promoção.
+- Não instalado em PROD.
