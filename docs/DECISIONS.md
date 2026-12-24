@@ -255,3 +255,9 @@ A evidência PROD pós-canário mostrou drops no jitter buffer. A implementaçã
 - Não instalar o binário candidato em PROD nesta etapa.
 - Preservar a diferença de perfil de ganho conhecida: GAIN_YSF_TO_DMR=0 dB em PROD, +1 dB no main build; este patch não deve alterar esse parâmetro.
 - Issue #176; TEST-078.
+
+## DEC-2026-12-24-042 — Preservar ganhos PROD no candidato de jitter
+
+A comparação binária identificou GAIN_YSF_TO_DMR=0 dB em PROD e +1 dB no build main original; GAIN_DMR_TO_YSF=-4 dB em ambos.
+
+**Decisão:** o build do jitter replay guard deve aplicar xlxd-prod-gain-profile.patch e falhar se os valores não forem exatamente 0 e -4. Nenhum ajuste de ganho/EQ faz parte do AUD-001. O build manual ccdb4383 e o job iniciado antes deste patch não podem ser promovidos. Exigir novo build limpo e A/B HW.
