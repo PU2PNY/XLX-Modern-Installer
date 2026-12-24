@@ -567,3 +567,9 @@ A fonte de referência disponível em laboratório documenta que cada overrun dr
 - PROD permanece com o binário XLXD original; nenhum core foi substituído. Canário de configuração XOMBE sem expansor e DMR normalizer em medição-only permanece ativo.
 - Proveniência: comparação de binários mostrou seção .text idêntica; diferença funcional conhecida é GAIN_YSF_TO_DMR PROD=0 dB vs main=+1 dB. Preservar 0 dB ao promover build, sem mexer no ganho neste patch.
 - Issue #176; TEST-078; DEC-2026-12-24-041.
+
+### Preservação de ganho antes da promoção
+
+A comparação binária identificou GAIN_YSF_TO_DMR=0 dB no XLXD PROD e +1 dB no build main original; GAIN_DMR_TO_YSF=-4 dB em ambos. O patch experimental/xombe/xlxd-prod-gain-profile.patch foi adicionado ao build script para preservar o perfil PROD e há verificações fail-closed no script.
+
+O build manual ccdb4383 foi gerado antes dessa preservação e não é candidato de promoção. O job job_ead0ef6fed26 também iniciou antes do patch de ganho; mesmo que termine PASS, serve apenas para validar a etapa anterior. É necessário um novo build limpo após a conclusão desse job, com o script atualizado, antes de considerar qualquer instalação.
