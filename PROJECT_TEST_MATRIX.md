@@ -181,3 +181,22 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## TEST-076 — AUD-001: áudio multiprotocolo intermitente (2026-12-24)
+
+| Etapa | Critério / método | Resultado | Evidência / limite |
+|---|---|---|---|
+| DOC | Distinguir DMR↔YSF DN direto, XOMBE crossmode e YSF VW; fixar main e VERSION | PASS | main observado 01fdf847750361631f42cf4345eb53273a9d3f2c; VERSION 1.4.6; issue #176 |
+| SW/ENV | Iniciar o binário XOMBE V13 em loopback isolado 127.0.0.2 com expansores 0, sem tocar serviço/porta de produção | PASS limitado | Inicialização e bind UDP; nenhum frame de voz ou rádio foi reproduzido |
+| PROD | DMR normalizer em global_natural_dmr=1 e serviço ativo | PASS de configuração | Backup e hash verificados; não prova qualidade sonora |
+| PROD | XOMBE V13 com os dois gates em 0; XLXD sem restart | PASS de configuração | Dois streams reportaram expander off; um stream concluído: 182/182 retornados, 0 late, 0 unfilled, 0 drops; AMBED 0/182 packets lost |
+| PROD | Serviços XLXD, XOMBE e DMR normalizer ativos, NRestarts=0 | PASS | XLXD PID 1591068 preservado; XOMBE PID 1866326 após restart isolado; normalizer PID 1865456 |
+| HW | Escuta A/B real em DMR, YSF DN, D-STAR nativo e D-STAR crossmode nas duas direções; avaliar cortes, inteligibilidade, clipping e ruído | PENDENTE | Não afirmar correção de áudio sem validação pelo operador/radio |
+| DOC/PROD | Reconciliar origem/commit do XLXD PROD SHA-256 a4058ea0... com a receita reproduzível | PENDENTE | Hash corresponde ao xlxd.candidate do backup privado XOMBE_V13_HANDSHAKE_FIX_20261223; manifesto não registra commit de origem |
+
+### Limites do TEST-076
+
+- Os 60.236/179.648 frames atenuados pelo expansor em 380 streams nas seis horas anteriores incluíam frames de baixo nível/silêncio; não provam, sozinhos, fala cortada.
+- Os contadores XLXD/AMBED de drops/late não devem ser traduzidos automaticamente em perda audível de RF.
+- VU RMS é medição passiva de nível, não avaliação de timbre, inteligibilidade ou qualidade acústica.
+- Canário PROD ativo; aceite HW continua pendente. Relacionado: Issue #176.
