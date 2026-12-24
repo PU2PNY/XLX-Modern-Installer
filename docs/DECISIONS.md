@@ -261,3 +261,9 @@ A evidência PROD pós-canário mostrou drops no jitter buffer. A implementaçã
 A comparação binária identificou GAIN_YSF_TO_DMR=0 dB em PROD e +1 dB no build main original; GAIN_DMR_TO_YSF=-4 dB em ambos.
 
 **Decisão:** o build do jitter replay guard deve aplicar xlxd-prod-gain-profile.patch e falhar se os valores não forem exatamente 0 e -4. Nenhum ajuste de ganho/EQ faz parte do AUD-001. O build manual ccdb4383 e o job iniciado antes deste patch não podem ser promovidos. Exigir novo build limpo e A/B HW.
+
+## DEC-2026-12-24-043 — Latência é gate obrigatório para o replay guard
+
+O pre-codec buffer aceita até 100 frames (~2 s). Preservar o replay inteiro pode evitar stutters, mas aumentar o atraso inicial. O pico observado de 25 frames não limita o pior caso.
+
+**Decisão:** nenhum deploy do replay guard sem medição do atraso inicial e da latência estável para replay de 0/25/100 frames, comparação com o baseline e A/B auditivo em DMR/YSF/D-STAR. Se o áudio ficar contínuo mas a latência prejudicar o QSO, rejeitar a promoção e redesenhar a política de replay.
