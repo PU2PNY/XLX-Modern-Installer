@@ -104,3 +104,7 @@ O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-
 - Candidato e04c55767050e506f95916b3276392cd41b2d63f81d237b762d19b0161b31991, 1.737.576 bytes.
 - Esse build começou antes do patch de ganho PROD e contém o perfil main YSF→DMR +1 dB; não é promovível.
 - Build limpo final com perfil PROD YSF→DMR 0 dB e DMR→YSF -4 dB está em execução: job_a6492bbdd36a.
+
+### Risco de latência do replay guard — gate obrigatório
+
+O pre-codec buffer pode conter até 100 frames (aproximadamente 2 s). O candidato evita descartá-los durante o replay e, portanto, pode elevar o atraso inicial em relação ao comportamento atual. O pico observado foi 25 frames (~500 ms), mas isso não limita o pior caso. Não promover sem medir atraso inicial e latência estável contra o baseline em laboratório e em rádios reais.
