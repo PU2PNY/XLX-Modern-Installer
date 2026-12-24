@@ -186,3 +186,12 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## AUD-001 — rollback do canário de áudio (2026-12-24)
+
+O canário atual altera somente dois parâmetros do arquivo /opt/xlx-softambe/ambed.conf e o modo do normalizador DMR. Não restaurar o binário XLXD nem substituir o XOMBE V13.
+
+- XOMBE: backup root-only em /opt/xlx026-backups/XOMBE_EXPANDER_OFF_CANARY_20261224T183559/. O script ROLLBACK.sh verifica o manifesto e que os dois gates ainda estão em 0, restaura ambed.conf e reinicia somente xlx-softambe.service. Executar somente após confirmar active_count=0; depois conferir o serviço e o Live API.
+- DMR normalizer: baseline atual é global_natural_dmr=1. Snapshot do estado anterior mode=0 em /opt/xlx026-backups/DMR_NORMALIZER_PRE_ROLLBACK_20261224T183350/. O RESTORE_PREVIOUS_ACTIVE_MODE.sh possui --check e --apply; o apply exige hash atual esperado, backup íntegro e active_count=0, restaura o modo anterior e reinicia somente xlx-dmr-normalizer.service. Não aplicar sem necessidade confirmada.
+- Antes/depois: registrar PIDs, hashes, active_count e estado dos três serviços. Não reiniciar XLXD; não tocar em VW, portas, Nginx, PHP-FPM, dashboard ou histórico.
+- O modo anterior do normalizador e o expansor XOMBE são snapshots privados de rollback, não devem ser enviados ao GitHub. A documentação versionada registra apenas os caminhos e hashes não secretos necessários à auditoria.
