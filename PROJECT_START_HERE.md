@@ -90,3 +90,10 @@ O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-
 - Build manual isolado: SHA-256 ccdb4383c4856809ae7a7e57fc8dbe55da8c450122cc5e667aae3fa5efca8221, 1.737.576 bytes. Unit test JITTER_REPLAY_GUARD_PASS; regressão sintética TOT180 DCS/YSF/DMR PASS.
 - Build limpo pelo script versionado está em execução; não instalar o candidato ainda. Nenhuma alteração do XLXD foi feita em PROD.
 - O binário PROD comparado ao build canônico tem .text idêntico; a diferença funcional identificada é GAIN_YSF_TO_DMR: PROD 0 dB, main 1 dB. Preservar essa diferença ao reproduzir o perfil, sem ajustar ganho nesta correção.
+
+### Preservação do perfil de ganho PROD — 2026-12-24
+
+- A comparação binária mapeou a diferença de 2 bytes: GAIN_YSF_TO_DMR=0 dB em PROD; main original tinha +1 dB. GAIN_DMR_TO_YSF=-4 dB (-0,4 dB) em ambos.
+- Foi adicionado experimental/xombe/xlxd-prod-gain-profile.patch e o build script agora fixa esses valores para preservar o comportamento PROD.
+- O build manual anterior ccdb4383 foi compilado antes desse patch e contém +1 dB YSF→DMR; não usar para promoção.
+- O job limpo job_ead0ef6fed26 iniciou antes da inclusão do perfil de ganho; seu resultado não será candidato de promoção. Após terminar, executar um novo build limpo com o script atualizado.
