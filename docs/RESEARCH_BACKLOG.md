@@ -86,3 +86,12 @@ O operador autorizou a execução direta em produção sem laboratório, registr
 ## F — szechyjs/mbelib (2026-11-03; issue #95)
 O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com decoder/sintetizador IMBE/AMBE, copyright ISC e aviso de possíveis patentes. O código xuvd do XLX026 já inclui cabeçalho e funções \`mbe_*\` derivadas da família mbelib/OP25; o ELF ativo mostrou funções incorporadas sem \`libmbe.so\` dinâmica. **Não confundir equivalência de API/linhagem com correspondência binária exata ao upstream.** Instalar um segundo libmbe1 não altera o xuvd estaticamente compilado, podendo criar ABI/origem duplicada. Por enquanto, somente estudo/proveniência; sem mudança de áudio, porta, core, systemd ou instalador. Lacuna futura exigiria corpus com direção, clipping, FEC e resultados reproduzíveis, testes de hardware e rollback. Documento: experimental/mbelib/README.md.
 
+## G — Incidente de áudio multiprotocolo intermitente (2026-12-24; Issue #176)
+
+- Sintoma OPERATOR: áudio ruim e oscilante para vários operadores; ainda é necessário separar protocolo nativo, crossmode, origem, transporte e receptor.
+- DMR↔YSF DN é adaptação AMBE+2 no XLXD e não passa pelo expansor XOMBE/PCM; o canário XOMBE não pode corrigir esse caminho.
+- D-STAR↔DMR/YSF usa XOMBE/AMBED. Logs pré-canário registraram atenuação em 60.236/179.648 frames de 380 streams; inclui frames silenciosos/baixos e não prova fala cortada.
+- O normalizador DMR estava em modo global ativo; foi retornado a medição-only (global_natural_dmr=1). Os expansores XOMBE foram desligados em ambas as direções como canário, sem mudar ganhos/EQ.
+- WartyWallaby confirmou somente inicialização/bind; PROD confirmou continuidade de um stream. HW A/B, ruído, inteligibilidade e regressão permanecem pendentes.
+- Preservar o core XLXD atual; o hash PROD a4058ea0... corresponde ao candidato em backup privado, mas o manifesto não identifica commit exato. Não reconstruir até reconciliar proveniência.
+- Relacionados: #91 (DMR↔YSF DN), #97 (corpus/calibração), #118 (cortes D-STAR). Critérios e estado em TEST-076 / RELEASE_STATUS / DECISIONS.
