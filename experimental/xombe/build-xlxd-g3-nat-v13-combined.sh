@@ -21,7 +21,7 @@ if [[ -n "$(printenv JOBS || true)" ]]; then
     jobs="$(printenv JOBS)"
 fi
 
-echo "XLX026 G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180"
+echo "XLX026 G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180 + jitter replay guard"
 echo "Fonte: ik4nzd/XLXD-2.6.0 @ $base_commit"
 echo "Build isolado: $out"
 echo "Jobs: $jobs"
@@ -39,6 +39,7 @@ apply_patch() {
 
 # Preserve the exact production profile and apply changes in the tested order.
 apply_patch "$here/xlxd-g3-nat-xombe-v13.patch"
+apply_patch "$here/xlxd-jitter-replay-guard.patch"
 apply_patch "$root/experimental/dmr-tx-pause/core.patch"
 cp "$root/experimental/dmr-tx-pause/txpause.h" "$out/src/txpause.h"
 apply_patch "$here/ysf-pause-cgatekeeper.patch"
@@ -54,6 +55,9 @@ grep -q 'txpause' "$out/src/creflector.cpp"
 
 make -C "$out/src" clean
 make -C "$out/src" -j"$jobs"
+
+# Initial pre-codec replay must not be evicted by the jitter overrun guard.
+bash "$here/test-jitter-replay-guard.sh" "$out/src"
 
 # Shared-core tests cover D-Star/DCS, YSF and DMR while keeping the client online.
 bash "$here/test-tot180-protocol-env.sh" "$out"
