@@ -95,3 +95,11 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - WartyWallaby confirmou somente inicialização/bind; PROD confirmou continuidade de um stream. HW A/B, ruído, inteligibilidade e regressão permanecem pendentes.
 - Preservar o core XLXD atual; o hash PROD a4058ea0... corresponde ao candidato em backup privado, mas o manifesto não identifica commit exato. Não reconstruir até reconciliar proveniência.
 - Relacionados: #91 (DMR↔YSF DN), #97 (corpus/calibração), #118 (cortes D-STAR). Critérios e estado em TEST-076 / RELEASE_STATUS / DECISIONS.
+
+### G.1 — Jitter-buffer overrun após canário (2026-12-24)
+
+- Pós-canário: 9 streams, 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled, 16 drops em 2 streams (7 e 9); peak 24/25; arrival_max 109/122 ms.
+- A fonte de referência em WartyWallaby associa cada overrun drop a uma lacuna de 20 ms. O binário PROD contém instrumentação de peak occupancy e drops@first/last; ainda falta provar source/build exato.
+- Hipótese a testar: rajadas de entrega fazem a ocupação ultrapassar max(2x alvo, alvo + 12 frames). Não assumir que aumentar headroom é solução: pode acrescentar até centenas de ms de latência.
+- Reproduzir primeiro o build XLX026 da branch main em WartyWallaby e comparar SHA com PROD; job ativo: job_c3177976acde. Não duplicar o build.
+- Nenhuma mudança de jitter buffer em PROD. Relacionado à Issue #176 e DEC-2026-12-24-040.
