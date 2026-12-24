@@ -60,3 +60,17 @@ Não publicar senhas, tokens, chaves privadas, certificados privados, bancos, ba
 - Transcoder ativo: `xlx-softambe.service`, binário `ambed-xombe-v13-noise-gate-20261130`; normalizador DMR ativo. Não modificar esses serviços nesta correção.
 - A pausa DMR está compilada no patch versionado, mas `XLX_DMR_TX_PAUSE=1` não estava presente no ambiente do XLXD na inspeção; não habilitar sem autorização específica.
 - Candidata TOT180: branch `fix/tot180-g3-xombe-v13-20261208`. Testes de laboratório e promoção PROD devem ser confirmados em `PROJECT_RELEASE_STATUS.md` antes de declarar o limite ativo.
+
+## Áudio multiprotocolo — snapshot operacional 2026-12-24 (AUD-001)
+
+- Issue de acompanhamento: https://github.com/PU2PNY/XLX-Modern-Installer/issues/176.
+- Repositório observado: main@01fdf847750361631f42cf4345eb53273a9d3f2c; VERSION=1.4.6.
+- PROD: xlxd.service ativo, PID 1591068, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. O hash corresponde ao xlxd.candidate no backup privado XOMBE_V13_HANDSHAKE_FIX_20261223; a origem/commit exato do build ainda precisa ser reconciliado. Não recompilar nem substituir esse core por aproximação.
+- PROD: xlx-softambe.service ativo, PID 1866326, XOMBE V13 SHA-256 5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48. Canário atual: AMBED_SOFT_GATE_DSTAR_TO_DMR=0 e AMBED_SOFT_GATE_DMR_TO_DSTAR=0; ganho e EQ preservados.
+- PROD: xlx-dmr-normalizer.service ativo, PID 1865456; global_natural_dmr=1 (somente medição, preserva AMBE+2 original).
+- Continuidade do canário: dois streams observaram XOMBE Direct expander: off; um stream concluído teve 182/182 retornados, 0 late, 0 unfilled e 0 drops. Isso não substitui escuta de rádio.
+- Backups: /opt/xlx026-backups/XOMBE_EXPANDER_OFF_CANARY_20261224T183559/ e /opt/xlx026-backups/DMR_NORMALIZER_PRE_ROLLBACK_20261224T183350/.
+- Validação HW de áudio DMR, YSF DN, D-STAR e crossmode permanece PENDENTE. Não declarar AUD-001 resolvido até escuta A/B real.
+- Separação obrigatória: DMR↔YSF DN é adaptação AMBE+2 no XLXD e não passa pelo expansor XOMBE; crossmode D-STAR↔DMR/YSF usa XOMBE/AMBED; YSF VW é caminho separado. Não aplicar filtros globais supondo que alcancem todos os caminhos.
+
+O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-12-24 prevalece apenas para o estado atual de áudio e os hashes/pids observados.
