@@ -82,3 +82,11 @@ O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-
 - A fonte de referência do jitter buffer documenta que cada overrun drop causa uma lacuna de cadência de 20 ms. O binário PROD contém a instrumentação correspondente, mas o source/build exato ainda está em reconciliação.
 - Não aumentar headroom/ratio em PROD sem medir latência. Build reproduzível do perfil atual em andamento em WartyWallaby. Issue #176 acompanha.
 - O canário removeu o expansor, mas não eliminou todos os drops; áudio continua sem aprovação HW.
+
+### Candidato de correção do jitter replay — laboratório (2026-12-24)
+
+- Foi identificado que o overrun guard atual é habilitado após o primeiro release, embora frames do replay pré-codec ainda possam estar em fila/in-flight.
+- Candidato: CJitterReplayGuard conta os frames AMBE transcodáveis do pre-codec buffer e mantém a evicção de overrun desabilitada até todos esses frames serem liberados; depois, a proteção normal volta a atuar.
+- Build manual isolado: SHA-256 ccdb4383c4856809ae7a7e57fc8dbe55da8c450122cc5e667aae3fa5efca8221, 1.737.576 bytes. Unit test JITTER_REPLAY_GUARD_PASS; regressão sintética TOT180 DCS/YSF/DMR PASS.
+- Build limpo pelo script versionado está em execução; não instalar o candidato ainda. Nenhuma alteração do XLXD foi feita em PROD.
+- O binário PROD comparado ao build canônico tem .text idêntico; a diferença funcional identificada é GAIN_YSF_TO_DMR: PROD 0 dB, main 1 dB. Preservar essa diferença ao reproduzir o perfil, sem ajustar ganho nesta correção.
