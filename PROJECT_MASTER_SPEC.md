@@ -329,3 +329,9 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Não aplicar ganho/EQ global, não converter métricas RMS em prova de inteligibilidade e não considerar contadores AMBED isolados como perda RF audível.
 - Critérios de aceite: A/B com rádios reais nos caminhos nativos e crossmode; ausência de cortes de sílabas, clipping e robotização adicional; ruído de pausa aceitável; frames retornados sem late/unfilled/drops nas amostras correlacionadas; latência/CPU dentro do baseline; VW, DN, D-STAR e múltiplos streams sem regressão.
 - Evidência e estado atual: Issue #176; testes e limites em TEST-076; decisão DEC-2026-12-24-039.
+
+### AUD-001 — adendo de buffer adaptativo
+
+- Overrun drops do jitter buffer são uma falha de continuidade: a implementação de referência documenta uma lacuna de 20 ms por frame descartado.
+- Não aumentar multiplicador, headroom ou limite de buffer em PROD sem build reproduzível, teste de rajada, medição de latência e regressão multiprotocolo. Buffer maior pode trocar cortes por atraso excessivo.
+- Preservar o canário XOMBE sem expansor e DMR normalizer em medição-only enquanto a causa residual é investigada.
