@@ -519,7 +519,7 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 
 ## OBS-005 — Painel SOAK15 na área Controle (2026-12-24)
 
-- DOC/base: branch ops/xlx026-15day-soak-20261224, derivada do PR #174 (base main 01fdf847750361631f42cf4345eb53273a9d3f2c, head antes desta alteração c94919ada1ec71dc93ed7c5ae714539d438e3ee3).
+- DOC/base: branch ops/xlx026-15day-soak-20261224, derivada do PR #174 (base main 01fdf847750361631f42cf4345eb53273a9d3f2c, head antes desta alteração c94919ada1ec71dc93ed7c5ae714539d438e3ee3).\n- GitHub: implementação da integração de Controle registrada no commit fe84c24aa35dfa3179db0bb39482928bbcbc318b, PR #174 aberta. Na última consulta, regression PASS; validate e debian12-runtime ainda em execução.
 - Página de produção: /var/www/html/xlxd/controle/index.php, Controle v1.6.1, SHA-256 8a4ee48caa00e2b6a85abb065f6ef76d825215b31f0ebf54854870095c7353c4.
 - Adapter read-only: /usr/local/sbin/xlx026-soak15-control.py, SHA-256 2671cdb61a396b8bc5e31ba9ff2bb6ba206cd6b8070c2800c72d0e657c0872c5.
 - Wrapper sudo restrito: /usr/local/sbin/xlx026-control-helper, SHA-256 65f63d5b5cbb8fe1397a1f91933e5a90914245fd5f8ac6d8a9af9384be1d063a.
