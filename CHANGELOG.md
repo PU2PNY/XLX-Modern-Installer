@@ -485,3 +485,11 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+## Unreleased — AUD-001: canário de áudio multiprotocolo (2026-12-24)
+
+- Normalizador DMR retornado ao modo de observação (global_natural_dmr=1).
+- Expansores XOMBE desativados nas duas direções como canário reversível; ganho, EQ, binário XOMBE V13 e core XLXD preservados.
+- Um stream PROD observado retornou 182/182 frames sem late/unfilled/drops.
+- Qualidade acústica em rádios reais continua pendente; não declarar o áudio corrigido até validação HW.
+- Issue #176; TEST-076; DEC-2026-12-24-039.
