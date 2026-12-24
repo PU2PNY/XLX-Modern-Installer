@@ -103,3 +103,11 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - Hipótese a testar: rajadas de entrega fazem a ocupação ultrapassar max(2x alvo, alvo + 12 frames). Não assumir que aumentar headroom é solução: pode acrescentar até centenas de ms de latência.
 - Reproduzir primeiro o build XLX026 da branch main em WartyWallaby e comparar SHA com PROD; job ativo: job_c3177976acde. Não duplicar o build.
 - Nenhuma mudança de jitter buffer em PROD. Relacionado à Issue #176 e DEC-2026-12-24-040.
+
+### G.2 — Replay pré-codec e overrun do jitter buffer (2026-12-24)
+
+- Hipótese de implementação: o primeiro release não garante que o replay pré-codec tenha sido totalmente liberado; a proteção atual pode descartar frames desse replay.
+- Candidato lab: CJitterReplayGuard conta frames AMBE transcodáveis antes do replay e só habilita overrun depois de liberados todos.
+- Unit test PASS; build manual PASS; regressão TOT180 DCS/YSF/DMR PASS. Build limpo versionado ainda em execução; DMR pause status publication warning não resolvido em laboratório.
+- Nenhum áudio real testado e nenhum binário instalado. Exigir HW A/B e medição de latência antes de promover.
+- Issue #176; TEST-078; DEC-2026-12-24-041.
