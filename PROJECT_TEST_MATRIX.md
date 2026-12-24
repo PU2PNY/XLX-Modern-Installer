@@ -200,3 +200,15 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Os contadores XLXD/AMBED de drops/late não devem ser traduzidos automaticamente em perda audível de RF.
 - VU RMS é medição passiva de nível, não avaliação de timbre, inteligibilidade ou qualidade acústica.
 - Canário PROD ativo; aceite HW continua pendente. Relacionado: Issue #176.
+
+## TEST-077 — AUD-001: overrun do jitter buffer pós-canário
+
+| Etapa | Critério / método | Resultado | Evidência / limite |
+|---|---|---|---|
+| PROD | Nove streams após canário, correlacionar sent/returned/late/unfilled/drops | FAIL para zero drops | 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled, 16 drops |
+| PROD | Localizar drops por stream | FAIL em 2 streams | 7 e 9 drops; peak 24/25; arrival_max 109/122 ms |
+| DOC/SW | Correlacionar semântica do contador com código de referência | PARCIAL | Fonte lab documenta 20 ms de gap por overrun drop; binário PROD tem símbolos GetPeakBufferOccupancy e drops@first/last; source/build exato ainda pendente |
+| SW/ENV | Reproduzir build XLX026 G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180 e comparar SHA com PROD | EM EXECUÇÃO | Job WartyWallaby job_c3177976acde; não iniciar outro build enquanto este estiver ativo |
+| HW | Escuta real depois do canário e eventual ajuste de buffer | PENDENTE | Não aumentar buffer sem confirmar latência e ausência de stutter |
+
+**Decisão de segurança:** manter o core PROD intocado. Não aumentar jitter buffer/overrun ratio até reconciliar source/build e concluir SW/ENV; depois exigir HW A/B antes de promoção.
