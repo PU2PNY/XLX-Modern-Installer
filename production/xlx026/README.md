@@ -81,3 +81,12 @@ A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ran
 - ROLLBACK.py --check: PASS. Para rollback, executar sudo python3 /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/ROLLBACK.py --apply.
 - O rollback restaura somente view e coletor; preserva o SQLite e o JSON atuais, não apaga connection_events e não reinicia serviços.
 - XLXD, Nginx e PHP-FPM não foram reiniciados nesta publicação.
+
+## Controle privado — SOAK15
+
+- Página exata de produção: controle-index.php (Controle v1.6.2).
+- Wrapper: xlx026-control-helper (inclui apenas os comandos SOAK15 explicitamente allowlisted).
+- Adapter: observability/soak15/xlx026-soak15-control.py.
+- Sudoers dedicado: xlx026-control-sudoers-soak15; instalar como /etc/sudoers.d/xlx026-soak15-control, owner root:root, mode 0440, validar com visudo -cf /etc/sudoers.
+- Não expor /var/lib/xlx026-soak15 por Nginx nem alterar suas permissões. Não reiniciar serviços para publicar a página PHP.
+- Backup/rollback de produção: /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/ROLLBACK.sh.

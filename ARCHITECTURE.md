@@ -151,3 +151,11 @@ Ao atingir 180 segundos, CProtocol fecha apenas o stream de voz. CReflector mant
 O caminho compartilhado atende D-STAR/DCS, DMR e YSF. Keepalive e tráfego de controle não são bloqueados. A pausa DMR, o loop-pause YSF, XOMBE/SoftAMBE e o normalizador de áudio são componentes independentes e não devem ser alterados por TOT180. O selo visual LIMIT 180s é apenas informativo; somente a regra no XLXD efetua o corte.
 
 A implementação G3/NAT + XOMBE V13 está em validação na branch `fix/tot180-g3-xombe-v13-20261208`; não considerar ativa em produção até SW/ENV e promoção PROD documentadas.
+
+## SOAK15 — observabilidade passiva complementar
+
+O coletor observability/soak15/xlx026-soak15.py é executado por timer systemd independente a cada cinco minutos durante uma janela finita de 15 dias. Ele complementa Health Monitor/self-test existentes, lê journal e métricas locais e grava JSONL root-only em /var/lib/xlx026-soak15. Não fica no hot path, não abre listeners, não faz chamadas externas e não altera o caminho de rádio. O timer encerra no prazo. Análise diária é uma automação fora do servidor; ações no core permanecem sujeitas aos gates de mudança e rollback.
+
+## Controle privado — SOAK15
+
+A view production/xlx026/controle-index.php consome observability/soak15/xlx026-soak15-control.py através do wrapper allowlisted xlx026-control-helper. O adapter apenas lê /var/lib/xlx026-soak15; não modifica nem aciona serviços. Os dados root-only são enviados somente após sessão administrativa, com downloads em streaming. A UI não faz polling e reutiliza o timer de coleta já existente.

@@ -316,3 +316,25 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
 - Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.
+
+### OBS-004 — SOAK passivo XLX026 por 15 dias
+
+- O coletor de soak do XLX026 deve operar por 15 dias, com amostras a cada 5 minutos, persistência local e encerramento automático no prazo.
+- Observar journal do XLXD, XOMBE/AMBED, normalizador, VU Tap e kernel; registrar timeout de transcodificação, abertura/fechamento de streams, perdas de pacotes explícitas, falhas/keepalive, erros e drops UDP/interface por delta, reinícios, estado de serviços, API Live, CPU, memória e disco.
+- Contadores cumulativos nunca devem ser tratados como falhas novas sem delta entre amostras.
+- Coleta é passiva e não pode interferir no caminho de rádio, alterar áudio, protocolo, ganho, rede, firewall, porta, regra TX ou reiniciar serviço crítico.
+- Dados operacionais (incluindo callsigns/IPs em logs) permanecem fora do GitHub, em diretório root-only (0700, arquivos 0600).
+- Análise diária às 08:00 America/Sao_Paulo compara a janela de 24 h com o histórico acumulado; relatório final consolida os 15 dias.
+- Correção automática limita-se a ações determinísticas, reversíveis e já autorizadas por requisito explícito (incluindo AI-004); XLXD/XOMBE/áudio/rede/firewall exigem evidência, backup, teste e gate específico antes de produção.
+
+### OBS-005 — Painel privado do SOAK15 no Controle
+
+- A área /controle/?view=soak deve apresentar o estado da coleta de 15 dias, progresso, amostras, eventos, janela selecionada (24h/7d/15d), serviços monitorados, reinícios, API Live, perdas explícitas, estatísticas do transcoder, timeouts, keepalive/desconexões, UDP e interfaces por delta, CPU/load, memória, disco, uptime e última amostra.
+- Exibir contadores cumulativos e deltas separadamente; não classificar valor cumulativo como falha nova.
+- Mostrar eventos recentes e agregações por categoria, unidade e dia. A listagem da interface pode ser limitada, mas exportações devem conter o conjunto integral do período.
+- Disponibilizar exportação autenticada de pacote completo .tar.gz, eventos JSONL, amostras JSONL e último relatório Markdown.
+- Dados brutos podem conter callsigns/IPs e permanecem privados. Acesso exclusivamente após autenticação administrativa; não criar URL pública, alias de webroot ou permissão direta de leitura para www-data.
+- A elevação de privilégio é restrita a comandos fixos e janelas enumeradas no sudoers; sem shell genérico, caminho arbitrário ou execução de comandos fornecidos por HTTP.
+- O painel deve reutilizar a coleta existente, sem novo polling automático. Atualização manual e filtros não podem alterar o coletor nem os serviços de rádio.
+- Carregar helpers sob demanda por seção; não consultar status, logs, backups, RadioID, acesso e health indiscriminadamente em cada visualização.
+- A página deve permanecer responsiva e preservar as áreas Home, Saúde Operacional, Acesso/Interlink e RadioID.

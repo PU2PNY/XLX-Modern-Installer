@@ -1,0 +1,8 @@
+# Read-only access from the authenticated private Control page to SOAK15 telemetry.
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-dashboard 24h
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-dashboard 7d
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-dashboard 15d
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-export-events
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-export-samples
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-export-report
+www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper soak-export-bundle

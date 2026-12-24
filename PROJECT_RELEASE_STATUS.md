@@ -503,3 +503,33 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## OBS-004 — monitoramento passivo SOAK de 15 dias (2026-12-24)
+
+- DOC/PROD baseline: branch fix/xlx026-audio-levels-20261223, HEAD 4ae20b494ff908c58a861db127b52b122d08b75b; versão declarada 1.4.6.
+- Baseline PROD: XLXD PID 1591068, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8; XOMBE PID 2356478. Serviços XLXD/XOMBE, normalizador, VU Tap, Nginx e PHP-FPM ativos.
+- Implementação PROD: /usr/local/sbin/xlx026-soak15.py; xlx026-soak15.service + xlx026-soak15.timer; estado privado em /var/lib/xlx026-soak15/. Timer ativo, intervalo 5 min, iniciou 2026-12-24 05:59:56 -03, término automático 2027-01-08 05:59:56 -03.
+- Amostragem inicial: 6 amostras; API Live ok=true; nenhum serviço observado fora de active; XLXD/XOMBE sem restart; interface ens192 e loopback sem RX/TX errors ou drops. UDP kernel acumulado InErrors=35, RcvbufErrors=35, SndbufErrors=0; delta medido no último intervalo: zero para esses contadores.
+- Eventos iniciais: YSF keepalive timeout de um peer e desconexão de monitor socket; ambos são eventos a investigar, não prova isolada de falha no core. Dois streams YSF→D-STAR abriram via XOMBE, com 0/18 pacotes perdidos reportados, 0 late/unfilled/drops nas estatísticas AMBED e jitter reportado de 160 ms. Nenhum timeout AMBED capturado. Eventos de keepalive de peers YSF e DMR/MMDVM, monitor socket e DExtra disconnect permanecem sob observação; não são, isoladamente, prova de falha do core.
+- Correção de implementação do coletor: journal de serviços e kernel é consultado em chamadas separadas; deduplicação por cursor; UFW BLOCK de rotina excluído; arquivos JSONL validados; contadores com delta por amostra.
+- Privacidade: /var/lib/xlx026-soak15 root-only; nenhum log, IP, callsign, backup ou estado privado é versionado.
+- Agendamento: análise diária às 08:00 America/Sao_Paulo, primeira execução 2026-12-25, 15 execuções até 2027-01-08.
+- Limite: observação passiva não é teste de áudio RF; não aplicar automaticamente alterações no XLXD/XOMBE, codecs, áudio, rede, firewall ou regras TX. Correções de risco seguem gates canônicos.
+- Estado do período: EM ANDAMENTO; não declarar soak concluído antes de 15 dias e relatório final.
+
+## OBS-005 — Painel SOAK15 na área Controle (2026-12-24)
+
+- DOC/base: branch ops/xlx026-15day-soak-20261224, derivada do PR #174 (base main 01fdf847750361631f42cf4345eb53273a9d3f2c, head antes desta alteração c94919ada1ec71dc93ed7c5ae714539d438e3ee3).\n- GitHub: implementação da integração de Controle registrada no commit fe84c24aa35dfa3179db0bb39482928bbcbc318b, PR #174 aberta. Na última consulta, regression PASS; validate e debian12-runtime ainda em execução.
+- Página de produção: /var/www/html/xlxd/controle/index.php, Controle v1.6.2, SHA-256 f77d3ca47e636d5cb268e31a6006861aa283222decd3813e5737e4101afc7660.
+- Adapter read-only: /usr/local/sbin/xlx026-soak15-control.py, SHA-256 2671cdb61a396b8bc5e31ba9ff2bb6ba206cd6b8070c2800c72d0e657c0872c5.
+- Wrapper sudo restrito: /usr/local/sbin/xlx026-control-helper, SHA-256 65f63d5b5cbb8fe1397a1f91933e5a90914245fd5f8ac6d8a9af9384be1d063a.
+- Durante a validação houve atualização concorrente da página para 1.6.1. O arquivo foi reconciliado sem perder a view SOAK; X-Frame-Options DENY, X-Content-Type-Options nosniff e Referrer-Policy no-referrer foram restaurados. Página preserva owner root:www-data e mode 0660. Uma segunda publicação concorrente elevou a versão a 1.6.2; essa versão foi preservada e os mesmos cabeçalhos foram novamente restaurados.
+- Sudoers dedicado: /etc/sudoers.d/xlx026-soak15-control, SHA-256 be2ae6ba29e739cbe3444a2eff156d46ae28b8ad12b856fcd21d6c3d6257ab47; comandos permitidos são apenas dashboard 24h/7d/15d e quatro exportações fixas.
+- UI: novo item Monitoramento 15 dias; filtros 24h/7d/15d; progresso; eventos; timeout AMBED; streams; perda explícita; API; keepalive; monitor sockets; estado/PID/restarts dos serviços; UDP acumulado e delta; erros/drops por interface; load, memória, disco, uptime; resumo diário; últimas amostras e eventos por serviço.
+- Downloads autenticados: pacote .tar.gz, eventos .jsonl, amostras .jsonl e último relatório .md. state.json no pacote omite cursores internos. Logs brutos podem conter callsigns/IPs; permanecem fora do GitHub.
+- Correção de desempenho: helpers administrativos são consultados somente na seção que os utiliza. Status/API principal só é consultado na Home; Health, Acesso, RadioID, VW e SOAK são carregados sob demanda. Link de atualização foi corrigido para não usar parâmetro refresh sem efeito.
+- Correção de informação: texto estático que dizia que análise por IA não estava habilitada foi substituído por mensagem coerente com o estado monitoring, sem confundir conexão da API com análise concluída.
+- Amostra SOAK no momento da publicação: 14 amostras, 141 eventos; 0 timeout AMBED, 0/8.884 pacotes perdidos explícitos, 0 falhas de API, 0 reinícios observados e deltas UDP/interface iguais a zero. Keepalive/desconexões e monitor socket permanecem eventos classificados para análise, não falha automática.\n- Validação PROD: php -l PASS; helper dashboard e export bundle como www-data PASS; todas as cinco views autenticadas retornaram HTTP 200 sem erro PHP; filtros 24h/7d/15d PASS; bundle TAR.GZ e eventos JSONL baixados e verificados; acesso sem sessão continuou bloqueado pelo login.
+- Sem reinício de XLXD, XOMBE, Nginx ou PHP-FPM. Coletor SOAK15, amostras e eventos não foram alterados pelo painel.
+- Backup/rollback: /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/; ROLLBACK.sh --check PASS. Rollback restaura apenas a página e o helper de Controle e remove o adapter/sudoers adicionados; não reinicia serviços nem toca nos dados do SOAK.
+- Limite visual: teste funcional HTML/HTTP PASS; inspeção visual por navegador permanece PENDENTE, pois o conector de navegador não respondeu. SOAK permanece em andamento.

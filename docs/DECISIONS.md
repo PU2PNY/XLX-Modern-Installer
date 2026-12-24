@@ -217,3 +217,17 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-24-041 — SOAK passivo XLX026 por 15 dias
+
+O servidor já possui Health Monitor (40 verificações por minuto), supervisor e self-test. Para evitar duplicar monitoramento pesado, acrescenta-se um coletor complementar e passivo, sem alterar os existentes. O novo coletor registra amostras a cada 5 minutos por 15 dias, com journals relevantes, XOMBE/XLXD stream open/timeout, perdas explícitas, UDP/interface counter deltas, NRestarts, estado de serviços, API Live, CPU, memória, disco e baseline SHA/PIDs.
+
+Os dados ficam em /var/lib/xlx026-soak15 com acesso root-only, pois logs podem conter IPs e callsigns. UFW BLOCK rotineiro é excluído do conjunto de eventos operacionais. Não são instalados agentes externos nem serviços de alto consumo. A análise diária ocorre às 08:00 America/Sao_Paulo. A automação pode executar somente ações determinísticas e reversíveis já autorizadas pelo MASTER_SPEC/AI-004; nunca modifica XLXD/XOMBE, áudio, codec, rede, firewall, portas ou regras TX automaticamente. Falhas nesses componentes exigem evidência, backup, teste e gate próprio. O período é DOC/PROD em andamento; não equivale a homologação HW de áudio.
+
+## DEC-2026-12-24-042 — Exibir SOAK15 no Controle privado
+
+O coletor SOAK15 grava dados root-only e não deve expor o diretório por webroot nem conceder leitura direta ao usuário www-data. A página Controle já usa um wrapper sudo com allowlist de comandos.
+
+Decisão: adicionar uma view dedicada /controle/?view=soak, com janelas 24h/7d/15d, agregação de métricas e eventos, estado dos serviços, recursos do host e deltas de rede. Criar adapter Python somente leitura e adicionar comandos fixos ao wrapper/sudoers dedicado. Exportações são feitas por streaming autenticado e oferecem pacote TAR.GZ, eventos, amostras e relatório. Nenhum caminho ou comando arbitrário é aceito. O pacote remove cursores internos do arquivo de estado, mas eventos podem conter callsigns/IPs; o download é exclusivamente administrativo e deve permanecer privado.
+
+Também corrigir o carregamento eager dos helpers para executá-los somente na seção pertinente e remover texto estático incompatível com o estado real do monitor IA. Não adicionar polling automático e não reiniciar serviços.

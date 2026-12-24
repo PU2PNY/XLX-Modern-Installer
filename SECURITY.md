@@ -107,3 +107,17 @@ main
 ```
 
 Security fixes should be applied to the maintained branch and documented in the project changelog when they affect users.
+
+### Monitoramento operacional / logs
+
+- Logs e amostras de produção podem conter callsigns, endereços IP e metadados de operação; mantenha-os fora do GitHub.
+- O coletor SOAK15 grava somente em /var/lib/xlx026-soak15, diretório root:root 0700, arquivos 0600.
+- Relatórios devem permanecer privados. Para issues/PRs, publicar somente métricas agregadas e evidência sanitizada; nunca anexar logs brutos, endpoints, dados pessoais, tokens ou configurações privadas.
+
+### Exportações SOAK15 na área Controle
+
+- A view SOAK15 exige sessão administrativa válida.
+- O diretório /var/lib/xlx026-soak15 continua root-only; www-data não recebe permissão de leitura direta.
+- O wrapper sudo aceita apenas janelas enumeradas (24h/7d/15d) e exportações fixas; não aceitar caminho, nome de arquivo, shell ou argumento arbitrário vindo de HTTP.
+- Downloads usam streaming autenticado, Cache-Control: no-store e nomes fixos. Eventos podem conter callsigns/IPs; o pacote é operacionalmente sensível e não deve ser publicado.
+- O pacote exportado remove last_cursors do estado, mas mantém eventos/amostras necessários ao diagnóstico.
