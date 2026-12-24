@@ -201,3 +201,12 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - PROD: sem autenticação, /controle/ e os endpoints de download continuam apresentando o login; download exige sessão autenticada. Nenhum serviço XLXD/XOMBE/Nginx/PHP-FPM foi reiniciado.
 - PROD: não foram encontrados erros PHP-FPM nos testes. Os registros Nginx consultados mostraram somente bloqueios preexistentes de probes externos a arquivos .env e /.well-known/assetlinks.json, sem evidência de falha da página Controle.
 - Visual: inspeção HTML/HTTP desktop/mobile estática e CSS responsivo; captura visual real pelo navegador permanece PENDENTE porque o conector de navegador não respondeu dentro do prazo. Não declarar screenshot PASS.
+
+## TEST-080 — SEC-006: cabeçalhos únicos no Controle privado
+
+- SW: PHP lint e contrato verifica que o overlay 1.6.3 não emite X-Frame-Options, X-Content-Type-Options ou Referrer-Policy em duplicidade e preserva CSP frame-ancestors none.
+- PROD: página Controle e downloads autenticados retornam exatamente uma ocorrência de cada cabeçalho global, com os valores definidos pelo Nginx.
+- PROD: X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff e Referrer-Policy strict-origin-when-cross-origin aparecem uma vez cada; CSP continua frame-ancestors none.
+- PROD: login, cinco abas, filtros SOAK e quatro downloads permanecem funcionais; PHP sem Warning/Notice/Fatal.
+- PROD: Nginx/PHP-FPM não foram recarregados; OPcache validate_timestamps=On serviu a versão 1.6.2 sem reinício.
+- Rollback 1.6.1 verificado por SHA-256; nenhum serviço de rádio foi alterado.

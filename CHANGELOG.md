@@ -499,3 +499,11 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+
+## 2026-12-24 — Controle XLX026 1.6.3: cabeçalhos HTTP sem duplicidade
+
+- Nginx permanece como origem única de X-Frame-Options, X-Content-Type-Options e Referrer-Policy.
+- Remove as cópias PHP da página e dos downloads; mantém CSP frame-ancestors none, noindex e no-store.
+- Mantém a aba Monitoramento 15 dias, filtros 24h/7d/15d e downloads autenticados.
+- Backup 1.6.2 e rollback verificados; nenhum serviço reiniciado.

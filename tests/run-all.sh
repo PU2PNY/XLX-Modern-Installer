@@ -59,6 +59,8 @@ echo "[callinghome contract]"
 bash "$ROOT/tests/test-callinghome-contract.sh" || failures=$((failures+1))
 echo "[control functional sandbox]"
 bash "$ROOT/tests/test-control-functional.sh" || failures=$((failures+1))
+echo "[XLX026 SOAK15 private Control]"
+bash "$ROOT/tests/test-xlx026-soak15-control.sh" || failures=$((failures+1))
 echo "[current panel runtime parity]"
 bash "$ROOT/tests/test-current-panel-runtime-parity.sh" || failures=$((failures+1))
 echo "[connected station dedupe]"

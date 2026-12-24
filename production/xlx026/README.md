@@ -84,9 +84,16 @@ A view genérica dashboard/ranking-v2-view.php e o coletor dashboard/install/ran
 
 ## Controle privado — SOAK15
 
-- Página exata de produção: controle-index.php (Controle v1.6.2).
+- Página exata de produção: controle-index.php (Controle v1.6.3).
 - Wrapper: xlx026-control-helper (inclui apenas os comandos SOAK15 explicitamente allowlisted).
 - Adapter: observability/soak15/xlx026-soak15-control.py.
 - Sudoers dedicado: xlx026-control-sudoers-soak15; instalar como /etc/sudoers.d/xlx026-soak15-control, owner root:root, mode 0440, validar com visudo -cf /etc/sudoers.
 - Não expor /var/lib/xlx026-soak15 por Nginx nem alterar suas permissões. Não reiniciar serviços para publicar a página PHP.
 - Backup/rollback de produção: /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/ROLLBACK.sh.
+
+
+### Correção de cabeçalhos 1.6.3
+
+- Nginx é a única origem de X-Frame-Options, X-Content-Type-Options e Referrer-Policy; o PHP não duplica os valores.
+- CSP com frame-ancestors none, noindex e no-store continuam no PHP.
+- Backup v1.6.2 e rollback verificados em /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/.

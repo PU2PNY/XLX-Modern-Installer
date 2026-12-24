@@ -533,3 +533,13 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Sem reinício de XLXD, XOMBE, Nginx ou PHP-FPM. Coletor SOAK15, amostras e eventos não foram alterados pelo painel.
 - Backup/rollback: /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/; ROLLBACK.sh --check PASS. Rollback restaura apenas a página e o helper de Controle e remove o adapter/sudoers adicionados; não reinicia serviços nem toca nos dados do SOAK.
 - Limite visual: teste funcional HTML/HTTP PASS; inspeção visual por navegador permanece PENDENTE, pois o conector de navegador não respondeu. SOAK permanece em andamento.
+
+## Controle XLX026 1.6.3 — cabeçalhos globais sem duplicidade (2026-12-24)
+
+- Causa: o overlay 1.6.2 emitia X-Frame-Options DENY, X-Content-Type-Options e Referrer-Policy no PHP, enquanto Nginx já emitia seus próprios valores. Isso gerava respostas com cabeçalhos duplicados e conflitantes.
+- Correção: Nginx permanece como origem única desses três cabeçalhos. PHP mantém CSP com frame-ancestors none, noindex e no-store. Removidas as chamadas duplicadas da página e do streamh de downloads.
+- Versão do Controle: 1.6.3. SHA-256 do arquivo de produção: 5293efc4444c781db9c2010d93e2bdad12503d1d129215228506b4abc7dc9b97.
+- SW: PHP lint PASS; test-xlx026-soak15-control.sh PASS; fixture de dashboard/exports PASS; visudo PASS.
+- PROD: cinco abas autenticadas, três janelas SOAK e quatro downloads HTTP 200; uma ocorrência por cabeçalho; CSP frame-ancestors none; sem erros PHP.
+- Nginx e PHP-FPM não foram recarregados. OPcache validate_timestamps=On; versão 1.6.3 servida diretamente.
+- Backup/rollback root-only: /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/; ROLLBACK.sh --check PASS. Restaura a página 1.6.2 e seus auxiliares sem reiniciar serviços.

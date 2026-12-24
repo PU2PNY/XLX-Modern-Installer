@@ -205,3 +205,15 @@ Backup root-only: /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/.
 - Aplicar: sudo /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/ROLLBACK.sh --apply
 
 O rollback compara os hashes implantados antes de restaurar a página e o wrapper anteriores, remove o adapter SOAK de Controle e o arquivo sudoers dedicado. Não reinicia Nginx/PHP-FPM/XLXD/XOMBE e não remove nem modifica /var/lib/xlx026-soak15. Se os hashes atuais não corresponderem ao manifesto, o rollback aborta para evitar sobrescrever uma alteração posterior.
+
+## Controle XLX026 1.6.3 — rollback dos cabeçalhos (2026-12-24)
+
+Backup root-only: /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/.
+
+Verificar:
+sudo /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/ROLLBACK.sh --check
+
+Aplicar:
+sudo /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/ROLLBACK.sh --apply
+
+Restaura exatamente a página Controle 1.6.2, helper, adaptador SOAK, coletor e sudoers capturados antes da correção. Não reinicia XLXD, XOMBE, Nginx ou PHP-FPM.

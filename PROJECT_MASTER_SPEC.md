@@ -338,3 +338,10 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - O painel deve reutilizar a coleta existente, sem novo polling automático. Atualização manual e filtros não podem alterar o coletor nem os serviços de rádio.
 - Carregar helpers sob demanda por seção; não consultar status, logs, backups, RadioID, acesso e health indiscriminadamente em cada visualização.
 - A página deve permanecer responsiva e preservar as áreas Home, Saúde Operacional, Acesso/Interlink e RadioID.
+
+### SEC-006 — Cabeçalhos HTTP com uma única origem efetiva
+
+- Cabeçalhos globais de segurança do site devem ser emitidos uma única vez por resposta.
+- Quando Nginx já emite X-Frame-Options, X-Content-Type-Options e Referrer-Policy, o PHP não deve duplicá-los com valores diferentes.
+- O Controle privado mantém CSP com frame-ancestors 'none', noindex e no-store em PHP; Nginx continua responsável pelos cabeçalhos globais.
+- Mudanças no overlay não devem enfraquecer CSP nem introduzir cabeçalhos conflitantes em páginas ou downloads.

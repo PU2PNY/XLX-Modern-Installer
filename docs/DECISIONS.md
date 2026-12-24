@@ -231,3 +231,11 @@ O coletor SOAK15 grava dados root-only e não deve expor o diretório por webroo
 Decisão: adicionar uma view dedicada /controle/?view=soak, com janelas 24h/7d/15d, agregação de métricas e eventos, estado dos serviços, recursos do host e deltas de rede. Criar adapter Python somente leitura e adicionar comandos fixos ao wrapper/sudoers dedicado. Exportações são feitas por streaming autenticado e oferecem pacote TAR.GZ, eventos, amostras e relatório. Nenhum caminho ou comando arbitrário é aceito. O pacote remove cursores internos do arquivo de estado, mas eventos podem conter callsigns/IPs; o download é exclusivamente administrativo e deve permanecer privado.
 
 Também corrigir o carregamento eager dos helpers para executá-los somente na seção pertinente e remover texto estático incompatível com o estado real do monitor IA. Não adicionar polling automático e não reiniciar serviços.
+
+## DEC-2026-12-24-043 — Nginx como origem única dos cabeçalhos globais
+
+A página Controle 1.6.2 emitia X-Frame-Options DENY, X-Content-Type-Options nosniff e Referrer-Policy no-referrer em PHP, enquanto o Nginx já emitia SAMEORIGIN, nosniff e strict-origin-when-cross-origin. Isso gerava duas ocorrências por resposta e valores conflitantes em X-Frame-Options/Referrer-Policy.
+
+Decisão: Nginx permanece como origem única dos três cabeçalhos globais. Remover as chamadas PHP do cabeçalho da página e da função streamh de download. Manter a CSP PHP com frame-ancestors 'none', além de noindex/no-store. Bump da versão do Controle para 1.6.3. Nenhuma alteração de Nginx ou reload PHP-FPM, pois OPcache validate_timestamps está ativo.
+
+Evidência PROD: página autenticada e downloads retornaram uma ocorrência de cada cabeçalho; X-Frame-Options SAMEORIGIN, nosniff e strict-origin-when-cross-origin; CSP frame-ancestors none preservada. Todas as abas e quatro formatos de download continuaram HTTP 200; PHP lint PASS. Backup v1.6.2 e rollback --check PASS.

@@ -70,6 +70,13 @@ assert "last_cursors" not in d
 print("SOAK15 exports and private-state sanitization: PASS")
 PY
 php -l "$ROOT/production/xlx026/controle-index.php" >/dev/null
+CONTROL="$ROOT/production/xlx026/controle-index.php"
+grep -Fq "const CTRL_VER='1.6.3';" "$CONTROL"
+! grep -Fq "header('X-Frame-Options:" "$CONTROL"
+! grep -Fq "header('X-Content-Type-Options:" "$CONTROL"
+! grep -Fq "header('Referrer-Policy:" "$CONTROL"
+grep -Fq "frame-ancestors 'none'" "$CONTROL"
+echo "Control security-header ownership/version: PASS"
 echo "Control page PHP syntax: PASS"
 grep -q 'soak-dashboard' "$ROOT/production/xlx026/xlx026-control-helper"
 grep -q 'soak-export-bundle' "$ROOT/production/xlx026/xlx026-control-helper"

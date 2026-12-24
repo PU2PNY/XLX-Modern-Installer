@@ -121,3 +121,7 @@ Security fixes should be applied to the maintained branch and documented in the 
 - O wrapper sudo aceita apenas janelas enumeradas (24h/7d/15d) e exportações fixas; não aceitar caminho, nome de arquivo, shell ou argumento arbitrário vindo de HTTP.
 - Downloads usam streaming autenticado, Cache-Control: no-store e nomes fixos. Eventos podem conter callsigns/IPs; o pacote é operacionalmente sensível e não deve ser publicado.
 - O pacote exportado remove last_cursors do estado, mas mantém eventos/amostras necessários ao diagnóstico.
+
+### Cabeçalhos do Controle XLX026
+
+Nginx é a origem única de X-Frame-Options, X-Content-Type-Options e Referrer-Policy. O overlay PHP não deve duplicá-los ou emitir valores conflitantes. A CSP do Controle permanece em PHP com frame-ancestors none, form-action self e restrições de origem.
