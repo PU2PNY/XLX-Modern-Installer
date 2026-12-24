@@ -123,3 +123,9 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - Build limpo com jitter replay guard passou em job_ead0ef6fed26; candidato e04c5576 contém +1 dB YSF→DMR e foi retido.
 - Build final com perfil PROD 0 dB YSF→DMR / -4 dB DMR→YSF em andamento: job_a6492bbdd36a.
 - Nenhum dos candidatos foi instalado; HW continua pendente.
+
+### G.5 — Gate de latência do replay guard
+
+- O pre-codec buffer pode reter até 100 frames (~2 s); a nova guarda pode aumentar o atraso inicial ao preservar o replay.
+- Medir 0/25/100 frames, latência de primeiro áudio e latência estável contra baseline. Pico PROD observado de 25 frames (~500 ms) não limita o pior caso.
+- Não promover sem A/B HW e confirmação de que a continuidade melhorou sem comprometer a conversação.
