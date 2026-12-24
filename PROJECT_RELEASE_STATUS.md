@@ -573,3 +573,9 @@ A fonte de referência disponível em laboratório documenta que cada overrun dr
 A comparação binária identificou GAIN_YSF_TO_DMR=0 dB no XLXD PROD e +1 dB no build main original; GAIN_DMR_TO_YSF=-4 dB em ambos. O patch experimental/xombe/xlxd-prod-gain-profile.patch foi adicionado ao build script para preservar o perfil PROD e há verificações fail-closed no script.
 
 O build manual ccdb4383 foi gerado antes dessa preservação e não é candidato de promoção. O job job_ead0ef6fed26 também iniciou antes do patch de ganho; mesmo que termine PASS, serve apenas para validar a etapa anterior. É necessário um novo build limpo após a conclusão desse job, com o script atualizado, antes de considerar qualquer instalação.
+
+### Build limpo e perfil de ganho
+
+O job job_ead0ef6fed26 concluiu PASS com jitter replay patch, teste unitário e regressão sintética DCS/YSF/DMR + TOT180. O candidato e04c5576... foi compilado com o perfil main original (+1 dB YSF→DMR), portanto não é promovível.
+
+O build final com xlxd-prod-gain-profile.patch (YSF→DMR 0 dB; DMR→YSF -4 dB) está em execução no job_a6492bbdd36a. Aguardar esse resultado antes de qualquer decisão sobre promoção. Mesmo com SW/ENV PASS, HW áudio continua obrigatório e PROD não foi alterado.
