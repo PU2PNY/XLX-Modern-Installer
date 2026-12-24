@@ -513,3 +513,5 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Build limpo do candidato de jitter replay passou; candidato anterior ao patch de ganho PROD foi retido e não promovido. Novo build com perfil de ganho PROD está em andamento.
 
 - Gate de latência documentado para o jitter replay guard: medir backlog 0/25/100 frames e comparar com o baseline antes de qualquer promoção.
+
+- Build limpo final do candidato com perfil de ganho PROD e jitter replay guard passou (SHA 8ab1a057...); não instalado, pois áudio/latência reais ainda precisam de validação HW.
