@@ -230,3 +230,5 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - XLXD PROD SHA a4058ea0... e build canônico SHA 6dd580b5... têm .text byte-idêntico.
 - Diferença funcional identificada: GAIN_YSF_TO_DMR PROD=0 dB; main=+1 dB. GAIN_DMR_TO_YSF=-0,4 dB em ambos.
 - Não alterar ganho nesta correção; preservar perfil PROD quando o candidato for promovido.
+
+| SW/ENV | Build candidato preserva o perfil de ganho PROD (YSF→DMR 0 dB; DMR→YSF -4 dB) | PENDENTE novo build | Patch xlxd-prod-gain-profile.patch adicionado após o build manual ccdb4383; candidato manual anterior não deve ser promovido |
