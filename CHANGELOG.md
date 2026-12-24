@@ -498,3 +498,9 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 - Após o canário, foram observados 16 drops em dois de nove streams; a investigação aponta para overrun do jitter buffer, com possível lacuna de 20 ms por descarte.
 - Nenhuma alteração no core XLXD foi aplicada. Build reproduzível e teste de rajada estão em andamento; áudio HW ainda pendente.
+
+## Unreleased — AUD-001 candidato de jitter replay (2026-12-24)
+
+- Adicionado candidato de proteção para não descartar frames do replay inicial AMBE antes de serem liberados aos ouvintes.
+- Incluído teste unitário do guard e integração no build de laboratório.
+- Candidato ainda não instalado; áudio real e latência pendentes de validação HW.
