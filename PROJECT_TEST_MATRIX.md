@@ -235,3 +235,5 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 | SW/ENV | Build limpo com jitter replay patch, regressão DCS/YSF/DMR e TOT180 | PASS | job_ead0ef6fed26; candidato e04c5576; unit test PASS; DMR pause status publication warning |
 | SW/ENV | Build limpo com patch de ganho PROD YSF→DMR 0 dB / DMR→YSF -4 dB | EM EXECUÇÃO | job_a6492bbdd36a; somente este resultado poderá ser considerado para promoção SW/ENV |
+
+| HW/ENV | Medir atraso inicial e latência estável para replay 0/25/100 frames contra baseline | PENDENTE | O pre-codec buffer pode chegar a 100 frames (~2 s); não promover apenas com teste unitário |
