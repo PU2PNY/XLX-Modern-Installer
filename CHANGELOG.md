@@ -504,3 +504,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Adicionado candidato de proteção para não descartar frames do replay inicial AMBE antes de serem liberados aos ouvintes.
 - Incluído teste unitário do guard e integração no build de laboratório.
 - Candidato ainda não instalado; áudio real e latência pendentes de validação HW.
+
+## Unreleased — preservar perfil de ganho PROD no build (2026-12-24)
+
+- Build experimental agora aplica explicitamente YSF→DMR 0 dB e DMR→YSF -4 dB, evitando mudança colateral de volume ao testar o jitter replay guard.
+- Candidato manual anterior ao patch de ganho não é promovível.
