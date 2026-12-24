@@ -230,3 +230,15 @@ Em 2026-12-24, o operador relatou áudio muito ruim e intermitente para vários 
 - O hash XLXD PROD a4058ea0... corresponde ao candidato no backup privado XOMBE_V13_HANDSHAKE_FIX_20261223; a origem/commit exato deve ser reconciliado antes de rebuild.
 
 **Evidência e limites:** WartyWallaby confirmou apenas startup/bind isolado, sem frames de voz. PROD observou dois streams com expander off e um stream com 182/182 retornados, 0 late/unfilled/drops. Isso prova continuidade daquele stream, não qualidade acústica. TEST-076 e Issue #176 acompanham a validação. Backups/rollback em docs/RECOVERY.md.
+
+## DEC-2026-12-24-040 — Não alterar jitter buffer PROD sem reconciliar o build
+
+Após o canário AUD-001, nove streams concluídos registraram 16 drops em dois streams, sem late/unfilled. A fonte de referência documenta um gap de 20 ms por overrun drop; o binário PROD contém a instrumentação correspondente, mas a origem/commit exato do executável ainda não foi reconciliada.
+
+**Decisão:**
+- Manter o core XLXD PROD e seus parâmetros de jitter buffer intactos.
+- Não elevar ratio/headroom nem aumentar o delay do buffer por aproximação; isso pode reduzir drops e ao mesmo tempo prejudicar latência/conversação.
+- Reproduzir primeiro o perfil XLX026 a partir da receita versionada e comparar o SHA com o binário PROD.
+- Só então criar candidato isolado, testar rajadas de 100–500 ms, overrun, latência, DMR/YSF/D-STAR e múltiplos streams em SW/ENV.
+- Exigir escuta A/B HW antes de qualquer promoção.
+- Issue #176; TEST-077.
