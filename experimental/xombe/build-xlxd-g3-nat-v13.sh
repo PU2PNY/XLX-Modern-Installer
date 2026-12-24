@@ -12,6 +12,7 @@ git -C "$out" checkout --quiet --detach a79a3bf8d883bd35911a34648d71e6980726b4e8
 patch="$here/xlxd-g3-nat-xombe-v13.patch"
 git -C "$out" apply --check --whitespace=nowarn "$patch"
 git -C "$out" apply --whitespace=nowarn "$patch"
+bash "$here/test-xombe-v13-legacy-handshake.sh" "$out"
 grep -q '^#define NB_OF_MODULES[[:space:]]*5' "$out/src/main.h"
 grep -q '^#define NB_OF_PROTOCOLS[[:space:]]*9' "$out/src/main.h"
 grep -q 'filter-out cm17protocol.cpp cnxdnprotocol.cpp cp25protocol.cpp' "$out/src/makefile"

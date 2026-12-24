@@ -503,3 +503,25 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## AUDIO-001 / AUDIO-002 — ativação adaptativa DMR e ganho YSF→DMR neutro (2026-12-23)
+
+- **Base documental:** branch de trabalho fix/xlx026-audio-levels-20261223, baseada em main 01fdf847750361631f42cf4345eb53273a9d3f2c. Source XLXD observado em a79a3bf8d883bd35911a34648d71e6980726b4e8, com modificações locais preexistentes preservadas.
+- **Diagnóstico PROD:** global_natural_dmr=1 mantinha o normalizador em medição-only. O código adaptativo classifica a mediana por stream; processa somente RMS mediano < -33 dBFS ou > -20 dBFS. O VU de um stream DMR MMDVM registrou RMS -19,5 dBFS, peak -10,9 dBFS e mode=processed. Isso confirma seleção do DSP, não mede o áudio de saída.
+- **DMR PROD:** global_natural_dmr=0; serviço xlx-dmr-normalizer.service ativo, sem parse_errors na amostra. Em 20:24:15: queued=3097, modified=112, mmdvm=112, dmrplus=0, active=0. Não houve tráfego DMR+ observado nessa amostra.
+- **YSF→DMR SW:** macro anterior +1,0 dB substituída por 0 dB. Build limpo em cópia isolada PASS. Diff de source contém somente essa linha. ELF candidato SHA-256 269161910ebc18d79aaf536f9df0b1bd0bfee97e0668e1e2b47fc77d40e3d0d3.
+- **YSF→DMR PROD:** ELF candidato ativo em /xlxd/xlxd, SHA-256 269161910ebc18d79aaf536f9df0b1bd0bfee97e0668e1e2b47fc77d40e3d0d3, PID 1578157; API Live ok=true, active_count=0 na verificação; UDP 42000, 62030, 8880 e 10100 presentes. A prova DMR-TA foi atualizada para o hash candidato e executada manualmente com marcador correspondente.
+- **Rollback:** DMR /opt/xlx026-backups/DMR_ADAPTIVE_AUDIO_20261223/ROLLBACK.sh; XLXD + prova DMR-TA /opt/xlx026-backups/YSF_DMR_AUDIO_LEVEL_20261223/ROLLBACK.sh. Ambos --check PASS. Os backups permanecem privados e não foram copiados ao GitHub.
+- **Suíte:** tests/run-all.sh executou as verificações até dashboard long-text i18n, com failures=0 no output capturado, mas atingiu timeout de 182 s e foi interrompida; não declarar suíte completa PASS. Build XLXD limpo PASS.
+- **Evidência ausente:** WartyWallaby tinha source diferente, sem a macro YSF→DMR observada em PROD; não foi possível classificar ENV como equivalente. HW/OPERATOR ainda não escutou o áudio após a mudança. Não declarar áudio homologado nem clipping corrigido definitivamente.
+- **Operação:** houve três reinícios breves do XLXD durante implantação/verificação do rollback; antes das trocas, API indicava active_count=0. Estado final foi revalidado ativo, com portas e API presentes. Não houve mudança no XOMBE/SoftAMBE, YSF VW, DMR TX Pause, TX Turn Guard, painel, Nginx ou PHP-FPM.
+
+## XOMBE-013 — restauração do handshake legado (2026-12-23)
+
+- Causa: o build direto do source XLXD omitiu o patch experimental/xombe/xlxd-g3-nat-xombe-v13.patch. A captura UDP em lo mostrou o XLXD enviando AMBEDOS com 19 bytes (02 01 03 04 como codec input/output adicionais), enquanto o XOMBE V13 espera 17 bytes. O serviço XOMBE respondia a AMBEDPING (AMBEDPONG), mas não aos pedidos incompatíveis; XLXD registrava ambed openstream timeout.
+- Teste direto do XOMBE PROD: pedido sintético de 17 bytes AMBEDOS + XLX026 + codec 2→1 recebeu AMBEDSTD de 14 bytes, abriu stream 37 na porta 10137 e fechou com 0 of 0 packets lost.
+- Build SW: build-xlxd-g3-nat-v13-combined.sh PASS; patch legado, DMR TX Pause, YSF keep-link e TOT180 aplicados; regressões TOT180 e DMR pause PASS. Ganho YSF→DMR preservado em 0 dB; DMR MMDVM timeout 180 s; YSF timeout 90 s; autolink C; 5 módulos/9 protocolos.
+- PROD: XLXD SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, PID 1591068, xlxd.service active/Result success; Transcoder connected at 127.0.0.1; API Live ok=true, active_count=0; listeners UDP 42000, 62030, 8880, 10100 presentes. Prova DMR-TA atualizada e compatível.
+- XOMBE: PID 2356478 preservado; executável e configuração não alterados.
+- Rollback: /opt/xlx026-backups/XOMBE_V13_HANDSHAKE_FIX_20261223/; ROLLBACK.sh --check PASS. --apply restaura o binário pré-AUDIO conhecido por abrir streams XOMBE e a prova DMR-TA correspondente; isso reverte também o ganho YSF neutro.
+- Pendente: nenhuma transmissão RF de rádio real foi observada após o restart nesta verificação. O handshake do serviço está corrigido tecnicamente; homologação auditiva crossmode permanece HW/OPERATOR pendente.

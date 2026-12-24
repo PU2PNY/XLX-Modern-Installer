@@ -39,6 +39,7 @@ apply_patch() {
 
 # Preserve the exact production profile and apply changes in the tested order.
 apply_patch "$here/xlxd-g3-nat-xombe-v13.patch"
+bash "$here/test-xombe-v13-legacy-handshake.sh" "$out"
 apply_patch "$root/experimental/dmr-tx-pause/core.patch"
 cp "$root/experimental/dmr-tx-pause/txpause.h" "$out/src/txpause.h"
 apply_patch "$here/ysf-pause-cgatekeeper.patch"

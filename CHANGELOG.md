@@ -1,3 +1,17 @@
+## Unreleased — restauração do crossmode XOMBE V13 (2026-12-23)
+
+- Corrige a incompatibilidade de handshake entre XLXD e XOMBE V13: pedido AMBEDOS volta ao formato legado de 17 bytes.
+- Mantém XOMBE sem reinstalação/restart; preserva os perfis de DMR, YSF, TOT180, pausa DMR e ganho YSF neutro.
+- Acrescenta teste de build para impedir que uma compilação futura remova a compatibilidade.
+- Handshake técnico PROD confirmado; escuta crossmode em rádios reais ainda pendente.
+
+## Unreleased — áudio DMR adaptativo e ganho YSF→DMR neutro (2026-12-23)
+
+- Ativa o classificador adaptativo já existente no normalizador DMR: aprendizagem inicial em passthrough e DSP apenas para streams fora da faixa. Sem redução fixa de -3 dB.
+- Remove o reforço de +1 dB no caminho YSF→DMR, deixando-o neutro (0 dB). DMR→YSF permanece inalterado em -0,4 dB; YSF nativo/VW não é alterado.
+- Build XLXD isolado e deploy PROD verificados; VU registrou um stream DMR como processed. Escuta com rádio real e homologação final permanecem pendentes.
+- A suíte geral teve 0 falhas no trecho capturado, mas terminou por timeout durante dashboard long-text i18n; não declarar regressão completa PASS.
+
 ## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.

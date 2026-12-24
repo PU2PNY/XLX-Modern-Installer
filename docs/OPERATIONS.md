@@ -216,3 +216,15 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
+
+## Áudio DMR adaptativo e ganho YSF→DMR
+
+O normalizador DMR V7 deve iniciar com global_natural_dmr=0 para habilitar a aprendizagem por transmissão. Ele mede os frames iniciais sem alterá-los; após a janela de aprendizagem, somente níveis medianos fora da faixa (-33 a -20 dBFS) entram no DSP. Streams dentro da faixa permanecem byte-exact. O modo processed no VU indica que o stream foi classificado para processamento, mas o RMS/peak exibido é da entrada e não comprova o nível de saída nem a ausência de clipping acústico.
+
+O caminho YSF→DMR usa GAIN_YSF_TO_DMR=0 (neutro); DMR→YSF permanece -0,4 dB. Essa macro não altera YSF nativo→YSF nativo nem YSF VW. Não interpretar isso como correção de áudio já clipado no rádio transmissor: distorção que chega codificada não pode ser reconstruída por simples redução de ganho. A homologação final exige escuta comparativa em rádio real.
+
+## XOMBE V13 — handshake AMBEDOS
+
+O XOMBE V13 de produção aceita somente pedido AMBEDOS de 17 bytes: tag de 7 bytes, callsign de 8 bytes, codec de entrada e um codec de saída. Pedidos com os dois codecs extras (19 bytes) são ignorados, embora o keepalive continue respondendo. Para corrigir timeout de abertura, conferir primeiro a versão/formato do pedido XLXD; não reiniciar ou substituir o transcoder como primeira ação.
+
+Usar experimental/xombe/build-xlxd-g3-nat-v13-combined.sh para o perfil de produção. Os scripts de build executam test-xombe-v13-legacy-handshake.sh para impedir regressão. M17/Codec2 e P25/IMBE permanecem same-mode com o transcoder legado.
