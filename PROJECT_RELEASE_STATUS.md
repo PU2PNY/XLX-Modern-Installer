@@ -542,4 +542,4 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - SW: PHP lint PASS; test-xlx026-soak15-control.sh PASS; fixture de dashboard/exports PASS; visudo PASS.
 - PROD: cinco abas autenticadas, três janelas SOAK e quatro downloads HTTP 200; uma ocorrência por cabeçalho; CSP frame-ancestors none; sem erros PHP.
 - Nginx e PHP-FPM não foram recarregados. OPcache validate_timestamps=On; versão 1.6.3 servida diretamente.
-- Backup/rollback root-only: /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/; ROLLBACK.sh --check PASS. Restaura a página 1.6.2 e seus auxiliares sem reiniciar serviços.
+- Backup/rollback root-only: /opt/xlx026-backups/CONTROL_SOAK_V162_HEADERS_20261224/; ROLLBACK.sh --check PASS. Restaura a página 1.6.2 e seus auxiliares sem reiniciar serviços.\n- GitHub: PR #175 (stacked sobre PR #174), commit de correção a7b5607; PR #174 CI 3/3 PASS e PR #175 regression PASS na última consulta. Ambos permanecem abertos, sem merge.
