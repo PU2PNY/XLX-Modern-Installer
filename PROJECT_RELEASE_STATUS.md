@@ -551,3 +551,19 @@ A desativação do expansor XOMBE não eliminou todos os descartes internos. Nov
 A fonte de referência disponível em laboratório documenta que cada overrun drop cria uma lacuna de 20 ms na cadência do ouvinte. O XLXD PROD contém a instrumentação correspondente (GetPeakBufferOccupancy e drops@first/last), mas o source/build exato do executável PROD ainda precisa ser reconciliado.
 
 **Estado:** canário XOMBE sem expansor ativo; normalizador DMR em medição-only; continuidade parcial observada; zero drops não atendido; HW áudio PENDENTE. Não aumentar headroom/ratio no core PROD: isso pode aumentar latência. Build reproduzível do perfil atual está em execução isolada em WartyWallaby (job SentinelX job_c3177976acde). Issue #176 e TEST-077.
+
+## AUD-001 — candidato de correção do jitter replay (2026-12-24)
+
+**Estado:** candidato SW manual PASS; build limpo versionado em execução; HW PENDENTE; não instalado em PROD.
+
+- Patch novo: experimental/xombe/xlxd-jitter-replay-guard.patch.
+- Integração: CPacketStream conta os frames AMBE transcodáveis no pre-codec buffer e arma CJitterReplayGuard; CCodecStream mantém overrun eviction desativado até liberar todos esses frames e depois restaura a proteção normal.
+- Teste unitário C++11: JITTER_REPLAY_GUARD_PASS para 0, 25 e 100 frames.
+- Build manual: SHA-256 ccdb4383c4856809ae7a7e57fc8dbe55da8c450122cc5e667aae3fa5efca8221; 1.737.576 bytes.
+- Regressão sintética TOT180 DCS/YSF/DMR: PASS.
+- DMR TX pause: lógica observada PASS; o ambiente exibiu aviso de status publication failed, portanto a publicação de status continua não validada.
+- Build limpo via script versionado: job_ead0ef6fed26, ainda em execução no momento deste registro.
+- Ambiente não tinha AMBED disponível na regressão e não reproduziu áudio real. Não declarar correção acústica aprovada.
+- PROD permanece com o binário XLXD original; nenhum core foi substituído. Canário de configuração XOMBE sem expansor e DMR normalizer em medição-only permanece ativo.
+- Proveniência: comparação de binários mostrou seção .text idêntica; diferença funcional conhecida é GAIN_YSF_TO_DMR PROD=0 dB vs main=+1 dB. Preservar 0 dB ao promover build, sem mexer no ganho neste patch.
+- Issue #176; TEST-078; DEC-2026-12-24-041.
