@@ -579,3 +579,5 @@ O build manual ccdb4383 foi gerado antes dessa preservação e não é candidato
 O job job_ead0ef6fed26 concluiu PASS com jitter replay patch, teste unitário e regressão sintética DCS/YSF/DMR + TOT180. O candidato e04c5576... foi compilado com o perfil main original (+1 dB YSF→DMR), portanto não é promovível.
 
 O build final com xlxd-prod-gain-profile.patch (YSF→DMR 0 dB; DMR→YSF -4 dB) está em execução no job_a6492bbdd36a. Aguardar esse resultado antes de qualquer decisão sobre promoção. Mesmo com SW/ENV PASS, HW áudio continua obrigatório e PROD não foi alterado.
+
+**Risco adicional:** o pre-codec buffer pode conter até 100 frames (~2 s). Ao impedir o descarte desses frames, o candidato pode aumentar o atraso inicial. O pico PROD observado foi 25 frames (~500 ms), mas o pior caso documentado é maior. A promoção depende de medir atraso inicial e latência estável contra o baseline, além de escuta A/B em rádios reais. Até lá, o patch permanece candidato não implantado.
