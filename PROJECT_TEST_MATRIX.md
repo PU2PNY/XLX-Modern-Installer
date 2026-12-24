@@ -190,3 +190,14 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - PROD: relatório diário agrupa eventos, timeout AMBED, aberturas, perdas explícitas e deltas UDP/interface; não infere perda de áudio a partir de contador cumulativo.
 - Safety: coletor não reinicia nem altera serviços de rádio; ao completar 15 dias, para somente seu próprio timer.
 - HW: áudio RF, qualidade subjetiva e BER real permanecem fora da inferência do coletor; exigem rádio/teste específico.
+
+## TEST-079 — SOAK15 Control dashboard and private exports
+
+- SW: bash tests/test-xlx026-soak15-control.sh valida agregação 24h, parsing de métricas, deltas zero, perdas explícitas, estado dos serviços, exportação JSONL/Markdown/TAR.GZ e remoção de cursores privados do state.json exportado.
+- SW: php -l production/xlx026/controle-index.php; bash -n production/xlx026/xlx026-control-helper; python3 -m py_compile observability/soak15/xlx026-soak15-control.py; git diff --check.
+- PROD: Controle v1.6.1 publicado com backup root-only e rollback por hash. Página PHP lint PASS; sudoers visudo -cf PASS.
+- PROD: comandos de dashboard e pacote exportado executados como www-data via sudoers exato; nenhum acesso genérico a shell/caminho.
+- PROD: sessões de teste autenticadas abriram home, health, access, radioid e soak sem Fatal error/Warning; janela 24h/7d/15d retornou conteúdo; pacote TAR.GZ e eventos JSONL baixaram e foram validados.
+- PROD: sem autenticação, /controle/ e os endpoints de download continuam apresentando o login; download exige sessão autenticada. Nenhum serviço XLXD/XOMBE/Nginx/PHP-FPM foi reiniciado.
+- PROD: não foram encontrados erros PHP-FPM nos testes. Os registros Nginx consultados mostraram somente bloqueios preexistentes de probes externos a arquivos .env e /.well-known/assetlinks.json, sem evidência de falha da página Controle.
+- Visual: inspeção HTML/HTTP desktop/mobile estática e CSS responsivo; captura visual real pelo navegador permanece PENDENTE porque o conector de navegador não respondeu dentro do prazo. Não declarar screenshot PASS.

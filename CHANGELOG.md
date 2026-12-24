@@ -1,3 +1,11 @@
+## Unreleased — Controle v1.6.1 · SOAK15 e manutenção da área privada (2026-12-24)
+
+- Adiciona a seção Monitoramento 15 dias à área Controle, com filtros 24h/7d/15d, eventos, serviços, rede, recursos e resumo diário.
+- Inclui downloads autenticados de pacote completo, eventos JSONL, amostras JSONL e último relatório.
+- Mantém logs root-only e usa comandos sudo estritamente allowlisted.
+- Reduz consultas administrativas por página e corrige texto estático do estado de monitoramento IA.
+- Restaura X-Frame-Options, X-Content-Type-Options e Referrer-Policy na página privada e nos downloads.\n- Não reinicia serviços nem altera o caminho de rádio.
+
 ## Unreleased — SOAK passivo XLX026 (2026-12-24)
 
 - Adiciona coletor de 15 dias com amostras a cada 5 minutos para logs XLXD/XOMBE/kernel, perdas explícitas, deltas UDP/interface, serviços, API e recursos do host.

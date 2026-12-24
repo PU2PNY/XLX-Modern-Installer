@@ -196,3 +196,12 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Relatório: sudo /usr/bin/python3 /usr/local/sbin/xlx026-soak15.py report
 
 Não apagar /var/lib/xlx026-soak15/ durante a janela: contém início/fim, cursores de journal, amostras e eventos. O coletor não toca no XLXD, XOMBE, normalizador, VU Tap ou serviços web. O timer encerra sozinho no prazo de 15 dias.
+
+## Rollback — Controle SOAK15 (2026-12-24)
+
+Backup root-only: /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/.
+
+- Verificar: sudo /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/ROLLBACK.sh --check
+- Aplicar: sudo /opt/xlx026-backups/CONTROL_SOAK15_20261224T064430-0300/ROLLBACK.sh --apply
+
+O rollback compara os hashes implantados antes de restaurar a página e o wrapper anteriores, remove o adapter SOAK de Controle e o arquivo sudoers dedicado. Não reinicia Nginx/PHP-FPM/XLXD/XOMBE e não remove nem modifica /var/lib/xlx026-soak15. Se os hashes atuais não corresponderem ao manifesto, o rollback aborta para evitar sobrescrever uma alteração posterior.

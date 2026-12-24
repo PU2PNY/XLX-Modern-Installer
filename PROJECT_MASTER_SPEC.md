@@ -326,3 +326,15 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Dados operacionais (incluindo callsigns/IPs em logs) permanecem fora do GitHub, em diretório root-only (0700, arquivos 0600).
 - Análise diária às 08:00 America/Sao_Paulo compara a janela de 24 h com o histórico acumulado; relatório final consolida os 15 dias.
 - Correção automática limita-se a ações determinísticas, reversíveis e já autorizadas por requisito explícito (incluindo AI-004); XLXD/XOMBE/áudio/rede/firewall exigem evidência, backup, teste e gate específico antes de produção.
+
+### OBS-005 — Painel privado do SOAK15 no Controle
+
+- A área /controle/?view=soak deve apresentar o estado da coleta de 15 dias, progresso, amostras, eventos, janela selecionada (24h/7d/15d), serviços monitorados, reinícios, API Live, perdas explícitas, estatísticas do transcoder, timeouts, keepalive/desconexões, UDP e interfaces por delta, CPU/load, memória, disco, uptime e última amostra.
+- Exibir contadores cumulativos e deltas separadamente; não classificar valor cumulativo como falha nova.
+- Mostrar eventos recentes e agregações por categoria, unidade e dia. A listagem da interface pode ser limitada, mas exportações devem conter o conjunto integral do período.
+- Disponibilizar exportação autenticada de pacote completo .tar.gz, eventos JSONL, amostras JSONL e último relatório Markdown.
+- Dados brutos podem conter callsigns/IPs e permanecem privados. Acesso exclusivamente após autenticação administrativa; não criar URL pública, alias de webroot ou permissão direta de leitura para www-data.
+- A elevação de privilégio é restrita a comandos fixos e janelas enumeradas no sudoers; sem shell genérico, caminho arbitrário ou execução de comandos fornecidos por HTTP.
+- O painel deve reutilizar a coleta existente, sem novo polling automático. Atualização manual e filtros não podem alterar o coletor nem os serviços de rádio.
+- Carregar helpers sob demanda por seção; não consultar status, logs, backups, RadioID, acesso e health indiscriminadamente em cada visualização.
+- A página deve permanecer responsiva e preservar as áreas Home, Saúde Operacional, Acesso/Interlink e RadioID.

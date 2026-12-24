@@ -232,3 +232,15 @@ Instalação de produção atual:
 O coletor não altera serviços nem o caminho de rádio. Captura logs relevantes dos serviços XLXD/XOMBE/normalizador/VU e kernel, estados e reinícios, API Live, UDP/interface counters, sockets, CPU/memória/disco. Os erros UDP são analisados por delta; o valor cumulativo não significa que houve erro novo no intervalo. A janela termina automaticamente após 15 dias e o coletor para somente o próprio timer.
 
 Análises diárias às 08:00 BRT devem comparar a janela móvel de 24 h com os dias anteriores. Correções automáticas só podem usar ações determinísticas, reversíveis e previamente autorizadas; alterações no core, áudio, codecs, portas, rede, firewall ou regras TX exigem o processo de mudança e rollback do projeto.
+
+## Controle — Monitoramento SOAK15
+
+Abrir /controle/?view=soak após autenticação administrativa. Selecionar 24h, 7d ou 15d; usar Atualizar para nova leitura. A tela apresenta progresso, eventos recentes, timeouts AMBED, streams, estatísticas de pacotes, API Live, keepalive, monitor sockets, serviços/reinícios, UDP e interfaces por delta, recursos do host e resumo diário.
+
+Downloads disponíveis:
+- Pacote completo .tar.gz (state sanitizado, amostras, eventos e relatórios).
+- Eventos .jsonl.
+- Amostras .jsonl.
+- Último relatório .md.
+
+Os exports são executados por /usr/local/sbin/xlx026-control-helper através de regras exatas em /etc/sudoers.d/xlx026-soak15-control. Não conceder acesso direto de www-data a /var/lib/xlx026-soak15. Os dados brutos podem conter callsigns/IPs; não anexar ao GitHub nem publicar. O painel não inicia, pausa, reinicia ou altera o coletor.
