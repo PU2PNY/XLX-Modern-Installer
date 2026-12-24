@@ -10,11 +10,13 @@ SERVICES = [
     "xlxd.service", "xlx-softambe.service", "xlx-dmr-normalizer.service",
     "xlx-vu-tap.service", "xlx026-health-monitor.service",
     "xlx-dmr-data-monitor.service", "xlx-ysf-data-monitor.service",
-    "nginx.service", "php8.2-fpm.service",
+    "xlx026-telegram-monitor.service", "nginx.service", "php8.2-fpm.service",
 ]
 UNITS = [
     "xlxd.service", "xlx-softambe.service", "xlx-dmr-normalizer.service",
     "xlx-vu-tap.service", "xlx026-health-monitor.service",
+    "xlx-dmr-data-monitor.service", "xlx-ysf-data-monitor.service",
+    "xlx026-telegram-monitor.service", "nginx.service", "php8.2-fpm.service",
 ]
 PATTERN = re.compile(
     r"ambed|transcod|packet.*lost|lost.*packet|receive buffer|InErrors|RcvbufErrors|SndbufErrors|"
@@ -31,7 +33,7 @@ def run(args, timeout=8):
     try:
         p = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            timeout=timeout, check=False)
-        return {"rc": p.returncode, "out": p.stdout.strip()[:12000]}
+        return {"rc": p.returncode, "out": p.stdout.strip()[:2000000]}
     except Exception as e:
         return {"rc": 999, "out": f"{type(e).__name__}: {e}"}
 
@@ -42,7 +44,7 @@ def load_state():
     return {
         "start": t.isoformat(),
         "end": (t + dt.timedelta(days=15)).isoformat(),
-        "timezone": str(t.tzinfo),
+        "timezone": "America/Sao_Paulo",
         "last_cursors": [],
         "samples": 0,
         "events": 0,
@@ -137,7 +139,7 @@ def journal_events(state):
     if found:
         with EVENTS.open("a") as f:
             for e in found:
-                f.write(json.dumps(e, ensure_ascii=False) + "\\n")
+                f.write(json.dumps(e, ensure_ascii=False) + "\n")
         os.chmod(EVENTS, 0o600)
     return found, rc_all
 
