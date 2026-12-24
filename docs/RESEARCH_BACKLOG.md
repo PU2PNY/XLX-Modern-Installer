@@ -111,3 +111,9 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - Unit test PASS; build manual PASS; regressão TOT180 DCS/YSF/DMR PASS. Build limpo versionado ainda em execução; DMR pause status publication warning não resolvido em laboratório.
 - Nenhum áudio real testado e nenhum binário instalado. Exigir HW A/B e medição de latência antes de promover.
 - Issue #176; TEST-078; DEC-2026-12-24-041.
+
+### G.3 — Perfil de ganho no build reproduzível
+
+- O binário PROD codifica YSF→DMR 0 dB; o build main original codifica +1 dB. DMR→YSF -0,4 dB permanece igual.
+- Patch de build xlxd-prod-gain-profile.patch adicionado para preservar o perfil conhecido; o candidato manual anterior e o job iniciado antes do patch não são promovíveis.
+- Novo build limpo e teste HW ainda necessários.
