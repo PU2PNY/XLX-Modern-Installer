@@ -509,3 +509,5 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 - Build experimental agora aplica explicitamente YSF→DMR 0 dB e DMR→YSF -4 dB, evitando mudança colateral de volume ao testar o jitter replay guard.
 - Candidato manual anterior ao patch de ganho não é promovível.
+
+- Build limpo do candidato de jitter replay passou; candidato anterior ao patch de ganho PROD foi retido e não promovido. Novo build com perfil de ganho PROD está em andamento.
