@@ -232,3 +232,6 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Não alterar ganho nesta correção; preservar perfil PROD quando o candidato for promovido.
 
 | SW/ENV | Build candidato preserva o perfil de ganho PROD (YSF→DMR 0 dB; DMR→YSF -4 dB) | PENDENTE novo build | Patch xlxd-prod-gain-profile.patch adicionado após o build manual ccdb4383; candidato manual anterior não deve ser promovido |
+
+| SW/ENV | Build limpo com jitter replay patch, regressão DCS/YSF/DMR e TOT180 | PASS | job_ead0ef6fed26; candidato e04c5576; unit test PASS; DMR pause status publication warning |
+| SW/ENV | Build limpo com patch de ganho PROD YSF→DMR 0 dB / DMR→YSF -4 dB | EM EXECUÇÃO | job_a6492bbdd36a; somente este resultado poderá ser considerado para promoção SW/ENV |
