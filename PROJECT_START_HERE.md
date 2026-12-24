@@ -74,3 +74,11 @@ Não publicar senhas, tokens, chaves privadas, certificados privados, bancos, ba
 - Separação obrigatória: DMR↔YSF DN é adaptação AMBE+2 no XLXD e não passa pelo expansor XOMBE; crossmode D-STAR↔DMR/YSF usa XOMBE/AMBED; YSF VW é caminho separado. Não aplicar filtros globais supondo que alcancem todos os caminhos.
 
 O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-12-24 prevalece apenas para o estado atual de áudio e os hashes/pids observados.
+
+### Atualização do incidente — pós-canário 2026-12-24
+
+- Em nove streams concluídos após o canário: 8.901 enviados, 8.885 retornados, 0 late, 0 unfilled e 16 drops.
+- Os drops concentraram-se em dois streams (7 e 9); picos de buffer 24/25 e arrival_max 109/122 ms.
+- A fonte de referência do jitter buffer documenta que cada overrun drop causa uma lacuna de cadência de 20 ms. O binário PROD contém a instrumentação correspondente, mas o source/build exato ainda está em reconciliação.
+- Não aumentar headroom/ratio em PROD sem medir latência. Build reproduzível do perfil atual em andamento em WartyWallaby. Issue #176 acompanha.
+- O canário removeu o expansor, mas não eliminou todos os drops; áudio continua sem aprovação HW.
