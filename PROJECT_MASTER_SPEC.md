@@ -335,3 +335,10 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 - Overrun drops do jitter buffer são uma falha de continuidade: a implementação de referência documenta uma lacuna de 20 ms por frame descartado.
 - Não aumentar multiplicador, headroom ou limite de buffer em PROD sem build reproduzível, teste de rajada, medição de latência e regressão multiprotocolo. Buffer maior pode trocar cortes por atraso excessivo.
 - Preservar o canário XOMBE sem expansor e DMR normalizer em medição-only enquanto a causa residual é investigada.
+
+### AUD-001 — requisito adicional: preservar o replay inicial do transcoder
+
+- O jitter-buffer overrun guard não pode descartar frames AMBE do replay pré-codec ainda pendentes de liberação aos ouvintes.
+- A proteção normal contra crescimento de fila deve voltar a atuar somente depois que todos os frames transcodáveis do replay inicial tiverem sido liberados; streams sem replay mantêm o comportamento normal após o primeiro release.
+- Não aumentar headroom, multiplicador ou atraso do buffer como substituto desta correção sem medição de latência e teste de rajada.
+- O requisito é candidato SW/ENV até validação HW; não autoriza instalação automática em PROD.
