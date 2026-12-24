@@ -212,3 +212,21 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | HW | Escuta real depois do canário e eventual ajuste de buffer | PENDENTE | Não aumentar buffer sem confirmar latência e ausência de stutter |
 
 **Decisão de segurança:** manter o core PROD intocado. Não aumentar jitter buffer/overrun ratio até reconciliar source/build e concluir SW/ENV; depois exigir HW A/B antes de promoção.
+
+## TEST-078 — AUD-001: proteção do replay inicial do jitter buffer
+
+| Etapa | Critério / método | Resultado | Evidência / limite |
+|---|---|---|---|
+| SW | CJitterReplayGuard: sem replay, replay 1/25/100 frames; overrun só após liberar o último frame inicial | PASS | JITTER_REPLAY_GUARD_PASS com g++ C++11, -Wall -Wextra -Werror |
+| SW | Compilar XLXD com patch de integração em ccodecstream/cpacketstream | PASS manual | SHA candidato ccdb4383c4856809ae7a7e57fc8dbe55da8c450122cc5e667aae3fa5efca8221; 1.737.576 bytes |
+| SW/ENV | Regressão sintética DCS, YSF e DMR + TOT180 | PASS | TOT180 protocol PASS para protocol=3, 7 e 6 |
+| SW/ENV | Regressão DMR TX pause | PASS lógica, aviso | O teste observou a pausa; mensagem de status publication failed no ambiente de laboratório permanece não validada |
+| SW/ENV | Build limpo pelo build-xlxd-g3-nat-v13-combined.sh com patch integrado | EM EXECUÇÃO | Job SentinelX job_ead0ef6fed26; não duplicar |
+| HW | Reproduzir stream com replay pré-codec e comparar áudio/latência em rádios reais | PENDENTE | Laboratório não tinha AMBED/rádio real; nenhum áudio foi validado |
+| PROD | Instalar candidato | NÃO EXECUTADO | XLXD PROD permanece intacto |
+
+### TEST-078 — comparação de binário
+
+- XLXD PROD SHA a4058ea0... e build canônico SHA 6dd580b5... têm .text byte-idêntico.
+- Diferença funcional identificada: GAIN_YSF_TO_DMR PROD=0 dB; main=+1 dB. GAIN_DMR_TO_YSF=-0,4 dB em ambos.
+- Não alterar ganho nesta correção; preservar perfil PROD quando o candidato for promovido.
