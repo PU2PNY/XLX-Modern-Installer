@@ -117,3 +117,9 @@ O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com deco
 - O binário PROD codifica YSF→DMR 0 dB; o build main original codifica +1 dB. DMR→YSF -0,4 dB permanece igual.
 - Patch de build xlxd-prod-gain-profile.patch adicionado para preservar o perfil conhecido; o candidato manual anterior e o job iniciado antes do patch não são promovíveis.
 - Novo build limpo e teste HW ainda necessários.
+
+### G.4 — Build limpo e reconciliação do perfil de ganho
+
+- Build limpo com jitter replay guard passou em job_ead0ef6fed26; candidato e04c5576 contém +1 dB YSF→DMR e foi retido.
+- Build final com perfil PROD 0 dB YSF→DMR / -4 dB DMR→YSF em andamento: job_a6492bbdd36a.
+- Nenhum dos candidatos foi instalado; HW continua pendente.
