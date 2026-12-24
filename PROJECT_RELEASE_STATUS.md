@@ -581,3 +581,11 @@ O job job_ead0ef6fed26 concluiu PASS com jitter replay patch, teste unitário e 
 O build final com xlxd-prod-gain-profile.patch (YSF→DMR 0 dB; DMR→YSF -4 dB) está em execução no job_a6492bbdd36a. Aguardar esse resultado antes de qualquer decisão sobre promoção. Mesmo com SW/ENV PASS, HW áudio continua obrigatório e PROD não foi alterado.
 
 **Risco adicional:** o pre-codec buffer pode conter até 100 frames (~2 s). Ao impedir o descarte desses frames, o candidato pode aumentar o atraso inicial. O pico PROD observado foi 25 frames (~500 ms), mas o pior caso documentado é maior. A promoção depende de medir atraso inicial e latência estável contra o baseline, além de escuta A/B em rádios reais. Até lá, o patch permanece candidato não implantado.
+
+## Resultado final do build com perfil PROD — 2026-12-24
+
+O job job_a6492bbdd36a concluiu PASS com os três patches: XOMBE V13, perfil de ganho PROD e jitter replay guard. SHA-256 do candidato: 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f; tamanho 1.737.576 bytes. Perfil confirmado: GAIN_YSF_TO_DMR=0 dB e GAIN_DMR_TO_YSF=-4 dB. JITTER_REPLAY_GUARD_PASS e TOT180 DCS/YSF/DMR PASS.
+
+O ambiente não tinha AMBED; mensagens de teste indicam same-mode only. DMR TX pause de 300 s foi observada, mas o ambiente ainda imprimiu aviso de status publication failed. Portanto, o build é SW/ENV PASS, não áudio HW PASS.
+
+**Não instalado em PROD.** O pre-codec buffer pode reter até100 frames (~2 s), então o replay guard pode aumentar o atraso inicial. Medir latência inicial e estável e fazer A/B com rádios reais antes de promoção. O canário de configuração permanece; XLXD PROD não foi substituído.
