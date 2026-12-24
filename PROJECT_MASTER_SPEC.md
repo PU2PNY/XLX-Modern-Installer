@@ -347,3 +347,10 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - A correção do jitter replay não pode alterar ganhos de protocolo. Perfil PROD observado a preservar: GAIN_YSF_TO_DMR=0 dB e GAIN_DMR_TO_YSF=-4 dB (-0,4 dB).
 - O build candidato deve aplicar e testar explicitamente esse perfil; nenhuma alteração de ganho/EQ faz parte do AUD-001.
+
+### AUD-001 — gate de latência do replay inicial
+
+- A preservação dos frames iniciais não pode degradar a baixa latência do XLX026. O pre-codec buffer admite até 100 frames (~2 s); o candidato pode reter esse backlog.
+- Antes de produção, medir o atraso entre início do TX de origem e primeiro áudio recebido, tanto com replay de 0, 25 e 100 frames quanto em regime estável.
+- Comparar com o baseline operacional; rejeitar a promoção se a latência percebida aumentar de forma incompatível com a conversação, mesmo que os drops diminuam.
+- Exigir A/B auditivo em DMR, YSF e D-STAR; SW PASS não substitui HW.
