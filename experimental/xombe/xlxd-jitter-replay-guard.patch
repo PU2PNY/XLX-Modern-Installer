@@ -1,44 +1,8 @@
---- a/src/ccodecstream.h
-+++ b/src/ccodecstream.h
-@@ -34,6 +34,7 @@
- #include "cudpsocket.h"
- #include "cpacketqueue.h"
- #include "cdstarslowdata.h"
-+#include "cjitterreplayguard.h"
- 
- ////////////////////////////////////////////////////////////////////////////////////////
- // forward declarations
-@@ -234,6 +235,7 @@
-     // initialization
-     bool Init(uint16);
-     void Close(void);
-+    void BeginInitialReplay(unsigned int count);
-     
-     // get
-     bool   IsConnected(void) const          { return m_bConnected; }
-@@ -355,14 +357,11 @@
-     std::chrono::steady_clock::time_point m_NextReleaseTime;
-     bool            m_bJitterBufferStarted;
- 
--    // Latches true at the first successful Phase 2 release. Gate for
--    // the overrun-drop logic: while this is false the buffer is
--    // accepting the initial fill (which legitimately includes the
--    // pre-codec ring buffer replay following the AMBEd handshake —
--    // up to 100 frames pushed in microseconds), and we don't want
--    // to drop any of that. Once Phase 2 has released anything we're
--    // in normal operation and overrun protection becomes meaningful.
--    bool            m_bFirstReleaseDone;
-+    // Keeps the pre-codec replay burst exempt from overrun eviction until
-+    // every replay frame has actually been released to listeners. The first
-+    // Phase-2 release alone is not sufficient: AMBEd replay can still be
-+    // draining after that first release.
-+    CJitterReplayGuard m_JitterReplayGuard;
- 
-     // Lookup index from the uint8 PID echoed in ambed responses to the
-     // CDvFramePacket currently sitting in m_JitterBuffer. Non-owning —
+diff --git a/src/ccodecstream.cpp b/src/ccodecstream.cpp
+index 3aa3c06..02e3dae 100644
 --- a/src/ccodecstream.cpp
 +++ b/src/ccodecstream.cpp
-@@ -107,7 +107,6 @@
+@@ -107,7 +107,6 @@ CCodecStream::CCodecStream(CPacketStream *PacketStream, uint16 uiId, uint8 uiCod
      m_uiUnfilledReleases = 0;
      m_PacketStream = PacketStream;
      m_bJitterBufferStarted = false;
@@ -46,21 +10,21 @@
      m_iInFlightPackets = 0;
      m_bSlowDataInit = false;
      m_uiSlowDataCycle = 0;
-@@ -139,6 +138,13 @@
-     m_uiArrivalMaxUs = 0;
-     m_uiFirstDropFrame = 0;
+@@ -141,6 +140,13 @@ CCodecStream::CCodecStream(CPacketStream *PacketStream, uint16 uiId, uint8 uiCod
      m_uiLastDropFrame = 0;
-+}
-+
+ }
+ 
 +void CCodecStream::BeginInitialReplay(unsigned int count)
 +{
 +    Lock();
 +    m_JitterReplayGuard.BeginInitialReplay(count);
 +    Unlock();
- }
- 
++}
++
  ////////////////////////////////////////////////////////////////////////////////////////
-@@ -749,19 +755,13 @@
+ // destructor
+ 
+@@ -749,19 +755,13 @@ void CCodecStream::Task(void)
          // listeners). Increment m_uiOverrunDrops for the close-time
          // diagnostic.
          //
@@ -87,7 +51,7 @@
          //
          // Drop cap is JITTER_OVERRUN_DROP_CAP (8) per Phase 2 tick.
          // Intentionally smaller than worst-case excess so a single
-@@ -792,7 +792,7 @@
+@@ -792,7 +792,7 @@ void CCodecStream::Task(void)
          // Below crossover, additive dominates (low-target burst
          // protection); above crossover, ratio dominates (large-target
          // bound on absolute peak buffered audio).
@@ -96,7 +60,7 @@
          {
              size_t targetPkts = m_CurrentJitterDelayMs / JITTER_BUFFER_FRAME_MS;
              size_t overrunRatioMs =
-@@ -891,22 +891,16 @@
+@@ -891,22 +891,16 @@ void CCodecStream::Task(void)
              toRelease.push_back(p);
              m_JitterBuffer.pop();
              m_uiReturnedPackets++;
@@ -123,38 +87,49 @@
      }
      Unlock();
  
---- a/src/cpacketstream.cpp
-+++ b/src/cpacketstream.cpp
-@@ -142,6 +142,29 @@
-         m_bHasPendingHeader = false;
-     }
+diff --git a/src/ccodecstream.h b/src/ccodecstream.h
+index aa69d01..2e0f7e0 100644
+--- a/src/ccodecstream.h
++++ b/src/ccodecstream.h
+@@ -34,6 +34,7 @@
+ #include "cudpsocket.h"
+ #include "cpacketqueue.h"
+ #include "cdstarslowdata.h"
++#include "cjitterreplayguard.h"
  
-+    // Count the frames that will enter the codec stream before draining.
-+    // The guard must be armed before the first Phase-2 release; otherwise
-+    // the first release can enable overrun eviction while this replay burst
-+    // is still queued/in flight.
-+    if ( m_CodecStream != NULL && m_CodecStream->IsConnected() )
-+    {
-+        std::queue<CPacket *> scan = m_PreCodecBuffer;
-+        unsigned int initialReplayCount = 0;
-+        while ( !scan.empty() )
-+        {
-+            CPacket *buffered = scan.front();
-+            scan.pop();
-+            if ( buffered->HaveTranscodableAmbe() )
-+            {
-+                ++initialReplayCount;
-+            }
-+        }
-+        if ( initialReplayCount > 0 )
-+        {
-+            m_CodecStream->BeginInitialReplay(initialReplayCount);
-+        }
-+    }
-+
-     // Drain the buffered frames in FIFO order through whichever path is
-     // now live (transcoder if attached and connected, otherwise bypass).
-     while ( !m_PreCodecBuffer.empty() )
+ ////////////////////////////////////////////////////////////////////////////////////////
+ // forward declarations
+@@ -234,6 +235,7 @@ public:
+     // initialization
+     bool Init(uint16);
+     void Close(void);
++    void BeginInitialReplay(unsigned int count);
+     
+     // get
+     bool   IsConnected(void) const          { return m_bConnected; }
+@@ -355,14 +357,11 @@ protected:
+     std::chrono::steady_clock::time_point m_NextReleaseTime;
+     bool            m_bJitterBufferStarted;
+ 
+-    // Latches true at the first successful Phase 2 release. Gate for
+-    // the overrun-drop logic: while this is false the buffer is
+-    // accepting the initial fill (which legitimately includes the
+-    // pre-codec ring buffer replay following the AMBEd handshake —
+-    // up to 100 frames pushed in microseconds), and we don't want
+-    // to drop any of that. Once Phase 2 has released anything we're
+-    // in normal operation and overrun protection becomes meaningful.
+-    bool            m_bFirstReleaseDone;
++    // Keeps the pre-codec replay burst exempt from overrun eviction until
++    // every replay frame has actually been released to listeners. The first
++    // Phase-2 release alone is not sufficient: AMBEd replay can still be
++    // draining after that first release.
++    CJitterReplayGuard m_JitterReplayGuard;
+ 
+     // Lookup index from the uint8 PID echoed in ambed responses to the
+     // CDvFramePacket currently sitting in m_JitterBuffer. Non-owning —
+diff --git a/src/cjitterreplayguard.h b/src/cjitterreplayguard.h
+new file mode 100644
+index 0000000..56e3d85
 --- /dev/null
 +++ b/src/cjitterreplayguard.h
 @@ -0,0 +1,44 @@
@@ -202,3 +177,37 @@
 +};
 +
 +#endif
+diff --git a/src/cpacketstream.cpp b/src/cpacketstream.cpp
+index 13e9375..64427a2 100644
+--- a/src/cpacketstream.cpp
++++ b/src/cpacketstream.cpp
+@@ -142,6 +142,29 @@ void CPacketStream::AttachCodecStream(CCodecStream *codecStream, bool transcodeR
+         m_bHasPendingHeader = false;
+     }
+ 
++    // Count the frames that will enter the codec stream before draining.
++    // The guard must be armed before the first Phase-2 release; otherwise
++    // the first release can enable overrun eviction while this replay burst
++    // is still queued/in flight.
++    if ( m_CodecStream != NULL && m_CodecStream->IsConnected() )
++    {
++        std::queue<CPacket *> scan = m_PreCodecBuffer;
++        unsigned int initialReplayCount = 0;
++        while ( !scan.empty() )
++        {
++            CPacket *buffered = scan.front();
++            scan.pop();
++            if ( buffered->HaveTranscodableAmbe() )
++            {
++                ++initialReplayCount;
++            }
++        }
++        if ( initialReplayCount > 0 )
++        {
++            m_CodecStream->BeginInitialReplay(initialReplayCount);
++        }
++    }
++
+     // Drain the buffered frames in FIFO order through whichever path is
+     // now live (transcoder if attached and connected, otherwise bypass).
+     while ( !m_PreCodecBuffer.empty() )
