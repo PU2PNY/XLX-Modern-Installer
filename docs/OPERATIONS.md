@@ -244,3 +244,7 @@ Downloads disponíveis:
 - Último relatório .md.
 
 Os exports são executados por /usr/local/sbin/xlx026-control-helper através de regras exatas em /etc/sudoers.d/xlx026-soak15-control. Não conceder acesso direto de www-data a /var/lib/xlx026-soak15. Os dados brutos podem conter callsigns/IPs; não anexar ao GitHub nem publicar. O painel não inicia, pausa, reinicia ou altera o coletor.
+
+## Cabeçalhos HTTP do Controle
+
+O Nginx é a única origem de X-Frame-Options, X-Content-Type-Options e Referrer-Policy. O PHP do Controle não deve emitir cópias desses cabeçalhos; mantém somente CSP (incluindo frame-ancestors none), noindex e no-store. Ao revisar respostas HTML e downloads, confirmar uma única ocorrência de cada cabeçalho global.

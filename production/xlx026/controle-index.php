@@ -1,15 +1,12 @@
 <?php
 declare(strict_types=1);
-const CTRL_VER='1.6.2';
+const CTRL_VER='1.6.3';
 const CFG='/etc/xlx026-control/config.php';
 const STATE='/var/lib/xlx026-control';
 const HELPER='/usr/local/sbin/xlx026-control-helper';
 const BASE='https://xlx026.net';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet');
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 if(!is_file(CFG)){http_response_code(503);exit('Controle XLX026 indisponível.');}
@@ -52,8 +49,7 @@ function streamh(string $c):never{
  header('Content-Type: '.$type);
  header('Content-Disposition: attachment; filename="'.$name.'"');
  header('Cache-Control: private, no-store, no-cache, must-revalidate');
- header('X-Content-Type-Options: nosniff');
- while(!feof($pipes[1])){
+  while(!feof($pipes[1])){
   $chunk=fread($pipes[1],65536);
   if($chunk===false||$chunk==='')break;
   echo $chunk;
