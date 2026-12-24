@@ -108,3 +108,9 @@ O snapshot XLXD de 2026-12-08 acima permanece histórico; este snapshot de 2026-
 ### Risco de latência do replay guard — gate obrigatório
 
 O pre-codec buffer pode conter até 100 frames (aproximadamente 2 s). O candidato evita descartá-los durante o replay e, portanto, pode elevar o atraso inicial em relação ao comportamento atual. O pico observado foi 25 frames (~500 ms), mas isso não limita o pior caso. Não promover sem medir atraso inicial e latência estável contra o baseline em laboratório e em rádios reais.
+
+### Resultado final do build com perfil PROD — 2026-12-24
+
+O build limpo com XOMBE V13, perfil de ganho PROD e jitter replay guard concluiu PASS (job_a6492bbdd36a). Candidato SHA-256 8ab1a0571e3010367cbc5725055d88263054301ff5d9b9d1e5cc808e0c6d1f5f, 1.737.576 bytes. Perfil: YSF→DMR 0 dB; DMR→YSF -4 dB. Unit test e regressão sintética TOT180 DCS/YSF/DMR PASS.
+
+**Não instalado em PROD.** Ambiente de build não tinha AMBED, portanto não validou áudio real. O guard pode elevar o atraso inicial com replay grande (até 100 frames/~2 s); medir latência e fazer A/B HW antes de promoção.
