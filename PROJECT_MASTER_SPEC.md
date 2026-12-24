@@ -316,3 +316,16 @@ A regra só usa amostras `audio_vu` recentes e o estado TX já publicado. Os ró
 
 - O bootstrap automático do coletor deve recuperar no máximo os últimos 7 dias do journal, usando filtro de eventos XLXD. Não percorrer todo o journal histórico no timer de 2 minutos.
 - Períodos mensais e anuais anteriores à data inicial persistida devem exibir cobertura parcial e a data desde a qual os eventos estão disponíveis. A coleta contínua amplia a série futura; backfill mais antigo exige procedimento separado, medido e autorizado.
+
+### AUD-001 — Estabilidade de áudio multiprotocolo e processamento reversível
+
+- Objetivo: investigar e reduzir áudio intermitente, cortes de sílabas e mudanças abruptas de qualidade sem mascarar defeitos de RF, origem, transporte ou vocoder.
+- Separar caminhos antes de propor DSP:
+  - DMR↔YSF DN: adaptação/reempacotamento AMBE+2 no XLXD; normalmente não passa por PCM, XOMBE ou Helix.
+  - D-STAR↔DMR/YSF: transcoding AMBE/AMBE+2 por XOMBE/AMBED.
+  - D-STAR nativo e YSF VW: caminhos distintos; não alterar para corrigir outro crossmode.
+- Durante o incidente de 2026-12-24, o normalizador DMR foi retornado a global_natural_dmr=1 (somente medição) e os dois expansores XOMBE foram desligados como canário. Ganhos, EQ, binário XOMBE e core XLXD foram preservados.
+- Esse estado é um canário de produção, não um padrão permanente do instalador até aprovação HW. Não reativar gate, normalização global ou novos filtros sem A/B auditivo, medições por direção e rollback.
+- Não aplicar ganho/EQ global, não converter métricas RMS em prova de inteligibilidade e não considerar contadores AMBED isolados como perda RF audível.
+- Critérios de aceite: A/B com rádios reais nos caminhos nativos e crossmode; ausência de cortes de sílabas, clipping e robotização adicional; ruído de pausa aceitável; frames retornados sem late/unfilled/drops nas amostras correlacionadas; latência/CPU dentro do baseline; VW, DN, D-STAR e múltiplos streams sem regressão.
+- Evidência e estado atual: Issue #176; testes e limites em TEST-076; decisão DEC-2026-12-24-039.
