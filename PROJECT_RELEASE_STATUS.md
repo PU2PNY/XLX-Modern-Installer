@@ -503,3 +503,43 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+## AUD-001 — áudio multiprotocolo: canário de produção (2026-12-24)
+
+**Estado:** canário PROD ativo; continuidade técnica observada; qualidade acústica HW PENDENTE. Não declarar o problema resolvido até A/B com rádios reais.
+
+### Baseline DOC e runtime observado
+
+- Repositório: main@01fdf847750361631f42cf4345eb53273a9d3f2c; VERSION 1.4.6.
+- XLXD PROD: PID 1591068, NRestarts=0, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
+- O hash XLXD corresponde ao arquivo xlxd.candidate do backup privado XOMBE_V13_HANDSHAKE_FIX_20261223. O manifesto identifica o perfil G3/NAT + XOMBE V13 + DMR pause + YSF keep-link + TOT180, mas não registra branch/commit de origem. Reconciliar proveniência antes de qualquer rebuild.
+- XOMBE V13: PID 1866326 após canário, SHA-256 5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48.
+- Normalizador DMR: PID 1865456, binário SHA-256 c44bd7114e2b65552fa5c4e4688335bad19d9a2453c8bb97643aa7dd449ece66; global_natural_dmr=1 (somente medição).
+
+### Mudanças controladas em PROD
+
+1. Normalizador DMR retornado de global_natural_dmr=0 para global_natural_dmr=1, usando backup anterior verificado. Reiniciado somente xlx-dmr-normalizer.service; XLXD e XOMBE não foram reiniciados nesta etapa.
+2. XOMBE: somente AMBED_SOFT_GATE_DSTAR_TO_DMR e AMBED_SOFT_GATE_DMR_TO_DSTAR alterados de -50 para 0. Ganhos, EQ, razão/limites, binário XOMBE V13 e core XLXD preservados.
+3. XOMBE reiniciado isoladamente com active_count=0. XLXD permaneceu PID 1591068; serviço XOMBE e normalizador ativos, NRestarts=0.
+
+### Evidência
+
+- WartyWallaby: binário XOMBE V13 iniciou e fez bind UDP em loopback isolado com expansores 0. Sem frames de voz; teste limitado a inicialização.
+- PROD: dois streams registraram XOMBE Direct expander: off. Um stream fechado teve 182 enviados / 182 retornados, 0 late, 0 unfilled, 0 drops; AMBED registrou 0 of 182 packets lost.
+- Antes do canário, janela de 6h: 60.236/179.648 frames atenuados em 380 streams. Inclui silêncio/baixo nível e não comprova fala cortada.
+- Interface de rede sem erros/drops e delta UDP/RcvbufErrors igual a zero na amostra.
+- VU classificou uma entrada DMR observada como nível ideal; RMS não comprova timbre ou inteligibilidade.
+
+### Backup / rollback
+
+- XOMBE: /opt/xlx026-backups/XOMBE_EXPANDER_OFF_CANARY_20261224T183559/ROLLBACK.sh
+- DMR normalizer: /opt/xlx026-backups/DMR_NORMALIZER_PRE_ROLLBACK_20261224T183350/RESTORE_PREVIOUS_ACTIVE_MODE.sh (restore do modo anterior, somente se explicitamente necessário); baseline atual permanece mode=1.
+- A mudança não alterou portas, dashboard, Nginx, PHP-FPM, XLXD, YSF VW ou histórico.
+
+### Pendências para promover
+
+- HW A/B: DMR nativo, YSF DN nativo, D-STAR nativo, DMR/YSF→D-STAR e D-STAR→DMR/YSF.
+- Confirmar se DMR↔YSF DN (fora do XOMBE) apresenta o mesmo sintoma.
+- Medir fala ativa, cortes, clipping, ruído, latência e regressão em múltiplos streams.
+- Reconciliar o hash/proveniência do XLXD PROD com branch/commit/build reproduzível.
+- Issue #176. Não alterar o core XLXD nem reativar DSP global antes desses gates.
