@@ -1,74 +1,73 @@
-# XLX026 rapid repeated-TX loop guard — LAB candidate
+# XLX026 rapid repeated-TX loop guard — combined G3/NAT LAB candidate
 
 Status: LAB implementation; not promoted to production.
 
 ## Evidence and diagnosis
 
-Production journal analysis for PY1MBY on module C / DMR found 46 completed streams in the sampled interval. A representative sequence contained 5 s, 3 s, 3 s and 3 s transmissions with EOT-to-next-open gaps of 0 s, 0 s and 1 s. Across the full replay, the proposed sliding rule identified 13 overlapping four-stream windows. A later sample with a 43 s fourth TX is not classified as a four-short-TX loop.
+The PROD journal for PY1MBY on module C / DMR contained 46 completed streams in the sampled 19:23–19:28 interval. A representative sequence was 5 s, 3 s, 3 s and 3 s with EOT-to-next-open gaps of 0 s, 0 s and 1 s. A sliding replay identified 13 overlapping four-stream windows. A separate later sequence whose fourth TX lasted 43 s is correctly not classified as four short TX.
 
-The old XLXD detector only counted streams under approximately 1 s (LOOP_DETECT_SHORT_FRAMES=50) and required repeated strikes before the 300 s penalty. It therefore missed 3–9 s PTT cycles.
+The legacy detector only classified streams of approximately 1 s or less and used escalating strikes. It therefore missed the 3–9 s rapid PTT cycles.
 
-## Rule in this candidate
+## Rule implemented
 
 - Identity: normalized callsign + logical module + protocol.
 - Scope: modules A–D; module E and modules outside A–D are exempt.
 - Four consecutive completed streams, each duration <=10 s.
 - Every EOT-to-next-open gap <=2 s.
-- Entire sequence from first open to fourth EOT <=45 s.
-- On the fourth qualifying close: suppress new TX headers for 300 s.
-- Keep the reflector session/keepalive/link online; do not disconnect.
+- Total time from first open to fourth EOT <=45 s.
+- After the fourth qualifying close, suppress only new TX headers for 300 s.
+- Keep the reflector connection, keepalive and links online. Do not disconnect or affect other identities.
 - Retries do not extend the penalty.
-- The EOT timestamp is captured before codec drain, so audio queue draining does not inflate TX duration.
-- Existing TOT180 and 7 s Turn Guard remain separate.
+- EOT is captured using the monotonic clock before codec drain.
+- The new detector is separate from the existing legacy short-stream strike logic, DMR TX Pause, TOT180 and 7 s Turn Guard. Those protections remain present and independent.
+- Late-entry without a matching admitted open, mismatched owner and orphan close reset the sequence; they are not counted as another PTT.
 
-## Manual release prototype
+## Manual ADMIN release and control page
 
-The private /controle/?view=loops overlay lists active callsign, module, protocol, reason, start time and remaining time. Release requires the existing authenticated admin session, CSRF token, admin password, confirmation checkbox and audit event. The helper writes a root-only release request. XLXD consumes the exact request at the station's next header, clears only that callsign/module/protocol block and republishes the status files without a daemon restart.
+The private /controle/?view=loops overlay lists callsign, module, protocol, reason, start time and remaining time. Release requires the existing authenticated admin session, CSRF token, admin password, confirmation and audit event. A root-only helper queues the exact callsign/module/protocol release; XLXD consumes it on that identity's next TX header and clears only that block, without daemon restart.
 
-The public countdown snapshot remains compatible with the existing /api/status.php loop-pause reader. Detailed status is kept in /run/xlxd-tx-pause/loop-active-detail.
+The public countdown snapshot remains compatible with the existing /api/status.php loop-pause reader. Detailed state is stored in /run/xlxd-tx-pause/loop-active-detail. The C++ test path is compile-time configurable so tests never write to the production runtime directory.
 
-## Source base and patch
+## Source profile and patch
 
-- Upstream source base: IK4NZD/XLXD-2.6.0 commit a79a3bf8d883bd35911a34648d71e6980726b4e8.
-- The patch includes the local gatekeeper adjustments needed to keep the link online and exempt module E.
-- src/main.h was intentionally excluded because the local working tree contains unrelated production customizations.
-- The patch is an experimental source patch, not a claim that the active production ELF was reproduced.
+The patch is based on the output of the existing versioned recipe:
 
-Apply only to a clean checkout at the exact source base. Review every hunk before use.
+    bash experimental/xombe/build-xlxd-g3-nat-v13-combined.sh /tmp/xlxd-g3-nat-v13
 
-The C++ test must compile the gatekeeper with an isolated state directory. This prevents the test from writing to the live XLX026 runtime path:
+That recipe pins IK4NZD/XLXD-2.6.0 at a79a3bf8d883bd35911a34648d71e6980726b4e8 and applies the existing G3/NAT + XOMBE V13, DMR TX Pause, YSF keep-link and TOT180 changes. Its reproduced baseline SHA-256 is 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f (1,725,632 bytes).
 
-    mkdir -p /tmp/xlx-loop-test
-    g++ -std=c++11 -pthread -I src -DXLX_LOOP_STATE_DIR='"/tmp/xlx-loop-test"' -c src/cgatekeeper.cpp -o /tmp/cgatekeeper-test.o
-    OBJS=$(find src -maxdepth 1 -name '*.o' ! -name 'main.o' ! -name 'cgatekeeper.o' -print)
-    g++ -std=c++11 -pthread -I src -DXLX_LOOP_TEST_STATE_DIR='"/tmp/xlx-loop-test"' experimental/anti-loop/tests/anti_loop_cpp_test.cpp /tmp/cgatekeeper-test.o $OBJS -o /tmp/anti_loop_cpp_test
-    /tmp/anti_loop_cpp_test
-    python3 experimental/anti-loop/tests/test_loop_helper.py
+Apply the rapid-loop patch only after the combined recipe:
 
+    git -C /tmp/xlxd-g3-nat-v13 apply experimental/anti-loop/patches/g3-nat-combined-rapid-loop.patch
+    make -C /tmp/xlxd-g3-nat-v13/src clean
+    make -C /tmp/xlxd-g3-nat-v13/src -j2
 
+The patch applies cleanly to the combined profile and its resulting source files match the LAB worktree.
 
 ## Tests completed in isolated LAB
 
-- Full make clean && make -j2: PASS both in the working LAB tree and a clean checkout of the pinned upstream base after applying the patch. Clean-upstream patched ELF SHA-256 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313 (1,912,336 bytes).
-- C++ state test: PASS for 3 TX not blocked; 4th qualifying TX blocked; module/protocol isolation; gap >2 s resets; TX >10 s resets; module E exemption; manual release consumed on next header; status snapshot removed after release.
-- PHP php -l: PASS.
-- Admin wrapper bash -n: PASS.
-- Helper python3 -m py_compile: PASS.
-- Helper isolated status/release/invalid-callsign tests: PASS.
-- Journal replay: 46 PY1MBY streams; 13 overlapping windows match the rule.
+- Combined G3/NAT recipe: reproduced the documented baseline hash 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f.
+- Combined profile plus rapid-loop patch: full make clean && make -j2 PASS.
+- C++ rapid-loop test PASS: 3 TX do not block; fourth eligible TX blocks; module/protocol isolation; gap >2 s resets; TX >10 s resets; module E exemption; manual release consumed on next header; status snapshot removed after release.
+- Existing TOT180 protocol regression PASS for DCS, YSF and DMR MMDVM after updating its fixture to move the rapid detector's monotonic open timestamp together with the synthetic stream age.
+- Existing DMR TX Pause reflector regression PASS; the fixture compiles the gatekeeper with an isolated state directory.
+- PHP lint PASS; admin wrapper bash -n PASS; helper py_compile and isolated status/release/invalid-callsign tests PASS.
+- Real PROD journal replay: 46 PY1MBY streams; 13 overlapping windows match the rule.
 
-These are SW/LAB results only. No RF audio, DMR/YSF/D-Star live protocol test, staging soak, browser visual test, restore test, or production canary is claimed.
+The combined-profile candidate ELF SHA-256 is cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b8 (1,812,320 bytes).
+
+These are SW/LAB results only. No RF audio, live DMR/YSF/D-Star protocol canary, browser visual validation, staging soak, restore test or production activation is claimed.
 
 ## Production gate — BLOCKED
 
-The active production ELF is SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, size 1,725,632 bytes. The clean upstream patch build is SHA-256 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313 (1,912,336 bytes). The available source tree is commit a79a3bf8 plus local modifications and does not reproduce the active PROD ELF. Do not install the LAB binary or restart XLXD on this basis.
+The active PROD ELF remains SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8 (1,725,632 bytes; PID 1591068). The reproduced combined baseline (6dd580...) and the new candidate (cc823...) are different from the active PROD ELF. The exact source/build recipe for the Dec 23 production candidate has not been recovered.
 
-Required before promotion:
-1. Recover/pin the exact source/build recipe for the active ELF, or explicitly approve a separately controlled core rebuild.
-2. Rebase/review the patch against that exact source.
-3. Add integration tests for DMR MMDVM/DMR+, D-STAR DExtra/DPlus/DCS/G3 and YSF native/peer paths; late-entry/SID deduplication; multi-TX; protocol/module isolation; TOT180; Turn Guard; keepalive; and no disconnect.
-4. Validate the admin helper/UI in a disposable environment, including CSRF/session/password failures, duplicate requests and concurrent release.
-5. Backup and verify restore; canary only in an idle window; validate actual RF/audio and all protocols.
-6. Update release status and changelog only after the corresponding gates pass.
+Do not install the LAB binary or restart XLXD. Before promotion:
+1. Recover/pin the exact source and compiler recipe for active PROD a4058ea0..., or obtain explicit approval for a separately controlled rebuild from the combined profile.
+2. Rebase the patch on that exact source; do not replace newer production behavior by reverting to the Dec 8 baseline.
+3. Run DMR MMDVM/DMR+, D-STAR DExtra/DPlus/DCS/G3, YSF native/peer, late-entry/SID, multi-TX, keepalive, TOT180, DMR TX Pause and Turn Guard regressions.
+4. Validate the admin helper/UI in a disposable environment, including invalid session/CSRF/password, concurrent release and exact-identity behavior.
+5. Create backup and verify restore; run ENV soak; canary only in an idle window; validate RF audio and all active protocols.
+6. Update release status and changelog only after the relevant gates pass.
 
-No production files or services were changed by this LAB work.
+No production binary, configuration, panel file or service was changed by the LAB implementation. Temporary test status files created during an early exploratory run were removed; final production verification confirmed the active PID and ELF hash unchanged.
