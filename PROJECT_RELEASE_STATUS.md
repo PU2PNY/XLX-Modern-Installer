@@ -534,3 +534,13 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - O script de rollback não foi executado; nenhum arquivo de runtime foi alterado nesta inspeção.
 
 **Estado:** PROD preservada; XOMBE ativo; Helix/xuvd inativo; AGC Helix não promovido. Próxima decisão depende de resolver FTO/design-around e definir um caminho de integração compatível com o XOMBE atual, sem substituir o backend às cegas.
+
+
+### Descoberta do caminho AGC no AMBED/XOMBE — evidência DOC, 2026-12-25
+
+- O código AMBED versionado contém `CAGC` e `CSignalProcessor`; `main.h` define `USE_AGC=1` e clamp de ±3 dB. `CVocodecChannel::ProcessSignal` chama `m_signalProcessor->Process`.
+- Porém, o adapter XOMBE Direct opt-in (`AMBED_XOMBE_DIRECT=1`) cria o contexto XOMBE e processa cada quadro diretamente por `xombe_xc_frame`, retornando antes do caminho `CVocodecChannel`/PCM/`CSignalProcessor`. Portanto o AGC CAGC do caminho legado não está no caminho Direct descrito pelo adapter.
+- O unit ativo define `AMBED_XOMBE_DIRECT=1`; o log atual informa `XOMBE Direct expander: off`. Isso confirma o modo Direct ativo, não confirma ganho acústico.
+- O AGC CAGC legado tem clamp de ±3 dB e seu estado é mantido no objeto `CVocodecChannel`, que pode ser reutilizado pelo pool de canais; não presumir estado isolado por estação/stream sem testar lifecycle.
+- Consequência: Helix não pode simplesmente ser “ligado” ao XOMBE Direct atual. Para processar PCM seria necessário mudar o caminho de codec/backend ou criar uma nova integração PCM específica; isso não é uma alteração de configuração simples.
+- Esta é evidência DOC do código e da configuração observada, não medição HW de qualidade. Não foi alterado `AMBED_XOMBE_DIRECT`, ganho ou DSP.
