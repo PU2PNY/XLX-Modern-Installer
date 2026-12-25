@@ -1,4 +1,5 @@
 ## Unreleased — Antiloop de rajadas curtas de TX (2026-12-25)
+- Refeito como camada independente no perfil combinado G3/NAT + XOMBE V13, preservando DMR TX Pause, TOT180 e o detector legado; testes de regressão sintéticos passam. Produção permanece bloqueada pela diferença entre baseline histórico e ELF ativo.
 
 - Adicionado candidato LAB para identificar quatro transmissões curtas consecutivas por callsign+módulo+protocolo e aplicar supressão TX de 300 s sem desconectar a estação.
 - Incluído protótipo de desbloqueio manual ADMIN na página privada /controle/, com sessão, CSRF, senha, confirmação e auditoria.
