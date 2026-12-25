@@ -233,3 +233,12 @@ Decisão: preservar XOMBE V13; não executar troca para xuvd, não habilitar `pr
 O código AMBED possui CAGC via CSignalProcessor (USE_AGC=1, clamp ±3 dB) no caminho CVocodecChannel/PCM. O adapter XOMBE Direct opt-in seleciona `AMBED_XOMBE_DIRECT=1`, executa `xombe_xc_frame` e retorna antes do caminho de processamento PCM. O serviço de produção está com essa variável habilitada. Assim, a existência do CAGC no binário não significa que ele esteja processando o áudio XOMBE Direct.
 
 Não desabilitar XOMBE Direct apenas para “ligar o AGC”: além de trocar o caminho de codec, o CAGC usa estado no objeto de canal do pool e seu reset/isolamento por estação não está provado. Primeiro testar lifecycle, nível, ruído e qualidade em ambiente isolado. A integração Helix PCM exigiria uma fronteira de decode/PCM/encode compatível com o backend, e permanece bloqueada pelo FTO UNCERTAIN do AdaptiveGain.
+
+
+## DEC-2026-12-25-037 — Bloqueio de rajadas curtas de TX por identidade
+
+A análise do journal do PY1MBY no módulo C/DMR mostrou ciclos repetidos de PTTs de 3–8 s com gaps EOT→abertura de 0–1 s. O detector legado só classificava streams de aproximadamente 1 s ou menos e exigia strikes sucessivos; por isso não reconhecia a rajada que ocupava o módulo. O replay histórico encontrou 13 janelas deslizantes de quatro streams elegíveis, com sobreposição entre janelas.
+
+Decisão: aplicar LOOP-001..LOOP-012. A regra conta quatro streams concluídos de até 10 s, gaps de até 2 s, sequência total de até 45 s; bloqueia novos TX por 300 s por callsign+módulo+protocolo, sem desconexão, sem renovação por retries e com módulo E isento. O instante EOT deve ser capturado antes do drain do transcoder. O desbloqueio administrativo usa solicitação local root-only consumida no próximo header da identidade exata, sem restart.
+
+A implementação foi construída e testada somente em LAB. A árvore local de XLXD está no commit upstream a79a3bf8d883bd35911a34648d71e6980726b4e8 com alterações locais; o ELF PROD a4058ea0... não foi reproduzido pelo build LAB. Decisão de promoção: **bloqueada** até recuperar/pinar a fonte e receita exatas do ELF ativo ou aprovar formalmente uma reconstrução controlada, seguida de regressões ENV, restore test e canário. Nenhum binário ou serviço PROD foi alterado.
