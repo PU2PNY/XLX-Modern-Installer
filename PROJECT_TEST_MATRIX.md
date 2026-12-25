@@ -191,3 +191,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | T-HELIX-AGC-001 | DSP-002/003/004 / IP-007 | candidato Helix PR #5 | SW/CI e HXP1 ENV PASS; FTO AdaptiveGain UNCERTAIN; áudio real/HW pendente | SW/ENV/DOC | BLOQUEADO para PROD |
 | T-HELIX-AGC-002 | HELIX-003/004/005 / CORE-004 | integrar AGC candidato ao backend efetivamente ativo sem interromper XOMBE | bridge existente é xuvd; XOMBE atual não usa essa bridge; serviços disputam endpoint e são Conflicts | DOC/PROD | PENDENTE |
 | T-HELIX-AGC-003 | DSP-007 / TEST-004 | A/B auditivo com rádios reais, ruído, pumping, THD e latência | nenhum teste HW executado nesta etapa | HW | PENDENTE |
+
+
+| T-PROD-AUDIO-003 | DSP-002/003 / HELIX-002 | mapear CAGC AMBED versus XOMBE Direct | CAGC existe no caminho CVocodecChannel; adapter Direct com AMBED_XOMBE_DIRECT=1 chama xombe_xc_frame e retorna antes do CSignalProcessor | DOC + PROD config | PASS para distinção de caminhos; HW pendente |
+| T-PROD-AUDIO-004 | DSP-002 / PERF-001 | confirmar isolamento de estado CAGC por stream | CAGC pertence ao objeto CVocodecChannel; pool reutiliza canais; reset do estado AGC em Open/Close não comprovado | DOC | PENDENTE |
