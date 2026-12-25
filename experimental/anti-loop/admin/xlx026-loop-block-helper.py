@@ -27,7 +27,7 @@ def status():
  except FileNotFoundError: pass
  items=[]
  for (call,module,proto),expiry in sorted(latest.items()):
-  items.append({"callsign":call,"module":module,"protocol":proto,"protocol_name":PROTOCOL_NAMES.get(proto,"Desconhecido"),"expires_at":expiry,"remaining_seconds":max(0,expiry-now),"release_requested":f"{call} {module} {proto}" in pending})
+  items.append({"callsign":call,"module":module,"protocol":proto,"protocol_name":PROTOCOL_NAMES.get(proto,"Desconhecido"),"reason":"4 TX consecutivos <=10 s com gaps <=2 s","started_at":expiry-300,"expires_at":expiry,"remaining_seconds":max(0,expiry-now),"release_requested":f"{call} {module} {proto}" in pending})
  print(json.dumps({"ok":True,"active":items},separators=(",",":")))
 def release(call,module,proto):
  if not CALL_RE.fullmatch(call) or not MODULE_RE.fullmatch(module) or not proto.isdigit() or int(proto) not in PROTOCOLS: raise SystemExit(64)
