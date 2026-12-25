@@ -10,6 +10,8 @@ with tempfile.TemporaryDirectory() as d:
     data=json.loads(subprocess.run(["python3",str(helper),"status"],capture_output=True,text=True,check=True).stdout)
     assert len(data["active"])==2
     assert data["active"][0]["protocol_name"]=="DMR MMDVM"
+    assert data["active"][0]["reason"].startswith("4 TX consecutivos")
+    assert data["active"][0]["started_at"]==expiry-300
     rel=subprocess.run(["python3",str(helper),"release","PY1MBY","C","6"],capture_output=True,text=True,check=True)
     assert json.loads(rel.stdout)["requested"] is True
     data=json.loads(subprocess.run(["python3",str(helper),"status"],capture_output=True,text=True,check=True).stdout)
