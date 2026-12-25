@@ -1,0 +1,87 @@
+--- a/controle/index.php
++++ b/controle/index.php
+@@ -26,7 +26,7 @@
+ function rate():array{$f=ratefile();$d=is_file($f)?json_decode((string)@file_get_contents($f),true):null;return is_array($d)?$d:['fails'=>0,'first'=>0,'locked'=>0];}
+ function fail_login():void{$s=rate();$n=time();if(empty($s['first'])||$n-(int)$s['first']>900)$s=['fails'=>0,'first'=>$n,'locked'=>0];$s['fails']=(int)$s['fails']+1;if($s['fails']>=5)$s['locked']=$n+900;@file_put_contents(ratefile(),json_encode($s),LOCK_EX);}
+ function runh(string $c,array $args=[]):array{
+- $allowed=['ysf-vw-status','ysf-vw-set','status','listeners','logs','backups','restart','health-status','radioid-status','radioid-search','radioid-save','radioid-profile-save','radioid-delete','radioid-refresh','radioid-check','access-status','access-add-white','access-delete-white','access-add-black','access-delete-black','access-interlink-add','access-interlink-delete','soak-dashboard'];
++ $allowed=['loop-block-status','loop-block-release','ysf-vw-status','ysf-vw-set','status','listeners','logs','backups','restart','health-status','radioid-status','radioid-search','radioid-save','radioid-profile-save','radioid-delete','radioid-refresh','radioid-check','access-status','access-add-white','access-delete-white','access-add-black','access-delete-black','access-interlink-add','access-interlink-delete','soak-dashboard'];
+  if(!in_array($c,$allowed,true))return[false,'',64];
+  $cmd='/usr/bin/sudo -n '.escapeshellarg(HELPER).' '.escapeshellarg($c);
+  foreach($args as $a)$cmd.=' '.escapeshellarg((string)$a);
+@@ -111,7 +111,7 @@
+  ?><!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>Controle XLX026</title><style>body{margin:0;background:#07111f;color:#e8f0ff;font:16px system-ui;display:grid;min-height:100vh;place-items:center}.b{width:min(92vw,430px);background:#0d1b2e;border:1px solid #294a74;border-radius:18px;padding:28px}.t{font-size:27px;font-weight:800}.m{color:#9fb3cf;margin:7px 0 22px}label{display:block;margin-top:13px}input{width:100%;box-sizing:border-box;padding:12px;margin-top:5px;border-radius:9px;border:1px solid #37577f;background:#07111f;color:#fff}button{width:100%;padding:12px;margin-top:18px;border:0;border-radius:9px;background:#1f6feb;color:#fff;font-weight:800}.e{padding:10px;background:#4b1d25;border-radius:8px}</style></head><body><main class="b"><div class="t">Controle XLX026</div><div class="m">Acesso restrito</div><?php if($msg):?><div class="e"><?=h($msg)?></div><?php endif;?><form method="post"><input type="hidden" name="action" value="login"><label>Usuário</label><input name="username" autocomplete="username" required autofocus><label>Senha</label><input type="password" name="password" autocomplete="current-password" required><button>Entrar</button></form><div class="m" style="margin-top:18px">XLX Modern · Controle v<?=h(CTRL_VER)?></div></main></body></html><?php exit;
+ }
+ $view=(string)($_GET['view']??'home');
+-if(!in_array($view,['home','health','access','radioid','soak'],true))$view='home';
++if(!in_array($view,['home','health','loops','access','radioid','soak'],true))$view='home';
+ if($view==='soak'&&isset($_GET['download'])){
+  $downloads=['events'=>'soak-export-events','samples'=>'soak-export-samples','report'=>'soak-export-report','bundle'=>'soak-export-bundle'];
+  $key=(string)$_GET['download'];
+@@ -122,12 +122,23 @@
+ 
+ if($_SERVER['REQUEST_METHOD']==='POST'&&!isset($_GET['view'])){
+  $postedAction=(string)($_POST['action']??'');
+- if(str_starts_with($postedAction,'access-'))$view='access';
++ if(str_starts_with($postedAction,'loop-'))$view='loops';
++  elseif(str_starts_with($postedAction,'access-'))$view='access';
+  elseif(str_starts_with($postedAction,'radioid'))$view='radioid';
+ }
+ if($_SERVER['REQUEST_METHOD']==='POST'){
+  if(!csrf_ok((string)($_POST['csrf']??''))){http_response_code(400);audit('csrf_fail');exit('Requisição inválida.');}
+  $a=(string)($_POST['action']??'');
++ if($a==='loop-block-release'){
++  $p=(string)($_POST['loop_password']??'');
++  $c=($_POST['confirm_loop_release']??'')==='yes';
++  $call=strtoupper(posted('loop_callsign',8));
++  $module=strtoupper(posted('loop_module',1));
++  $protocol=posted('loop_protocol',2);
++  if(!$c||!password_verify($p,$cfg['password_hash'])){$msg='Desbloqueio cancelado: confirmação ou senha inválida.';$bad=true;audit('loop_release_denied');}
++  elseif(!preg_match('/^[A-Z0-9]{3,8}$/',$call)||!preg_match('/^[A-D]$/',$module)||!preg_match('/^(?:[1-9]|1[0-2])$/',$protocol)){$msg='Identidade de bloqueio inválida.';$bad=true;audit('loop_release_invalid');}
++  else{[$ok,$raw,$rc]=runh('loop-block-release',[$call,$module,$protocol]);$result=json_decode($raw,true);$ok=$ok&&is_array($result)&&!empty($result['ok']);$msg=$ok?'Desbloqueio solicitado; será aplicado na próxima tentativa de transmissão.':'Não foi possível solicitar o desbloqueio.';$bad=!$ok;audit($ok?'loop_release_requested':'loop_release_fail');}
++ }
+  if($a==='ysf_vw_save'){
+   $mode=(string)($_POST['ysf_vw']??'');
+   if(!in_array($mode,['0','1'],true)||!password_verify((string)($_POST['vw_password']??''),$cfg['password_hash'])){
+@@ -237,6 +248,8 @@
+ $listeners=$logs=$backups='';
+ $healthOk=$radioStatusOk=$accessOk=$vwOk=$soakOk=false;
+ $health=$radioStatus=$vwStatus=$soakData=[];
++$loopData=[];$loopOk=false;
++if($view==='loops'){[$loopOk,$loopRaw]=runh('loop-block-status');$loopData=json_decode($loopRaw,true);if(!is_array($loopData))$loopData=[];}
+ if($view==='home'){[, $listeners]=runh('listeners');[, $logs]=runh('logs');[, $backups]=runh('backups');}
+ if($view==='health'){[$healthOk,$health]=jr('health-status');}
+ if($view==='radioid'){[$radioStatusOk,$radioStatus]=jr('radioid-status');}
+@@ -267,6 +280,7 @@
+ <nav class="control-nav" aria-label="Navegação do Controle">
+ <a class="<?=$view==='home'?'active':''?>" href="/controle/">Início</a>
+ <a class="<?=$view==='health'?'active':''?>" href="/controle/?view=health">Saúde Operacional</a>
++<a href="/controle/?view=loops">Bloqueios de TX</a>
+ <a class="<?=$view==='soak'?'active':''?>" href="/controle/?view=soak">Monitoramento 15 dias</a>
+ <a class="<?=$view==='access'?'active':''?>" href="/controle/?view=access">Controle de Acesso e Interlink</a>
+ <a class="<?=$view==='radioid'?'active':''?>" href="/controle/?view=radioid">Indicativos &amp; RadioID</a>
+@@ -310,6 +324,24 @@
+ <?php endif;?>
+ <?php if($view==='home'):?>
+ <section class="p"><h2>Integridade e testes</h2><pre><?=h($s['sha']??'?')?></pre><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?=h($token)?>"><input type="hidden" name="action" value="tests"><button>Executar testes gerais</button></form><a class="btn" href="/controle/">Atualizar</a></div><?php if($tests):?><table><tr><th>Teste</th><th>HTTP</th><th>Esperado</th><th>Resultado</th></tr><?php foreach($tests as[$p,$c,$e,$o]):?><tr><td><?=h($p)?></td><td><?=$c?></td><td><?=$e?></td><td class="<?=$o?'ok':'bad'?>"><?=$o?'OK':'FALHOU'?></td></tr><?php endforeach;?></table><?php endif;?></section>
++<?php endif;?>
++<?php if($view==='loops'):?>
++<section class="p" id="loop-blocks">
++ <div class="section-head"><div><h2>Bloqueios automáticos de TX</h2><p class="sub">Pausa de 5 minutos para repetições prejudiciais. A conexão permanece ativa.</p></div><span class="badge">Admin · CSRF · auditoria</span></div>
++ <?php if(!$loopOk||empty($loopData['ok'])):?>
++  <div class="msg bad">Não foi possível consultar os bloqueios ativos.</div>
++ <?php else:$items=(array)($loopData['active']??[]);if(!$items):?>
++  <p class="muted">Nenhum bloqueio ativo.</p>
++ <?php else:?>
++  <div class="table-wrap"><table><thead><tr><th>Indicativo</th><th>Módulo</th><th>Protocolo</th><th>Tempo restante</th><th>Ação</th></tr></thead><tbody>
++  <?php foreach($items as $item):$call=(string)($item['callsign']??'');$module=(string)($item['module']??'');$protocol=(int)($item['protocol']??0);$remaining=(int)($item['remaining_seconds']??0);$pending=!empty($item['release_requested']);?>
++   <tr><td><strong><?=h($call)?></strong></td><td><?=h($module)?></td><td><?=h((string)($item['protocol_name']??$protocol))?></td><td><?=$pending?'Desbloqueio solicitado':gmdate('i:s',max(0,$remaining))?></td><td>
++   <?php if(!$pending):?><form method="post" class="actions"><input type="hidden" name="csrf" value="<?=h($token)?>"><input type="hidden" name="action" value="loop-block-release"><input type="hidden" name="loop_callsign" value="<?=h($call)?>"><input type="hidden" name="loop_module" value="<?=h($module)?>"><input type="hidden" name="loop_protocol" value="<?=$protocol?>"><input class="password" type="password" name="loop_password" placeholder="Senha administrativa" required><label class="confirm"><input type="checkbox" name="confirm_loop_release" value="yes" required>Confirmo o desbloqueio.</label><button class="danger">Desbloquear</button></form><?php else:?><span class="muted">Aguardando próxima tentativa da estação</span><?php endif;?>
++   </td></tr>
++  <?php endforeach;?></tbody></table></div>
++ <?php endif;endif;?>
++ <div class="actions" style="margin-top:14px"><a class="btn secondary" href="/controle/?view=loops">Atualizar lista</a></div>
++</section>
+ <?php endif;?>
+ <?php if($view==='soak'):?>
+ <?php
