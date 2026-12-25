@@ -36,6 +36,31 @@ The public countdown snapshot remains compatible with the existing /api/status.p
 
 Apply only to a clean checkout at the exact source base. Review every hunk before use.
 
+Apply the core patch in a disposable checkout only:
+
+```bash
+git checkout a79a3bf8d883bd35911a34648d71e6980726b4e8
+git apply experimental/anti-loop/patches/ik4nzd-xlxd-a79a3bf8-rapid-loop.patch
+cd src
+make clean
+make -j2
+```
+
+The C++ test expects an isolated writable state directory and the macro XLX_LOOP_TEST_STATE_DIR:
+
+```bash
+mkdir -p /tmp/xlx-loop-test
+g++ -std=c++11 -pthread -I src -D'XLX_LOOP_TEST_STATE_DIR="/tmp/xlx-loop-test"' \
+  experimental/anti-loop/tests/anti_loop_cpp_test.cpp \
+  $(find src -maxdepth 1 -name '*.o' ! -name 'main.o' -print) \
+  -o /tmp/anti_loop_cpp_test
+/tmp/anti_loop_cpp_test
+python3 experimental/anti-loop/tests/test_loop_helper.py
+```
+
+The admin overlays are separate: review/apply control-index-loop-ui.patch to the private control page, control-helper-loop-actions.patch to the restricted helper, and install the helper script as root-owned mode 0755 at /usr/local/sbin/xlx026-loop-block-helper.py. These are not part of the XLXD source patch and must be tested in a disposable admin environment first.
+
+
 ## Tests completed in isolated LAB
 
 - Full make clean && make -j2: PASS after EOT-time refinement.
