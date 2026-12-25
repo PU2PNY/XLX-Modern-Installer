@@ -503,3 +503,44 @@ O perfil G3/NAT + XOMBE V13 em execução não recebeu a implementação de TOT1
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - Backup/rollback: /opt/xlx026-backups/RANKING_CONNECTIONS_20261222T174553-0300/; cópia consistente SQLite, backup dos arquivos/JSON, hashes e restore-to-temp PASS. ROLLBACK.py --check PASS. Rollback não restaura o banco nem reinicia serviços.
 - Visual: HTML/HTTP validado; screenshot automatizada e confirmação visual desktop/mobile pelo navegador ainda pendentes. Não classificar visual como screenshot PASS.
+
+
+## Reconciliação do runtime de áudio XLX026 — 2026-12-25
+
+Inspeção direta PROD via SentinelX; esta seção prevalece sobre snapshots históricos que descrevem xuvd/Helix shadow ativo:
+
+- `xlxd.service`: active; PID observado 1591068; NRestarts=0.
+- `xlx-softambe.service`: active; PID observado 1866326; NRestarts=0.
+- ExecStart efetivo, após drop-ins 90 e 91: `/opt/xlx-softambe/bin/ambed-xombe-v13-noise-gate-20261130 127.0.0.1`.
+- `AMBED_XOMBE_DIRECT=1`; log atual informa `XOMBE Direct expander: off`.
+- XOMBE ocupa UDP loopback 127.0.0.1:10100. XLXD usa a porta pública 82.152.175.30:10100.
+- `xlx-unified-voice.service` existe, mas está inactive; sua configuração contém `XLX_HELIX_MODE=shadow`. O processo xuvd não está em execução.
+- `helix-voice-shadow.service` e `helix-voice.service` não existem no systemd atual.
+- Binários presentes: xuvd SHA-256 `d3ea28efb76ff61f615a5613bc5475b08b9a94a3085f638d470e70a8d21e1884`; helix-daemon instalado SHA-256 `7c4292bfe5610bc22870308b6c5b934b492caf4d579626586ac30da4c2ff6745`; XOMBE V13 ativo SHA-256 `5675b6c11264b9c1edc5c58097f88acce2c8935f0e956ae4a302a060e2975f48`.
+- XOMBE e xuvd são mutuamente exclusivos pelo unit `Conflicts=`; ambos usam o mesmo endpoint de controle. Não podem ser executados em paralelo no endereço atual.
+- Config contém `AMBED_SOFT_GAIN_DSTAR_TO_DMR=-20` e `AMBED_SOFT_GAIN_DMR_TO_DSTAR=0`; como o runtime efetivo está em modo XOMBE Direct, não assumir sem prova que esses valores controlam o processamento atual.
+- Logs recentes amostrados mostraram streams XOMBE com contadores de perda 0 em várias sessões; isso não prova qualidade acústica nem nível percebido.
+
+### AGC Helix — gate
+
+O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `feat/agc-weak-speech-20261225`. SW/CI e HXP1 ENV passaram, mas o próprio registro de patente classifica AdaptiveGain como FTO `UNCERTAIN`, o que bloqueia produção conforme IP-007 e PATENT_GUARDRAILS. Áudio real/HW, ruído, pumping, THD, latência e integração com o runtime XOMBE atual também permanecem pendentes. Não copiar o candidato para o binário instalado nem mudar `XLX_HELIX_MODE=process` enquanto esses gates estiverem bloqueados.
+
+### Backup preventivo — PROD
+
+- Diretório privado: `/opt/xlx026-backups/HELIX_AGC_PRECHECK_20261225T122934Z`.
+- Arquivo: `runtime-before.tar.gz`; SHA-256 `f7a744136ea3c2d2096c0cb82c015310ec8542c9382a508dbac8a6bdd63641bf`.
+- Manifesto validou 10 arquivos e extração isolada conferiu todos os hashes: PASS.
+- `ROLLBACK.sh` SHA-256 `cf7b9f84b487cebbcd148f1c8ce95507359f7edc430b3903534c3f4ba674941e`; restaura os artefatos capturados, para xuvd/XOMBE antes da restauração e inicia XOMBE sem reiniciar XLXD. `xlx-softambe.service` estava enabled; `xlx-unified-voice.service`, disabled.
+- O script de rollback não foi executado; nenhum arquivo de runtime foi alterado nesta inspeção.
+
+**Estado:** PROD preservada; XOMBE ativo; Helix/xuvd inativo; AGC Helix não promovido. Próxima decisão depende de resolver FTO/design-around e definir um caminho de integração compatível com o XOMBE atual, sem substituir o backend às cegas.
+
+
+### Descoberta do caminho AGC no AMBED/XOMBE — evidência DOC, 2026-12-25
+
+- O código AMBED versionado contém `CAGC` e `CSignalProcessor`; `main.h` define `USE_AGC=1` e clamp de ±3 dB. `CVocodecChannel::ProcessSignal` chama `m_signalProcessor->Process`.
+- Porém, o adapter XOMBE Direct opt-in (`AMBED_XOMBE_DIRECT=1`) cria o contexto XOMBE e processa cada quadro diretamente por `xombe_xc_frame`, retornando antes do caminho `CVocodecChannel`/PCM/`CSignalProcessor`. Portanto o AGC CAGC do caminho legado não está no caminho Direct descrito pelo adapter.
+- O unit ativo define `AMBED_XOMBE_DIRECT=1`; o log atual informa `XOMBE Direct expander: off`. Isso confirma o modo Direct ativo, não confirma ganho acústico.
+- O AGC CAGC legado tem clamp de ±3 dB e seu estado é mantido no objeto `CVocodecChannel`, que pode ser reutilizado pelo pool de canais; não presumir estado isolado por estação/stream sem testar lifecycle.
+- Consequência: Helix não pode simplesmente ser “ligado” ao XOMBE Direct atual. Para processar PCM seria necessário mudar o caminho de codec/backend ou criar uma nova integração PCM específica; isso não é uma alteração de configuração simples.
+- Esta é evidência DOC do código e da configuração observada, não medição HW de qualidade. Não foi alterado `AMBED_XOMBE_DIRECT`, ganho ou DSP.

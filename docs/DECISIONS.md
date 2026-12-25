@@ -217,3 +217,19 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2026-12-25-035 — Não substituir XOMBE V13 pelo Helix AGC sem integração e gates resolvidos
+
+A inspeção PROD de 2026-12-25 encontrou XOMBE V13 ativo no loopback UDP 10100, xuvd/Helix PCM bridge inativo e units Helix shadow/process ausentes. O unit XOMBE declara conflito com xuvd; não é possível ativar ambos no mesmo endpoint. O Helix bridge de código existente está acoplado ao xuvd, não ao XOMBE Direct atualmente ativo.
+
+O candidato AGC de fala fraca em Helix-Voice PR #5 passou SW/CI e HXP1 ENV, mas AdaptiveGain segue FTO UNCERTAIN e a governança IP-007/PATENT_GUARDRAILS bloqueia produção. Áudio real/HW e integração no backend corrente também não foram validados.
+
+Decisão: preservar XOMBE V13; não executar troca para xuvd, não habilitar `process`, não alterar ganho/gate nem remover Helix. Criar backup preventivo com verificação de extração. Retomar somente após design-around/revisão FTO, integração tecnicamente compatível com o backend atual e regressões/rollback proporcionais.
+
+
+## DEC-2026-12-25-036 — CAGC legado não é o DSP do XOMBE Direct
+
+O código AMBED possui CAGC via CSignalProcessor (USE_AGC=1, clamp ±3 dB) no caminho CVocodecChannel/PCM. O adapter XOMBE Direct opt-in seleciona `AMBED_XOMBE_DIRECT=1`, executa `xombe_xc_frame` e retorna antes do caminho de processamento PCM. O serviço de produção está com essa variável habilitada. Assim, a existência do CAGC no binário não significa que ele esteja processando o áudio XOMBE Direct.
+
+Não desabilitar XOMBE Direct apenas para “ligar o AGC”: além de trocar o caminho de codec, o CAGC usa estado no objeto de canal do pool e seu reset/isolamento por estação não está provado. Primeiro testar lifecycle, nível, ruído e qualidade em ambiente isolado. A integração Helix PCM exigiria uma fronteira de decode/PCM/encode compatível com o backend, e permanece bloqueada pelo FTO UNCERTAIN do AdaptiveGain.

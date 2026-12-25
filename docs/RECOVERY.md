@@ -186,3 +186,9 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 - Rollback privado preparado em ROLLBACK.py; --check passou. O script confere os hashes implantados e do backup, restaura atomicamente somente view e coletor e preserva o SQLite/JSON atuais. Não reinicia serviços.
 - Hashes PROD: view e012404ebf8c3c6f05a7780e9e4b69180ea1c88d5cfffa3c03bf0c9aef42ed6b; coletor 5048a3cd3456960dcb6223d1bb93d6539e80dd6b7ddea4d3afe0a49a1b4f722b.
 - O arquivo de produção exato foi versionado em production/xlx026/ranking-v2-view.php e production/xlx026/xlx026-ranking-v2.py. O overlay não substitui a variante genérica do instalador.
+
+## XLX026 audio runtime checkpoint — 2026-12-25
+
+Snapshot privado criado em `/opt/xlx026-backups/HELIX_AGC_PRECHECK_20261225T122934Z`. Archive SHA-256: `f7a744136ea3c2d2096c0cb82c015310ec8542c9382a508dbac8a6bdd63641bf`. Restore-to-temp and per-file hash verification passed. The rollback script is `ROLLBACK.sh` (SHA-256 `cf7b9f84b487cebbcd148f1c8ce95507359f7edc430b3903534c3f4ba674941e`) in that directory; it stops xuvd and XOMBE, restores captured XOMBE, xuvd, Helix binary/config/systemd files, verifies the restored file hashes, enables/starts `xlx-softambe.service`, and checks XLXD remains active. At snapshot time, XOMBE was enabled and xuvd was disabled. The script has not been executed. This is a verified archive/restore-to-temp, not a tested service cutover rollback.
+
+Do not use older November Helix/SoftAMBE rollback scripts to restore the current December XOMBE runtime: they predate the active XOMBE V13 binary/drop-ins and can downgrade the known-good state.
