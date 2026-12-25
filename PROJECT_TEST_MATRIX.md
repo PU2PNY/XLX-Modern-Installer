@@ -181,3 +181,13 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - Cobertura: desde 15/12/2026; Hoje/Ontem/7 dias completos; mês/ano parciais. A limitação é exposta no JSON e na interface.
 - Rollback: backup SQLite consistente, restore-to-temp e ROLLBACK.py --check: PASS. Nenhum serviço foi reiniciado.
 - Visual: captura de tela e confirmação em navegador desktop/mobile permanecem PENDENTES; HTTP/HTML não substituem inspeção visual.
+
+## Reconciliação Helix/XOMBE — 2026-12-25
+
+| ID | Requisito | Teste/evidência | Observado | Nível | Estado |
+|---|---|---|---|---|---|
+| T-PROD-AUDIO-001 | HELIX-001/002/004 | systemd/runtime/ports no XLX026 | XLXD PID 1591068 ativo; XOMBE V13 PID 1866326 ativo; xuvd inativo; Helix shadow unit ausente; XOMBE ocupa 127.0.0.1:10100 | PROD | PASS para inventário |
+| T-PROD-AUDIO-002 | REC-001 / BACKUP-001/002 | snapshot de XOMBE, xuvd, Helix, config e units | tar SHA verificado; 10 arquivos conferidos após extração isolada; rollback script criado, não executado | PROD | PASS para integridade/restore-to-temp; restore operacional PENDENTE |
+| T-HELIX-AGC-001 | DSP-002/003/004 / IP-007 | candidato Helix PR #5 | SW/CI e HXP1 ENV PASS; FTO AdaptiveGain UNCERTAIN; áudio real/HW pendente | SW/ENV/DOC | BLOQUEADO para PROD |
+| T-HELIX-AGC-002 | HELIX-003/004/005 / CORE-004 | integrar AGC candidato ao backend efetivamente ativo sem interromper XOMBE | bridge existente é xuvd; XOMBE atual não usa essa bridge; serviços disputam endpoint e são Conflicts | DOC/PROD | PENDENTE |
+| T-HELIX-AGC-003 | DSP-007 / TEST-004 | A/B auditivo com rádios reais, ruído, pumping, THD e latência | nenhum teste HW executado nesta etapa | HW | PENDENTE |
