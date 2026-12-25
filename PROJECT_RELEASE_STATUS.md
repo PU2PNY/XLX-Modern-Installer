@@ -556,3 +556,14 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - Estado PROD após inspeção: xlxd.service active, PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes. Nenhum binário, arquivo de runtime, painel ou serviço PROD foi alterado.
 - Bloqueio de promoção: a árvore /usr/src/xlxd está em a79a3bf8 com alterações locais não commitadas; o build LAB não reproduz o ELF PROD. Não instalar o binário LAB nem reiniciar XLXD até recuperar a fonte/receita exatas ou aprovar rebuild controlado, executar regressões ENV, testar restore e validar áudio/protocolos em canário.
 - A branch de trabalho contém o patch XLXD, overlay administrativo e testes para revisão; nenhuma release foi criada e VERSION não foi alterada.
+
+
+### Atualização de integração ao perfil combinado — 2026-12-25
+
+- A receita versionada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 foi executada em isolamento e reproduziu o baseline histórico 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f, 1.725.632 bytes.
+- O detector rapid-loop foi refeito como camada independente no perfil combinado, preservando o detector legado e as máquinas DMR TX Pause/TOT180/Turn Guard.
+- SW/LAB: build combinado PASS; C++ detector PASS; regressão TOT180 PASS; regressão DMR TX Pause PASS; helper/admin syntax/tests PASS; estado de teste isolado.
+- Candidato combinado + rapid-loop: SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b, 1.812.320 bytes.
+- O ELF PROD permanece a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes, PID 1591068. A receita reproduz baseline histórico 6dd580, não o ELF ativo a4058.
+- Promoção permanece BLOQUEADA até recuperar fonte/flags exatos do ELF ativo ou aprovar rebuild controlado; regressões de protocolos/áudio, ENV, restore test e canário ainda pendentes.
+- Os testes de regressão foram ajustados para usar diretório temporário de estado e não escrever em /run/xlxd-tx-pause. Verificação final PROD confirmou PID/hash inalterados.
