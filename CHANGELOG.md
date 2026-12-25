@@ -493,3 +493,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Documentado conflito de endpoint UDP 10100 entre XOMBE e xuvd.
 - Registrado gate FTO UNCERTAIN do AdaptiveGain e ausência de teste HW/áudio real.
 - Criado backup preventivo privado e verificado por extração isolada; nenhum runtime/áudio foi alterado.
+
+
+- Complemento 2026-12-25: documentada a distinção entre o CAGC legado AMBED (PCM/CVocodecChannel) e XOMBE Direct (frame adaptation sem passagem pelo CSignalProcessor), sem alteração de produção.
