@@ -49,7 +49,7 @@ The C++ test must compile the gatekeeper with an isolated state directory. This 
 
 ## Tests completed in isolated LAB
 
-- Full make clean && make -j2: PASS after EOT-time refinement.
+- Full make clean && make -j2: PASS both in the working LAB tree and a clean checkout of the pinned upstream base after applying the patch. Clean-upstream patched ELF SHA-256 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313 (1,912,336 bytes).
 - C++ state test: PASS for 3 TX not blocked; 4th qualifying TX blocked; module/protocol isolation; gap >2 s resets; TX >10 s resets; module E exemption; manual release consumed on next header; status snapshot removed after release.
 - PHP php -l: PASS.
 - Admin wrapper bash -n: PASS.
@@ -61,7 +61,7 @@ These are SW/LAB results only. No RF audio, DMR/YSF/D-Star live protocol test, s
 
 ## Production gate — BLOCKED
 
-The active production ELF is SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, size 1,725,632 bytes. The final LAB build is a different artifact (recorded in the issue/Release Status); the available source tree is commit a79a3bf8... plus local modifications and does not reproduce the active ELF. Do not install the LAB binary or restart XLXD on this basis.
+The active production ELF is SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, size 1,725,632 bytes. The clean upstream patch build is SHA-256 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313 (1,912,336 bytes). The available source tree is commit a79a3bf8 plus local modifications and does not reproduce the active PROD ELF. Do not install the LAB binary or restart XLXD on this basis.
 
 Required before promotion:
 1. Recover/pin the exact source/build recipe for the active ELF, or explicitly approve a separately controlled core rebuild.
