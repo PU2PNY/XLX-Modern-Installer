@@ -64,7 +64,7 @@ index d39a912..5e1d234 100644
                          delete Header;
                          Header = NULL;
 diff --git a/src/cgatekeeper.cpp b/src/cgatekeeper.cpp
-index e8bc820..c071ff8 100644
+index e8bc820..bbe498a 100644
 --- a/src/cgatekeeper.cpp
 +++ b/src/cgatekeeper.cpp
 @@ -1,4 +1,4 @@
@@ -73,7 +73,7 @@ index e8bc820..c071ff8 100644
  //  cgatekeeper.cpp
  //  xlxd
  //
-@@ -25,6 +25,13 @@
+@@ -25,6 +25,17 @@
  #include "main.h"
  #include "ctimepoint.h"
  #include "cgatekeeper.h"
@@ -84,10 +84,14 @@ index e8bc820..c071ff8 100644
 +#include <fcntl.h>
 +#include <sys/file.h>
 +#include <unistd.h>
++
++#ifndef XLX_LOOP_STATE_DIR
++#define XLX_LOOP_STATE_DIR "/run/xlxd-tx-pause"
++#endif
  
  ////////////////////////////////////////////////////////////////////////////////////////
  
-@@ -208,7 +215,7 @@ bool CGateKeeper::MayTransmit(const CCallsign &callsign, const CIp &ip, int prot
+@@ -208,7 +219,7 @@ bool CGateKeeper::MayTransmit(const CCallsign &callsign, const CIp &ip, int prot
      bool loopBlocked = false;
      if ( ok && module != ' ' )
      {
@@ -96,7 +100,7 @@ index e8bc820..c071ff8 100644
          {
              ok = false;
              loopBlocked = true;
-@@ -361,113 +368,105 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
+@@ -361,113 +372,105 @@ bool CGateKeeper::IsPeerListedOk(const CCallsign &callsign, const CIp &ip, char
  ////////////////////////////////////////////////////////////////////////////////////////
  // loop detection
  
@@ -288,7 +292,7 @@ index e8bc820..c071ff8 100644
  {
      // Pure-read of m_LoopPenalties: is there an active block window for
      // this callsign right now? Used by the peer-traffic header gate
-@@ -478,6 +477,10 @@ bool CGateKeeper::IsCallsignLoopBlocked(const CCallsign &myCallsign, const char
+@@ -478,6 +481,10 @@ bool CGateKeeper::IsCallsignLoopBlocked(const CCallsign &myCallsign, const char
      // belong to the MayTransmit path. Here we only emit a rate-limited
      // "dropping incoming header" log so the operator can see which
      // user callsign was dropped via which interlink.
@@ -299,7 +303,7 @@ index e8bc820..c071ff8 100644
      std::lock_guard<std::mutex> lock(m_LoopMutex);
  
      auto it = m_LoopPenalties.find(myCallsign);
-@@ -518,8 +521,10 @@ bool CGateKeeper::IsCallsignLoopBlocked(const CCallsign &myCallsign, const char
+@@ -518,8 +525,10 @@ bool CGateKeeper::IsCallsignLoopBlocked(const CCallsign &myCallsign, const char
      return true;
  }
  
@@ -311,15 +315,20 @@ index e8bc820..c071ff8 100644
      std::lock_guard<std::mutex> lock(m_LoopMutex);
  
      auto it = m_LoopPenalties.find(myCallsign);
-@@ -541,3 +546,111 @@ bool CGateKeeper::IsLoopSuppressed(const CCallsign &myCallsign, char module)
+@@ -541,3 +550,117 @@ bool CGateKeeper::IsLoopSuppressed(const CCallsign &myCallsign, char module)
      return false;
  }
  
 +void CGateKeeper::WriteRapidLoopStateFiles()
 +{
 +    const std::time_t now = std::time(NULL);
++    const std::string stateDir = XLX_LOOP_STATE_DIR;
++    const std::string detailTmp = stateDir + "/loop-active-detail.tmp";
++    const std::string detailPath = stateDir + "/loop-active-detail";
++    const std::string panelTmp = stateDir + "/loop-active.tmp";
++    const std::string panelPath = stateDir + "/loop-active";
 +    std::map<std::string, std::time_t> panel;
-+    std::ofstream detail("/run/xlxd-tx-pause/loop-active-detail.tmp", std::ios::trunc);
++    std::ofstream detail(detailTmp.c_str(), std::ios::trunc);
 +    if ( !detail.is_open() ) return;
 +    for ( const auto &entry : m_RapidLoopBlocks )
 +    {
@@ -333,17 +342,15 @@ index e8bc820..c071ff8 100644
 +    }
 +    detail.close();
 +    if ( !detail ) return;
-+    if ( std::rename("/run/xlxd-tx-pause/loop-active-detail.tmp",
-+                     "/run/xlxd-tx-pause/loop-active-detail") != 0 ) return;
++    if ( std::rename(detailTmp.c_str(), detailPath.c_str()) != 0 ) return;
 +
-+    std::ofstream publicState("/run/xlxd-tx-pause/loop-active.tmp", std::ios::trunc);
++    std::ofstream publicState(panelTmp.c_str(), std::ios::trunc);
 +    if ( !publicState.is_open() ) return;
 +    for ( const auto &entry : panel )
 +        publicState << entry.first << " " << entry.second << std::endl;
 +    publicState.close();
 +    if ( !publicState ) return;
-+    std::rename("/run/xlxd-tx-pause/loop-active.tmp",
-+                "/run/xlxd-tx-pause/loop-active");
++    std::rename(panelTmp.c_str(), panelPath.c_str());
 +}
 +
 +bool CGateKeeper::IsRapidLoopSuppressed(const CCallsign &myCallsign, char module, int protocol)
@@ -365,10 +372,14 @@ index e8bc820..c071ff8 100644
 +        myCallsign.GetCallsignString(callText);
 +        const std::string wanted = std::string(callText) + " " +
 +            module + " " + std::to_string(protocol);
-+        int requestLock = ::open("/run/xlxd-tx-pause/loop-unblock.lock", O_CREAT | O_RDWR, 0600);
++        const std::string stateDir = XLX_LOOP_STATE_DIR;
++        const std::string lockPath = stateDir + "/loop-unblock.lock";
++        const std::string requestPath = stateDir + "/loop-unblock";
++        const std::string requestTmp = stateDir + "/loop-unblock.tmp";
++        int requestLock = ::open(lockPath.c_str(), O_CREAT | O_RDWR, 0600);
 +        if ( requestLock >= 0 && ::flock(requestLock, LOCK_EX) == 0 )
 +        {
-+            std::ifstream requestsIn("/run/xlxd-tx-pause/loop-unblock");
++            std::ifstream requestsIn(requestPath.c_str());
 +            std::string line;
 +            bool release = false;
 +            std::vector<std::string> keep;
@@ -380,13 +391,12 @@ index e8bc820..c071ff8 100644
 +            requestsIn.close();
 +            if ( release )
 +            {
-+                std::ofstream requestsOut("/run/xlxd-tx-pause/loop-unblock.tmp", std::ios::trunc);
++                std::ofstream requestsOut(requestTmp.c_str(), std::ios::trunc);
 +                for ( const auto &entry : keep ) requestsOut << entry << std::endl;
 +                requestsOut.close();
 +                const bool queueWritten = static_cast<bool>(requestsOut);
 +                const bool queuePublished = queueWritten &&
-+                    (std::rename("/run/xlxd-tx-pause/loop-unblock.tmp",
-+                                 "/run/xlxd-tx-pause/loop-unblock") == 0);
++                    (std::rename(requestTmp.c_str(), requestPath.c_str()) == 0);
 +                if ( queuePublished )
 +                {
 +                    it->second.m_bActive = false;
