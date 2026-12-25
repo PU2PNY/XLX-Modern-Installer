@@ -197,14 +197,16 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | T-PROD-AUDIO-004 | DSP-002 / PERF-001 | confirmar isolamento de estado CAGC por stream | CAGC pertence ao objeto CVocodecChannel; pool reutiliza canais; reset do estado AGC em Open/Close não comprovado | DOC | PENDENTE |
 
 
-## TEST-076 — LOOP-001..LOOP-012: detector de rajadas curtas de TX
+## TEST-076 — LOOP-001..LOOP-012: detector de rajadas curtas no perfil combinado
 
-- Fixture/replay PY1MBY PROD: 46 streams DMR observados no módulo C; 13 janelas deslizantes de quatro streams satisfazem duração <=10 s, gap EOT→abertura <=2 s e janela total <=45 s. As janelas se sobrepõem e não representam 13 penalidades independentes.
-- SW PASS: build completo XLXD em worktree isolada após captura EOT monotônica antes do drain.
-- SW PASS: teste C++ valida 3 TX sem bloqueio; 4ª TX elegível bloqueia 300 s; módulo/protocolo independentes; gap >2 s reinicia; TX >10 s reinicia; módulo E isento; desbloqueio manual é consumido no próximo header e remove o snapshot.
-- SW PASS: helper admin status/release/validação de callsign; PHP lint; bash -n do wrapper; py_compile do helper.
-- SW PASS: patch aplica limpo e reproduz exatamente os arquivos modificados sobre IK4NZD/XLXD-2.6.0 commit a79a3bf8d883bd35911a34648d71e6980726b4e8.
-- LAB: binário resultante SHA-256 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313 (1.912.336 bytes; clean pinned upstream checkout); não corresponde ao ELF PROD.
-- PROD observado sem mudança: PID 1591068, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
-- PENDENTE: recuperar fonte/flags exatos do ELF PROD; integração e replay de DMR MMDVM/DMR+, D-STAR DExtra/DPlus/DCS/G3, YSF nativo/peer; late-entry/SID; multi-TX; TOT180/Turn Guard/DMR pause; concorrência de desbloqueio; teste visual da página; ENV soak; backup/restore; HW/RF; canário PROD.
-- Classificação: SW/LAB PASS para build, estado e helper; DOC PASS para patch/replay; ENV/HW/PROD PENDENTE. Não promover por inferência.
+- Fixture/replay PY1MBY PROD: 46 streams DMR observados no módulo C; 13 janelas deslizantes sobrepostas satisfazem quatro TX consecutivas, duração <=10 s, gaps EOT→abertura <=2 s e janela total <=45 s. As janelas se sobrepõem e não representam 13 penalidades independentes.
+- DOC/SW PASS: a receita versionada build-xlxd-g3-nat-v13-combined.sh reproduziu o baseline histórico SHA-256 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f (1.725.632 bytes).
+- SW/LAB PASS: patch rapid-loop aplica limpo ao resultado da receita combinada; checkout de aplicação reproduz os mesmos arquivos-fonte do LAB.
+- SW/LAB PASS: make clean && make -j2 no perfil combinado com detector adicional.
+- SW/LAB PASS: C++ state test confirma 3 TX sem bloqueio; 4ª TX elegível bloqueia; isolamento módulo/protocolo; gap >2 s reseta; TX >10 s reseta; módulo E isento; desbloqueio manual é consumido no próximo header e remove o snapshot.
+- SW/LAB PASS: regressão existente TOT180 (DCS/YSF/DMR MMDVM) e DMR TX Pause; fixtures atualizadas para usar diretório de estado isolado e sincronizar relógio monotônico sintético.
+- SW/LAB PASS: PHP lint, bash -n do wrapper/testes, py_compile e testes isolados do helper (status, protocolo, motivo, início, release e callsign inválido).
+- LAB candidato combinado + rapid-loop: SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b (1.812.320 bytes).
+- PROD observado sem mudança: PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8 (1.725.632 bytes).
+- PENDENTE: recuperar fonte/flags exatos do ELF PROD a4058ea0...; regressões de áudio real/HW, YSF VW em rádio, canário ENV, restore test, browser visual do painel e produção.
+- Classificação: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE. O baseline histórico 6dd580 não é substituto automático do ELF ativo a4058ea0.
