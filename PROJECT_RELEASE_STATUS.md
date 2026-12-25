@@ -1,6 +1,6 @@
 # PROJECT_RELEASE_STATUS — fotografia atual
 
-Atualizado em: 2026-12-08
+Atualizado em: 2026-12-25
 
 ## Repositório
 - Repositório: `PU2PNY/XLX-Modern-Installer`
@@ -544,3 +544,15 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - O AGC CAGC legado tem clamp de ±3 dB e seu estado é mantido no objeto `CVocodecChannel`, que pode ser reutilizado pelo pool de canais; não presumir estado isolado por estação/stream sem testar lifecycle.
 - Consequência: Helix não pode simplesmente ser “ligado” ao XOMBE Direct atual. Para processar PCM seria necessário mudar o caminho de codec/backend ou criar uma nova integração PCM específica; isso não é uma alteração de configuração simples.
 - Esta é evidência DOC do código e da configuração observada, não medição HW de qualidade. Não foi alterado `AMBED_XOMBE_DIRECT`, ganho ou DSP.
+
+
+## Antiloop de rajadas curtas — 2026-12-25
+
+- Requisito/decisão/teste: LOOP-001..LOOP-012, DEC-2026-12-25-037, TEST-076.
+- Evidência PROD somente leitura: journal do PY1MBY no módulo C/DMR mostrou 46 streams em amostra de 19:23–19:28; 13 janelas sobrepostas correspondem a quatro TX curtas consecutivas. A amostra 19:45 com quarta TX de 43 s não satisfaz o critério.
+- Diagnóstico DOC/PROD: o detector anterior usava limite de 50 frames (~1 s), três streams curtos para strike e escalonamento de strikes; streams de 3–9 s não eram contados.
+- SW/LAB: build completo PASS; C++ state test PASS (4ª TX, escopo por módulo/protocolo, gap >2 s, TX >10 s, módulo E, desbloqueio manual); PHP lint, bash -n, py_compile e helper tests PASS; patch aplica limpo sobre upstream commit a79a3bf8.
+- Artefato LAB SHA-256: 20301402bfdd60146d29bbbc2afff016ce371866706d212cf24d2c8afae4627a, 1.912.232 bytes.
+- Estado PROD após inspeção: xlxd.service active, PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes. Nenhum binário, arquivo de runtime, painel ou serviço PROD foi alterado.
+- Bloqueio de promoção: a árvore /usr/src/xlxd está em a79a3bf8 com alterações locais não commitadas; o build LAB não reproduz o ELF PROD. Não instalar o binário LAB nem reiniciar XLXD até recuperar a fonte/receita exatas ou aprovar rebuild controlado, executar regressões ENV, testar restore e validar áudio/protocolos em canário.
+- A branch de trabalho contém o patch XLXD, overlay administrativo e testes para revisão; nenhuma release foi criada e VERSION não foi alterada.
