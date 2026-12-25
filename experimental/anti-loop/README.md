@@ -23,7 +23,7 @@ The old XLXD detector only counted streams under approximately 1 s (LOOP_DETECT_
 
 ## Manual release prototype
 
-The private /controle/?view=loops overlay lists active callsign/module/protocol blocks. Release requires the existing authenticated admin session, CSRF token, admin password, confirmation checkbox and audit event. The helper writes a root-only release request. XLXD consumes the exact request at the station's next header, clears only that callsign/module/protocol block and republishes the status files without a daemon restart.
+The private /controle/?view=loops overlay lists active callsign, module, protocol, reason, start time and remaining time. Release requires the existing authenticated admin session, CSRF token, admin password, confirmation checkbox and audit event. The helper writes a root-only release request. XLXD consumes the exact request at the station's next header, clears only that callsign/module/protocol block and republishes the status files without a daemon restart.
 
 The public countdown snapshot remains compatible with the existing /api/status.php loop-pause reader. Detailed status is kept in /run/xlxd-tx-pause/loop-active-detail.
 
