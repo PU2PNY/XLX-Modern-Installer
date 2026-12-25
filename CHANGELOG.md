@@ -485,3 +485,11 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ### Limite de recuperação histórica
 
 - O bootstrap automático do contador de conexões lê somente os últimos sete dias do journal. Mês e ano mostram cobertura parcial anterior à data inicial; não é feita varredura integral do journal no timer.
+
+
+## 2026-12-25 — Reconciliação documental do runtime de áudio
+
+- Registrado inventário PROD: XOMBE V13 é o backend ativo; xuvd/Helix bridge está inativo e os units Helix shadow/process não existem.
+- Documentado conflito de endpoint UDP 10100 entre XOMBE e xuvd.
+- Registrado gate FTO UNCERTAIN do AdaptiveGain e ausência de teste HW/áudio real.
+- Criado backup preventivo privado e verificado por extração isolada; nenhum runtime/áudio foi alterado.
