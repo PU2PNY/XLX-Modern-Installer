@@ -530,7 +530,7 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - Diretório privado: `/opt/xlx026-backups/HELIX_AGC_PRECHECK_20261225T122934Z`.
 - Arquivo: `runtime-before.tar.gz`; SHA-256 `f7a744136ea3c2d2096c0cb82c015310ec8542c9382a508dbac8a6bdd63641bf`.
 - Manifesto validou 10 arquivos e extração isolada conferiu todos os hashes: PASS.
-- `ROLLBACK.sh` SHA-256 `7e888fbfce3a9d21129560c1750e082704000a03f94725868db77eb9f1271b63`; restaura os artefatos capturados e inicia XOMBE sem reiniciar XLXD.
+- `ROLLBACK.sh` SHA-256 `cf7b9f84b487cebbcd148f1c8ce95507359f7edc430b3903534c3f4ba674941e`; restaura os artefatos capturados, para xuvd/XOMBE antes da restauração e inicia XOMBE sem reiniciar XLXD. `xlx-softambe.service` estava enabled; `xlx-unified-voice.service`, disabled.
 - O script de rollback não foi executado; nenhum arquivo de runtime foi alterado nesta inspeção.
 
 **Estado:** PROD preservada; XOMBE ativo; Helix/xuvd inativo; AGC Helix não promovido. Próxima decisão depende de resolver FTO/design-around e definir um caminho de integração compatível com o XOMBE atual, sem substituir o backend às cegas.
