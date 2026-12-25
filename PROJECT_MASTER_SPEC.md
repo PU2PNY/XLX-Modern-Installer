@@ -138,6 +138,22 @@ Uma mudança só é aceita se:
 - **TURN-011** — A promoção deve preservar integralmente o TOT180 existente da PR #54 e a configuração efetiva. O binário conhecido-bom c0283b7f deve ser recuperado/reproduzido ou ter equivalência comprovada; código divergente em /usr/src não representa automaticamente o processo ativo.
 - **TURN-012** — Identidades do aviso permanecem somente no estado local/painel público de rádio; o observador externo recebe exclusivamente contadores agregados. Estado é limitado por módulo e temporário, sem logs de áudio ou consulta externa por PTT.
 
+
+### RAPID TX LOOP GUARD — repetição prejudicial de PTT
+
+- **LOOP-001** — A identidade da regra é o callsign transmissor normalizado + módulo lógico + protocolo. Gateway, repetidora, IP ou callsign de peer não substituem o operador quando o MY estiver disponível.
+- **LOOP-002** — Uma sequência é elegível quando a mesma identidade conclui quatro streams consecutivos, cada um com duração de até 10 s, com intervalo EOT→próxima abertura de até 2 s e duração total da sequência de até 45 s.
+- **LOOP-003** — Ao fechar o quarto stream elegível, suprimir somente novos headers de TX daquela identidade por 300 s. Não interromper TX já aberto, não desconectar cliente, não bloquear keepalive/link/controle e não afetar outras identidades.
+- **LOOP-004** — O escopo é módulos A–D para D-STAR, DMR e YSF/C4FM. Módulo E (Echo/testes) e módulos fora do escopo permanecem isentos.
+- **LOOP-005** — Medir duração por relógio monotônico desde a admissão do stream até o instante EOT capturado antes do drain do transcoder. O atraso de drenagem do áudio não pode alterar a classificação.
+- **LOOP-006** — Uma TX acima de 10 s, um intervalo acima de 2 s, outra identidade assumindo o módulo ou mudança de protocolo reinicia a sequência. Não classificar uma transmissão longa como loop apenas porque houve três TX curtas antes.
+- **LOOP-007** — Tentativas durante o bloqueio não renovam nem prolongam os 300 s. A expiração é automática.
+- **LOOP-008** — TOT180, Turn Guard de 7 s e DMR TX Pause permanecem regras independentes, com seus próprios gatilhos e estados.
+- **LOOP-009** — SID repetido/late-entry não pode ser contado como uma nova TX. A detecção usa streams realmente admitidos e concluídos.
+- **LOOP-010** — A página privada /controle/ deve listar indicativo, módulo, protocolo, motivo e tempo restante. O ADMIN pode solicitar desbloqueio manual somente da identidade selecionada, com sessão autenticada, CSRF, senha, confirmação e auditoria; sem reiniciar XLXD.
+- **LOOP-011** — A decisão de bloqueio é determinística e local no XLXD. IA/serviços externos não participam do hot path nem recebem áudio, payload, IP ou conteúdo de voz.
+- **LOOP-012** — A promoção exige fonte/build reproduzíveis, testes de regressão DMR/YSF/D-STAR, multi-TX, late-entry, keepalive, TOT180, Turn Guard, backup e restore testado, validação ENV e canário PROD com rollback.
+
 ### YSF VW NATIVO
 - **VW-001** — VW é opcional e OFF por padrão; configuração inválida deve recusar novos PTTs VW.
 - **VW-002** — Encaminhar o quadro YSF original somente a clientes YSF nativos do mesmo módulo; excluir origem, peers e outros protocolos/transcoder.
