@@ -242,3 +242,12 @@ A análise do journal do PY1MBY no módulo C/DMR mostrou ciclos repetidos de PTT
 Decisão: aplicar LOOP-001..LOOP-012. A regra conta quatro streams concluídos de até 10 s, gaps de até 2 s, sequência total de até 45 s; bloqueia novos TX por 300 s por callsign+módulo+protocolo, sem desconexão, sem renovação por retries e com módulo E isento. O instante EOT deve ser capturado antes do drain do transcoder. O desbloqueio administrativo usa solicitação local root-only consumida no próximo header da identidade exata, sem restart.
 
 A implementação foi construída e testada somente em LAB. A árvore local de XLXD está no commit upstream a79a3bf8d883bd35911a34648d71e6980726b4e8 com alterações locais; o ELF PROD a4058ea0... não foi reproduzido pelo build LAB. Decisão de promoção: **bloqueada** até recuperar/pinar a fonte e receita exatas do ELF ativo ou aprovar formalmente uma reconstrução controlada, seguida de regressões ENV, restore test e canário. Nenhum binário ou serviço PROD foi alterado.
+
+
+## DEC-2026-12-25-038 — Integrar detector rápido como camada independente no perfil combinado
+
+A receita versionada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 foi reconstruída e reproduziu o baseline histórico SHA-256 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f. O detector rapid-loop foi então integrado como camada independente, sem substituir ReportStreamClose legado nem alterar a máquina de estados de DMR TX Pause/TOT180/Turn Guard. Os hooks de abertura/fechamento capturam identidade/protocolo e instante EOT monotônico antes do drain do transcoder.
+
+O build combinado com a nova camada passou SW/LAB e as regressões sintéticas TOT180 e DMR TX Pause. Candidato resultante SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b (1.812.320 bytes).
+
+A receita histórica reproduz 6dd580, mas o ELF PROD atual é a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. A diferença indica alterações posteriores não recuperadas. Decisão: não promover nem substituir o runtime até recuperar/pinar a fonte e flags do ELF ativo ou aprovar explicitamente uma reconstrução controlada; exigir regressões de áudio/protocolos, backup/restore e canário.
