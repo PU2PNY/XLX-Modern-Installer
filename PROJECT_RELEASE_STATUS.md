@@ -551,8 +551,7 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - Requisito/decisão/teste: LOOP-001..LOOP-012, DEC-2026-12-25-037, TEST-076.
 - Evidência PROD somente leitura: journal do PY1MBY no módulo C/DMR mostrou 46 streams em amostra de 19:23–19:28; 13 janelas sobrepostas correspondem a quatro TX curtas consecutivas. A amostra 19:45 com quarta TX de 43 s não satisfaz o critério.
 - Diagnóstico DOC/PROD: o detector anterior usava limite de 50 frames (~1 s), três streams curtos para strike e escalonamento de strikes; streams de 3–9 s não eram contados.
-- SW/LAB: build completo PASS; C++ state test PASS (4ª TX, escopo por módulo/protocolo, gap >2 s, TX >10 s, módulo E, desbloqueio manual); PHP lint, bash -n, py_compile e helper tests PASS; patch aplica limpo sobre upstream commit a79a3bf8.
-- Artefato LAB SHA-256: 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313, 1.912.336 bytes (clean pinned upstream checkout).
+- A primeira validação em upstream limpo foi supersedida pela integração correta no perfil combinado; ver a atualização abaixo. Não usar o artefato upstream isolado.
 - Estado PROD após inspeção: xlxd.service active, PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes. Nenhum binário, arquivo de runtime, painel ou serviço PROD foi alterado.
 - Bloqueio de promoção: a árvore /usr/src/xlxd está em a79a3bf8 com alterações locais não commitadas; o build LAB não reproduz o ELF PROD. Não instalar o binário LAB nem reiniciar XLXD até recuperar a fonte/receita exatas ou aprovar rebuild controlado, executar regressões ENV, testar restore e validar áudio/protocolos em canário.
 - A branch de trabalho contém o patch XLXD, overlay administrativo e testes para revisão; nenhuma release foi criada e VERSION não foi alterada.
