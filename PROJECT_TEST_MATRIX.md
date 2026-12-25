@@ -204,7 +204,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - SW PASS: teste C++ valida 3 TX sem bloqueio; 4ª TX elegível bloqueia 300 s; módulo/protocolo independentes; gap >2 s reinicia; TX >10 s reinicia; módulo E isento; desbloqueio manual é consumido no próximo header e remove o snapshot.
 - SW PASS: helper admin status/release/validação de callsign; PHP lint; bash -n do wrapper; py_compile do helper.
 - SW PASS: patch aplica limpo e reproduz exatamente os arquivos modificados sobre IK4NZD/XLXD-2.6.0 commit a79a3bf8d883bd35911a34648d71e6980726b4e8.
-- LAB: binário resultante SHA-256 20301402bfdd60146d29bbbc2afff016ce371866706d212cf24d2c8afae4627a (1.912.232 bytes); não corresponde ao ELF PROD.
+- LAB: binário resultante SHA-256 77619688a1f2c3e81627fc8a7bc7fc75b194fda37d104e65f8f66cb4c36a6313 (1.912.336 bytes; clean pinned upstream checkout); não corresponde ao ELF PROD.
 - PROD observado sem mudança: PID 1591068, SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
 - PENDENTE: recuperar fonte/flags exatos do ELF PROD; integração e replay de DMR MMDVM/DMR+, D-STAR DExtra/DPlus/DCS/G3, YSF nativo/peer; late-entry/SID; multi-TX; TOT180/Turn Guard/DMR pause; concorrência de desbloqueio; teste visual da página; ENV soak; backup/restore; HW/RF; canário PROD.
 - Classificação: SW/LAB PASS para build, estado e helper; DOC PASS para patch/replay; ENV/HW/PROD PENDENTE. Não promover por inferência.
