@@ -31,7 +31,7 @@
 +  $confirmed=($_POST['confirm_loop_release']??'')==='yes';
 +  if(!$confirmed||!password_verify($p,$cfg['password_hash'])){
 +   $msg='Desbloqueio cancelado: confirmação ou senha inválida.';$bad=true;audit('loop_release_denied');
-+  }elseif(!preg_match('/^[A-Z0-9]{3,8}$/',$call)||!in_array($module,['A','B','C','D'],true)||!preg_match('/^(?:[1-9]|1[0-2])$/',$protocol)){
++  }elseif(!preg_match('/^[A-Z0-9]{3,8}$/',$call)||!in_array($module,['A','B','C','D'],true)||!in_array($protocol,['1','2','3','5','6','7','8','9','10','11','12'],true)){
 +   $msg='Desbloqueio cancelado: identidade inválida.';$bad=true;audit('loop_release_invalid');
 +  }else{
 +   [$lok,$lj,$ldetail,$lrc]=jr('loop-block-release',[$call,$module,$protocol]);
