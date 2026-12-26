@@ -20,10 +20,10 @@ done
 docker exec "$box" mkdir -p /usr/src/XLX-Modern-Installer
 tar -C "$root" --exclude=.git -cf - . | docker exec -i "$box" tar -C /usr/src/XLX-Modern-Installer -xf -
 
-password="$(openssl rand -hex 12)"
+pw="$(openssl rand -hex 12)"
 yes=Y; [[ "$ui" == pt-BR ]] && yes=S
 # Questions 1 to 21, then the final confirmation.
-printf '%s\n' 999 xlx.example.org admin@example.org N0CALL Testland UTC '' '' '' '' N "$yes" '' '' '' N 'Test City' 99999 admin gerencia "$password" "$password" '' |
+printf '%s\n' 999 xlx.example.org admin@example.org N0CALL Testland UTC '' '' '' '' N "$yes" '' '' '' N 'Test City' 99999 admin gerencia "$pw" "$pw" '' |
   docker exec -i -e TERM=xterm "$box" bash -c "cd /usr/src/XLX-Modern-Installer && bash start.sh --ui-lang=$ui --lang=$lang --certificates=$certificates --cert-country=$country"
 
-docker exec -i "$box" bash -s -- "$lang" "$certificates" "$country" "$password" < "$root/tests/clean-install/verify.sh"
+docker exec -i "$box" bash -s -- "$lang" "$certificates" "$country" "$pw" < "$root/tests/clean-install/verify.sh"

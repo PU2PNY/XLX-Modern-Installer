@@ -83,7 +83,7 @@ ok 'clean-host observability preflight does not require preinstalled PHP'
 # A nonzero Health bootstrap count must identify the exact checks instead of
 # printing only an opaque warnings_or_failures=N total.
 grep -Fq 'HEALTH_NON_OK=' "$ROOT/modules/71-observability.sh" || fail 'Health bootstrap non-OK count missing'
-grep -Fq '[WARNING] Health check {key}:' "$ROOT/modules/71-observability.sh" || fail 'Health bootstrap per-check diagnostic missing'
+grep -Fq 'Health {key}: {label}' "$ROOT/modules/71-observability.sh" || fail 'Health bootstrap per-check diagnostic missing'
 grep -Fq '/var/lib/xlx-modern-health-monitor/operational.json' "$ROOT/modules/71-observability.sh" || fail 'Health bootstrap diagnostic is not based on the generated snapshot'
 ok 'Health bootstrap reports each non-OK check without failing expected warning states'
 
