@@ -48,7 +48,7 @@ Both patches apply cleanly in sequence, and the resulting source files match the
 
 ## Manual ADMIN release and state isolation
 
-The private /controle/?view=loops overlay lists callsign, module, protocol, reason, start time and remaining time. Release requires the existing authenticated admin session, CSRF token, admin password, confirmation and audit event. A root-only helper queues the exact callsign/module/protocol release; XLXD consumes it on that identity's next TX header and clears only that block, without daemon restart.
+The private /controle/?view=loops overlay lists callsign, module, protocol, reason, start time and remaining time. Release requires the existing authenticated admin session, CSRF token, admin password, confirmation and audit event. control-sudoers-loop-actions.patch adds only the two exact www-data sudo commands for status and release; it grants no general root shell. A root-only helper queues the exact callsign/module/protocol release; XLXD consumes it on that identity's next TX header and clears only that block, without daemon restart.
 
 The rapid detector writes only /run/xlxd-tx-pause/rapid-loop-active and rapid-loop-active-detail. It never overwrites the existing loop-active file used by the legacy detector/DMR pause. C++ tests compile the gatekeeper with XLX_LOOP_STATE_DIR set to a temporary directory; test fixtures do not write to production /run.
 
