@@ -47,6 +47,7 @@ login="$(curl -s -D /tmp/h2 -o /dev/null -w '%{http_code}' -H "Cookie: $(sed -n 
 [[ "$login" == 302 ]] || fail "Admin login returned $login"
 cookie="$(sed -n 's/^[Ss]et-[Cc]ookie: \([^;]*\).*/\1/p' /tmp/h2 | tail -1)"
 admin="$(curl -s -H "Cookie: $cookie" "$site/gerencia/")"
+grep -Fq "<html lang=\"$lang\"" <<<"$admin" || fail 'Admin language'
 grep -Fq 'id="certificates"' <<<"$admin" || fail 'Admin certificate section'
 csrf="$(sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' <<<"$admin" | head -1)"
 curl -s -o /dev/null -H "Cookie: $cookie" --data-urlencode "csrf=$csrf" --data-urlencode action=certificates_save \
@@ -63,9 +64,13 @@ systemctl is-active --quiet xlxd || fail 'core after rollback'
 bash "$installer/scripts/xlxd-protected-core.sh" --install --ui-lang=en
 ok 'protected core, rollback and reinstall'
 
+php -r '$f="/var/www/html/xlxd/config/site.php";$c=require $f;$c["radio"]["module_labels"]["A"]="Club room";file_put_contents($f,"<?php\nreturn ".var_export($c,true).";\n");'
 (cd "$installer" && bash install.sh --dashboard-only "--lang=$lang" </dev/null >/tmp/update.log 2>&1) || { tail -40 /tmp/update.log; fail 'dashboard update'; }
 grep -Fq 'Clean install day' /var/lib/xlx-certificates/settings.json || fail 'update lost the Admin choices'
+grep -Fq 'Club room' /var/www/html/xlxd/config/site.php || fail 'update lost a module name'
 [[ "$(status "$site/ao-vivo")" == 200 ]] || fail 'dashboard after update'
+systemctl is-active --quiet nginx || fail 'Nginx after update'
+systemctl is-active --quiet apache2 && fail 'Apache should stay off after update'
 ok 'dashboard update keeps the settings'
 echo CONFIRMO_ATUALIZACAO_XLX_MODERN | bash "$installer/update.sh" --apply --ui-lang=en >/tmp/update2.log 2>&1 || { tail -40 /tmp/update2.log; fail 'update.sh'; }
 grep -Eq 'could not be updated' /tmp/update2.log && { tail -40 /tmp/update2.log; fail 'update.sh left a component behind'; }

@@ -362,7 +362,7 @@ ok "$(say 'credencial e proteções do Admin validadas' 'Admin credential and se
 section "$(say '7/8 — TESTE WEB LOCAL' '7/8 — LOCAL WEB TEST')"
 WEB_OK=0
 if curl --silent --show-error --insecure --resolve "$DOMAIN:443:127.0.0.1" --connect-timeout 5 --max-time 12 "$BASE_URL/admin/" -o "$TMP/web.html" 2>/dev/null; then
-  if grep -Fq "$TITLE" "$TMP/web.html" && grep -Fq 'Restricted access' "$TMP/web.html"; then WEB_OK=1; fi
+  if grep -Fq "$TITLE" "$TMP/web.html" && grep -Fq 'name="action" value="login"' "$TMP/web.html"; then WEB_OK=1; fi
 fi
 if [[ "$WEB_OK" -eq 1 ]]; then
   ok "$(say 'tela privada respondeu localmente via HTTPS' 'private page responded locally over HTTPS')"

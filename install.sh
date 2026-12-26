@@ -762,13 +762,18 @@ run_dashboard_only_check() {
 }
 
 execute_dashboard_only() {
-    local dashboard_dest="$DEFAULT_DASHBOARD_DIR"
+    local dashboard_dest="$DEFAULT_DASHBOARD_DIR" nginx_was_active="no"
+    ! systemctl is-active --quiet nginx || nginx_was_active="yes"
     section "$(msg "ATUALIZANDO SOMENTE O PAINEL MODERNO" "UPDATING ONLY THE MODERN DASHBOARD")"
     info "$(msg "O XLXD existente será preservado; apenas o painel e seus componentes públicos serão atualizados." "The existing XLXD will be preserved; only the dashboard and its public components will be updated.")"
     if [ -n "$DASHBOARD_LANG" ]; then
         INSTALL_DIR="$dashboard_dest" XLX_UI_LANG="$UI_LANG" bash "$ROOT_DIR/modules/60-dashboard-modern.sh" "--lang=$DASHBOARD_LANG"
     else
         INSTALL_DIR="$dashboard_dest" XLX_UI_LANG="$UI_LANG" bash "$ROOT_DIR/modules/60-dashboard-modern.sh"
+    fi
+    # The dashboard step uses Apache for a moment; put Nginx back in charge.
+    if [ "$nginx_was_active" = "yes" ]; then
+        XLX_DASHBOARD_DIR="$dashboard_dest" XLX_UI_LANG="$UI_LANG" bash "$ROOT_DIR/modules/70-nginx.sh" "--dashboard-dir=$dashboard_dest"
     fi
     for required_file in "$dashboard_dest/index.php" "$dashboard_dest/config/site.php" "$dashboard_dest/api/status.php" "$dashboard_dest/api/live.php"; do
         [ -s "$required_file" ] || fatal "$(msg "Arquivo obrigatório do painel ausente após atualização: $required_file" "Required dashboard file missing after update: $required_file")"

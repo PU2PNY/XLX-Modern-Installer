@@ -70,7 +70,7 @@ build(){
   git -C "$src" apply "$patches/02-tx-pause.patch"
   cp "$ROOT/core/src/txpause.h" "$src/src/txpause.h"
   git -C "$src" apply "$patches/03-ysf-keep-link.patch"
-  python3 "$patches/04-tx-limit.py" "$src"
+  python3 "$patches/04-tx-limit.py" "$src" >/dev/null
   git -C "$src" apply "$patches/05-ysf-gain.patch"
   git -C "$src" apply "$patches/06-repeat-guard.patch"
   for key in "${KEYS[@]}"; do

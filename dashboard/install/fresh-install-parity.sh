@@ -182,7 +182,7 @@ cleanup_admin_probe(){ rm -f "$ADMIN_HTML"; }
 trap cleanup_admin_probe EXIT
 "${CURL[@]}" "$BASE/$ADMIN_SLUG/" -o "$ADMIN_HTML" || fail "$(ui 'Teste HTTP da rota privada do Admin falhou.' 'Private Admin route HTTP probe failed.')"
 [[ -s "$ADMIN_HTML" ]] || fail "$(ui 'A rota privada do Admin retornou resposta vazia.' 'Private Admin route returned an empty response.')"
-grep -Eq 'Restricted access|Acesso restrito' "$ADMIN_HTML" || fail "$(ui 'A rota privada do Admin não exibiu a tela de autenticação.' 'Private Admin route did not render the authentication screen.')"
+grep -Fq 'name="action" value="login"' "$ADMIN_HTML" || fail "$(ui 'A rota privada do Admin não exibiu a tela de autenticação.' 'Private Admin route did not render the authentication screen.')"
 cleanup_admin_probe
 trap - EXIT
 ok "$(ui 'Rota privada do Admin validada pela borda web final.' 'Private Admin route validated through the final web edge.')"
