@@ -1,0 +1,11 @@
+--- a/src/main.h
++++ b/src/main.h
+@@ -192,7 +192,7 @@
+ // AMBE gain adjustments for cross-mode audio levels (in dB)
+ #define GAIN_NXDN_TO_DMR                -3                                  // in dB
+ #define GAIN_DMR_TO_NXDN                -3                                  // in dB
+-#define GAIN_YSF_TO_DMR                 10                                  // in dB
++#define GAIN_YSF_TO_DMR                 0                                  // in dB
+ #define GAIN_DMR_TO_YSF                 -4                                  // in dB
+ 
+ // Transcoder server --------------------------------------------

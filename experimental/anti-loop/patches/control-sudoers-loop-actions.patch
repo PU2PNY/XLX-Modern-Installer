@@ -1,0 +1,8 @@
+--- a/xlx026-control.sudoers
++++ b/xlx026-control.sudoers
+@@ -18,3 +18,5 @@
+ www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper access-delete-black *
+ www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper access-interlink-add *
+ www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper access-interlink-delete *
++www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper loop-block-status
++www-data ALL=(root) NOPASSWD: /usr/local/sbin/xlx026-control-helper loop-block-release *

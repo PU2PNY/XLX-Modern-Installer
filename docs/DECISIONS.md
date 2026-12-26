@@ -233,3 +233,58 @@ Decisão: preservar XOMBE V13; não executar troca para xuvd, não habilitar `pr
 O código AMBED possui CAGC via CSignalProcessor (USE_AGC=1, clamp ±3 dB) no caminho CVocodecChannel/PCM. O adapter XOMBE Direct opt-in seleciona `AMBED_XOMBE_DIRECT=1`, executa `xombe_xc_frame` e retorna antes do caminho de processamento PCM. O serviço de produção está com essa variável habilitada. Assim, a existência do CAGC no binário não significa que ele esteja processando o áudio XOMBE Direct.
 
 Não desabilitar XOMBE Direct apenas para “ligar o AGC”: além de trocar o caminho de codec, o CAGC usa estado no objeto de canal do pool e seu reset/isolamento por estação não está provado. Primeiro testar lifecycle, nível, ruído e qualidade em ambiente isolado. A integração Helix PCM exigiria uma fronteira de decode/PCM/encode compatível com o backend, e permanece bloqueada pelo FTO UNCERTAIN do AdaptiveGain.
+
+
+## DEC-2026-12-25-037 — Bloqueio de rajadas curtas de TX por identidade
+
+A análise do journal do PY1MBY no módulo C/DMR mostrou ciclos repetidos de PTTs de 3–8 s com gaps EOT→abertura de 0–1 s. O detector legado só classificava streams de aproximadamente 1 s ou menos e exigia strikes sucessivos; por isso não reconhecia a rajada que ocupava o módulo. O replay histórico encontrou 13 janelas deslizantes de quatro streams elegíveis, com sobreposição entre janelas.
+
+Decisão: aplicar LOOP-001..LOOP-012. A regra conta quatro streams concluídos de até 10 s, gaps de até 2 s, sequência total de até 45 s; bloqueia novos TX por 300 s por callsign+módulo+protocolo, sem desconexão, sem renovação por retries e com módulo E isento. O instante EOT deve ser capturado antes do drain do transcoder. O desbloqueio administrativo usa solicitação local root-only consumida no próximo header da identidade exata, sem restart.
+
+A implementação foi construída e testada somente em LAB. A árvore local de XLXD está no commit upstream a79a3bf8d883bd35911a34648d71e6980726b4e8 com alterações locais; o ELF PROD a4058ea0... não foi reproduzido pelo build LAB. Decisão de promoção: **bloqueada** até recuperar/pinar a fonte e receita exatas do ELF ativo ou aprovar formalmente uma reconstrução controlada, seguida de regressões ENV, restore test e canário. Nenhum binário ou serviço PROD foi alterado.
+
+
+## DEC-2026-12-25-038 — Integrar detector rápido como camada independente no perfil combinado
+
+A receita versionada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 foi reconstruída e reproduziu o baseline histórico SHA-256 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f. O detector rapid-loop foi então integrado como camada independente, sem substituir ReportStreamClose legado nem alterar a máquina de estados de DMR TX Pause/TOT180/Turn Guard. Os hooks de abertura/fechamento capturam identidade/protocolo e instante EOT monotônico antes do drain do transcoder.
+
+O build combinado com a nova camada passou SW/LAB e as regressões sintéticas TOT180 e DMR TX Pause. Candidato resultante SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b (1.812.320 bytes).
+
+A receita histórica reproduz 6dd580, mas o ELF PROD atual é a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. A diferença indica alterações posteriores não recuperadas. Decisão: não promover nem substituir o runtime até recuperar/pinar a fonte e flags do ELF ativo ou aprovar explicitamente uma reconstrução controlada; exigir regressões de áudio/protocolos, backup/restore e canário.
+
+
+## DEC-2026-12-25-039 — Source PROD exato recuperado; separar namespace do estado rapid-loop
+
+A receita combinada foi reconstruída e reproduziu o baseline histórico 6dd580... A comparação ELF identificou somente um float em .rodata: 1.0 no baseline e 0.0 no PROD, usado por CYsfProtocol::IsValidwirexPacket/AdjustAmbeGain. Aplicar GAIN_YSF_TO_DMR=0 reproduziu exatamente o ELF PROD a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. O ganho atual YSF→DMR deve permanecer 0 dB.
+
+O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
+
+O estado do detector novo foi separado em rapid-loop-active e rapid-loop-active-detail para não sobrescrever loop-active do detector legado/DMR Pause. O staging WartyWallaby não é compatível com o perfil XOMBE V13 (usa AMBEd legado), portanto não foi modificado. Decisão: source/build recuperados; produção ainda não promover até backup/restore validado, UI/browser, staging compatível ou canário controlado, e áudio/protocolos reais.
+
+
+## DEC-2026-12-26-040 — Sudoers mínimo para desbloqueio administrativo
+
+A interface /controle executa o wrapper xlx026-control-helper por sudo como www-data. O sudoers atual não autorizava os dois novos comandos. Foi preparado patch restrito com somente: 
+- `xlx026-control-helper loop-block-status`
+- `xlx026-control-helper loop-block-release *`
+
+O wrapper mantém allowlist e valida quantidade de argumentos; o helper valida callsign, módulo e protocolo. A página exige sessão ADMIN, CSRF, senha e confirmação, e registra auditoria. O arquivo candidato passou `visudo -c`. Não conceder shell root nem wildcard para outras ações.
+
+
+## DEC-2026-12-26-041 — Excluir explicitamente peers XLX interlink do detector de rajadas
+
+O requisito é bloquear a estação que produz PTTs curtos consecutivos, sem bloquear interlinks/refletores peers. Embora os call sites atuais do gate não passem PROTOCOL_XLX, o detector agora rejeita explicitamente PROTOCOL_XLX em ReportRapidStreamOpen, ReportRapidStreamClose e IsRapidLoopSuppressed. O helper ADMIN também rejeita protocolo 4; a interface não oferece desbloqueio para esse protocolo.
+
+Teste SW/LAB: quatro TX sintéticas PROTOCOL_XLX não criam bloqueio; o helper ignora estado de protocolo 4 e rejeita release para ele. Preservar links e tráfego de peers como requisito permanente.
+
+
+## DEC-2026-12-26-042 — Deduplicar SID e ignorar sobreposição no detector rapid-loop
+
+A detecção deve contar somente streams novos realmente admitidos e concluídos. CReflector agora passa o SID real do stream ao GateKeeper em Open/Close. O histórico por módulo guarda os quatro SIDs recentes da sequência.
+
+- Cabeçalho duplicado com o mesmo SID enquanto o stream está aberto é ignorado e contado uma única vez.
+- SID repetido na sequência recente reseta a sequência e não conta como nova TX.
+- Close sem open correspondente, SID divergente e late-entry órfão resetam a sequência.
+- Abertura simultânea no mesmo módulo reseta e não é contabilizada como sequência; o encaminhamento de áudio/streams não é bloqueado nem alterado.
+
+SW/LAB: C++ testa SID repetido após close, cabeçalho duplicado durante open, close órfão e streams sobrepostos; o bloqueio só ocorre após quatro novos SIDs sequenciais válidos. Build completo PASS.

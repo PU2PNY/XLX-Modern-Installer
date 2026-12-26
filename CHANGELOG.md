@@ -1,3 +1,13 @@
+## Unreleased — Antiloop de rajadas curtas de TX (2026-12-25)
+- Sudoers limitado às ações de consulta e desbloqueio manual, sem conceder shell root; SID dedupe e tratamento de streams simultâneos adicionados; validação `visudo -c` PASS.
+- Source/build PROD exatos recuperados; candidato antifalhas compilado e validado em LAB, com desbloqueio ADMIN e estado separado do detector legado. Ainda não promovido a produção.
+- Refeito como camada independente no perfil combinado G3/NAT + XOMBE V13, preservando DMR TX Pause, TOT180 e o detector legado; testes de regressão sintéticos passam. Produção permanece bloqueada pela diferença entre baseline histórico e ELF ativo.
+
+- Adicionado candidato LAB para identificar quatro transmissões curtas consecutivas por callsign+módulo+protocolo e aplicar supressão TX de 300 s sem desconectar a estação.
+- Incluído protótipo de desbloqueio manual ADMIN na página privada /controle/, com sessão, CSRF, senha, confirmação e auditoria.
+- SW/LAB: build, testes C++ de estado, helper e sintaxe PHP/bash/Python passaram; replay do caso PY1MBY identificou 13 janelas sobrepostas.
+- **Não ativado em produção:** o binário LAB não reproduz o ELF PROD. Promoção depende da fonte/build exatos, regressões de protocolos, backup/restore e canário.
+
 ## Unreleased — Popup crítico de áudio: 7 segundos após o último pico vermelho (2026-12-10)
 
 - Requisito UI-025, decisão DEC-2026-12-10-033 e teste TEST-069; supersede o comportamento sem timeout de UI-024.

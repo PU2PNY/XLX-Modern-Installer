@@ -1,6 +1,6 @@
 # PROJECT_RELEASE_STATUS — fotografia atual
 
-Atualizado em: 2026-12-08
+Atualizado em: 2026-12-25
 
 ## Repositório
 - Repositório: `PU2PNY/XLX-Modern-Installer`
@@ -544,3 +544,36 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - O AGC CAGC legado tem clamp de ±3 dB e seu estado é mantido no objeto `CVocodecChannel`, que pode ser reutilizado pelo pool de canais; não presumir estado isolado por estação/stream sem testar lifecycle.
 - Consequência: Helix não pode simplesmente ser “ligado” ao XOMBE Direct atual. Para processar PCM seria necessário mudar o caminho de codec/backend ou criar uma nova integração PCM específica; isso não é uma alteração de configuração simples.
 - Esta é evidência DOC do código e da configuração observada, não medição HW de qualidade. Não foi alterado `AMBED_XOMBE_DIRECT`, ganho ou DSP.
+
+
+## Antiloop de rajadas curtas — 2026-12-25
+
+- Requisito/decisão/teste: LOOP-001..LOOP-012, DEC-2026-12-25-037, TEST-076.
+- Evidência PROD somente leitura: journal do PY1MBY no módulo C/DMR mostrou 46 streams em amostra de 19:23–19:28; 13 janelas sobrepostas correspondem a quatro TX curtas consecutivas. A amostra 19:45 com quarta TX de 43 s não satisfaz o critério.
+- Diagnóstico DOC/PROD: o detector anterior usava limite de 50 frames (~1 s), três streams curtos para strike e escalonamento de strikes; streams de 3–9 s não eram contados.
+- A primeira validação em upstream limpo foi supersedida pela integração correta no perfil combinado; ver a atualização abaixo. Não usar o artefato upstream isolado.
+- Estado PROD após inspeção: xlxd.service active, PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes. Nenhum binário, arquivo de runtime, painel ou serviço PROD foi alterado.
+- Bloqueio de promoção: a árvore /usr/src/xlxd está em a79a3bf8 com alterações locais não commitadas; o build LAB não reproduz o ELF PROD. Não instalar o binário LAB nem reiniciar XLXD até recuperar a fonte/receita exatas ou aprovar rebuild controlado, executar regressões ENV, testar restore e validar áudio/protocolos em canário.
+- A branch de trabalho contém o patch XLXD, overlay administrativo e testes para revisão; nenhuma release foi criada e VERSION não foi alterada.
+
+
+### Atualização de integração ao perfil combinado — 2026-12-25
+
+- A receita versionada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 foi executada em isolamento e reproduziu o baseline histórico 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f, 1.725.632 bytes.
+- O detector rapid-loop foi refeito como camada independente no perfil combinado, preservando o detector legado e as máquinas DMR TX Pause/TOT180/Turn Guard.
+- SW/LAB: build combinado PASS; C++ detector PASS; regressão TOT180 PASS; regressão DMR TX Pause PASS; helper/admin syntax/tests PASS; estado de teste isolado.
+- Candidato combinado + rapid-loop: SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b, 1.812.320 bytes.
+- O ELF PROD permanece a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes, PID 1591068. A receita reproduz baseline histórico 6dd580, não o ELF ativo a4058.
+- Promoção permanece BLOQUEADA até recuperar fonte/flags exatos do ELF ativo ou aprovar rebuild controlado; regressões de protocolos/áudio, ENV, restore test e canário ainda pendentes.
+- Os testes de regressão foram ajustados para usar diretório temporário de estado e não escrever em /run/xlxd-tx-pause. Verificação final PROD confirmou PID/hash inalterados.
+
+
+### Source PROD exato e candidato rapid-loop — 2026-12-25
+
+- Source/build PROD recuperados: receita combinada + GAIN_YSF_TO_DMR=0 reproduz exatamente a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8 (1.725.632 bytes). O ganho YSF→DMR atual permanece 0 dB.
+- Patch rapid-loop aplicado ao source exato; candidato LAB SHA-256 630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae (1.812.320 bytes).
+- SW/LAB PASS: build completo; C++ MayTransmit gate, no-renew, outras estações, módulos/protocolos, módulo E, manual release e namespace de estado separado; regressões TOT180 e DMR TX Pause; PHP/helper tests.
+- O detector escreve rapid-loop-active/rapid-loop-active-detail e não sobrescreve loop-active legado.
+- WartyWallaby não é staging compatível: XLX999/XLXD antigo e AMBEd legado, diferente do runtime XOMBE V13. Não foi alterado.
+- PROD permanece intacta: PID 1591068, SHA a4058ea0... Nenhum binário, config, painel ou serviço foi substituído.
+- Gates restantes antes de canário: backup + restore operacional verificado; teste visual da página privada; staging XOMBE compatível ou janela canário; validação de áudio real e DMR/YSF/D-STAR. Estado: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE.

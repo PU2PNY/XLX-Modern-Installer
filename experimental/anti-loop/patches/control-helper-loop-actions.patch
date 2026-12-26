@@ -1,0 +1,17 @@
+--- a/xlx026-control-helper
++++ b/xlx026-control-helper
+@@ -26,6 +26,14 @@
+     [[ "$#" -eq 1 ]] || exit 64
+     [[ -r "$HEALTH_SNAPSHOT" ]] || { echo '{"ok":false,"error":"snapshot_unavailable"}'; exit 69; }
+     exec /usr/bin/cat "$HEALTH_SNAPSHOT"
++    ;;
++  loop-block-status)
++    [[ "$#" -eq 1 ]] || exit 64
++    exec /usr/bin/python3 /usr/local/sbin/xlx026-loop-block-helper.py status
++    ;;
++  loop-block-release)
++    [[ "$#" -eq 4 ]] || exit 64
++    exec /usr/bin/python3 /usr/local/sbin/xlx026-loop-block-helper.py release "$2" "$3" "$4"
+     ;;
+   soak-dashboard)
+     [[ "$#" -eq 2 && "$2" =~ ^(24h|7d|15d)$ ]] || exit 64

@@ -195,3 +195,20 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 
 | T-PROD-AUDIO-003 | DSP-002/003 / HELIX-002 | mapear CAGC AMBED versus XOMBE Direct | CAGC existe no caminho CVocodecChannel; adapter Direct com AMBED_XOMBE_DIRECT=1 chama xombe_xc_frame e retorna antes do CSignalProcessor | DOC + PROD config | PASS para distinção de caminhos; HW pendente |
 | T-PROD-AUDIO-004 | DSP-002 / PERF-001 | confirmar isolamento de estado CAGC por stream | CAGC pertence ao objeto CVocodecChannel; pool reutiliza canais; reset do estado AGC em Open/Close não comprovado | DOC | PENDENTE |
+
+
+## TEST-076 — LOOP-001..LOOP-012: detector no perfil exato de produção
+
+- Fixture/replay PROD PY1MBY: 46 streams DMR no módulo C; 13 janelas deslizantes sobrepostas satisfazem quatro TX consecutivas, duração <=10 s, gaps EOT→abertura <=2 s e janela total <=45 s. Uma quarta TX de 43 s não é classificada como loop.
+- DOC/SW PASS: receita combinada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 reproduziu baseline 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f.
+- DOC/SW PASS: aplicar production-profile-gain0.patch (GAIN_YSF_TO_DMR=0) reproduziu exatamente o ELF PROD a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes.
+- SW/LAB PASS: g3-nat-active-profile-rapid-loop.patch aplica limpo ao source exato; cadeia de dois patches reproduz os arquivos da worktree candidata.
+- SW/LAB PASS: make clean && make -j2 no source exato com detector; candidato SHA-256 630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae, 1.812.320 bytes.
+- SW/LAB PASS: C++ testa o gate real MayTransmit; 3 TX não bloqueiam; 4ª TX elegível bloqueia; retries não renovam; outra estação, módulo e protocolo permanecem livres; gap >2 s e TX >10 s resetam; módulo E e PROTOCOL_XLX interlink isentos; helper rejeita protocolo 4; SID duplicado, cabeçalho duplicado, close órfão/late-entry e TX sobrepostas não contam; ADMIN release remove somente a identidade selecionada.
+- SW/LAB PASS: o detector usa rapid-loop-active/rapid-loop-active-detail, sem sobrescrever loop-active do detector legado/DMR pause.
+- SW/LAB PASS: regressões existentes TOT180 (DCS/YSF/DMR MMDVM) e DMR TX Pause; fixtures sincronizam timestamp monotônico e usam diretório temporário isolado.
+- SW/LAB PASS: PHP lint; patch mínimo da página /controle aplica limpo ao arquivo PROD exato e preserva o restante; patch do wrapper aplica limpo e bash -n PASS; sudoers restrito aplica limpo e visudo -c PASS; py_compile e helper tests (status, motivo, início, protocolo, release e callsign inválido).
+- ENV PENDENTE: WartyWallaby executa XLX999 com XLXD antigo (923.256 bytes) e AMBEd legado, não XOMBE V13; não é staging compatível sem upgrade separado. Nenhum serviço foi alterado.
+- PROD observado sem mudança: PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
+- PENDENTE: backup/restore operacional, validação visual browser /controle, staging compatível ou canário controlado, áudio real/HW e regressões ao vivo DMR/YSF/D-STAR.
+- Classificação: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE.
