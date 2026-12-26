@@ -39,6 +39,8 @@ int main()
     assert(expiryBefore==expiryAfter);
     CCallsign other("PY2ABC");
     assert(g.MayTransmit(other,testIp,PROTOCOL_DMRMMDVM,'C'));
+    for(int i=0;i<4;++i) tx(g,cs,'C',PROTOCOL_XLX);
+    assert(!g.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_XLX)); // interlinks are exempt
     assert(g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'A'));
     assert(g.MayTransmit(cs,testIp,PROTOCOL_YSF,'C'));
     assert(!g.IsCallsignLoopBlocked(cs,NULL,'A',PROTOCOL_DMRMMDVM));
