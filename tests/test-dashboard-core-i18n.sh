@@ -20,6 +20,9 @@ trap 'rm -rf "$tmp"' EXIT
 CORE_FILES=(
   index.php ranking-v2-view.php
   assets/app.js assets/ao-vivo-authorized-sync-v1.js assets/mtr.js
+  assets/digital-lab.js assets/digital-lab-operator.js digital-lab-native.php
+  certificado-view.php safari9-test.html flags/index.php
+  site.webmanifest llms.txt api/certificado.php api/ham-weather.php api/common.php
 )
 
 # Mixed fragments observed before whole-phrase keys existed.
