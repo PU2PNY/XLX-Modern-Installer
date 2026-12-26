@@ -6,7 +6,7 @@ with tempfile.TemporaryDirectory() as d:
     code=src.read_text().replace('BASE="/run/xlxd-tx-pause"',f'BASE="{root}"')
     helper=root/"helper.py";helper.write_text(code)
     expiry=int(time.time())+240
-    (root/"loop-active-detail").write_text(f"PY1MBY C 6 {expiry}\nPY2ABC A 7 {expiry}\n")
+    (root/"rapid-loop-active-detail").write_text(f"PY1MBY C 6 {expiry}\nPY2ABC A 7 {expiry}\n")
     data=json.loads(subprocess.run(["python3",str(helper),"status"],capture_output=True,text=True,check=True).stdout)
     assert len(data["active"])==2
     assert data["active"][0]["protocol_name"]=="DMR MMDVM"
