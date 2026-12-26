@@ -95,7 +95,7 @@
 -{
 +void CGateKeeper::ReportRapidStreamOpen(char module, const CCallsign &myCallsign, int protocol)
 +{
-+    if ( module < 'A' || module > 'D' ) return;
++    if ( protocol == PROTOCOL_XLX || module < 'A' || module > 'D' ) return;
 +    std::lock_guard<std::mutex> lock(m_LoopMutex);
 +
 +    bool pruned = false;
@@ -121,7 +121,7 @@
 +    char module, const CCallsign &myCallsign, int protocol,
 +    const std::chrono::steady_clock::time_point &closeTime)
 +{
-+    if ( module < 'A' || module > 'D' ) return;
++    if ( protocol == PROTOCOL_XLX || module < 'A' || module > 'D' ) return;
 +    std::lock_guard<std::mutex> lock(m_LoopMutex);
 +    CRapidLoopHistory &history = m_RapidStreamHistory[module - 'A'];
 +
@@ -237,7 +237,7 @@
 +
 +bool CGateKeeper::IsRapidLoopSuppressed(const CCallsign &myCallsign, char module, int protocol)
 +{
-+    if ( module < 'A' || module > 'D' ) return false;
++    if ( protocol == PROTOCOL_XLX || module < 'A' || module > 'D' ) return false;
 +    std::lock_guard<std::mutex> lock(m_LoopMutex);
 +    CRapidLoopKey key;
 +    key.m_Callsign = myCallsign;
