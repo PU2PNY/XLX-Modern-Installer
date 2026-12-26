@@ -207,7 +207,7 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - SW/LAB PASS: C++ testa o gate real MayTransmit; 3 TX não bloqueiam; 4ª TX elegível bloqueia; retries não renovam; outra estação, módulo e protocolo permanecem livres; gap >2 s e TX >10 s resetam; módulo E isento; ADMIN release remove somente a identidade selecionada.
 - SW/LAB PASS: o detector usa rapid-loop-active/rapid-loop-active-detail, sem sobrescrever loop-active do detector legado/DMR pause.
 - SW/LAB PASS: regressões existentes TOT180 (DCS/YSF/DMR MMDVM) e DMR TX Pause; fixtures sincronizam timestamp monotônico e usam diretório temporário isolado.
-- SW/LAB PASS: PHP lint; patch mínimo da página /controle aplica limpo ao arquivo PROD exato e preserva o restante; patch do wrapper aplica limpo e bash -n PASS; py_compile e helper tests (status, motivo, início, protocolo, release e callsign inválido).
+- SW/LAB PASS: PHP lint; patch mínimo da página /controle aplica limpo ao arquivo PROD exato e preserva o restante; patch do wrapper aplica limpo e bash -n PASS; sudoers restrito aplica limpo e visudo -c PASS; py_compile e helper tests (status, motivo, início, protocolo, release e callsign inválido).
 - ENV PENDENTE: WartyWallaby executa XLX999 com XLXD antigo (923.256 bytes) e AMBEd legado, não XOMBE V13; não é staging compatível sem upgrade separado. Nenhum serviço foi alterado.
 - PROD observado sem mudança: PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
 - PENDENTE: backup/restore operacional, validação visual browser /controle, staging compatível ou canário controlado, áudio real/HW e regressões ao vivo DMR/YSF/D-STAR.
