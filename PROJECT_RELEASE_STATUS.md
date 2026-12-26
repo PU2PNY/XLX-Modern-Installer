@@ -571,7 +571,7 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 ### Source PROD exato e candidato rapid-loop — 2026-12-25
 
 - Source/build PROD recuperados: receita combinada + GAIN_YSF_TO_DMR=0 reproduz exatamente a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8 (1.725.632 bytes). O ganho YSF→DMR atual permanece 0 dB.
-- Patch rapid-loop aplicado ao source exato; candidato LAB SHA-256 389afd28ed6ce084a6df495f417164a12ce1264e35554bde2c858a70d8bd6e41 (1.812.320 bytes).
+- Patch rapid-loop aplicado ao source exato; candidato LAB SHA-256 630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae (1.812.320 bytes).
 - SW/LAB PASS: build completo; C++ MayTransmit gate, no-renew, outras estações, módulos/protocolos, módulo E, manual release e namespace de estado separado; regressões TOT180 e DMR TX Pause; PHP/helper tests.
 - O detector escreve rapid-loop-active/rapid-loop-active-detail e não sobrescreve loop-active legado.
 - WartyWallaby não é staging compatível: XLX999/XLXD antigo e AMBEd legado, diferente do runtime XOMBE V13. Não foi alterado.
