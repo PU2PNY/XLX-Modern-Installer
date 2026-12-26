@@ -49,6 +49,8 @@ echo "[vendored installer]"
 bash "$ROOT/tests/test-vendored-installer.sh" || failures=$((failures+1))
 echo "[native i18n]"
 php "$ROOT/tests/test-native-i18n.php" || failures=$((failures+1))
+echo "[admin runtime texts]"
+php "$ROOT/tests/test-admin-runtime-texts.php" || failures=$((failures+1))
 echo "[optional certificates]"
 php "$ROOT/tests/test-certificates-optional.php" || failures=$((failures+1))
 echo "[route i18n]"

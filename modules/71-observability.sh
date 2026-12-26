@@ -10,6 +10,11 @@ say(){ [[ "$UI_LANG" == en ]]&&printf '%s' "$2"||printf '%s' "$1"; }
 ok(){ printf '\033[0;32m[OK]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[0;31m[ERROR]\033[0m %s\n' "$*" >&2;exit 1; }
 [[ "$(id -u)" -eq 0 ]]||fail "$(say 'Execute como root.' 'Run as root.')"
+# Minimal VPS images do not ship "file"; --check stays read-only.
+if ! command -v file >/dev/null 2>&1; then
+  [[ "$MODE" != check ]] || { ok "$(say 'O pacote "file" será instalado junto com as dependências.' 'Package "file" will be installed with the dependencies.')"; exit 0; }
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq file >/dev/null
+fi
 for c in python3 install systemctl sha256sum timeout file;do command -v "$c" >/dev/null||fail "$(say "Comando ausente: $c" "Missing command: $c")";done
 for f in observability/health/health_monitor.py observability/dmr-data/monitor.py observability/dmr-data/dmr_bptc_decode observability/dmr-meta/monitor.py observability/ysf-data/monitor.py observability/ysf-data/ysf_decode observability/transmission-analyzer/monitor.py observability/history/history-collector.php observability/self-test/regression-self-test;do [[ -f "$ROOT/$f" ]]||fail "$(say "Arquivo ausente: $f" "Missing file: $f")";done
 python3 -m py_compile "$ROOT/observability/health/health_monitor.py" "$ROOT/observability/dmr-data/monitor.py" "$ROOT/observability/dmr-meta/monitor.py" "$ROOT/observability/ysf-data/monitor.py" "$ROOT/observability/transmission-analyzer/monitor.py"

@@ -336,10 +336,10 @@ select_certificates() {
 bootstrap_install_prerequisites() {
     local package
     local needed=()
-    for package in ca-certificates curl git rsync sqlite3; do
+    for package in ca-certificates curl file git rsync sqlite3; do
         case "$package" in
             ca-certificates) [ -f /etc/ssl/certs/ca-certificates.crt ] || needed+=("$package") ;;
-            curl|git|rsync|sqlite3) command -v "$package" >/dev/null 2>&1 || needed+=("$package") ;;
+            curl|file|git|rsync|sqlite3) command -v "$package" >/dev/null 2>&1 || needed+=("$package") ;;
         esac
     done
     [ "${#needed[@]}" -eq 0 ] && return 0

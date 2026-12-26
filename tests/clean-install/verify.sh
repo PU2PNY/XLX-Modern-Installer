@@ -67,4 +67,11 @@ ok 'protected core, rollback and reinstall'
 grep -Fq 'Clean install day' /var/lib/xlx-certificates/settings.json || fail 'update lost the Admin choices'
 [[ "$(status "$site/ao-vivo")" == 200 ]] || fail 'dashboard after update'
 ok 'dashboard update keeps the settings'
+echo CONFIRMO_ATUALIZACAO_XLX_MODERN | bash "$installer/update.sh" --apply --ui-lang=en >/tmp/update2.log 2>&1 || { tail -40 /tmp/update2.log; fail 'update.sh'; }
+grep -Eq 'could not be updated' /tmp/update2.log && { tail -40 /tmp/update2.log; fail 'update.sh left a component behind'; }
+[[ "$(status "$site/certificado")" == 200 ]] || fail 'dashboard after update.sh'
+grep -Fq 'Clean install day' /var/lib/xlx-certificates/settings.json || fail 'update.sh lost the Admin choices'
+bash "$(ls -d /var/backups/xlx-reflector/dashboard-update-*/ROLLBACK.sh | tail -1)" >/dev/null || fail 'update rollback'
+[[ "$(status "$site/ao-vivo")" == 200 ]] || fail 'dashboard after rollback'
+ok 'update.sh and its rollback'
 echo 'CLEAN_INSTALL=PASS'
