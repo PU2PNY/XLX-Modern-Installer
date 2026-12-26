@@ -197,16 +197,18 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 | T-PROD-AUDIO-004 | DSP-002 / PERF-001 | confirmar isolamento de estado CAGC por stream | CAGC pertence ao objeto CVocodecChannel; pool reutiliza canais; reset do estado AGC em Open/Close não comprovado | DOC | PENDENTE |
 
 
-## TEST-076 — LOOP-001..LOOP-012: detector de rajadas curtas no perfil combinado
+## TEST-076 — LOOP-001..LOOP-012: detector no perfil exato de produção
 
-- Fixture/replay PY1MBY PROD: 46 streams DMR observados no módulo C; 13 janelas deslizantes sobrepostas satisfazem quatro TX consecutivas, duração <=10 s, gaps EOT→abertura <=2 s e janela total <=45 s. As janelas se sobrepõem e não representam 13 penalidades independentes.
-- DOC/SW PASS: a receita versionada build-xlxd-g3-nat-v13-combined.sh reproduziu o baseline histórico SHA-256 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f (1.725.632 bytes).
-- SW/LAB PASS: patch rapid-loop aplica limpo ao resultado da receita combinada; checkout de aplicação reproduz os mesmos arquivos-fonte do LAB.
-- SW/LAB PASS: make clean && make -j2 no perfil combinado com detector adicional.
-- SW/LAB PASS: C++ state test confirma 3 TX sem bloqueio; 4ª TX elegível bloqueia; isolamento módulo/protocolo; gap >2 s reseta; TX >10 s reseta; módulo E isento; desbloqueio manual é consumido no próximo header e remove o snapshot.
-- SW/LAB PASS: regressão existente TOT180 (DCS/YSF/DMR MMDVM) e DMR TX Pause; fixtures atualizadas para usar diretório de estado isolado e sincronizar relógio monotônico sintético.
-- SW/LAB PASS: PHP lint, bash -n do wrapper/testes, py_compile e testes isolados do helper (status, protocolo, motivo, início, release e callsign inválido).
-- LAB candidato combinado + rapid-loop: SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b (1.812.320 bytes).
-- PROD observado sem mudança: PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8 (1.725.632 bytes).
-- PENDENTE: recuperar fonte/flags exatos do ELF PROD a4058ea0...; regressões de áudio real/HW, YSF VW em rádio, canário ENV, restore test, browser visual do painel e produção.
-- Classificação: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE. O baseline histórico 6dd580 não é substituto automático do ELF ativo a4058ea0.
+- Fixture/replay PROD PY1MBY: 46 streams DMR no módulo C; 13 janelas deslizantes sobrepostas satisfazem quatro TX consecutivas, duração <=10 s, gaps EOT→abertura <=2 s e janela total <=45 s. Uma quarta TX de 43 s não é classificada como loop.
+- DOC/SW PASS: receita combinada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 reproduziu baseline 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f.
+- DOC/SW PASS: aplicar production-profile-gain0.patch (GAIN_YSF_TO_DMR=0) reproduziu exatamente o ELF PROD a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes.
+- SW/LAB PASS: g3-nat-active-profile-rapid-loop.patch aplica limpo ao source exato; cadeia de dois patches reproduz os arquivos da worktree candidata.
+- SW/LAB PASS: make clean && make -j2 no source exato com detector; candidato SHA-256 fdbe292ebb8d6b9c20defe4d4e8b82929aba925c2cea85b5dcae4e7f4c08b88b, 1.812.320 bytes.
+- SW/LAB PASS: C++ testa o gate real MayTransmit; 3 TX não bloqueiam; 4ª TX elegível bloqueia; retries não renovam; outra estação, módulo e protocolo permanecem livres; gap >2 s e TX >10 s resetam; módulo E isento; ADMIN release remove somente a identidade selecionada.
+- SW/LAB PASS: o detector usa rapid-loop-active/rapid-loop-active-detail, sem sobrescrever loop-active do detector legado/DMR pause.
+- SW/LAB PASS: regressões existentes TOT180 (DCS/YSF/DMR MMDVM) e DMR TX Pause; fixtures sincronizam timestamp monotônico e usam diretório temporário isolado.
+- SW/LAB PASS: PHP lint, bash -n, py_compile e helper tests (status, motivo, início, protocolo, release e callsign inválido).
+- ENV PENDENTE: WartyWallaby executa XLX999 com XLXD antigo (923.256 bytes) e AMBEd legado, não XOMBE V13; não é staging compatível sem upgrade separado. Nenhum serviço foi alterado.
+- PROD observado sem mudança: PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
+- PENDENTE: backup/restore operacional, validação visual browser /controle, staging compatível ou canário controlado, áudio real/HW e regressões ao vivo DMR/YSF/D-STAR.
+- Classificação: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE.
