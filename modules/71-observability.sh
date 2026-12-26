@@ -293,7 +293,7 @@ fi
 # Report only the non-OK Health checks from the freshly generated snapshot.
 # This keeps expected conditions such as a pending ACME certificate visible
 # without treating them as a structural installation failure or exposing secrets.
-python3 - /var/lib/xlx-modern-health-monitor/operational.json <<'PYHEALTHDIAG'
+XLX_UI_LANG="$UI_LANG" python3 - /var/lib/xlx-modern-health-monitor/operational.json "$ROOT/dashboard/lib/admin-runtime-texts.json" <<'PYHEALTHDIAG'
 import json,sys
 path=sys.argv[1]
 with open(path,encoding='utf-8') as f:
@@ -308,8 +308,16 @@ for key,row in sorted(checks.items()):
     label=' '.join(str(row.get('label','')).split())
     detail=' '.join(str(row.get('detail','')).split())
     non_ok.append((str(key),label,detail))
+import os
+english=os.environ.get('XLX_UI_LANG')=='en'
+with open(sys.argv[2],encoding='utf-8') as f:
+    texts=json.load(f)['en'] if english else {}
 for key,label,detail in non_ok:
-    print(f'[WARNING] Health check {key}: {label} — {detail}')
+    # The monitor writes Portuguese; without an exact translation show the key only.
+    if english:
+        label=texts.get(label,'')
+        detail=texts.get(detail,'see "Operational Health" in the private Admin')
+    print(f'[{"WARNING" if english else "ATENÇÃO"}] Health {key}: {label} — {detail}'.replace(':  —',':'))
 print(f'HEALTH_NON_OK={len(non_ok)}')
 PYHEALTHDIAG
 

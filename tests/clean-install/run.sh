@@ -20,7 +20,7 @@ done
 docker exec "$box" mkdir -p /usr/src/XLX-Modern-Installer
 tar -C "$root" --exclude=.git -cf - . | docker exec -i "$box" tar -C /usr/src/XLX-Modern-Installer -xf -
 
-password='clean-install-only'
+password="$(openssl rand -hex 12)"
 yes=Y; [[ "$ui" == pt-BR ]] && yes=S
 # Questions 1 to 21, then the final confirmation.
 printf '%s\n' 999 xlx.example.org admin@example.org N0CALL Testland UTC '' '' '' '' N "$yes" '' '' '' N 'Test City' 99999 admin gerencia "$password" "$password" '' |

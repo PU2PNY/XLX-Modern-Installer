@@ -998,4 +998,5 @@ return [
     'seo.llms.protocol_list' => 'D-STAR, DMR y C4FM/YSF.',
     'seo.llms.ranking_title' => 'Nota sobre la clasificación',
     'seo.llms.ranking_note' => 'Las clasificaciones usan el historial disponible en los registros y las conexiones activas; no abarcan necesariamente toda la historia del servidor.',
+    'header.dmr_voice' => '(voz) •',
 ];
