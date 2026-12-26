@@ -257,7 +257,7 @@ A receita histórica reproduz 6dd580, mas o ELF PROD atual é a4058ea0d87bff59f6
 
 A receita combinada foi reconstruída e reproduziu o baseline histórico 6dd580... A comparação ELF identificou somente um float em .rodata: 1.0 no baseline e 0.0 no PROD, usado por CYsfProtocol::IsValidwirexPacket/AdjustAmbeGain. Aplicar GAIN_YSF_TO_DMR=0 reproduziu exatamente o ELF PROD a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. O ganho atual YSF→DMR deve permanecer 0 dB.
 
-O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 fdbe292ebb8d6b9c20defe4d4e8b82929aba925c2cea85b5dcae4e7f4c08b88b. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
+O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 389afd28ed6ce084a6df495f417164a12ce1264e35554bde2c858a70d8bd6e41. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
 
 O estado do detector novo foi separado em rapid-loop-active e rapid-loop-active-detail para não sobrescrever loop-active do detector legado/DMR Pause. O staging WartyWallaby não é compatível com o perfil XOMBE V13 (usa AMBEd legado), portanto não foi modificado. Decisão: source/build recuperados; produção ainda não promover até backup/restore validado, UI/browser, staging compatível ou canário controlado, e áudio/protocolos reais.
 
@@ -269,3 +269,10 @@ A interface /controle executa o wrapper xlx026-control-helper por sudo como www-
 - `xlx026-control-helper loop-block-release *`
 
 O wrapper mantém allowlist e valida quantidade de argumentos; o helper valida callsign, módulo e protocolo. A página exige sessão ADMIN, CSRF, senha e confirmação, e registra auditoria. O arquivo candidato passou `visudo -c`. Não conceder shell root nem wildcard para outras ações.
+
+
+## DEC-2026-12-26-041 — Excluir explicitamente peers XLX interlink do detector de rajadas
+
+O requisito é bloquear a estação que produz PTTs curtos consecutivos, sem bloquear interlinks/refletores peers. Embora os call sites atuais do gate não passem PROTOCOL_XLX, o detector agora rejeita explicitamente PROTOCOL_XLX em ReportRapidStreamOpen, ReportRapidStreamClose e IsRapidLoopSuppressed. O helper ADMIN também rejeita protocolo 4; a interface não oferece desbloqueio para esse protocolo.
+
+Teste SW/LAB: quatro TX sintéticas PROTOCOL_XLX não criam bloqueio; o helper ignora estado de protocolo 4 e rejeita release para ele. Preservar links e tráfego de peers como requisito permanente.
