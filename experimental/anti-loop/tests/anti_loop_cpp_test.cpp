@@ -10,11 +10,13 @@
 #error "XLX_LOOP_TEST_STATE_DIR must point to an isolated temporary directory"
 #endif
 CReflector g_Reflector;
-static void tx(CGateKeeper &g,const CCallsign &cs,char module,int protocol,int ms=60)
+static uint16 nextTestSid=100;
+static void tx(CGateKeeper &g,const CCallsign &cs,char module,int protocol,int ms=60,uint16 sid=0)
 {
-    g.ReportRapidStreamOpen(module,cs,protocol);
+    if(!sid) sid=nextTestSid++;
+    g.ReportRapidStreamOpen(module,cs,protocol,sid);
     std::this_thread::sleep_for(std::chrono::milliseconds(ms));
-    g.ReportRapidStreamClose(module,cs,protocol,std::chrono::steady_clock::now());
+    g.ReportRapidStreamClose(module,cs,protocol,sid,std::chrono::steady_clock::now());
 }
 int main()
 {
@@ -60,10 +62,48 @@ int main()
     tx(longTx,cs,'C',PROTOCOL_DMRMMDVM);
     tx(longTx,cs,'C',PROTOCOL_DMRMMDVM);
     tx(longTx,cs,'C',PROTOCOL_DMRMMDVM);
-    longTx.ReportRapidStreamOpen('C',cs,PROTOCOL_DMRMMDVM);
+    longTx.ReportRapidStreamOpen('C',cs,PROTOCOL_DMRMMDVM,900);
     std::this_thread::sleep_for(std::chrono::milliseconds(10100));
-    longTx.ReportRapidStreamClose('C',cs,PROTOCOL_DMRMMDVM,std::chrono::steady_clock::now());
+    longTx.ReportRapidStreamClose('C',cs,PROTOCOL_DMRMMDVM,900,std::chrono::steady_clock::now());
     assert(!longTx.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+
+    // Repeated SID after close is a retry/late-entry, not another PTT.
+    CGateKeeper sidGuard;
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,501);
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,502);
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,502); // duplicate SID resets sequence
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,503);
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,504);
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,505);
+    assert(!sidGuard.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+    tx(sidGuard,cs,'C',PROTOCOL_DMRMMDVM,60,506);
+    assert(sidGuard.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+
+    // Duplicate header for an already-open SID is counted once only.
+    CGateKeeper duplicateHeader;
+    duplicateHeader.ReportRapidStreamOpen('C',cs,PROTOCOL_DMRMMDVM,601);
+    duplicateHeader.ReportRapidStreamOpen('C',cs,PROTOCOL_DMRMMDVM,601);
+    duplicateHeader.ReportRapidStreamClose('C',cs,PROTOCOL_DMRMMDVM,601,std::chrono::steady_clock::now());
+    tx(duplicateHeader,cs,'C',PROTOCOL_DMRMMDVM);
+    tx(duplicateHeader,cs,'C',PROTOCOL_DMRMMDVM);
+    assert(!duplicateHeader.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+    tx(duplicateHeader,cs,'C',PROTOCOL_DMRMMDVM);
+    assert(duplicateHeader.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+
+    // Overlapping streams are ignored; they cannot become a false sequence.
+    CGateKeeper overlap;
+    CCallsign otherOverlap("PY2ABC");
+    overlap.ReportRapidStreamOpen('C',cs,PROTOCOL_DMRMMDVM,701);
+    overlap.ReportRapidStreamOpen('C',otherOverlap,PROTOCOL_DMRMMDVM,702);
+    overlap.ReportRapidStreamClose('C',cs,PROTOCOL_DMRMMDVM,701,std::chrono::steady_clock::now());
+    overlap.ReportRapidStreamClose('C',otherOverlap,PROTOCOL_DMRMMDVM,702,std::chrono::steady_clock::now());
+    for(int i=0;i<4;++i) tx(overlap,cs,'C',PROTOCOL_DMRMMDVM);
+    assert(overlap.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+
+    // Orphan close/late-entry without an admitted open is not counted.
+    CGateKeeper lateEntry;
+    lateEntry.ReportRapidStreamClose('C',cs,PROTOCOL_DMRMMDVM,999,std::chrono::steady_clock::now());
+    assert(!lateEntry.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
 
     // Module E remains exempt.
     CGateKeeper echo;
