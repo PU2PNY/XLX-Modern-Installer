@@ -251,3 +251,12 @@ A receita versionada G3/NAT + XOMBE V13 + DMR TX Pause + YSF keep-link + TOT180 
 O build combinado com a nova camada passou SW/LAB e as regressões sintéticas TOT180 e DMR TX Pause. Candidato resultante SHA-256 cc823bee390ed7a1cf12b3108ce582b6a349b6093a8c77317a83649acfbb73b (1.812.320 bytes).
 
 A receita histórica reproduz 6dd580, mas o ELF PROD atual é a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. A diferença indica alterações posteriores não recuperadas. Decisão: não promover nem substituir o runtime até recuperar/pinar a fonte e flags do ELF ativo ou aprovar explicitamente uma reconstrução controlada; exigir regressões de áudio/protocolos, backup/restore e canário.
+
+
+## DEC-2026-12-25-039 — Source PROD exato recuperado; separar namespace do estado rapid-loop
+
+A receita combinada foi reconstruída e reproduziu o baseline histórico 6dd580... A comparação ELF identificou somente um float em .rodata: 1.0 no baseline e 0.0 no PROD, usado por CYsfProtocol::IsValidwirexPacket/AdjustAmbeGain. Aplicar GAIN_YSF_TO_DMR=0 reproduziu exatamente o ELF PROD a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. O ganho atual YSF→DMR deve permanecer 0 dB.
+
+O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 fdbe292ebb8d6b9c20defe4d4e8b82929aba925c2cea85b5dcae4e7f4c08b88b. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
+
+O estado do detector novo foi separado em rapid-loop-active e rapid-loop-active-detail para não sobrescrever loop-active do detector legado/DMR Pause. O staging WartyWallaby não é compatível com o perfil XOMBE V13 (usa AMBEd legado), portanto não foi modificado. Decisão: source/build recuperados; produção ainda não promover até backup/restore validado, UI/browser, staging compatível ou canário controlado, e áudio/protocolos reais.
