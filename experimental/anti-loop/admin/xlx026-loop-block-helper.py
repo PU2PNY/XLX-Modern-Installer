@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 import fcntl,json,os,re,sys,time
-BASE="/run/xlxd-tx-pause"; ACTIVE=BASE+"/loop-active-detail"; UNBLOCK=BASE+"/loop-unblock"
+BASE="/run/xlxd-tx-pause"; ACTIVE=BASE+"/rapid-loop-active-detail"; UNBLOCK=BASE+"/loop-unblock"
 CALL_RE=re.compile(r"^[A-Z0-9]{3,8}$"); MODULE_RE=re.compile(r"^[A-D]$"); PROTOCOLS=set(range(1,13))
 PROTOCOL_NAMES={1:"D-STAR DExtra",2:"D-STAR DPlus",3:"D-STAR DCS",4:"XLX interlink",5:"DMR+",6:"DMR MMDVM",7:"YSF/C4FM",8:"D-STAR G3",9:"IMRS",10:"M17",11:"NXDN",12:"P25"}
 def status():
