@@ -13,7 +13,7 @@ SUDOERS=/etc/sudoers.d/xlx-modern-control
 UI_LANG="${XLX_UI_LANG:-pt-BR}"
 say(){ [[ "$UI_LANG" == en ]]&&printf '%s' "$2"||printf '%s' "$1"; }
 ok(){ printf '\033[0;32m[OK]\033[0m %s\n' "$*"; }
-fail(){ printf '\033[0;31m[ERRO]\033[0m %s\n' "$*" >&2; exit 1; }
+fail(){ printf '\033[0;31m%s\033[0m %s\n' "$(say '[ERRO]' '[ERROR]')" "$*" >&2; exit 1; }
 [[ "$(id -u)" -eq 0 ]]||fail "$(say 'Execute como root.' 'Run as root.')"
 [[ -s "$ROUTE_FILE" ]]||fail "$(say 'Rota Admin ausente.' 'Admin route missing.')"
 slug="$(tr -d '\r\n' < "$ROUTE_FILE")"

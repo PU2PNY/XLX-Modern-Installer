@@ -9,24 +9,27 @@ declare(strict_types=1);
  * php render-placeholders.php /var/www/html/xlx-dashboard
  */
 
+$en = getenv('XLX_UI_LANG') === 'en';
+$say = static fn(string $pt, string $english): string => $en ? $english : $pt;
+
 $target = $argv[1] ?? '';
 
 if ($target === '' || !is_dir($target)) {
-    fwrite(STDERR, "ERROR: dashboard target not found: {$target}\n");
+    fwrite(STDERR, $say("ERRO: destino do painel não encontrado: {$target}\n", "ERROR: dashboard target not found: {$target}\n"));
     exit(2);
 }
 
 $configFile = rtrim($target, DIRECTORY_SEPARATOR) . '/config/site.php';
 
 if (!is_file($configFile)) {
-    fwrite(STDERR, "ERROR: site configuration not found: {$configFile}\n");
+    fwrite(STDERR, $say("ERRO: configuração do site não encontrada: {$configFile}\n", "ERROR: site configuration not found: {$configFile}\n"));
     exit(3);
 }
 
 $config = require $configFile;
 
 if (!is_array($config)) {
-    fwrite(STDERR, "ERROR: invalid site configuration.\n");
+    fwrite(STDERR, $say("ERRO: configuração do site inválida.\n", "ERROR: invalid site configuration.\n"));
     exit(4);
 }
 
@@ -52,7 +55,7 @@ $required = [
 
 foreach ($required as $name => $value) {
     if (trim((string)$value) === '') {
-        fwrite(STDERR, "ERROR: required configuration missing: {$name}\n");
+        fwrite(STDERR, $say("ERRO: configuração obrigatória ausente: {$name}\n", "ERROR: required configuration missing: {$name}\n"));
         exit(5);
     }
 }
@@ -167,7 +170,7 @@ foreach ($iterator as $fileInfo) {
     $contents = file_get_contents($path);
 
     if ($contents === false) {
-        fwrite(STDERR, "ERROR: cannot read {$path}\n");
+        fwrite(STDERR, $say("ERRO: não foi possível ler {$path}\n", "ERROR: cannot read {$path}\n"));
         exit(6);
     }
 
@@ -189,7 +192,7 @@ foreach ($iterator as $fileInfo) {
 
     if ($contents !== $before) {
         if (file_put_contents($path, $contents) === false) {
-            fwrite(STDERR, "ERROR: cannot write {$path}\n");
+            fwrite(STDERR, $say("ERRO: não foi possível gravar {$path}\n", "ERROR: cannot write {$path}\n"));
             exit(7);
         }
 
@@ -258,7 +261,7 @@ foreach ($iterator as $fileInfo) {
 if ($unresolved !== []) {
     fwrite(
         STDERR,
-        "ERROR: unresolved dashboard placeholders:\n"
+        $say("ERRO: marcadores do painel não resolvidos:\n", "ERROR: unresolved dashboard placeholders:\n")
     );
 
     foreach ($unresolved as $token => $files) {
@@ -274,7 +277,7 @@ if ($unresolved !== []) {
 }
 
 printf(
-    "Placeholder rendering: OK | files changed: %d | replacements: %d\n",
+    $say("Renderização de marcadores: OK | arquivos alterados: %d | substituições: %d\n", "Placeholder rendering: OK | files changed: %d | replacements: %d\n"),
     $filesChanged,
     $replacementCount
 );

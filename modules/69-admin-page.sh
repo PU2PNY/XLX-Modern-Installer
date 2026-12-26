@@ -25,17 +25,20 @@ RADIO_HELPER="/usr/local/sbin/xlx-modern-radioid-helper"
 ACCESS_HELPER="/usr/local/sbin/xlx-modern-access-helper"
 SUDOERS="/etc/sudoers.d/xlx-modern-control"
 BACKUP_ROOT="/var/backups/xlx-reflector/admin"
-UI_LANG="${XLX_UI_LANG:-}"
-if [[ -z "$UI_LANG" && -f "$DASHBOARD_DIR/config/site.php" ]]; then
-  UI_LANG="$(php -r '$c=require $argv[1];echo (string)($c["locale"]["default"]??"");' "$DASHBOARD_DIR/config/site.php" 2>/dev/null || true)"
+# The page follows the dashboard language; terminal messages follow the operator's.
+DASHBOARD_LOCALE=""
+if [[ -f "$DASHBOARD_DIR/config/site.php" ]]; then
+  DASHBOARD_LOCALE="$(php -r '$c=require $argv[1];echo (string)($c["locale"]["default"]??"");' "$DASHBOARD_DIR/config/site.php" 2>/dev/null || true)"
 fi
-UI_LANG="${UI_LANG:-pt-BR}"
+UI_LANG="${XLX_UI_LANG:-${DASHBOARD_LOCALE:-pt-BR}}"
+[[ "$UI_LANG" == pt* ]] && UI_LANG=pt-BR || UI_LANG=en
+DASHBOARD_LOCALE="${DASHBOARD_LOCALE:-$UI_LANG}"
 WEBUSER="www-data"
 
 say(){ if [[ "$UI_LANG" == en ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 ok(){ printf '\033[0;32m[OK]\033[0m %s\n' "$*"; }
 warn(){ printf '\033[1;33m%s\033[0m %s\n' "$(say '[ATENÇÃO]' '[WARNING]')" "$*"; }
-fail(){ printf '\033[0;31m[ERRO]\033[0m %s\n' "$*" >&2; exit 1; }
+fail(){ printf '\033[0;31m%s\033[0m %s\n' "$(say '[ERRO]' '[ERROR]')" "$*" >&2; exit 1; }
 
 [[ "$(id -u)" -eq 0 ]] || fail "$(say 'Execute como root.' 'Run as root.')"
 [[ -d "$DASHBOARD_DIR" ]] || fail "$(say "Dashboard ausente: $DASHBOARD_DIR" "Dashboard not found: $DASHBOARD_DIR")"
@@ -74,7 +77,7 @@ existing_slug=""
 
 if [[ -z "$slug" && -n "$existing_slug" ]]; then
   slug="$existing_slug"
-  printf '%s: %s [reaproveitado]\n' "$(say 'Página administrativa oculta' 'Hidden administrative page')" "$slug"
+  printf '%s: %s [%s]\n' "$(say 'Página administrativa oculta' 'Hidden administrative page')" "$slug" "$(say 'reaproveitado' 'reused')"
 fi
 
 if [[ -z "$slug" ]]; then
@@ -177,10 +180,10 @@ visudo -cf "$SUDOERS" >/dev/null
 # specific identity/path and add the generic access/quick-links layer.
 cat "$ROOT/control/current-production-admin.php" > "$WORK/index.php"
 # Admin follows exactly the dashboard locale. Installer prompts remain PT-BR/English.
-case "$UI_LANG" in
+case "$DASHBOARD_LOCALE" in
   pt|pt-BR|pt_BR) ADMIN_UI_LANG='pt-BR' ;;
-  en|es|fr|de|it) ADMIN_UI_LANG="$UI_LANG" ;;
-  *) fail "$(say "Idioma do Admin não suportado: $UI_LANG" "Unsupported Admin language: $UI_LANG")" ;;
+  en|es|fr|de|it) ADMIN_UI_LANG="$DASHBOARD_LOCALE" ;;
+  *) fail "$(say "Idioma do Admin não suportado: $DASHBOARD_LOCALE" "Unsupported Admin language: $DASHBOARD_LOCALE")" ;;
 esac
 python3 "$ROOT/control/build-admin.py" "$WORK/index.php" "$ADMIN_UI_LANG"
 php -l "$WORK/index.php" >/dev/null
@@ -280,11 +283,11 @@ validate_admin_marker(){
   fi
 }
 validate_admin_marker "X-Robots-Tag noindex" 'X-Robots-Tag: noindex, nofollow, noarchive, nosnippet'
-validate_admin_marker "Known crawler deny" 'googlebot|bingbot'
-validate_admin_marker "Access Control section" 'id="access"'
-validate_admin_marker "RadioID section" 'id="radioid"'
-validate_admin_marker "Interlink action" 'access-interlink-add'
-validate_admin_marker "RadioID save action" 'radioid_save'
+validate_admin_marker "$(say 'Bloqueio de crawlers conhecidos' 'Known crawler deny')" 'googlebot|bingbot'
+validate_admin_marker "$(say 'Seção Controle de Acesso' 'Access Control section')" 'id="access"'
+validate_admin_marker "$(say 'Seção RadioID' 'RadioID section')" 'id="radioid"'
+validate_admin_marker "$(say 'Ação Interlink' 'Interlink action')" 'access-interlink-add'
+validate_admin_marker "$(say 'Ação de salvar RadioID' 'RadioID save action')" 'radioid_save'
 
 # The dashboard module runs before modules/70-nginx.sh on a clean install.
 # At this point the temporary Apache edge from the base installer may still be
@@ -314,7 +317,7 @@ if [[ "$FINAL_ADMIN_EDGE_READY" -eq 1 ]]; then
   fi
   grep -Fq "$TITLE" "$WORK/admin-web.html" || fail "$(say 'A rota Admin respondeu, mas não entregou a tela privada correta.' 'Admin route responded but did not deliver the correct private page.')"
   [[ -s "$WORK/admin-web.html" ]] || fail "$(say 'A rota Admin retornou resposta vazia.' 'Admin route returned an empty response.')"
-  LOGIN_MARKER="$(say 'Acesso restrito' 'Restricted access')"
+  LOGIN_MARKER='name="action" value="login"'
   grep -Fq "$LOGIN_MARKER" "$WORK/admin-web.html" || fail "$(say 'A rota Admin não entregou a tela de autenticação.' 'Admin route did not deliver the authentication page.')"
   ok "$(say "Rota privada do Admin validada localmente por $ADMIN_SCHEME." "Private Admin route validated locally over $ADMIN_SCHEME.")"
 else

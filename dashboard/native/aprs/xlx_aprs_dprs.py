@@ -1333,32 +1333,37 @@ def load_config(path: Path) -> dict[str, Any]:
     return cfg
 
 
+def say(pt: str, en: str) -> str:
+    lang = os.environ.get("XLX_UI_LANG") or os.environ.get("LANG", "")
+    return pt if lang.startswith("pt") else en
+
+
 def validate_config(cfg: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     r = cfg.get("reflector", {})
     a = cfg.get("aprs", {})
     if r.get("enabled"):
         if not base_callsign(str(r.get("client_callsign", ""))):
-            errors.append("reflector.client_callsign inválido")
+            errors.append(say("reflector.client_callsign inválido", "invalid reflector.client_callsign"))
         if str(r.get("module", ""))[:1] < "A" or str(r.get("module", ""))[:1] > "Z":
-            errors.append("reflector.module inválido")
+            errors.append(say("reflector.module inválido", "invalid reflector.module"))
         try:
             p = int(r.get("port", 0))
             if not 1 <= p <= 65535:
                 raise ValueError
         except Exception:
-            errors.append("reflector.port inválido")
+            errors.append(say("reflector.port inválido", "invalid reflector.port"))
     if a.get("enabled"):
         if not safe_callsign(str(a.get("login", ""))):
-            errors.append("aprs.login inválido")
+            errors.append(say("aprs.login inválido", "invalid aprs.login"))
         try:
             p = int(a.get("port", 0))
             if not 1 <= p <= 65535:
                 raise ValueError
         except Exception:
-            errors.append("aprs.port inválido")
+            errors.append(say("aprs.port inválido", "invalid aprs.port"))
         if a.get("tx_enabled") and str(a.get("passcode", "-1")).lower() in ("", "-1"):
-            errors.append("APRS TX exige passcode verificado ou valor auto")
+            errors.append(say("APRS TX exige passcode verificado ou valor auto", "APRS TX requires a verified passcode or the value auto"))
     return errors
 
 
@@ -1462,14 +1467,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         cfg = load_config(path)
         errors = validate_config(cfg)
     except Exception as exc:
-        print(f"ERRO: {exc}")
+        print(say("ERRO:", "ERROR:"), exc)
         return 2
     if args.check_config:
         if errors:
             for e in errors:
-                print("ERRO:", e)
+                print(say("ERRO:", "ERROR:"), e)
             return 2
-        print("OK: configuração válida")
+        print(say("OK: configuração válida", "OK: configuration is valid"))
         return 0
     return run_service(path)
 

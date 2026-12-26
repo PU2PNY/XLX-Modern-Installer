@@ -24,6 +24,31 @@ for arg in "$@"; do
     --check|--dry-run) MODE="check" ;;
     --dashboard-dir=*) DASHBOARD_DIR="${arg#*=}" ;;
     -h|--help)
+      if [[ "$UI_LANG" == en ]]; then
+      cat <<'HELP'
+XLX Modern Private Admin
+
+Usage:
+  sudo bash modules/68-control-panel.sh --check
+  sudo bash modules/68-control-panel.sh --dashboard-dir=/var/www/html/xlx-dashboard
+
+The Admin inherits the feature set validated in production:
+  - status, ports, logs, backups and tests;
+  - XLXD restart protected by password and confirmation;
+  - search, add, edit, delete and refresh of the RadioID database;
+  - whitelist, blacklist and XLXD terminal route;
+  - audit log, CSRF, rate limit and secure session.
+
+Credentials:
+  - the username is chosen during installation;
+  - the password is typed twice without being shown;
+  - only password_hash() is persisted;
+  - no password is written to the repository.
+
+For controlled automation, XLX_CONTROL_USERNAME and XLX_CONTROL_PASSWORD
+may be provided only to the local process.
+HELP
+      else
       cat <<'HELP'
 XLX Modern Private Admin
 
@@ -47,6 +72,7 @@ Credenciais:
 Para automação controlada, XLX_CONTROL_USERNAME e XLX_CONTROL_PASSWORD
 podem ser fornecidas somente no processo local.
 HELP
+      fi
       exit 0
       ;;
     *) echo "$(say '[ERRO] opção desconhecida:' '[ERROR] unknown option:') $arg" >&2; exit 2 ;;
@@ -86,25 +112,25 @@ build_admin_source(){
   # (fs.protected_regular) then refuses to reopen the file inside /tmp.
   cat "$BASE_INDEX" > "$out"
   python3 "$GENERICIZER" "$out" "$UI_LANG"
-  php -l "$out" >/dev/null || { fail "Admin PHP syntax validation failed"; return 1; }
-  grep -Fq "const CTRL_VER='1.5.1'" "$out" || { fail "Admin version marker missing"; return 1; }
-  grep -Fq 'id="access"' "$out" || { fail "Admin access section missing"; return 1; }
-  grep -Fq 'id="radioid"' "$out" || { fail "Admin RadioID section missing"; return 1; }
-  grep -Fq 'access-interlink-add' "$out" || { fail "Admin Interlink action missing"; return 1; }
-  grep -Fq "if(\$a==='radioid_save')" "$out" || { fail "Admin RadioID save action missing"; return 1; }
-  ! grep -Eq 'example\.invalid|/etc/legacy-control|/var/lib/legacy-control' "$out" || { fail "Legacy Admin identity/path found"; return 1; }
+  php -l "$out" >/dev/null || { fail "$(say 'Falha na validação de sintaxe PHP do Admin' 'Admin PHP syntax validation failed')"; return 1; }
+  grep -Fq "const CTRL_VER='1.5.1'" "$out" || { fail "$(say 'Marcador de versão do Admin ausente' 'Admin version marker missing')"; return 1; }
+  grep -Fq 'id="access"' "$out" || { fail "$(say 'Seção de acesso do Admin ausente' 'Admin access section missing')"; return 1; }
+  grep -Fq 'id="radioid"' "$out" || { fail "$(say 'Seção RadioID do Admin ausente' 'Admin RadioID section missing')"; return 1; }
+  grep -Fq 'access-interlink-add' "$out" || { fail "$(say 'Ação Interlink do Admin ausente' 'Admin Interlink action missing')"; return 1; }
+  grep -Fq "if(\$a==='radioid_save')" "$out" || { fail "$(say 'Ação de salvar RadioID do Admin ausente' 'Admin RadioID save action missing')"; return 1; }
+  ! grep -Eq 'example\.invalid|/etc/legacy-control|/var/lib/legacy-control' "$out" || { fail "$(say 'Identidade ou caminho legado do Admin encontrado' 'Legacy Admin identity/path found')"; return 1; }
 }
 
 validate_sources(){
   for file in "$BASE_INDEX" "$GENERICIZER" "$SOURCE_HELPER" "$SOURCE_RADIO" "$SOURCE_ACCESS" "$PASSWORD_VALIDATOR"; do
-    [[ -f "$file" ]] || { fail "fonte do Admin ausente: $file"; exit 3; }
+    [[ -f "$file" ]] || { fail "$(say "fonte do Admin ausente: $file" "Admin source missing: $file")"; exit 3; }
   done
   bash -n "$SOURCE_HELPER"
   bash -n "$SOURCE_RADIO"
   bash -n "$SOURCE_ACCESS"
   python3 -m py_compile "$GENERICIZER"
   php -l "$PASSWORD_VALIDATOR" >/dev/null
-  [[ -f "$ROOT/control/admin-en.json" ]] || { fail "Admin translation catalog missing"; exit 3; }
+  [[ -f "$ROOT/control/admin-en.json" ]] || { fail "$(say 'Catálogo de tradução do Admin ausente' 'Admin translation catalog missing')"; exit 3; }
   local tmp
   tmp="$(mktemp -d /tmp/xlx-modern-admin-source.XXXXXX)"
   build_admin_source "$tmp/index.php"
@@ -115,7 +141,7 @@ validate_sources(){
 
 require_root
 for command_name in bash curl find flock grep install php pgrep python3 sed sha256sum sqlite3 stat sudo systemctl tar visudo; do
-  command -v "$command_name" >/dev/null 2>&1 || { fail "comando ausente: $command_name"; exit 5; }
+  command -v "$command_name" >/dev/null 2>&1 || { fail "$(say "comando ausente: $command_name" "missing command: $command_name")"; exit 5; }
 done
 validate_sources
 
@@ -127,15 +153,15 @@ if [[ "$MODE" == check ]]; then
   exit 0
 fi
 
-id "$WEBUSER" >/dev/null 2>&1 || { fail "usuário web $WEBUSER ausente"; exit 6; }
-[[ -d "$DASHBOARD_DIR" ]] || { fail "dashboard ausente: $DASHBOARD_DIR"; exit 7; }
+id "$WEBUSER" >/dev/null 2>&1 || { fail "$(say "usuário web $WEBUSER ausente" "web user $WEBUSER not found")"; exit 6; }
+[[ -d "$DASHBOARD_DIR" ]] || { fail "$(say "dashboard ausente: $DASHBOARD_DIR" "dashboard not found: $DASHBOARD_DIR")"; exit 7; }
 SITE_CFG="$DASHBOARD_DIR/config/site.php"
-[[ -f "$SITE_CFG" ]] || { fail "configuração do dashboard ausente: $SITE_CFG"; exit 8; }
+[[ -f "$SITE_CFG" ]] || { fail "$(say "configuração do dashboard ausente: $SITE_CFG" "dashboard configuration missing: $SITE_CFG")"; exit 8; }
 [[ -x /xlxd/xlxd ]] || { fail "$(say 'binário XLXD ausente' 'XLXD binary missing')"; exit 9; }
 systemctl is-active --quiet xlxd.service || { fail "$(say 'xlxd.service inativo' 'xlxd.service inactive')"; exit 10; }
 [[ "$(pgrep -x xlxd | wc -l)" -eq 1 ]] || { fail "$(say 'quantidade de processos XLXD inesperada' 'unexpected XLXD process count')"; exit 11; }
 for file in /xlxd/xlxd.whitelist /xlxd/xlxd.blacklist /xlxd/xlxd.terminal /xlxd/users_db/users_base.csv /xlxd/users_db/users.db /xlxd/users_db/create_user_db.php; do
-  [[ -f "$file" ]] || { fail "dependência do Admin ausente: $file"; exit 12; }
+  [[ -f "$file" ]] || { fail "$(say "dependência do Admin ausente: $file" "Admin dependency missing: $file")"; exit 12; }
 done
 
 REFLECTOR_NAME="$(php -r '$c=require $argv[1]; echo (string)($c["reflector"]["name"]??"");' "$SITE_CFG")"
@@ -204,7 +230,7 @@ rollback(){
   local reason="$1"
   trap - EXIT
   set +e
-  fail "rollback automático: $reason"
+  fail "$(say "rollback automático: $reason" "automatic rollback: $reason")"
   rm -rf "$CONTROL_DIR" "$CFG_DIR"
   rm -f "$HELPER" "$RADIO_HELPER" "$ACCESS_HELPER" "$SUDOERS"
   [[ -f "$BACKUP/control.before.tar.gz" ]] && tar -C "$DASHBOARD_DIR" -xzf "$BACKUP/control.before.tar.gz"
@@ -217,7 +243,7 @@ rollback(){
   cleanup
   exit 90
 }
-trap 'rc=$?; if [[ $rc -ne 0 && $SUCCESS -ne 1 && $MUTATED -eq 1 ]]; then rollback "falha rc=$rc"; fi' EXIT
+trap 'rc=$?; if [[ $rc -ne 0 && $SUCCESS -ne 1 && $MUTATED -eq 1 ]]; then rollback "$(say "falha rc=$rc" "failure rc=$rc")"; fi' EXIT
 
 section "$(say '2/8 — BACKUP' '2/8 — BACKUP')"
 [[ -d "$CONTROL_DIR" ]] && tar -C "$DASHBOARD_DIR" -czf "$BACKUP/control.before.tar.gz" admin
@@ -227,7 +253,7 @@ section "$(say '2/8 — BACKUP' '2/8 — BACKUP')"
 [[ -f "$ACCESS_HELPER" ]] && cp -a "$ACCESS_HELPER" "$BACKUP/access-helper.before"
 [[ -f "$SUDOERS" ]] && cp -a "$SUDOERS" "$BACKUP/sudoers.before"
 sha256sum /xlxd/xlxd > "$BACKUP/core.before.sha256"
-ok "backup preparado em $BACKUP"
+ok "$(say "backup preparado em $BACKUP" "backup prepared in $BACKUP")"
 
 section "$(say '3/8 — PREPARAR ADMIN COMPLETO' '3/8 — PREPARE COMPLETE ADMIN')"
 build_admin_source "$TMP/index.php"
@@ -280,7 +306,7 @@ install -o root -g www-data -m 0640 "$TMP/config.php" "$CFG_FILE"
 install -o root -g root -m 0600 "$TMP/helper.conf" "$HELPER_CONF"
 php -l "$CONTROL_DIR/index.php" >/dev/null
 bash -n "$HELPER" "$RADIO_HELPER" "$ACCESS_HELPER"
-ok "Admin completo instalado temporariamente em $CONTROL_DIR"
+ok "$(say "Admin completo instalado temporariamente em $CONTROL_DIR" "Complete Admin temporarily installed in $CONTROL_DIR")"
 
 section "$(say '5/8 — SUDOERS RESTRITO' '5/8 — RESTRICTED SUDOERS')"
 cat > "$SUDOERS" <<EOF
@@ -373,6 +399,6 @@ MUTATED=0
 trap - EXIT
 cleanup
 ok "$(say 'ADMIN XLX MODERN COMPLETO INSTALADO' 'COMPLETE XLX MODERN ADMIN INSTALLED')"
-echo "Temporary URL: $BASE_URL/admin/"
+echo "$(say 'URL temporária' 'Temporary URL'): $BASE_URL/admin/"
 echo "$(say 'Usuário' 'Username'): $USERNAME"
 echo "$(say 'Senha: definida pelo operador e não exibida' 'Password: defined by the operator and not displayed')"
