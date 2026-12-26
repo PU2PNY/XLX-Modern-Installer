@@ -506,3 +506,12 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 
 - Complemento 2026-12-25: documentada a distinção entre o CAGC legado AMBED (PCM/CVocodecChannel) e XOMBE Direct (frame adaptation sem passagem pelo CSignalProcessor), sem alteração de produção.
+
+
+## 2026-12-25 — Anti-loop de transmissões repetidas (LOOP-001..LOOP-013)
+
+- Ativa proteção genérica para quatro TX consecutivas de até 10 s, gaps EOT→próxima abertura de até 2 s e sequência até 45 s; suprime novas TX por 300 s sem desconectar a estação.
+- Abrange protocolos de estações nos módulos A–D; módulo E e peers PROTOCOL_XLX interlink são isentos.
+- Deduplica SID, ignora cabeçalhos duplicados, late-entry órfão e streams simultâneos para evitar falso positivo.
+- Adiciona consulta e desbloqueio individual ADMIN em /controle/?view=loops com sessão, CSRF, senha, confirmação e auditoria; sudoers limitado às duas ações.
+- PR #179 merged; candidato PROD 630e1ef3… implantado, XOMBE V13 preservado. Build, C++/helper, TOT180, DMR TX Pause e CI PASS. Primeiro evento RF real ainda pendente.
