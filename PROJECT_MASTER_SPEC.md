@@ -149,7 +149,7 @@ Uma mudança só é aceita se:
 - **LOOP-006** — Uma TX acima de 10 s, um intervalo acima de 2 s, outra identidade assumindo o módulo ou mudança de protocolo reinicia a sequência. Não classificar uma transmissão longa como loop apenas porque houve três TX curtas antes.
 - **LOOP-007** — Tentativas durante o bloqueio não renovam nem prolongam os 300 s. A expiração é automática.
 - **LOOP-008** — TOT180, Turn Guard de 7 s e DMR TX Pause permanecem regras independentes, com seus próprios gatilhos e estados.
-- **LOOP-009** — SID repetido/late-entry não pode ser contado como uma nova TX. A detecção usa streams realmente admitidos e concluídos.
+- **LOOP-009** — SID repetido na janela recente, cabeçalho duplicado e late-entry sem open admitido correspondente não podem ser contados como nova TX. A detecção usa streams realmente admitidos e concluídos. Aberturas simultâneas no mesmo módulo reiniciam a sequência e são ignoradas pelo detector, sem bloquear nem alterar o encaminhamento dos streams.
 - **LOOP-010** — A página privada /controle/ deve listar indicativo, módulo, protocolo, motivo e tempo restante. O ADMIN pode solicitar desbloqueio manual somente da identidade selecionada, com sessão autenticada, CSRF, senha, confirmação e auditoria; sem reiniciar XLXD.
 - **LOOP-011** — A decisão de bloqueio é determinística e local no XLXD. IA/serviços externos não participam do hot path nem recebem áudio, payload, IP ou conteúdo de voz.
 - **LOOP-012** — A promoção exige fonte/build reproduzíveis, testes de regressão DMR/YSF/D-STAR, multi-TX, late-entry, keepalive, TOT180, Turn Guard, backup e restore testado, validação ENV e canário PROD com rollback.
