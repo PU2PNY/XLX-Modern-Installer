@@ -6,7 +6,7 @@ with tempfile.TemporaryDirectory() as d:
     code=src.read_text().replace('BASE="/run/xlxd-tx-pause"',f'BASE="{root}"')
     helper=root/"helper.py";helper.write_text(code)
     expiry=int(time.time())+240
-    (root/"rapid-loop-active-detail").write_text(f"PY1MBY C 6 {expiry}\nPY2ABC A 7 {expiry}\n")
+    (root/"rapid-loop-active-detail").write_text(f"PY1MBY C 6 {expiry}\nPY2ABC A 7 {expiry}\nPY3XYZ B 4 {expiry}\n")
     data=json.loads(subprocess.run(["python3",str(helper),"status"],capture_output=True,text=True,check=True).stdout)
     assert len(data["active"])==2
     assert data["active"][0]["protocol_name"]=="DMR MMDVM"
@@ -17,4 +17,5 @@ with tempfile.TemporaryDirectory() as d:
     data=json.loads(subprocess.run(["python3",str(helper),"status"],capture_output=True,text=True,check=True).stdout)
     assert next(x for x in data["active"] if x["callsign"]=="PY1MBY")["release_requested"] is True
     assert subprocess.run(["python3",str(helper),"release","bad!","C","6"],capture_output=True).returncode==64
+    assert subprocess.run(["python3",str(helper),"release","PY3XYZ","B","4"],capture_output=True).returncode==64
 print("LOOP_HELPER_TESTS_PASS")
