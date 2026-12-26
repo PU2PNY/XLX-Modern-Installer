@@ -192,3 +192,14 @@ Se houver regressão, restaurar atomicamente somente a view e o coletor anterior
 Snapshot privado criado em `/opt/xlx026-backups/HELIX_AGC_PRECHECK_20261225T122934Z`. Archive SHA-256: `f7a744136ea3c2d2096c0cb82c015310ec8542c9382a508dbac8a6bdd63641bf`. Restore-to-temp and per-file hash verification passed. The rollback script is `ROLLBACK.sh` (SHA-256 `cf7b9f84b487cebbcd148f1c8ce95507359f7edc430b3903534c3f4ba674941e`) in that directory; it stops xuvd and XOMBE, restores captured XOMBE, xuvd, Helix binary/config/systemd files, verifies the restored file hashes, enables/starts `xlx-softambe.service`, and checks XLXD remains active. At snapshot time, XOMBE was enabled and xuvd was disabled. The script has not been executed. This is a verified archive/restore-to-temp, not a tested service cutover rollback.
 
 Do not use older November Helix/SoftAMBE rollback scripts to restore the current December XOMBE runtime: they predate the active XOMBE V13 binary/drop-ins and can downgrade the known-good state.
+
+
+## Anti-loop rapid TX — recuperação PROD (2026-12-25 BRT)
+
+- Backup: `/opt/xlx026-backups/ANTI_LOOP_PRE_20261226T001614Z`.
+- Stage/candidato: `/opt/xlx026-stage/ANTI_LOOP_20261226T001614Z`.
+- Candidato ativo: SHA-256 `630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae`.
+- Verificação do backup: `cd /opt/xlx026-backups/ANTI_LOOP_PRE_20261226T001614Z && sha256sum -c SHA256SUMS`.
+- Verificação do rollback: `/opt/xlx026-backups/ANTI_LOOP_PRE_20261226T001614Z/ROLLBACK.sh --check`.
+- Rollback operacional: `/opt/xlx026-backups/ANTI_LOOP_PRE_20261226T001614Z/ROLLBACK.sh --apply`. Restaura o binário XLXD anterior, painel, wrapper, sudoers e units capturados; remove o helper novo e reinicia XLXD. Executar somente em incidente, pois interrompe temporariamente as conexões.
+- A implantação final manteve `xlx-softambe.service`/XOMBE V13 ativo (PID 1866326); rollback de tentativas abortadas foi concluído com PASS.
