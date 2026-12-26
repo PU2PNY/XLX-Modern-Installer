@@ -15,7 +15,7 @@
 - Guias que ainda citavam Apache. / Guides that still mentioned Apache.
 
 ### Removido / Removed
-- Consulta ANATEL, interfaces de instalação alternativas, módulos antigos e laboratórios sem uso no instalador. Ficam na tag `archive/pre-1.5.0`. / ANATEL lookup, alternative installer interfaces, old modules and laboratories not used by the installer. They remain in the `archive/pre-1.5.0` tag.
+- Consulta ANATEL, interfaces de instalação alternativas, módulos antigos e laboratórios sem uso no instalador. Ficam no branch `archive/pre-1.5.0`. / ANATEL lookup, alternative installer interfaces, old modules and laboratories not used by the installer. They remain in the `archive/pre-1.5.0` branch.
 
 ## Unreleased — Antiloop de rajadas curtas de TX (2026-12-25)
 - Sudoers limitado às ações de consulta e desbloqueio manual, sem conceder shell root; SID dedupe e tratamento de streams simultâneos adicionados; validação `visudo -c` PASS.

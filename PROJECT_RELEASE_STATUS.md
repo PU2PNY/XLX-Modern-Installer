@@ -4,7 +4,7 @@ Atualizado em: 2026-12-25
 
 ## Repositório
 - Branch padrão: `main`. Versão declarada: **1.5.0**.
-- O histórico anterior (laboratórios, evidências e componentes exclusivos do XLX026) está na tag `archive/pre-1.5.0`.
+- O histórico anterior (laboratórios, evidências e componentes exclusivos do XLX026) está no branch `archive/pre-1.5.0`.
 - Detalhes operacionais e de segurança do servidor XLX026 não são publicados aqui.
 
 ## Evidência da versão 1.5.0

@@ -495,12 +495,14 @@ if [ -n "${XLX_MODERN_STATE_FILE:-}" ]; then
 fi
 HOOK
 
+    # Many VPS providers block ping: test the connection the installer really uses.
     sed -i \
         -e '/center_wrap_color \$BLUE_BRIGHT "\$ICON_INFO UPDATING OS\.\.\."/r '"$state_hook" \
         -e '/center_wrap_color \$BLUE_BRIGHT "\$ICON_INFO INSTALLING DASHBOARD\.\.\."/,/^# SSL install$/ { /^# SSL install$/! s/^/# XLX_MODERN_SKIPPED: /; }' \
         -e 's|if \[ "\$INSTALL_SSL" == "Y" \]; then|if false; then # XLX Modern Dashboard configures TLS|' \
         -e '/^#  Starting users_db timer$/,/^#  Starting xlx_log service$/ { /^#  Starting xlx_log service$/! s/^/# XLX_MODERN_SKIPPED: /; }' \
         -e '/^# Check if update_db.sh file exist$/,/^# Check if echo service is running/ { /^# Check if echo service is running/! s/^/# XLX_MODERN_SKIPPED: /; }' \
+        -e 's|if ping -c 1 -W 2 google.com &>/dev/null; then|if curl -fsSI --connect-timeout 10 https://github.com/ >/dev/null 2>\&1; then|' \
         -e 's|\$XLXCONFIG|/xlxd/xlxd.cfg|g' \
         "$translated"
     rm -f "$state_hook"
@@ -725,10 +727,6 @@ Escolhas atuais:
 - APRS/D-PRS: nativo e obrigatório
 
 PLAN
-    fi
-
-    if [ -n "$DASHBOARD_LANG" ] && [ "$DASHBOARD_LANG" != "en" ] && [ "$DASHBOARD_LANG" != "pt-BR" ]; then
-        info "$(msg "O dashboard usará $DASHBOARD_LANG. As mensagens do instalador permanecem em português; use --lang=en para interface do instalador em inglês." "The dashboard will use $DASHBOARD_LANG. Installer messages remain in Portuguese; use --lang=en for English installer UI.")"
     fi
 }
 
