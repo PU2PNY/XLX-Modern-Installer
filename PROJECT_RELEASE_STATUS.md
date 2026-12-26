@@ -577,3 +577,15 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - WartyWallaby não é staging compatível: XLX999/XLXD antigo e AMBEd legado, diferente do runtime XOMBE V13. Não foi alterado.
 - PROD permanece intacta: PID 1591068, SHA a4058ea0... Nenhum binário, config, painel ou serviço foi substituído.
 - Gates restantes antes de canário: backup + restore operacional verificado; teste visual da página privada; staging XOMBE compatível ou janela canário; validação de áudio real e DMR/YSF/D-STAR. Estado: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE.
+
+
+## Anti-loop de rajadas curtas — PROD implantado 2026-12-25 BRT
+
+- PR #179 integrado à main: merge commit `bc3ae09572acf519821f8501c2d899586a716b5f`.
+- Binário ativo `/xlxd/xlxd`: SHA-256 `630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae`, PID 2197852; `xlxd.service=active`, NRestarts=0.
+- Inicialização PROD confirmada no journal: `Reflector XLX026 started` e `Transcoder connected at 127.0.0.1`.
+- XOMBE V13 permaneceu ativo no PID 1866326, sem reinício durante a implantação final.
+- Painel `/controle/?view=loops`: HTTP 200; PHP lint PASS; sudoers completo `visudo -c` PASS; status helper executado como www-data retorna `{"ok":true,"active":[]}`. O teste negativo de protocolo XLX=4 é rejeitado pelo helper (exit 64).
+- Estado inicial: nenhum arquivo rapid-loop ativo; nenhum evento de bloqueio novo observado desde a implantação. A regra está instalada e ativa, mas o primeiro bloqueio provocado por uma transmissão real ainda aguarda validação HW/RF.
+- Backup privado: `/opt/xlx026-backups/ANTI_LOOP_PRE_20261226T001614Z`; stage: `/opt/xlx026-stage/ANTI_LOOP_20261226T001614Z`. Integridade, restore-to-temp e `ROLLBACK.sh --check`: PASS. Duas tentativas anteriores foram revertidas automaticamente; a verificação de prontidão foi corrigida e a terceira implantação concluiu PASS. Os rollbacks restauraram o binário/painel/permissões anteriores.
+- Classificação: DOC/SW/LAB PASS; PROD PASS para implantação, inicialização, handshake XOMBE e painel/helper; HW/RF PENDENTE para observar uma rajada real e o bloqueio efetivo.
