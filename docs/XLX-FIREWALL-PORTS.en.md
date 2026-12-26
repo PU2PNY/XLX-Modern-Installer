@@ -40,7 +40,7 @@ sudo ss -lntup
 Filter common XLX-related processes:
 
 ```bash
-sudo ss -lntup | grep -Ei 'xlx|apache|php|ssh'
+sudo ss -lntup | grep -Ei 'xlx|nginx|php|ssh'
 ```
 
 ## UFW

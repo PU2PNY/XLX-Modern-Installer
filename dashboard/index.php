@@ -1,9 +1,12 @@
 <?php
 $page = $_GET['page'] ?? 'ao-vivo';
-$allowed = ['ao-vivo','modulos','conectados','ranking','refletores','digital-lab','certificado','consulta-indicativo'];
+$allowed = ['ao-vivo','modulos','conectados','ranking','refletores','digital-lab','certificado'];
 if (!in_array($page, $allowed, true)) $page = 'ao-vivo';
 $authorizedPage = in_array($page, ['ao-vivo','modulos','conectados','ranking'], true);
 $site = is_file(__DIR__ . '/config/site.php') ? require __DIR__ . '/config/site.php' : [];
+require_once __DIR__ . '/lib/certificate-settings.php';
+$certificatesEnabled = cert_enabled();
+$pageLocale = (string)($site['locale']['html'] ?? 'pt-BR');
 $moduleCount = max(1, min(26, (int)($site['radio']['module_count'] ?? 5)));
 $moduleRange = 'A–' . chr(64 + $moduleCount);
 // DMR talkgroup per module follows the XLXD convention (4001 = module A ...);
@@ -15,7 +18,6 @@ for ($i = 0; $i < min(3, $moduleCount); $i++) $dmrModuleHint[] = chr(65 + $i) . 
 $dmrModuleHintText = implode(', ', $dmrModuleHint) . ($moduleCount > 3 ? '…' : '');
 function nav_class(string $p, string $current): string { return $p === $current ? ' class="active"' : ''; }
 function page_url(string $p): string {
-  if ($p === 'consulta-indicativo') return '/consulta-indicativo.php';
   if ($p === 'digital-lab') return '/aprs-dprs';
   return '/' . rawurlencode($p);
 }
@@ -27,9 +29,9 @@ function render_nav(string $page): string {
     'digital-lab' => 'APRS / D-PRS',
     'certificado' => 'Certificado',
     'ranking' => 'Ranking',
-    'consulta-indicativo' => 'Consulta de indicativo',
     'refletores' => 'Lista de refletores XLX',
   ];
+  if (!$GLOBALS['certificatesEnabled']) unset($items['certificado']);
   $html = '';
   foreach ($items as $slug => $label) {
     $cls = $slug === $page ? ' class="active"' : '';
@@ -38,7 +40,6 @@ function render_nav(string $page): string {
   return $html;
 }
 $seo = [
- 'consulta-indicativo'=>['title'=>'Consulta de indicativo','description'=>'Consulte os indicativos e as estações de radioamador no painel oficial da Anatel.'],
  'ao-vivo'=>['title'=>'{{REFLECTOR_NAME}} — Painel ao vivo D-STAR, DMR e C4FM','description'=>'Acompanhe ao vivo transmissões, estações conectadas e módulos do refletor multiprotocolo {{REFLECTOR_NAME}}.'],
  'modulos'=>['title'=>'Módulos ' . $moduleRange . ' — {{REFLECTOR_NAME}}','description'=>'Consulte funções, protocolos e identificações de acesso dos módulos habilitados do refletor {{REFLECTOR_NAME}}.'],
  'conectados'=>['title'=>'Estações conectadas — {{REFLECTOR_NAME}}','description'=>'Veja em tempo real as estações conectadas ao {{REFLECTOR_NAME}}, com indicativo, protocolo, módulo e tempo de conexão.'],
@@ -119,23 +120,23 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#06131d"><meta name="description" content="<?=htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8')?>">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="robots" content="<?=$page === 'certificado' && (!$certificatesEnabled || isset($_GET['validar'])) ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'?>">
 <link rel="canonical" href="<?=htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8')?>">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="{{REFLECTOR_NAME}}">
 <meta property="og:title" content="<?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?>"><meta property="og:description" content="<?=htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8')?>">
-<meta property="og:url" content="<?=htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8')?>"><meta property="og:image" content="https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?>"><meta name="twitter:description" content="<?=htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8')?>"><meta name="twitter:image" content="https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg">
+<meta property="og:url" content="<?=htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8')?>"><meta property="og:image" content="https://{{REFLECTOR_DOMAIN}}/android-chrome-512x512.png">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="<?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?>"><meta name="twitter:description" content="<?=htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8')?>"><meta name="twitter:image" content="https://{{REFLECTOR_DOMAIN}}/android-chrome-512x512.png">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <title><?=htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8')?></title>
 
-<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>'pt-BR','image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script>
+<script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'WebSite','name'=>'{{REFLECTOR_NAME}}','url'=>'https://{{REFLECTOR_DOMAIN}}/','description'=>'Painel para radioamadores com D-STAR, DMR e C4FM/YSF.','inLanguage'=>$pageLocale,'image'=>'https://{{REFLECTOR_DOMAIN}}/assets/logo-{{REFLECTOR_NAME}}.svg'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script>
 
 <!-- XLXMODERN_HISTORY_MOBILE_FIT_V2 -->
 
 <!-- XLXMODERN_TABLE_ROW_HOVER_V1 -->
 <link rel="stylesheet" href="assets/bundles/<?= rawurlencode($page) ?>.css?v=<?= (int) @filemtime(__DIR__ . '/assets/bundles/' . $page . '.css') ?>">
 </head>
-<body data-page="<?=htmlspecialchars($page, ENT_QUOTES, 'UTF-8')?>" data-reflector="{{REFLECTOR_NAME}}">
+<body data-timezone="<?=htmlspecialchars((string)($site['timezone'] ?? 'UTC'), ENT_QUOTES, 'UTF-8')?>" data-page="<?=htmlspecialchars($page, ENT_QUOTES, 'UTF-8')?>" data-reflector="{{REFLECTOR_NAME}}">
 <main>
 <section class="hero hero-compact universal-header" aria-label="{{REFLECTOR_NAME}}">
  <div class="universal-header-row">
@@ -181,8 +182,6 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
   </section>
  </div>
 <!-- /XLXMODERN HAM WEATHER WIDGET V1 -->
-<?php elseif ($page === 'consulta-indicativo'): ?>
- <?php require __DIR__.'/consulta-indicativo-view.php'; ?>
 <?php elseif ($page === 'modulos'): ?>
  <section class="page-heading connected-modules-heading">
   <p class="eyebrow">ESTRUTURA DO REFLETOR</p>
@@ -241,7 +240,6 @@ $canonical = 'https://{{REFLECTOR_DOMAIN}}' . page_url($page);
 <?php if ($page === 'ao-vivo'): ?>
 <script src="assets/ao-vivo-authorized-sync-v1.js?v=2"></script>
 <script src="assets/ao-vivo-tx-embed-v5.js?v=1" defer></script>
-<script src="assets/helix-shadow-monitor-v1.js?v=1" defer></script>
 <?php endif; ?>
 
 

@@ -1,12 +1,44 @@
-# XLX Modern Installer
+# XLX Modern Installer - instalador de refletor XLXD e painel para Debian 12
 
-**Versão atual: v1.4.6**
+Instale um **refletor XLX multiprotocolo de radioamador** (XLXD) para **D-STAR, DMR e C4FM/YSF** no Debian 12, com **painel web** moderno e em vários idiomas.
 
-Instalador público e reproduzível para **Debian 12 x86_64**. Instala o núcleo XLXD, Echo Test, painel moderno multiprotocolo, Admin privado, APRS/D-PRS nativo, Certificados nativos verificáveis, CallingHome e observabilidade operacional.
+[![CI](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/ci.yml/badge.svg)](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/ci.yml)
+[![Classic installer](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/beginner-installer-regression.yml/badge.svg)](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/beginner-installer-regression.yml)
+[![License: MIT (original code)](https://img.shields.io/badge/license-MIT%20(original%20code)-blue)](LICENSE)
+![Debian 12](https://img.shields.io/badge/Debian-12%20x86__64-a81d33)
 
-Este repositório publica o instalador e o painel **XLX Modern** derivados do ambiente **XLX026 Brasil validado em produção**. Durante a instalação, o responsável informa somente os dados indispensáveis do novo refletor; as configurações técnicas recomendadas são aplicadas automaticamente. O XLX026 é a referência de produção e demonstração ao vivo; credenciais, segredos e dados privados do servidor de produção não são distribuídos.
+[English](README.md) | **Português (Brasil)**
 
-**Exemplo funcionando em produção:** [XLX026 Brasil — xlx026.net](https://xlx026.net/)
+**Versão atual: v1.5.0**
+
+[![Painel XLX Modern de um refletor XLXD mostrando atividade D-STAR, DMR e C4FM/YSF ao vivo](docs/images/xlx-modern-dashboard.webp)](https://xlx026.net/)
+
+**Demonstração ao vivo:** <https://xlx026.net/> (XLX026 Brasil, o refletor de referência)
+
+## Índice
+
+- [Requisitos](#requisitos)
+- [Instalação rápida](#instalação-rápida)
+- [O que o instalador pergunta](#o-que-o-instalador-pergunta)
+- [Páginas do painel](#páginas-do-painel)
+- [Idiomas](#idiomas)
+- [Certificados de participação](#certificados-de-participação-opcionais)
+- [Admin privado](#admin-privado)
+- [Atualização e recuperação](#atualização-e-recuperação)
+- [Portas](#portas)
+- [Proteções do núcleo XLXD](#proteções-do-núcleo-xlxd)
+- [O que não vem incluído](#o-que-não-vem-incluído)
+- [Perguntas frequentes](#perguntas-frequentes-e-problemas)
+- [Situação do projeto](#situação-do-projeto)
+- [Contribuição, suporte, créditos, licença](#contribuição-e-suporte)
+
+## Requisitos
+
+- Servidor ou VPS **Debian 12 x86_64** limpo, com acesso root.
+- No mínimo **768 MB de RAM** e **4 GB livres** em `/`.
+- **Domínio ou subdomínio apontando para o servidor** (para o endereço do painel e o HTTPS).
+- Um ID de refletor XLX livre (3 caracteres) e o seu indicativo.
+- Acesso ao firewall do provedor ou roteador para abrir as [portas](#portas).
 
 ## Instalação rápida
 
@@ -19,167 +51,140 @@ cd XLX-Modern-Installer
 bash start.sh
 ```
 
-`bash start.sh` é o caminho recomendado. Ele abre diretamente o questionário clássico em texto, com perguntas em Português + English, e recusa sobrescrever um XLXD ativo ou vestígios antigos ainda não revisados. `bash install.sh --check` continua disponível como pré-validação somente leitura.
+Basta uma sessão SSH. O `start.sh` faz as perguntas, mostra uma revisão final e depois instala sozinho. Ele se recusa a sobrescrever um XLXD existente. Para testar o servidor sem alterar nada: `bash install.sh --check`.
 
-## Como a instalação funciona
+Também dá para informar opções na linha de comando:
 
-O caminho normal usa **uma única sessão SSH**. Não é necessário abrir outro terminal, criar túnel SSH, navegador ou interface visual. Primeiro você escolhe o idioma do instalador e do painel. Depois responde, em sequência, às 21 perguntas completas em Português + English. No fim aparece uma revisão única: pressione Enter para confirmar ou informe o número de uma pergunta para corrigi-la. Após a confirmação, não há novas perguntas e a instalação segue automaticamente até a validação final.
+```bash
+bash start.sh --ui-lang=pt-BR --lang=pt-BR --certificates=yes --cert-country=BR
+```
 
-O instalador mostra valores sugeridos, mas mantém todas as perguntas importantes visíveis: identidade XLX, domínio, e-mail, indicativo, país, fuso horário, textos do painel, HTTPS, Echo, módulos, YSF, cidade/região e acesso privado do Admin. `S` ou `Y` significam sim/yes nas perguntas de confirmação. APRS/D-PRS e a página de Certificado não são opcionais nesse fluxo: são instalados como componentes padrão e validados no final.
+| Opção | Valores | Para quê |
+|---|---|---|
+| `--ui-lang=` | `pt-BR`, `en` | Idioma do instalador |
+| `--lang=` | `pt-BR`, `en`, `es`, `fr`, `de`, `it` | Idioma do painel |
+| `--certificates=` | `yes`, `no` | Certificados de participação |
+| `--cert-country=` | `INTL`, `BR`, `PT`, `US`, `GB`, `ES`, `FR`, `DE`, `IT`, `AR`, `MX`, `CA`, `AU`, `JP` | Calendário de datas dos certificados |
 
-O instalador padrão voltou ao fluxo clássico em texto. O `install.sh` continua sendo o único motor real. As interfaces Textual/web permanecem no repositório apenas como opções avançadas e não são abertas pelo `start.sh`.
+## O que o instalador pergunta
 
-O instalador **não executa `full-upgrade` obrigatório**. Usa `apt-get` para atualizar índices e instalar apenas as dependências necessárias.
+Primeiro o idioma do instalador (português ou inglês) e depois:
 
-## O que o servidor instala
+- ID do refletor, domínio, e-mail e indicativo do responsável;
+- país, cidade/região, fuso horário e textos do painel;
+- idioma do painel;
+- HTTPS, Echo Test, quantidade de módulos e dados do YSF;
+- endereço e acesso do Admin privado;
+- certificados (sim/não) e, se sim, o calendário do país.
 
-| Componente | Função |
-|---|---|
-| XLXD | Núcleo do refletor multiprotocolo e módulos configurados |
-| XLX Echo | Teste de eco opcional no módulo E |
-| Nginx + PHP-FPM | Painel e APIs, usando a mesma arquitetura web validada no XLX026 |
-| Base de indicativos | RadioID/callsigns com atualizações e correções locais persistentes |
-| CallingHome | Registro/heartbeat por timer usando HTTP/HTTPS realmente disponível |
-| APRS/D-PRS nativo | D-PRS/GPS, APRS-IS, mensagens/ACK e contas |
-| Certificados nativos | Certificados por participação com QR e validação HMAC |
-| Observabilidade | Health, DMR data/meta, YSF data, histórico e self-test |
-| Admin privado | Status, portas, logs, backups, Health, RadioID, listas, Interlink e reinício protegido |
+Os valores sugeridos são aceitos com Enter.
+
+São instalados: núcleo XLXD, XLX Echo (opcional), Nginx + PHP-FPM, painel, Admin privado, APRS/D-PRS nativo, base de indicativos (RadioID, com correções locais que sobrevivem às atualizações), CallingHome e monitoramento de saúde.
 
 ## Páginas do painel
 
-- **Ao Vivo**: boxes de TX/RX de baixa latência respondem rapidamente ao início e ao fim das transmissões e exibem indicativo, protocolo, módulo e, quando disponível, a imagem pública do operador. A tabela reúne as transmissões das últimas **24 horas** e consolida atividades repetidas por indicativo, com submenu expansível para consultar as transmissões daquele operador sem poluir a lista com linhas repetitivas. Quando existe APRS/D-PRS/GPS realmente observado, a atividade é identificada e a ação de localização abre a própria página APRS/D-PRS do servidor com o contexto do operador/localização.
-- **Conectados**: filtros e tabela em tempo real das estações conectadas, com indicativo, protocolo, módulo e tempo de conexão, separada da página Módulos.
-- **Módulos**: identificações de acesso primeiro e cards de módulos depois; quantidade configurável e nomes NATO Alfa–Zulu quando aplicável.
-- **Ranking**: mostra quem está conectado há mais tempo, quem mais apertou o PTT/gerou TX, quem acumulou mais tempo falando, horários de maior movimento, módulos mais utilizados e protocolos atualmente conectados. Há visões de hoje, 7 dias e mês atual quando existe cobertura estatística.
-- **Refletores**: lista mundial de refletores XLX com busca e filtros para selecionar o que será exibido.
-- **APRS / D-PRS**: Digital Lab nativo ligado ao **módulo B**, reservado neste modelo de instalação para beacons, APRS e D-PRS. Mostra posições realmente observadas e permite enviar e receber mensagens de rádio APRS, incluindo ACKs, pela interface do servidor.
-- **Certificados**: gera certificado de participação a partir de atividade elegível registrada, incluindo dados de TX, tempo acumulado, módulos e protocolos presentes naquela atividade, com QR Code público e validação de autenticidade por HMAC.
+| Página | O que mostra |
+|---|---|
+| Ao Vivo | Quem está transmitindo agora (indicativo, protocolo, módulo) e as últimas 24 horas |
+| Conectados | Estações conectadas, com filtros |
+| Módulos | Como acessar cada módulo, com cartões |
+| Ranking | Mais tempo conectado, mais transmissões, mais tempo falando, horários e módulos |
+| Refletores | Lista mundial de refletores XLX com busca |
+| APRS / D-PRS | Posições observadas e mensagens APRS (usa o módulo B) |
+| Certificados | Certificados de participação com QR de validação (opcional) |
 
-O pacote público padrão **não instala Suporte, Simulado ANATEL nem Notícias**.
+O painel só mostra posição realmente observada por APRS/D-PRS/GPS. O endereço cadastrado de um hotspot ou repetidora não é tratado como GPS do operador.
 
-## Identidade, gateway e atividade
-
-A regra é a mesma validada no XLX026:
-
-- indicativo do log XLXD é a origem da transmissão;
-- Gateway/Repetidora diferente só aparece quando existe evidência exata de relação;
-- `Online` significa realmente conectado;
-- `Link` só aparece quando há relação de gateway comprovada para um operador que estaria Offline;
-- Talker Alias é metadado complementar transmitido pelo rádio e não substitui RadioID;
-- coordenada cadastrada de hotspot/repetidora não é tratada como GPS ao vivo do operador;
-- posição APRS/D-PRS/GPS só aparece quando realmente observada.
-
-O histórico visível do painel é de **24 horas**.
-
-## APRS/D-PRS nativo
-
-A interface e APIs ficam dentro do próprio `dashboard/`; não existe segundo painel APRS. Somente gateway/serviço de fundo e SQLite são provisionados fora do webroot. O runtime liga o Digital Lab ao **módulo B**, dedicado a beacons/APRS/D-PRS, e habilita transmissão e recepção via APRS-IS para que operadores autenticados possam trocar mensagens APRS e confirmações pela interface do refletor.
-
-Fluxo de conta:
-
-- indicativo validado;
-- cadastro próprio exige atividade recente válida APRS/D-PRS;
-- usuário informa **dia e mês reais do aniversário** e dá consentimento;
-- senha é gerada com aleatoriedade criptográfica;
-- banco guarda somente `password_hash()`;
-- senha aparece apenas no momento de criação/troca;
-- recuperação por indicativo + dia/mês é feita no fluxo autorizado de Admin/Colaborador, igual ao modelo validado no XLX026;
-- a recuperação gera senha nova, incrementa a versão de autenticação e revoga tokens antigos;
-- dia/mês não são gravados como detalhes do evento de auditoria.
-
-O indicativo do serviço APRS é derivado do sysop com SSID dedicado `-10`, sem indicativo de produção fixo.
-
-## Certificados nativos e QR verificável
-
-Certificados fazem parte deste repositório e do próprio painel. A instalação normal **não baixa um segundo Certificate Generator**.
-
-O certificado só é emitido quando existe atividade elegível na campanha. Cada emissão possui ID único e token HMAC. O QR aponta para o próprio painel:
-
-```text
-https://SEU-DOMINIO/?page=certificado&validar=ID&token=ASSINATURA
-```
-
-A validação busca a emissão, recalcula o token e usa `hash_equals()`. Token adulterado é rejeitado. O segredo HMAC é criado fora do webroot em `/etc/xlx-certificates/`.
-
-## Admin privado
-
-O Admin não aparece no menu público e não depende de uma URL fixa `/admin/`. O **slug privado é configurável durante a instalação**, reduzindo a exposição do ponto de entrada administrativo. Recursos:
-
-- status do XLXD/serviços e portas;
-- logs e backups;
-- Health;
-- RadioID: status, check, atualização, busca, inclusão/edição/exclusão;
-- whitelist e blacklist;
-- Interlink;
-- reinício XLXD protegido;
-- CSRF, sessão, rate-limit e auditoria;
-- **sem terminal SSH/Linux e sem Terminal XLXD no navegador**.
-
-A validação do instalador usa marcadores funcionais estáveis (`id="access"`, `id="radioid"`, `access-interlink-add`, `radioid_save`) e não textos traduzidos.
-
-## HTTPS / Let's Encrypt
-
-Se HTTPS for escolhido e o ACME/Certbot falhar, uma instalação válida do refletor não é descartada. O painel público permanece em HTTP, o erro real é registrado e o helper de nova tentativa fica disponível:
-
-```bash
-xlx-modern-https-retry SEU-DOMINIO SEU-EMAIL
-```
-
-Em testes repetidos, use staging do Let's Encrypt para evitar rate limit. Cookies de sessão privados usam `Secure`; HTTP temporário não deve ser considerado substituto de HTTPS para uso autenticado.
+Cada painel instalado também recebe o básico de busca (SEO) no idioma escolhido: título e descrição por página, links canônicos, `sitemap.xml`, `robots.txt` e dados estruturados.
 
 ## Idiomas
 
-- Instalador: PT-BR e EN.
-- Admin privado: PT-BR e EN.
-- Painel: PT-BR, EN, ES, FR, DE e IT.
+| Parte | Idiomas |
+|---|---|
+| Instalador | Português (Brasil), inglês |
+| Painel | Português (Brasil), inglês, espanhol, francês, alemão, italiano |
+| Admin privado | Português (Brasil), inglês |
 
-Rotas, IDs, nomes de arquivos e APIs são protegidos contra tradução acidental.
+O idioma do instalador e o do painel são escolhidos separadamente.
 
-## Backups, falhas e validação final
+## Certificados de participação (opcionais)
 
-Backups preventivos ficam em `/var/backups/xlx-reflector/`. Scripts críticos informam **arquivo, linha, código de retorno e comando** em erro inesperado, evitando retorno silencioso ao shell. Onde há mutação controlada, existe rollback do componente.
+Estações com atividade registrada podem gerar um certificado com QR Code que qualquer pessoa confere. Na instalação você decide se ativa e qual calendário de datas especiais usar. Sem data especial, sai o certificado de participação padrão. As datas podem ser mudadas depois no Admin, sem reinstalar. Veja o [guia de certificados](docs/CERTIFICATES.md).
 
-Uma instalação completa só deve ser considerada aprovada quando chegar a **INSTALLATION COMPLETE / INSTALAÇÃO CONCLUÍDA** após validar serviços essenciais, Apache, binário XLXD, arquivos do painel, VirtualHost, CallingHome e resposta local do painel.
+## Admin privado
 
-## Base de indicativos e correções persistentes
+O Admin não aparece no menu público e o endereço dele é escolhido por você na instalação. Tem status dos serviços e portas, logs, backups, saúde, base RadioID, listas de liberação e bloqueio, interlinks, reinício do XLXD e ajustes de certificados. Não tem terminal no navegador. Use por HTTPS.
 
-A base principal fica em `/xlxd/users_db/`. Correções/aliases locais ficam separadas em `/var/lib/xlx-user-directory/overrides.db` e sobrevivem às atualizações da base principal.
+## Atualização e recuperação
+
+**Não** rode o instalador completo de novo num refletor que já funciona.
 
 ```bash
-xlx-user-directory --help
+cd /usr/src/XLX-Modern-Installer
+git pull --ff-only
+sudo bash update.sh --check    # só confere
+sudo bash update.sh --apply    # atualiza o painel, com backup e script de volta
 ```
 
-## Segurança
+O `update.sh` atualiza só o painel; não recompila o XLXD. Guias: [atualização](docs/UPDATING.md) e [atualização e recuperação](docs/ATUALIZAR-RECUPERAR-XLX.pt-BR.md). Os backups ficam em `/var/backups/xlx-reflector/`. Guarde uma cópia do `/xlxd/callinghome.php`: ele prova que o ID do refletor é seu.
 
-- sem senha Admin fixa no Git;
-- sem dados/credenciais privados de produção;
-- sem `chmod 777` global;
-- Admin usa helpers sudo limitados, não sudo arbitrário pelo navegador;
-- segredo HMAC fora do webroot;
-- senhas APRS armazenadas somente como hash;
-- Suporte/Simulado/Notícias fora da distribuição pública do instalador.
+## Portas
 
-## Estrutura
+O instalador não configura o firewall. Abra as portas dos protocolos que você usa (por exemplo 80/443 TCP para o site, 62030 UDP para DMR MMDVM, 42000 UDP para YSF). Lista completa: [firewall e portas](docs/FIREWALL-PORTAS-XLX.pt-BR.md).
 
-```text
-install.sh                 instalador principal
-vendor/pp5pk-installer/    base XLXD revisada
-dashboard/                 painel, APRS/D-PRS e Certificados nativos
-control/                   Admin privado e helpers
-modules/                   etapas controladas de instalação
-observability/             Health/DMR/YSF/histórico/self-test
-tests/                     regressões
-scripts/                   auditorias e manutenção
-docs/                      documentação
+## Proteções do núcleo XLXD
+
+O instalador já ativa por padrão um núcleo XLXD protegido e um servidor web reforçado. Se o núcleo protegido não iniciar no seu servidor, o instalador volta sozinho para o núcleo padrão.
+
+Quer voltar depois?
+
+```bash
+sudo bash scripts/xlxd-protected-core.sh --rollback
 ```
 
-## Gate de release
+Para não usar, instale com `--standard-core`. Esse núcleo roda no XLX026; testes de rádio em outros refletores ainda são bem-vindos. Nenhum vocoder ou transcodificador é incluído. Falhas de segurança devem ser avisadas em particular, como explica o [SECURITY.md](SECURITY.md).
 
-Antes de publicar uma tag: sintaxe Bash/PHP, fluxo do instalador, Admin PT/EN, seis builds do painel, auditoria pública, APRS/Certificados nativos, paridade de produção e validação de instalação limpa Debian 12. A reinstalação também deve ser idempotente e não duplicar rotas/serviços.
+## O que não vem incluído
 
-Veja também [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+São itens do site brasileiro XLX026 e ficam fora do pacote público: simulado ANATEL, consulta de indicativo ANATEL, página de suporte do XLX026, botão de WhatsApp e logotipo XLX026.
 
+## Perguntas frequentes e problemas
 
-## HTTPS e validação final
+**Preciso de hardware AMBE ou transcodificador?**
+DMR e C4FM/YSF conversam sem isso. A conversão de áudio entre D-STAR e esses modos exige um transcodificador, que este projeto não inclui.
 
-Se o Let's Encrypt responder com rate-limit, a instalação mantém o painel funcional em HTTP, registra o horário `retry after` e agenda automaticamente o próprio Certbot para nova tentativa. A instalação só mostra conclusão após validar painel, APIs, APRS/D-PRS, Health, Admin privado, Apache, XLXD e Echo.
+**O HTTPS falhou. Perdi a instalação?**
+Não. O painel continua em HTTP. Confira se o domínio aponta para o servidor e se as portas 80/443 estão abertas e rode `xlx-modern-https-retry SEU-DOMINIO SEU-EMAIL`. O Let's Encrypt limita a quantidade de pedidos de certificado.
+
+**O instalador diz que o XLXD já existe.**
+É uma trava de segurança. Use o `update.sh` para o painel ou leia o [guia de recuperação](docs/ATUALIZAR-RECUPERAR-XLX.pt-BR.md).
+
+**Meu refletor não aparece na lista pública XLX.**
+Confira se o `xlxd.service` está ativo, o IP que ele usa, o DNS, o firewall e os logs. Veja [arquivos e logs](docs/ARQUIVOS-LOGS-XLX.pt-BR.md).
+
+**Como vejo a saúde do servidor?**
+`sudo bash scripts/health-check.sh` (somente leitura).
+
+**Funciona em Raspberry Pi ou outra distribuição?**
+O alvo suportado é apenas Debian 12 x86_64.
+
+**Como corrijo um nome ou indicativo errado na lista?**
+Use `xlx-user-directory --help`. As correções locais sobrevivem às atualizações da base.
+
+## Situação do projeto
+
+Mantido ativamente; o XLX026 Brasil é a referência em produção. Antes de confiar numa versão, teste em um servidor limpo. Veja o [histórico de mudanças](CHANGELOG.md), os [recursos](docs/FEATURES.md) e a [política de segurança](SECURITY.md).
+
+## Contribuição e suporte
+
+- [Como contribuir](CONTRIBUTING.md): correções, traduções e calendários são bem-vindos.
+- [Suporte](SUPPORT.md): o que conferir e o que enviar. Nunca publique senhas ou tokens.
+- [Toda a documentação](docs/README.md)
+
+## Créditos
+
+Construído sobre o **XLXD** de Jean-Luc Deltombe (LX3JL) e Luc Engelmann (LX1IQ) e sobre o instalador de Daniel K. (PP5PK). Mantido por Dario Nunes (PU2PNY), XLX026 Brasil. Lista completa em [CREDITS.md](CREDITS.md).
+
+## Licença
+
+A [licença MIT](LICENSE) vale só para o código original deste projeto. O XLXD (GPL) e os demais componentes mantêm suas licenças: veja [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

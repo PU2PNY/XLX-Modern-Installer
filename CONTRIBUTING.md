@@ -67,5 +67,6 @@ Please describe:
 - [Security policy](SECURITY.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Internationalization](docs/INTERNATIONALIZATION.md)
-- [Portuguese documentation](README.md)
-- [English documentation](README.en.md)
+- [English documentation](README.md)
+- [Documentação em português](README.pt-BR.md)
+- [Credits](CREDITS.md)

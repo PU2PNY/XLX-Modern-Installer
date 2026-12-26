@@ -107,6 +107,21 @@ fastcgi_read_timeout 15s;
 fastcgi_pass unix:/run/php/php8.2-fpm.sock;
 NGINX
 
+# Security headers. The maps keep a stricter value sent by PHP (private Admin)
+# as the only one, instead of emitting the same header twice.
+cat >/etc/nginx/conf.d/xlx-modern-security-maps.conf <<'NGINX'
+map $upstream_http_x_frame_options $xlx_frame_options { "" SAMEORIGIN; default ""; }
+map $upstream_http_x_content_type_options $xlx_content_type_options { "" nosniff; default ""; }
+map $upstream_http_referrer_policy $xlx_referrer_policy { "" strict-origin-when-cross-origin; default ""; }
+map $https $xlx_hsts { on "max-age=15552000"; default ""; }
+NGINX
+cat >/etc/nginx/xlx-modern-security-headers.conf <<'NGINX'
+add_header X-Frame-Options $xlx_frame_options always;
+add_header X-Content-Type-Options $xlx_content_type_options always;
+add_header Referrer-Policy $xlx_referrer_policy always;
+add_header Strict-Transport-Security $xlx_hsts always;
+NGINX
+
 write_http_site(){
 cat >/etc/nginx/sites-available/xlx-modern.conf <<NGINX
 map \$arg_page \$xlxmodern_old_page_redirect {
@@ -129,6 +144,7 @@ server {
     keepalive_timeout 15s;
     keepalive_requests 1000;
     client_max_body_size 32m;
+    include /etc/nginx/xlx-modern-security-headers.conf;
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
@@ -173,9 +189,11 @@ $ADMIN_LOCATION_HTTP
     location = /api/status.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|history=\$arg_history|hours=\$arg_history_hours"; fastcgi_cache_valid 200 1s; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; }
     location = /api/mtr.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|\$arg_key|\$arg_module|\$arg_callsign|\$arg_suffix"; fastcgi_cache_valid 200 10s; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; }
     location = /api/repeater.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|\$arg_callsign"; fastcgi_cache_valid 200 1h; fastcgi_cache_valid 404 10m; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; }
-    location ~* \\.(?:css|js|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf)\$ { try_files \$uri =404; expires 7d; access_log off; add_header Cache-Control "public, max-age=604800, immutable"; }
+    location ~* \\.(?:css|js|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf)\$ { include /etc/nginx/xlx-modern-security-headers.conf; try_files \$uri =404; expires 7d; access_log off; add_header Cache-Control "public, max-age=604800, immutable"; }
     location ~ \\.php\$ { try_files \$uri =404; include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS off; fastcgi_param HTTP_X_FORWARDED_PROTO http; }
     location / { try_files \$uri \$uri/ =404; }
+    # Never serve editor/backup copies: they would expose source code.
+    location ~* \\.(?:bak|old|orig|save|swp|tmp|before)(?:[._-].*)?\$ { return 404; }
     location ~ /\\. { deny all; }
 }
 NGINX
@@ -216,6 +234,7 @@ server {
     keepalive_timeout 15s;
     keepalive_requests 1000;
     client_max_body_size 32m;
+    include /etc/nginx/xlx-modern-security-headers.conf;
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
@@ -253,13 +272,15 @@ server {
         fastcgi_pass unix:/run/php/php8.2-fpm.sock;
     }
 $ADMIN_LOCATION_HTTPS
-    location = /api/live.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; add_header X-XLX-Modern-Edge nginx-fpm always; }
-    location = /api/status.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|history=\$arg_history|hours=\$arg_history_hours"; fastcgi_cache_valid 200 1s; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; add_header X-XLX-Modern-Edge-Cache \$upstream_cache_status always; }
-    location = /api/mtr.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|\$arg_key|\$arg_module|\$arg_callsign|\$arg_suffix"; fastcgi_cache_valid 200 10s; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; add_header X-XLX-Modern-Edge-Cache \$upstream_cache_status always; }
-    location = /api/repeater.php { include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|\$arg_callsign"; fastcgi_cache_valid 200 1h; fastcgi_cache_valid 404 10m; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; add_header X-XLX-Modern-Edge-Cache \$upstream_cache_status always; }
-    location ~* \\.(?:css|js|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf)\$ { try_files \$uri =404; expires 7d; access_log off; add_header Cache-Control "public, max-age=604800, immutable"; }
+    location = /api/live.php { include /etc/nginx/xlx-modern-security-headers.conf; include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; add_header X-XLX-Modern-Edge nginx-fpm always; }
+    location = /api/status.php { include /etc/nginx/xlx-modern-security-headers.conf; include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|history=\$arg_history|hours=\$arg_history_hours"; fastcgi_cache_valid 200 1s; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; add_header X-XLX-Modern-Edge-Cache \$upstream_cache_status always; }
+    location = /api/mtr.php { include /etc/nginx/xlx-modern-security-headers.conf; include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|\$arg_key|\$arg_module|\$arg_callsign|\$arg_suffix"; fastcgi_cache_valid 200 10s; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; add_header X-XLX-Modern-Edge-Cache \$upstream_cache_status always; }
+    location = /api/repeater.php { include /etc/nginx/xlx-modern-security-headers.conf; include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; fastcgi_cache xlxmodern_fpm_api; fastcgi_cache_key "\$uri|\$arg_callsign"; fastcgi_cache_valid 200 1h; fastcgi_cache_valid 404 10m; fastcgi_cache_lock on; fastcgi_ignore_headers Cache-Control Expires; add_header X-XLX-Modern-Edge-Cache \$upstream_cache_status always; }
+    location ~* \\.(?:css|js|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf)\$ { include /etc/nginx/xlx-modern-security-headers.conf; try_files \$uri =404; expires 7d; access_log off; add_header Cache-Control "public, max-age=604800, immutable"; }
     location ~ \\.php\$ { try_files \$uri =404; include /etc/nginx/xlx-modern-fastcgi.conf; fastcgi_param HTTPS on; fastcgi_param SERVER_PORT 443; fastcgi_param HTTP_X_FORWARDED_PROTO https; }
     location / { try_files \$uri \$uri/ =404; }
+    # Never serve editor/backup copies: they would expose source code.
+    location ~* \\.(?:bak|old|orig|save|swp|tmp|before)(?:[._-].*)?\$ { return 404; }
     location ~ /\\. { deny all; }
 }
 NGINX

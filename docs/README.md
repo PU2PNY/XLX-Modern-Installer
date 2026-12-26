@@ -12,7 +12,7 @@ Documentation hub for installing, updating, securing, troubleshooting and recove
 - [Firewall e portas necessárias para XLX](FIREWALL-PORTAS-XLX.pt-BR.md)
 - [Onde ficam os arquivos e logs do XLX](ARQUIVOS-LOGS-XLX.pt-BR.md)
 - [Pós-instalação: HTTPS, YSF e XLX Echo](POS-INSTALACAO-XLX.pt-BR.md)
-- [README principal em Português](../README.md)
+- [README principal em Português](../README.pt-BR.md)
 
 ## 🇺🇸 English
 
@@ -22,7 +22,7 @@ Documentation hub for installing, updating, securing, troubleshooting and recove
 - [XLX firewall ports and network requirements](XLX-FIREWALL-PORTS.en.md)
 - [XLX files, directories and logs](XLX-FILES-LOGS.en.md)
 - [Post-installation: HTTPS, YSF and XLX Echo](XLX-POST-INSTALL.en.md)
-- [Main README in English](../README.en.md)
+- [Main README in English](../README.md)
 
 ## 🌍 Dashboard multilíngue / Multilingual dashboard
 
@@ -71,30 +71,16 @@ Full guide / Guia completo:
 
 ## 🏅 Certificados / Certificates
 
-Installed pages:
-
-```text
-/certificado.php
-/certificado-validar.php
-```
-
-Persistent server-side data:
-
-```text
-/var/lib/xlx-certificates/emissoes.jsonl
-/etc/xlx-certificates/hmac.key
-```
-
-Certificates require recorded activity during the active campaign. The HMAC key is generated locally and must never be committed to the public repository.
-
-Os certificados exigem atividade registrada durante a campanha ativa. A chave HMAC é criada localmente e nunca deve ser publicada no repositório.
+Optional / opcionais: [guide and country calendars / guia e calendários por país](CERTIFICATES.md).
 
 ## 🔐 Segurança e publicação / Security and publication
 
 - [Security policy / Política de segurança](../SECURITY.md)
 - [Contribution guide / Guia de contribuição](../CONTRIBUTING.md)
 - [Support / Suporte](../SUPPORT.md)
-- [Third-party notices / Créditos e licenças](../THIRD_PARTY_NOTICES.md)
+- [Credits / Créditos](../CREDITS.md)
+- [Third-party licences / Licenças](../THIRD_PARTY_LICENSES.md)
+- [Third-party notices / Avisos](../THIRD_PARTY_NOTICES.md)
 - [Public release checklist](PUBLIC-RELEASE-CHECKLIST.md)
 - [GitHub About, Website and Topics](GITHUB-ABOUT.md)
 
@@ -106,6 +92,6 @@ bash scripts/public-release-audit.sh
 
 ## 🔎 Topics covered / Assuntos cobertos
 
-XLX reflector installation, XLXD Debian 12, D-STAR reflector, DMR reflector, C4FM/YSF, dashboard installation, multilingual dashboard, callsign database, persistent callsign corrections, callsign aliasing, SQLite integrity checks, certificate issuance, certificate QR validation, HMAC validation, firewall ports, Apache, HTTPS/Certbot, YSF registration, XLX Echo, backups, logs, systemd, troubleshooting, recovery and public-release security review.
+XLX reflector installation, XLXD Debian 12, D-STAR reflector, DMR reflector, C4FM/YSF, dashboard installation, multilingual dashboard, callsign database, persistent callsign corrections, callsign aliasing, SQLite integrity checks, certificate issuance, certificate QR validation, HMAC validation, firewall ports, Nginx, PHP-FPM, HTTPS/Certbot, YSF registration, XLX Echo, backups, logs, systemd, troubleshooting, recovery and public-release security review.
 
-Instalação de refletor XLX, XLXD no Debian 12, refletor D-STAR, DMR, C4FM/YSF, painel multilíngue, base de indicativos, correções persistentes, alias de indicativo, integridade SQLite, emissão de certificados, QR Code de validação, HMAC, firewall, portas, Apache, HTTPS, Certbot, registro YSF, XLX Echo, backup, logs, systemd, diagnóstico, recuperação e auditoria antes da publicação.
+Instalação de refletor XLX, XLXD no Debian 12, refletor D-STAR, DMR, C4FM/YSF, painel multilíngue, base de indicativos, correções persistentes, alias de indicativo, integridade SQLite, emissão de certificados, QR Code de validação, HMAC, firewall, portas, Nginx, PHP-FPM, HTTPS, Certbot, registro YSF, XLX Echo, backup, logs, systemd, diagnóstico, recuperação e auditoria antes da publicação.

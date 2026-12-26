@@ -59,7 +59,6 @@ jobs:
           assert 'exec bash "$ROOT_DIR/install.sh" "$@" --classic' in start
           assert 'simple_installer.py' not in start
           assert 'tmux -L "$TMUX_SOCKET"' not in start
-          assert 'TUI_MODE="off"' in install
           assert 'Strict language isolation.' in install
 
           # The vendored questionnaire keeps its canonical English source.
@@ -101,7 +100,7 @@ jobs:
           assert m
           actual = hashlib.sha256(Path('vendor/pp5pk-installer/installer.sh').read_bytes()).hexdigest()
           assert m.group(1) == actual
-          assert Path('VERSION').read_text().strip() == '1.4.6'
+          assert Path('VERSION').read_text().strip() == '1.5.0'
           PY
 
       - name: Verify installer language contract

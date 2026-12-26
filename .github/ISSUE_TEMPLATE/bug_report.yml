@@ -19,7 +19,7 @@ body:
         - Dashboard installation / Instalação do dashboard
         - Dashboard language / Idioma do dashboard
         - XLXD service
-        - Apache / HTTPS
+        - Nginx / PHP-FPM / HTTPS
         - Firewall / network
         - Backup / recovery
         - Documentation

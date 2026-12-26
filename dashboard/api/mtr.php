@@ -397,7 +397,7 @@ if (
 $liveResult = runCommand([
     '/usr/bin/php',
     '-d',
-    'date.timezone=America/Sao_Paulo',
+    'date.timezone='.date_default_timezone_get(),
     __DIR__ . '/live.php',
 ]);
 

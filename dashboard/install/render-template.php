@@ -8,21 +8,24 @@ declare(strict_types=1);
  *   php render-template.php /var/www/html/xlx-dashboard
  */
 
+$en = getenv('XLX_UI_LANG') === 'en';
+$say = static fn(string $pt, string $english): string => $en ? $english : $pt;
+
 $target = $argv[1] ?? '';
 if ($target === '' || !is_dir($target)) {
-    fwrite(STDERR, "ERROR: dashboard directory not found: {$target}\n");
+    fwrite(STDERR, $say("ERRO: diretório do painel não encontrado: {$target}\n", "ERROR: dashboard directory not found: {$target}\n"));
     exit(2);
 }
 
 $configFile = rtrim($target, DIRECTORY_SEPARATOR) . '/config/site.php';
 if (!is_file($configFile)) {
-    fwrite(STDERR, "ERROR: dashboard config not found: {$configFile}\n");
+    fwrite(STDERR, $say("ERRO: configuração do painel não encontrada: {$configFile}\n", "ERROR: dashboard config not found: {$configFile}\n"));
     exit(3);
 }
 
 $config = require $configFile;
 if (!is_array($config) || !isset($config['reflector']) || !is_array($config['reflector'])) {
-    fwrite(STDERR, "ERROR: invalid dashboard configuration.\n");
+    fwrite(STDERR, $say("ERRO: configuração do painel inválida.\n", "ERROR: invalid dashboard configuration.\n"));
     exit(4);
 }
 
@@ -37,7 +40,7 @@ $domain = trim((string)($r['domain'] ?? ''));
 $email = trim((string)($r['contact_email'] ?? ''));
 
 if ($name === '' || $title === '' || $domain === '') {
-    fwrite(STDERR, "ERROR: reflector name, title and domain are required.\n");
+    fwrite(STDERR, $say("ERRO: nome, título e domínio do refletor são obrigatórios.\n", "ERROR: reflector name, title and domain are required.\n"));
     exit(5);
 }
 
@@ -84,7 +87,7 @@ foreach ($iterator as $fileInfo) {
 
     $contents = file_get_contents($path);
     if ($contents === false) {
-        fwrite(STDERR, "ERROR: cannot read {$path}\n");
+        fwrite(STDERR, $say("ERRO: não foi possível ler {$path}\n", "ERROR: cannot read {$path}\n"));
         exit(6);
     }
 
@@ -97,7 +100,7 @@ foreach ($iterator as $fileInfo) {
 
     if ($contents !== $before) {
         if (file_put_contents($path, $contents) === false) {
-            fwrite(STDERR, "ERROR: cannot write {$path}\n");
+            fwrite(STDERR, $say("ERRO: não foi possível gravar {$path}\n", "ERROR: cannot write {$path}\n"));
             exit(7);
         }
         $changed++;
@@ -141,7 +144,7 @@ $indexFile = rtrim($target, DIRECTORY_SEPARATOR) . '/index.php';
 if (is_file($indexFile)) {
     $indexContents = file_get_contents($indexFile);
     if ($indexContents === false) {
-        fwrite(STDERR, "ERROR: cannot read {$indexFile}\n");
+        fwrite(STDERR, $say("ERRO: não foi possível ler {$indexFile}\n", "ERROR: cannot read {$indexFile}\n"));
         exit(7);
     }
 
@@ -166,13 +169,13 @@ if (is_file($indexFile)) {
     );
 
     if ($versioned === null) {
-        fwrite(STDERR, "ERROR: asset cache version rendering failed.\n");
+        fwrite(STDERR, $say("ERRO: falha ao versionar o cache dos arquivos.\n", "ERROR: asset cache version rendering failed.\n"));
         exit(7);
     }
 
     if ($versioned !== $indexContents) {
         if (file_put_contents($indexFile, $versioned) === false) {
-            fwrite(STDERR, "ERROR: cannot write {$indexFile}\n");
+            fwrite(STDERR, $say("ERRO: não foi possível gravar {$indexFile}\n", "ERROR: cannot write {$indexFile}\n"));
             exit(7);
         }
         $changed++;
@@ -192,8 +195,8 @@ foreach (['index.php', 'assets/app.js'] as $relative) {
 }
 
 if ($unresolved !== []) {
-    fwrite(STDERR, "ERROR: unresolved dashboard placeholders: " . implode(', ', array_keys($unresolved)) . "\n");
+    fwrite(STDERR, $say("ERRO: marcadores do painel não resolvidos: ", "ERROR: unresolved dashboard placeholders: ") . implode(', ', array_keys($unresolved)) . "\n");
     exit(8);
 }
 
-printf("Dashboard template rendered: %d files changed, %d replacements.\n", $changed, $replaced);
+printf($say("Modelos do painel renderizados: %d arquivos alterados, %d substituições.\n", "Dashboard template rendered: %d files changed, %d replacements.\n"), $changed, $replaced);

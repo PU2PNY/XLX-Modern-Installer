@@ -1,0 +1,29 @@
+name: Clean install on Debian 12
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ui: pt-BR, lang: pt-BR, certificates: 'yes', country: BR }
+          - { ui: en, lang: en, certificates: 'yes', country: INTL }
+          - { ui: en, lang: es, certificates: 'no', country: ES }
+          - { ui: en, lang: fr, certificates: 'yes', country: FR }
+          - { ui: en, lang: de, certificates: 'yes', country: DE }
+          - { ui: en, lang: it, certificates: 'yes', country: IT }
+    name: ${{ matrix.lang }} dashboard, ${{ matrix.ui }} installer
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/clean-install/run.sh "${{ matrix.ui }}" "${{ matrix.lang }}" "${{ matrix.certificates }}" "${{ matrix.country }}"

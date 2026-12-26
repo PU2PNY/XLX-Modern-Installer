@@ -607,7 +607,7 @@ async function xlxmodernRefreshTxDistances(force=false){
   const text=label+': '+formatted+' '+unit+(place?' · '+place:'');
   if(node.textContent!==text)node.textContent=text;
   node.dataset.distanceState='available';
-  node.title='Posição pública APRS/D-PRS recebida há '+Math.round(position.age_seconds/60)+' min. Distância em linha reta; localização do visitante '+(xlxmodernViewerLocation.approximate?'aproximada por IP':'autorizada pelo navegador')+'.';
+  node.title=(xlxmodernViewerLocation.approximate?'Posição pública APRS/D-PRS recebida há {min} min. Distância em linha reta; localização do visitante aproximada por IP.':'Posição pública APRS/D-PRS recebida há {min} min. Distância em linha reta; localização do visitante autorizada pelo navegador.').replace('{min}',Math.round(position.age_seconds/60));
  });
 }
 function xlxmodernInstallWeatherPlacement(){
@@ -873,12 +873,12 @@ async function xlxmodernEnableRepeaterButtons(root=document){
    const repName=city?`Repetidora ${city}${state?' '+state:''}`:'Repetidora '+call;
    if(nameCell&&nameCell.dataset.missing==='1'){
     nameCell.textContent=repName;
-    nameCell.title='Dados oficiais da repetidora '+call+' • RadioID.net';
+    nameCell.title='Dados oficiais da repetidora {call} • RadioID.net'.replace('{call}',call);
     nameCell.classList.add('repeater-meta-fallback');
    }
    if(cityCell&&cityCell.dataset.missing==='1'&&place){
     cityCell.textContent=place;
-    cityCell.title='Localização oficial da repetidora '+call+' • RadioID.net';
+    cityCell.title='Localização oficial da repetidora {call} • RadioID.net'.replace('{call}',call);
     cityCell.classList.add('repeater-meta-fallback');
    }
   }
@@ -1118,7 +1118,7 @@ function xlxmodernHistoryCoverageText(data){
 function historyLongToggleMarkup(x,days){
  const count=Number(x&&x.tx_count||0),call=historyCallKey(x);
  if(count<=1||!call)return '';
- return `<button type="button" class="history-toggle" data-history-long-toggle="${esc(call)}" data-history-days="${days}" aria-expanded="false" aria-label="Abrir ${count} transmissões de ${esc(x.callsign)}" title="${count} transmissões no período"><span aria-hidden="true">+</span></button>`;
+ return `<button type="button" class="history-toggle" data-history-long-toggle="${esc(call)}" data-history-days="${days}" aria-expanded="false" aria-label="${'Abrir {n} transmissões de {call}'.replace('{n}',count).replace('{call}',esc(x.callsign))}" title="${'{n} transmissões no período'.replace('{n}',count)}"><span aria-hidden="true">+</span></button>`;
 }
 function historyLongMarkup(data){
  const days=Number(data&&data.days||xlxmodernHistoryPeriodDays||7),rows=Array.isArray(data&&data.groups)?data.groups:[];
@@ -2302,7 +2302,7 @@ function renderLiveTxRxOnly(live){
 
  if(widgetCount){
   widgetCount.textContent=live.active_count
-   ?`${live.active_count} no ar`
+   ?'{n} no ar'.replace('{n}',live.active_count)
    :'Standby';
  }
 
@@ -3343,7 +3343,8 @@ toggle?.addEventListener('click',()=>{if(!nav)return;const open=nav.classList.to
         }
 
         if (!wrap.parentNode){
-            row.insertBefore(wrap, nav);
+            if (nav.parentNode === row) row.insertBefore(wrap, nav);
+            else row.appendChild(wrap);
         }
 
         const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;

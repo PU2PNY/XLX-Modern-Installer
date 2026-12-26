@@ -6,8 +6,7 @@ Este é o ponto inicial obrigatório para qualquer IA, desenvolvedor ou mantened
 - Repositório principal: `PU2PNY/XLX-Modern-Installer`
 - Repositório do dashboard standalone: `PU2PNY/XLX-Modern-Dashboard`
 - Branch padrão: `main`
-- Baseline Git verificado antes da sincronização de 2026-11-27: `22d4fcd5cac9159cb39dbcff3a434a9166833869`. Confirme o head atual antes de trabalhar.
-- Versão declarada em `VERSION` e README: `1.4.6`
+- Versão declarada em `VERSION` e README: `1.5.0`
 - XLX026 é a referência de produção e demonstração, mas credenciais/dados privados não pertencem ao repositório.
 
 ## Ordem obrigatória de leitura
@@ -52,11 +51,3 @@ Não publicar senhas, tokens, chaves privadas, certificados privados, bancos, ba
 - Não apagar requisito aprovado silenciosamente.
 - Não declarar teste como PASS sem evidência.
 - Mudanças de alto risco exigem rollback definido antes da execução.
-
-## XLXD profile snapshot — 2026-12-08
-
-- Produção observada: `xlxd.service` MainPID 455636, executável `/xlxd/xlxd`, SHA-256 `35a80151e14bf1d38dfdf1b783a4ff352c7c7340ac4ebe5b560d191cc9637cc6`.
-- A árvore-fonte de referência tem o mesmo SHA-256 e não contém a regra absoluta TOT180. O selo visual “LIMIT 180s” não é prova de enforcement.
-- Transcoder ativo: `xlx-softambe.service`, binário `ambed-xombe-v13-noise-gate-20261130`; normalizador DMR ativo. Não modificar esses serviços nesta correção.
-- A pausa DMR está compilada no patch versionado, mas `XLX_DMR_TX_PAUSE=1` não estava presente no ambiente do XLXD na inspeção; não habilitar sem autorização específica.
-- Candidata TOT180: branch `fix/tot180-g3-xombe-v13-20261208`. Testes de laboratório e promoção PROD devem ser confirmados em `PROJECT_RELEASE_STATUS.md` antes de declarar o limite ativo.

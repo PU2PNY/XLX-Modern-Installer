@@ -1,18 +1,46 @@
-# XLX Modern Installer
+# XLX Modern Installer - XLXD reflector installer and dashboard for Debian 12
 
-**Current release: v1.4.6**
+Install an **XLX multiprotocol amateur radio reflector** (XLXD) for **D-STAR, DMR and C4FM/YSF** on Debian 12, with a modern, multilingual web **dashboard**.
 
-Public, reproducible installer for a fresh **Debian 12 x86_64** server. It installs the XLXD core, Echo Test, the modern multi-protocol dashboard, private Admin, native APRS/D-PRS, native verifiable certificates, CallingHome and operational observability.
+[![CI](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/ci.yml/badge.svg)](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/ci.yml)
+[![Classic installer](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/beginner-installer-regression.yml/badge.svg)](https://github.com/PU2PNY/XLX-Modern-Installer/actions/workflows/beginner-installer-regression.yml)
+[![License: MIT (original code)](https://img.shields.io/badge/license-MIT%20(original%20code)-blue)](LICENSE)
+![Debian 12](https://img.shields.io/badge/Debian-12%20x86__64-a81d33)
 
-This repository publishes the XLX Modern installer and dashboard stack derived from the production-validated **XLX026 Brasil** environment. During setup, the operator enters the identity of the new reflector, so each installation receives its own reflector ID, domain and location. XLX026 is the production reference and live demonstration; its credentials, secrets and private production data are not distributed.
+**English** | [Português (Brasil)](README.pt-BR.md)
 
-**Live production example:** [XLX026 Brasil — xlx026.net](https://xlx026.net/)
+**Current release: v1.5.0**
 
-[Português (Brasil)](README.pt-BR.md) · [English](README.en.md) · [Changelog](CHANGELOG.md) · [Features](docs/FEATURES.md)
+[![XLX Modern dashboard for an XLXD reflector, showing live D-STAR, DMR and C4FM/YSF activity](docs/images/xlx-modern-dashboard.webp)](https://xlx026.net/)
+
+**Live demo:** <https://xlx026.net/> (XLX026 Brasil, the reference reflector)
+
+## Contents
+
+- [Requirements](#requirements)
+- [Quick install](#quick-install)
+- [What the installer asks](#what-the-installer-asks)
+- [Dashboard pages](#dashboard-pages)
+- [Languages](#languages)
+- [Participation certificates](#participation-certificates-optional)
+- [Private Admin](#private-admin)
+- [Updating and recovery](#updating-and-recovery)
+- [Ports](#ports)
+- [XLXD core protections](#xlxd-core-protections)
+- [What is not included](#what-is-not-included)
+- [FAQ and troubleshooting](#faq-and-troubleshooting)
+- [Project status](#project-status)
+- [Contributing, support, credits, licence](#contributing-and-support)
+
+## Requirements
+
+- A fresh **Debian 12 x86_64** server or VPS, with root access.
+- At least **768 MB RAM** and **4 GB of free disk** on `/`.
+- A **domain or subdomain pointing to the server** (needed for the dashboard address and HTTPS).
+- A free XLX reflector ID (3 characters) and your callsign.
+- Access to your provider or router firewall to open the [ports](#ports).
 
 ## Quick install
-
-Use a clean Debian 12 VPS. Minimal images may not include Git.
 
 ```bash
 apt-get update
@@ -23,178 +51,140 @@ cd XLX-Modern-Installer
 bash start.sh
 ```
 
-`start.sh` is the recommended beginner path. It opens the classic text questionnaire directly, with Portuguese + English prompts, and refuses to overwrite an active XLXD installation or unresolved XLXD remnants. `install.sh --check` remains available as a read-only preflight.
+One SSH session is enough. `start.sh` asks the questions, shows a final review and then installs on its own. It refuses to overwrite an existing XLXD installation. To test the server first without changing anything: `bash install.sh --check`.
 
-## Installation behavior
-
-The normal path uses **one SSH session only**. No second terminal, SSH tunnel, browser UI, Python TUI or tmux wrapper is required. The installer asks all configuration questions in sequence, shows one final review, and after confirmation runs unattended through validation and completion.
-
-The full configuration questionnaire remains visible: XLX identity, domain, e-mail, callsign, country, timezone, dashboard text, HTTPS, Echo, modules, YSF, city/region and private Admin access. Suggested values can be accepted with Enter. `S` or `Y` are both accepted as yes/sim. APRS/D-PRS and the Certificate page are standard components and are installed and validated automatically after the final review.
-
-The default installer is the classic text flow. `install.sh` remains the single installation engine. The optional Textual/web interfaces remain in the repository for advanced use, but they are not launched by `start.sh`.
-
-The installer does **not** run a mandatory full OS upgrade. It updates package indexes and installs only required dependencies using `apt-get`.
-
-## Installed server components
-
-| Component | What it does |
-|---|---|
-| XLXD core | Multi-protocol reflector service and configured active modules |
-| XLX Echo | Optional echo test service on module E when selected |
-| Nginx + PHP-FPM | Serves the dashboard and APIs using the production-proven XLX026 web stack |
-| Callsign database | Builds and refreshes the RadioID/callsign directory with persistent local overrides |
-| CallingHome | Timer-based reflector registration/heartbeat using the actually available HTTP/HTTPS scheme |
-| Native APRS/D-PRS | D-PRS/GPS observation, APRS-IS integration, messaging/ACK state and account management |
-| Native certificates | Activity-based participation certificates with public QR verification and HMAC authenticity |
-| Observability | Health, DMR data/meta, YSF data, history collector and regression self-test services/timers |
-| Private Admin | Status, ports, logs, backups, Health, RadioID, whitelist/blacklist, Interlink and protected XLXD restart |
-
-## Dashboard
-
-The public dashboard keeps these areas independent:
-
-- **Live** — low-latency TX/RX boxes react quickly to the start and end of transmissions, showing callsign, protocol, module and, when available, the operator's public profile photo. The activity table covers the last **24 hours** and consolidates repeated activity by callsign with an expandable submenu for that operator's transmissions, avoiding repetitive rows. When observed APRS/D-PRS/GPS data is available, the activity is identified and the location action opens the reflector's own APRS/D-PRS page with the operator/location context.
-- **Connected** — filters plus a real-time connected-station table with callsign, protocol, module and connection time; it remains independent from Modules.
-- **Modules** — access-identification table followed by module cards. Active modules follow the configured count and use NATO names Alfa–Zulu where applicable.
-- **Ranking** — shows the station connected for the longest time, who generated the most PTT/TX events, who accumulated the most airtime, busiest hours, most-used modules and currently connected protocols. Statistical views include today, 7 days and the current month when coverage is available.
-- **Reflectors** — worldwide XLX reflector directory with search/filter controls to narrow the displayed list.
-- **APRS / D-PRS** — native Digital Lab associated with **module B**, reserved in this deployment model for beacons, APRS and D-PRS traffic. It supports observed GPS/location data plus sending and receiving APRS radio messages and acknowledgements through the server interface.
-- **Certificates** — generates participation certificates from eligible recorded activity, including TX information, accumulated airtime, modules and protocols represented in that activity, with public QR Code and HMAC authenticity verification.
-
-The standard public package intentionally excludes **Support**, **ANATEL simulator** and **News**.
-
-### Live identity and status semantics
-
-The dashboard follows the production-validated identity rules:
-
-- the callsign from the XLXD log is the transmitting source;
-- a different gateway/repeater is shown only when supported by exact station/gateway evidence;
-- `Online` means actually connected;
-- `Link` is used only when a verified gateway relationship exists for an otherwise offline operator;
-- Talker Alias is supplemental radio-reported metadata and never replaces RadioID identity;
-- registered hotspot/repeater coordinates are not treated as live operator GPS;
-- APRS/D-PRS/GPS indicators only use observed position data.
-
-Visible history is limited to the last **24 hours**.
-
-## APRS / D-PRS accounts
-
-APRS/D-PRS is native and mandatory in the normal installation. The web interface and APIs ship inside `dashboard/`; only the background gateway/service and SQLite state are provisioned outside the webroot. The runtime connects the Digital Lab to **module B**, used as the dedicated beacon/APRS/D-PRS module, and enables APRS-IS transmit/receive operation so authenticated operators can exchange APRS messages and acknowledgements from the reflector interface.
-
-Account behavior follows the validated XLX026 model:
-
-- callsign is normalized and validated;
-- self-registration requires a recent qualifying APRS/D-PRS activity check;
-- the user provides the real **day and month** of birth and explicit consent;
-- the password is generated with cryptographic randomness;
-- only `password_hash()` output is stored;
-- the generated password is displayed only at creation/reset time;
-- password resets validate callsign + day/month through an authorized Admin/Collaborator workflow;
-- a reset generates a new password, increments the authentication version and revokes remembered tokens;
-- raw birthday values are not written into the audit-event detail payload.
-
-The APRS service callsign is derived from the configured sysop using the dedicated `-10` SSID, rather than a fixed production callsign.
-
-## Native certificates and QR validation
-
-Certificates are part of this repository and dashboard; the normal install does **not** download or execute a second certificate-generator repository.
-
-A certificate is issued only when eligible activity exists for the active campaign. Each issuance has a unique ID and a keyed HMAC token. The QR points back to the same installed dashboard, for example:
-
-```text
-https://YOUR-DOMAIN/?page=certificado&validar=ID&token=SIGNATURE
-```
-
-Validation retrieves the stored issuance, recomputes the token and uses `hash_equals()` for constant-time comparison. A changed token is rejected. The HMAC secret is created outside the webroot under `/etc/xlx-certificates/`.
-
-## Private Admin
-
-The Admin is not linked from public navigation and does not depend on a fixed `/admin/` URL. Its **private slug is configurable during installation**, reducing exposure of the management entry point. It includes:
-
-- XLXD/service status and listeners;
-- logs and backups;
-- Health status;
-- RadioID status, check, refresh, search, save and delete;
-- whitelist and blacklist management;
-- Interlink add/delete/status;
-- protected XLXD restart;
-- CSRF, session protection, rate limiting and audit controls;
-- no browser SSH/Linux terminal and no XLXD terminal UI.
-
-Functional validation uses stable code/DOM markers such as `id="access"`, `id="radioid"`, `access-interlink-add` and `radioid_save`; translated UI wording is not used as an installation contract.
-
-## HTTPS and Let's Encrypt
-
-HTTPS is requested when selected, but an ACME failure does not destroy an otherwise valid reflector installation. The installer records the real Certbot/ACME diagnostics and leaves the public dashboard available over HTTP while the certificate is pending.
-
-For repeated development tests, use Let's Encrypt staging rather than repeatedly issuing production certificates. The retry helper is installed as:
+Options can also be given on the command line:
 
 ```bash
-xlx-modern-https-retry YOUR-DOMAIN YOUR-EMAIL
+bash start.sh --ui-lang=en --lang=es --certificates=yes --cert-country=ES
 ```
 
-Private session cookies are Secure; do not treat HTTP fallback as a replacement for HTTPS for authenticated use.
+| Option | Values | Meaning |
+|---|---|---|
+| `--ui-lang=` | `pt-BR`, `en` | Language of the installer |
+| `--lang=` | `pt-BR`, `en`, `es`, `fr`, `de`, `it` | Language of the dashboard |
+| `--certificates=` | `yes`, `no` | Participation certificates |
+| `--cert-country=` | `INTL`, `BR`, `PT`, `US`, `GB`, `ES`, `FR`, `DE`, `IT`, `AR`, `MX`, `CA`, `AU`, `JP` | Certificate date calendar |
+
+## What the installer asks
+
+First the installer language (Portuguese or English), then:
+
+- reflector ID, domain, sysop e-mail and callsign;
+- country, city/region, time zone and dashboard texts;
+- dashboard language;
+- HTTPS, Echo Test, number of modules and YSF settings;
+- private Admin address and login;
+- certificates (yes/no) and, if yes, the country calendar.
+
+Suggested values are accepted with Enter.
+
+It installs the XLXD core, the optional XLX Echo, Nginx + PHP-FPM, the dashboard, the private Admin, native APRS/D-PRS, the callsign directory (RadioID, with local corrections that survive refreshes), CallingHome and health monitoring.
+
+## Dashboard pages
+
+| Page | What you see |
+|---|---|
+| Live | Who is transmitting now (callsign, protocol, module) and the last 24 hours of activity |
+| Connected | Connected stations, with filters |
+| Modules | How to access each module, and module cards |
+| Ranking | Longest connected, most transmissions, most airtime, busy hours and modules |
+| Reflectors | Worldwide XLX reflector list with search |
+| APRS / D-PRS | Observed positions and APRS messages (uses module B) |
+| Certificates | Participation certificates with QR verification (optional) |
+
+The dashboard only shows positions that were really observed by APRS/D-PRS/GPS. A registered hotspot or repeater location is not treated as the operator's GPS.
+
+Each installed dashboard also gets search-engine basics in its own language: a title and description per page, canonical links, `sitemap.xml`, `robots.txt` and structured data.
 
 ## Languages
 
-- Installer: Portuguese (Brazil) or English.
-- Private Admin: Portuguese (Brazil) or English.
-- Dashboard: Portuguese (Brazil), English, Spanish, French, German and Italian.
+| Part | Languages |
+|---|---|
+| Installer | Portuguese (Brazil), English |
+| Dashboard | Portuguese (Brazil), English, Spanish, French, German, Italian |
+| Private Admin | Portuguese (Brazil), English |
 
-Routes, filenames, IDs, API paths and other technical contracts are protected from translation.
+The installer and dashboard languages are chosen independently.
 
-## Backups, diagnostics and failure reporting
+## Participation certificates (optional)
 
-Changes create preventive backups under `/var/backups/xlx-reflector/`. Critical scripts use `set -Eeuo pipefail` and report unexpected failures with file, line, return code and failing command instead of silently returning to the shell. Component-level rollback is used where applicable.
+Stations with recorded activity can generate a certificate with a QR code that anyone can verify. You choose during installation whether to enable it and which calendar of special dates to use. With no special date, the standard participation certificate is used. Dates can be changed later in the Admin, without reinstalling. See the [certificate guide](docs/CERTIFICATES.md).
 
-A successful full installation must reach **INSTALLATION COMPLETE** after post-install validation. The validation checks essential services, Nginx configuration, PHP-FPM, XLXD binary, required dashboard files, server block, CallingHome and the locally reachable dashboard protocol.
+## Private Admin
 
-## Persistent callsign corrections
+The Admin is not linked from the public menu, and you choose its address during installation. It covers service status and ports, logs, backups, health, RadioID database, whitelist/blacklist, interlinks, XLXD restart and certificate settings. It has no web terminal. Use it over HTTPS.
 
-The main generated database remains under `/xlxd/users_db/`. Local corrections and aliases are stored separately in `/var/lib/xlx-user-directory/overrides.db`, so refreshing upstream data does not erase local changes.
+## Updating and recovery
 
-Useful command:
+Do **not** run the full installer again on a working reflector.
 
 ```bash
-xlx-user-directory --help
+cd /usr/src/XLX-Modern-Installer
+git pull --ff-only
+sudo bash update.sh --check    # validates only
+sudo bash update.sh --apply    # updates the dashboard, with backup and rollback script
 ```
 
-## Testing and release gate
+`update.sh` updates the dashboard only; it does not rebuild XLXD. Guides: [updating](docs/UPDATING.md) and [update and recovery](docs/UPDATE-RECOVER-XLX.en.md). Backups are kept under `/var/backups/xlx-reflector/`. Back up `/xlxd/callinghome.php`: it proves you own your reflector ID.
 
-Before a public tag, the repository runs Bash/PHP syntax checks, installer-flow regressions, Admin PT/EN builds, six dashboard-language builds, public-release secret/identity audit, native APRS/certificate checks and production-parity regressions.
+## Ports
 
-A release candidate is not considered operationally complete until a clean Debian 12 install reaches the final success message. Reinstallation/idempotence is also part of the expected release validation.
+The installer does not configure your firewall. Open the ports for the protocols you use (for example 80/443 TCP for the web, 62030 UDP for MMDVM DMR, 42000 UDP for YSF). Full list: [XLX firewall ports](docs/XLX-FIREWALL-PORTS.en.md).
 
-## Security boundaries
+## XLXD core protections
 
-- no fixed Admin password is stored in Git;
-- no production credentials/private data are shipped;
-- no broad `777` permission model;
-- private Admin actions use limited sudo helpers rather than arbitrary browser sudo;
-- Certificate HMAC secrets stay outside the webroot;
-- APRS passwords are hashed;
-- Support/ANATEL simulator/News are not part of the public installer distribution.
+The installer sets up a protected XLXD core and a hardened web server by default. If the protected core does not start on your server, the installer puts the standard core back automatically.
 
-## Project layout
+Need to go back later?
 
-```text
-start.sh                   recommended beginner launcher
-install.sh                 authoritative installation engine
-vendor/pp5pk-installer/    reviewed XLXD base installer
-dashboard/                 native public dashboard, APRS/D-PRS and certificates
-control/                   private Admin source/builders/helpers
-modules/                   controlled installation/provisioning stages
-observability/             Health, DMR/YSF/history/self-test components
-tests/                     regression suite
-scripts/                   audits, backup and maintenance helpers
-docs/                      technical documentation
+```bash
+sudo bash scripts/xlxd-protected-core.sh --rollback
 ```
 
-## License and credits
+To skip it, install with `--standard-core`. The core runs on XLX026; radio tests on other reflectors are still welcome. No vocoder or transcoder is bundled. Report a vulnerability privately, as described in [SECURITY.md](SECURITY.md).
 
-See [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The XLXD base lineage and upstream projects retain their respective licenses and attribution.
+## What is not included
 
+These belong to the Brazilian XLX026 site and are not in the public package: ANATEL exam simulator, ANATEL callsign lookup, XLX026 support page, WhatsApp button and XLX026 logo.
 
-## HTTPS and final readiness
+## FAQ and troubleshooting
 
-If Let's Encrypt returns a rate limit, the installer keeps the dashboard available over HTTP, records the `retry after` time and automatically schedules Certbot for another attempt. Completion is shown only after validating the dashboard, APIs, APRS/D-PRS, Health, private Admin, Nginx/PHP-FPM, XLXD and Echo.
+**Do I need AMBE hardware or a transcoder?**
+DMR and C4FM/YSF interoperate without it. Audio conversion between D-STAR and those modes needs a transcoder, which this project does not include.
+
+**HTTPS failed. Is the installation lost?**
+No. The dashboard stays available over HTTP. Check that the domain points to the server and that ports 80/443 are open, then run `xlx-modern-https-retry YOUR-DOMAIN YOUR-EMAIL`. Let's Encrypt limits how often certificates can be requested.
+
+**The installer says XLXD already exists.**
+That is a safety stop. Use `update.sh` for the dashboard, or read the [recovery guide](docs/UPDATE-RECOVER-XLX.en.md).
+
+**My reflector is not in the public XLX list.**
+Check that `xlxd.service` is active, the server IP it uses, DNS, the firewall and the logs. See [files and logs](docs/XLX-FILES-LOGS.en.md).
+
+**How do I check the server health?**
+`sudo bash scripts/health-check.sh` (read-only).
+
+**Can I use a Raspberry Pi or another distribution?**
+The supported target is Debian 12 x86_64 only.
+
+**How do I fix a wrong name or callsign in the list?**
+Use `xlx-user-directory --help`. Local corrections survive database refreshes.
+
+## Project status
+
+Actively maintained; XLX026 Brasil is the production reference. Before relying on a release, test it on a clean server. See the [changelog](CHANGELOG.md), [features](docs/FEATURES.md) and [security policy](SECURITY.md).
+
+## Contributing and support
+
+- [Contributing](CONTRIBUTING.md): fixes, translations and calendars are welcome.
+- [Support](SUPPORT.md): what to check and what to send. Never post passwords or tokens.
+- [All documentation](docs/README.md)
+
+## Credits
+
+Built on **XLXD** by Jean-Luc Deltombe (LX3JL) and Luc Engelmann (LX1IQ), and on the installer work of Daniel K. (PP5PK). Maintained by Dario Nunes (PU2PNY), XLX026 Brasil. Full list in [CREDITS.md](CREDITS.md).
+
+## Licence
+
+The [MIT licence](LICENSE) covers only this project's original code. XLXD (GPL) and other components keep their own licences: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,3 +1,7 @@
+<?php if (!cert_enabled()): ?>
+<section class="page-heading cert-page-heading"><p id="certDisabled"><?=htmlspecialchars((string)((json_decode((string)@file_get_contents(__DIR__ . '/lib/certificate-texts.json'), true) ?: [])[cert_locale()]['public_off'] ?? ''), ENT_QUOTES, 'UTF-8')?></p></section>
+<?php endif; ?>
+<div<?=cert_enabled() ? '' : ' hidden'?>>
 <section class="page-heading cert-page-heading">
     <p class="eyebrow">REGISTRO OFICIAL DE PARTICIPAÇÃO</p>
     <h1>Certificado {{REFLECTOR_NAME}}</h1>
@@ -95,6 +99,7 @@
     </section>
 
 </section>
+</div>
 
 <section id="certVerification" class="panel cert-verification" hidden>
     <p class="eyebrow">VALIDAÇÃO PÚBLICA</p>

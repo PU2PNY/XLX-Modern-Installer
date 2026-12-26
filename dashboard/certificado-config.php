@@ -1,869 +1,188 @@
 <?php
 declare(strict_types=1);
 
-const CERT_ANNIVERSARY = '';
-const CERT_CAMPAIGN_PACK = 'pt-BR';
-
 /*
- * {{REFLECTOR_NAME}} — Motor de campanhas de certificados
+ * {{REFLECTOR_NAME}} — certificate campaign engine.
  *
- * Nenhuma data especial é decidida no JavaScript.
- * O servidor escolhe automaticamente o modelo válido pela data local.
+ * The server decides which certificate is valid from the local date. Dates and
+ * titles live in lib/certificate-calendars.json; the operator's choices live in
+ * the settings file edited from the private Admin.
  */
+
+require_once __DIR__ . '/lib/certificate-settings.php';
+
+const CERT_REFLECTOR = '{{REFLECTOR_NAME}}';
+const CERT_SLUG_TAG = 'xlx-modern';
 
 function cert_timezone(): DateTimeZone
 {
     static $tz = null;
-    return $tz ??= new DateTimeZone('America/Sao_Paulo');
-}
-
-function cert_nth_weekday(
-    int $year,
-    int $month,
-    int $isoWeekday,
-    int $nth
-): DateTimeImmutable
-{
-    if (
-        $month < 1 ||
-        $month > 12 ||
-        $isoWeekday < 1 ||
-        $isoWeekday > 7 ||
-        $nth < 1 ||
-        $nth > 5
-    ) {
-        throw new InvalidArgumentException(
-            'Regra de calendário inválida.'
-        );
+    if ($tz === null) {
+        try {
+            $tz = new DateTimeZone((string)(cert_site()['timezone'] ?? date_default_timezone_get()));
+        } catch (Throwable) {
+            $tz = new DateTimeZone('UTC');
+        }
     }
-
-    $tz = cert_timezone();
-
-    $first = new DateTimeImmutable(
-        sprintf(
-            '%04d-%02d-01 00:00:00',
-            $year,
-            $month
-        ),
-        $tz
-    );
-
-    $firstWeekday =
-        (int)$first->format('N');
-
-    $delta =
-        ($isoWeekday - $firstWeekday + 7) % 7;
-
-    $date = $first
-        ->modify('+' . $delta . ' days')
-        ->modify('+' . (($nth - 1) * 7) . ' days');
-
-    if ((int)$date->format('n') !== $month) {
-        throw new RuntimeException(
-            'Ocorrência inexistente neste mês.'
-        );
-    }
-
-    return $date;
-}
-
-function cert_last_weekday(
-    int $year,
-    int $month,
-    int $isoWeekday
-): DateTimeImmutable
-{
-    if (
-        $month < 1 ||
-        $month > 12 ||
-        $isoWeekday < 1 ||
-        $isoWeekday > 7
-    ) {
-        throw new InvalidArgumentException(
-            'Regra de calendário inválida.'
-        );
-    }
-
-    $tz = cert_timezone();
-
-    $last = (
-        new DateTimeImmutable(
-            sprintf(
-                '%04d-%02d-01 00:00:00',
-                $year,
-                $month
-            ),
-            $tz
-        )
-    )->modify('last day of this month');
-
-    $current =
-        (int)$last->format('N');
-
-    $back =
-        ($current - $isoWeekday + 7) % 7;
-
-    return $last->modify(
-        '-' . $back . ' days'
-    );
-}
-
-function cert_nth_sunday(
-    int $year,
-    int $month,
-    int $nth
-): DateTimeImmutable
-{
-    return cert_nth_weekday(
-        $year,
-        $month,
-        7,
-        $nth
-    );
-}
-
-function cert_make_campaign(
-    string $slug,
-    string $title,
-    string $subtitle,
-    DateTimeImmutable $start,
-    DateTimeImmutable $end,
-    string $theme,
-    int $priority,
-    bool $special = true
-): array {
-    return [
-        'slug' => $slug,
-        'title' => $title,
-        'subtitle' => $subtitle,
-        'start' => $start,
-        'end' => $end,
-        'theme' => $theme,
-        'priority' => $priority,
-        'special' => $special,
-    ];
+    return $tz;
 }
 
 function cert_easter_sunday(int $year): DateTimeImmutable
 {
-    /*
-     * Algoritmo gregoriano de Meeus/Jones/Butcher.
-     * Evita dependência da extensão calendar do PHP.
-     */
+    // Gregorian Meeus/Jones/Butcher algorithm; avoids the PHP calendar extension.
     $a = $year % 19;
     $b = intdiv($year, 100);
     $c = $year % 100;
-    $d = intdiv($b, 4);
-    $e = $b % 4;
-    $f = intdiv($b + 8, 25);
-    $g = intdiv($b - $f + 1, 3);
-
-    $h = (
-        19 * $a
-        + $b
-        - $d
-        - $g
-        + 15
-    ) % 30;
-
-    $i = intdiv($c, 4);
-    $k = $c % 4;
-
-    $l = (
-        32
-        + 2 * $e
-        + 2 * $i
-        - $h
-        - $k
-    ) % 7;
-
-    $m = intdiv(
-        $a
-        + 11 * $h
-        + 22 * $l,
-        451
-    );
-
-    $month = intdiv(
-        $h
-        + $l
-        - 7 * $m
-        + 114,
-        31
-    );
-
-    $day = (
-        (
-            $h
-            + $l
-            - 7 * $m
-            + 114
-        ) % 31
-    ) + 1;
-
+    $h = (19 * $a + $b - intdiv($b, 4) - intdiv($b - intdiv($b + 8, 25) + 1, 3) + 15) % 30;
+    $l = (32 + 2 * ($b % 4) + 2 * intdiv($c, 4) - $h - $c % 4) % 7;
+    $m = intdiv($a + 11 * $h + 22 * $l, 451);
+    $n = $h + $l - 7 * $m + 114;
     return new DateTimeImmutable(
-        sprintf(
-            '%04d-%02d-%02d 00:00:00',
-            $year,
-            $month,
-            $day
-        ),
+        sprintf('%04d-%02d-%02d 00:00:00', $year, intdiv($n, 31), $n % 31 + 1),
         cert_timezone()
     );
 }
 
-function cert_campaigns(DateTimeImmutable $now): array
+/** Rules: "MM-DD", "easter+N", "easter-N", "nth:month:isoWeekday:n" (n=-1 is the last one). */
+function cert_rule_date(string $rule, int $year): ?DateTimeImmutable
 {
-    $tz = cert_timezone();
-    $year = (int)$now->format('Y');
+    if (preg_match('/^(\d{2})-(\d{2})$/D', $rule, $m)) {
+        return checkdate((int)$m[1], (int)$m[2], $year)
+            ? new DateTimeImmutable("$year-$rule 00:00:00", cert_timezone())
+            : null; // 29 February outside leap years
+    }
+    if (preg_match('/^easter([+-]\d{1,3})$/D', $rule, $m)) {
+        return cert_easter_sunday($year)->modify($m[1] . ' days');
+    }
+    if (preg_match('/^nth:(\d{1,2}):([1-7]):(-1|[1-5])$/D', $rule, $m)) {
+        $first = new DateTimeImmutable(sprintf('%04d-%02d-01 00:00:00', $year, (int)$m[1]), cert_timezone());
+        if ((int)$m[3] === -1) {
+            $last = $first->modify('last day of this month');
+            return $last->modify('-' . (((int)$last->format('N') - (int)$m[2] + 7) % 7) . ' days');
+        }
+        $offset = ((int)$m[2] - (int)$first->format('N') + 7) % 7 + ((int)$m[3] - 1) * 7;
+        $date = $first->modify("+$offset days");
+        return $date->format('n') === $first->format('n') ? $date : null;
+    }
+    throw new InvalidArgumentException('Invalid certificate calendar rule: ' . $rule);
+}
 
+function cert_text(string|array $text, array $vars = []): string
+{
+    if (is_string($text)) {
+        $text = cert_calendars()['subtitles'][$text] ?? ['en' => $text];
+    }
+    $value = (string)($text[cert_locale()] ?? $text['en'] ?? reset($text));
+    return strtr($value, ['{R}' => CERT_REFLECTOR] + $vars);
+}
+
+function cert_format_date(DateTimeImmutable $date, bool $year = true): string
+{
+    return $date->format(match (cert_locale()) {
+        'en' => $year ? 'j M Y' : 'j M',
+        'de' => $year ? 'd.m.Y' : 'd.m.',
+        default => $year ? 'd/m/Y' : 'd/m',
+    });
+}
+
+/** Every date the operator can switch on or off, before the per-date choice is applied. */
+function cert_calendar_entries(array $settings): array
+{
+    $data = cert_calendars();
+    $entries = $settings['international'] ? $data['international'] : [];
+    array_push($entries, ...$data['countries'][$settings['country']]['dates']);
+    return $entries;
+}
+
+function cert_build_campaign(array $entry, int $year): ?array
+{
+    $date = cert_rule_date((string)$entry['rule'], $year);
+    if ($date === null) {
+        return null;
+    }
+    $start = $date->modify('-' . (int)($entry['before'] ?? 0) . ' days');
+    $end = $date->modify('+' . (int)($entry['after'] ?? 0) . ' days')->setTime(23, 59, 59);
+    return [
+        'slug' => str_replace('{S}', CERT_SLUG_TAG, (string)$entry['slug']) . '-' . $year,
+        'title' => cert_text($entry['title']) . ' ' . $year,
+        'subtitle' => cert_text($entry['subtitle'], ['{D}' => cert_format_date($date, false)]),
+        'start' => $start,
+        'end' => $end,
+        'theme' => (string)$entry['theme'],
+        'priority' => (int)$entry['priority'],
+        'special' => true,
+    ];
+}
+
+function cert_campaigns(DateTimeImmutable $now, ?array $settings = null): array
+{
+    $settings ??= cert_settings();
+    $entries = array_filter(
+        cert_calendar_entries($settings),
+        static fn(array $entry): bool => !in_array($entry['slug'], $settings['disabled'], true)
+    );
+    if ($settings['anniversary'] !== '') {
+        $entries[] = ['rule' => $settings['anniversary']] + cert_calendars()['anniversary'];
+    }
+    foreach ($settings['custom'] as $item) {
+        $entries[] = [
+            'slug' => 'custom-' . $item['id'],
+            'rule' => $item['date'],
+            'theme' => 'personalizada',
+            'priority' => 175,
+            'title' => ['en' => $item['title']],
+            'subtitle' => $item['subtitle'] !== '' ? ['en' => $item['subtitle']] : 'special',
+        ];
+    }
+
+    // The neighbouring years cover campaigns whose window crosses 31 December.
     $campaigns = [];
-
-    /*
-     * 01/01 — ANO NOVO
-     */
-    $d = new DateTimeImmutable(
-        "$year-01-01 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "ano-novo-xlx-modern-$year",
-        "Ano Novo {{REFLECTOR_NAME}} $year",
-        'Confraternização Universal',
-        $d,
-        $d->setTime(23, 59, 59),
-        'ano-novo',
-        145
-    );
-
-    /*
-     * DATAS MÓVEIS BASEADAS NA PÁSCOA
-     */
-    $easter = cert_easter_sunday($year);
-
-    $carnival = $easter->modify('-47 days');
-
-    $campaigns[] = cert_make_campaign(
-        "carnaval-$year",
-        "Carnaval $year",
-        'Edição comemorativa {{REFLECTOR_NAME}}',
-        $carnival,
-        $carnival->setTime(23, 59, 59),
-        'carnaval',
-        125
-    );
-
-    /*
-     * 08/03 — DIA INTERNACIONAL DA MULHER
-     */
-    $d = new DateTimeImmutable(
-        "$year-03-08 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-internacional-mulher-$year",
-        "Dia Internacional da Mulher $year",
-        'Uma homenagem do {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'mulher',
-        145
-    );
-
-    /*
-     * SEXTA-FEIRA SANTA
-     */
-    $goodFriday = $easter->modify('-2 days');
-
-    $campaigns[] = cert_make_campaign(
-        "sexta-feira-santa-$year",
-        "Paixão de Cristo $year",
-        'Sexta-feira Santa',
-        $goodFriday,
-        $goodFriday->setTime(23, 59, 59),
-        'sexta-santa',
-        130
-    );
-
-    /*
-     * PÁSCOA
-     */
-    $campaigns[] = cert_make_campaign(
-        "pascoa-$year",
-        "Páscoa $year",
-        'Edição especial {{REFLECTOR_NAME}}',
-        $easter,
-        $easter->setTime(23, 59, 59),
-        'pascoa',
-        145
-    );
-
-    /*
-     * 18/04 — DIA MUNDIAL DO RADIOAMADOR
-     */
-    $d = new DateTimeImmutable(
-        "$year-04-18 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-mundial-radioamador-$year",
-        "Dia Mundial do Radioamador $year",
-        'Edição especial {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'radio',
-        170
-    );
-
-    /*
-     * 21/04 — TIRADENTES
-     */
-    $d = new DateTimeImmutable(
-        "$year-04-21 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "tiradentes-$year",
-        "Tiradentes $year",
-        'Edição comemorativa {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'tiradentes',
-        125
-    );
-
-    /*
-     * 01/05 — DIA DO TRABALHADOR
-     */
-    $d = new DateTimeImmutable(
-        "$year-05-01 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-trabalhador-$year",
-        "Dia do Trabalhador $year",
-        'Uma homenagem do {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'trabalhador',
-        135
-    );
-
-    /*
-     * SEGUNDO DOMINGO DE MAIO — DIA DAS MÃES
-     */
-    $d = cert_nth_sunday(
-        $year,
-        5,
-        2
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-das-maes-$year",
-        "Dia das Mães $year",
-        'Uma homenagem do {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'maes',
-        150
-    );
-
-    /*
-     * CORPUS CHRISTI — 60 DIAS APÓS A PÁSCOA
-     */
-    $corpus = $easter->modify('+60 days');
-
-    $campaigns[] = cert_make_campaign(
-        "corpus-christi-$year",
-        "Corpus Christi $year",
-        'Edição especial {{REFLECTOR_NAME}}',
-        $corpus,
-        $corpus->setTime(23, 59, 59),
-        'corpus-christi',
-        130
-    );
-
-    /*
-     * 12/06 — DIA DOS NAMORADOS
-     */
-    $d = new DateTimeImmutable(
-        "$year-06-12 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-namorados-$year",
-        "Dia dos Namorados $year",
-        'Celebrando conexões especiais',
-        $d,
-        $d->setTime(23, 59, 59),
-        'namorados',
-        145
-    );
-
-    /*
-     * ANIVERSÁRIO DO REFLETOR — opcional, configurado em MM-DD.
-     * A campanha cobre dois dias antes e dois dias depois.
-     */
-    if (preg_match('/^(\d{2})-(\d{2})$/', CERT_ANNIVERSARY, $ann)) {
-        $month = (int)$ann[1];
-        $day = (int)$ann[2];
-
-        if (checkdate($month, $day, $year)) {
-            $official = new DateTimeImmutable(
-                sprintf('%04d-%02d-%02d 00:00:00', $year, $month, $day),
-                $tz
-            );
-            $start = $official->modify('-2 days');
-            $end = $official->modify('+2 days')->setTime(23, 59, 59);
-
-            $campaigns[] = cert_make_campaign(
-                'aniversario-xlx-modern-' . $year,
-                'Semana de Aniversário {{REFLECTOR_NAME}} ' . $year,
-                'Aniversário oficial em ' . $official->format('d/m'),
-                $start,
-                $end,
-                'aniversario',
-                180
-            );
+    $year = (int)$now->setTimezone(cert_timezone())->format('Y');
+    foreach ([$year, $year - 1, $year + 1] as $candidate) {
+        foreach ($entries as $entry) {
+            $campaign = cert_build_campaign($entry, $candidate);
+            if ($campaign !== null) {
+                $campaigns[] = $campaign;
+            }
         }
     }
-
-    /*
-     * SEGUNDO DOMINGO DE AGOSTO — DIA DOS PAIS
-     */
-    $d = cert_nth_sunday(
-        $year,
-        8,
-        2
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-dos-pais-$year",
-        "Dia dos Pais $year",
-        'Uma homenagem do {{REFLECTOR_NAME}} aos pais radioamadores',
-        $d,
-        $d->setTime(23, 59, 59),
-        'pais',
-        150
-    );
-
-    /*
-     * 07/09 — INDEPENDÊNCIA DO BRASIL
-     */
-    $d = new DateTimeImmutable(
-        "$year-09-07 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "independencia-brasil-$year",
-        "Independência do Brasil $year",
-        'Edição comemorativa {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'brasil',
-        135
-    );
-
-    /*
-     * 12/10 — NOSSA SENHORA APARECIDA / DIA DAS CRIANÇAS
-     */
-    $d = new DateTimeImmutable(
-        "$year-10-12 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "nossa-sra-aparecida-criancas-$year",
-        "Nossa Senhora Aparecida / Dia das Crianças $year",
-        'Edição comemorativa {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'aparecida-criancas',
-        135
-    );
-
-    /*
-     * 15/10 — DIA DO PROFESSOR
-     */
-    $d = new DateTimeImmutable(
-        "$year-10-15 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-professor-$year",
-        "Dia do Professor $year",
-        'Uma homenagem do {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'professor',
-        140
-    );
-
-    /*
-     * 18/10 — DIA DO MÉDICO
-     */
-    $d = new DateTimeImmutable(
-        "$year-10-18 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-medico-$year",
-        "Dia do Médico $year",
-        'Uma homenagem do {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'medico',
-        140
-    );
-
-    /*
-     * 02/11 — FINADOS
-     */
-    $d = new DateTimeImmutable(
-        "$year-11-02 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "finados-$year",
-        "Finados $year",
-        'Memória e respeito',
-        $d,
-        $d->setTime(23, 59, 59),
-        'finados',
-        125
-    );
-
-    /*
-     * 05/11 — DIA DO RADIOAMADOR BRASILEIRO
-     */
-    $d = new DateTimeImmutable(
-        "$year-11-05 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-radioamador-brasileiro-$year",
-        "Dia do Radioamador Brasileiro $year",
-        'Edição especial {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'radio-br',
-        170
-    );
-
-    /*
-     * 15/11 — PROCLAMAÇÃO DA REPÚBLICA
-     */
-    $d = new DateTimeImmutable(
-        "$year-11-15 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "proclamacao-republica-$year",
-        "Proclamação da República $year",
-        'Edição comemorativa {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'republica',
-        130
-    );
-
-    /*
-     * 20/11 — CONSCIÊNCIA NEGRA
-     */
-    $d = new DateTimeImmutable(
-        "$year-11-20 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "consciencia-negra-$year",
-        "Dia Nacional de Zumbi e da Consciência Negra $year",
-        'Memória, respeito e igualdade',
-        $d,
-        $d->setTime(23, 59, 59),
-        'consciencia-negra',
-        140
-    );
-
-    /*
-     * 25/12 — NATAL
-     */
-    $d = new DateTimeImmutable(
-        "$year-12-25 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "natal-xlx-modern-$year",
-        "Natal {{REFLECTOR_NAME}} $year",
-        'Boas festas da família {{REFLECTOR_NAME}}',
-        $d,
-        $d->setTime(23, 59, 59),
-        'natal',
-        145
-    );
-
-
-    /*
-     * ========================================================
-     * DATAS PROFISSIONAIS — {{REFLECTOR_NAME}}
-     *
-     * Datas fixas são recriadas automaticamente a cada ano.
-     *
-     * Prioridade: 110
-     * Campanhas {{REFLECTOR_NAME}}, radioamadorismo e eventos especiais
-     * com prioridade maior continuam prevalecendo.
-     * ========================================================
-     */
-    $professionalDates = [
-        [
-            'dia-farmaceutico',
-            'Dia Nacional do Farmacêutico',
-            1,
-            20
-        ],
-        [
-            'dia-enfermeiro',
-            'Dia do Enfermeiro',
-            5,
-            12
-        ],
-        [
-            'dia-assistente-social',
-            'Dia da Assistente e do Assistente Social',
-            5,
-            15
-        ],
-        [
-            'dia-advocacia',
-            'Dia da Advocacia',
-            8,
-            11
-        ],
-        [
-            'dia-psicologia',
-            'Dia da Psicóloga e do Psicólogo',
-            8,
-            27
-        ],
-        [
-            'dia-nutricionista',
-            'Dia do Nutricionista',
-            8,
-            31
-        ],
-        [
-            'dia-medico-veterinario',
-            'Dia do Médico-Veterinário',
-            9,
-            9
-        ],
-        [
-            'dia-contador',
-            'Dia do Contador',
-            9,
-            22
-        ],
-        [
-            'dia-fisioterapeuta-terapeuta-ocupacional',
-            'Dia do Fisioterapeuta e do Terapeuta Ocupacional',
-            10,
-            13
-        ],
-        [
-            'dia-cirurgiao-dentista',
-            'Dia do Cirurgião-Dentista',
-            10,
-            25
-        ],
-        [
-            'dia-servidor-publico',
-            'Dia do Servidor Público',
-            10,
-            28
-        ],
-        [
-            'dia-engenheiro',
-            'Dia do Engenheiro',
-            12,
-            11
-        ],
-        [
-            'dia-arquiteto-urbanista',
-            'Dia Nacional do Arquiteto e Urbanista',
-            12,
-            15
-        ],
-    ];
-
-    foreach (
-        $professionalDates
-        as [
-            $professionalSlug,
-            $professionalTitle,
-            $professionalMonth,
-            $professionalDay
-        ]
-    ) {
-        $d = new DateTimeImmutable(
-            sprintf(
-                '%04d-%02d-%02d 00:00:00',
-                $year,
-                $professionalMonth,
-                $professionalDay
-            ),
-            $tz
-        );
-
-        $campaigns[] = cert_make_campaign(
-            $professionalSlug . '-' . $year,
-            $professionalTitle . ' ' . $year,
-            'Uma homenagem do {{REFLECTOR_NAME}} aos profissionais que fazem a diferença',
-            $d,
-            $d->setTime(23, 59, 59),
-            'profissao',
-            110
-        );
-    }
-
-    if (CERT_CAMPAIGN_PACK !== 'pt-BR') {
-        $portableThemes = ['ano-novo', 'radio', 'aniversario'];
-        $campaigns = array_values(array_filter(
-            $campaigns,
-            static fn(array $campaign): bool =>
-                in_array((string)($campaign['theme'] ?? ''), $portableThemes, true)
-        ));
-    }
-
-
-    /*
-     * ==========================================================
-     * {{REFLECTOR_NAME}}_DATAS_COMUNICACAO_V2
-     * ==========================================================
-     */
-
-    /*
-     * 13/02 — Dia Mundial do Rádio
-     */
-    $d = new DateTimeImmutable(
-        "$year-02-13 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-mundial-radio-$year",
-        "Dia Mundial do Rádio $year",
-        'Uma celebração do rádio, da comunicação e das conexões que aproximam pessoas',
-        $d,
-        $d->setTime(23, 59, 59),
-        'comunicacao',
-        155,
-        true
-    );
-
-    /*
-     * 17/05 — Dia Mundial das Telecomunicações
-     * e da Sociedade da Informação
-     */
-    $d = new DateTimeImmutable(
-        "$year-05-17 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-mundial-telecom-sociedade-informacao-$year",
-        "Dia Mundial das Telecomunicações e da Sociedade da Informação $year",
-        'Uma celebração da conectividade, da tecnologia e da comunicação digital',
-        $d,
-        $d->setTime(23, 59, 59),
-        'comunicacao',
-        155,
-        true
-    );
-
-    /*
-     * 25/09 — Dia Nacional do Rádio
-     */
-    $d = new DateTimeImmutable(
-        "$year-09-25 00:00:00",
-        $tz
-    );
-
-    $campaigns[] = cert_make_campaign(
-        "dia-nacional-radio-$year",
-        "Dia Nacional do Rádio $year",
-        'Uma homenagem do {{REFLECTOR_NAME}} à história e à importância do rádio no Brasil',
-        $d,
-        $d->setTime(23, 59, 59),
-        'comunicacao',
-        155,
-        true
-    );
-
-    /* /{{REFLECTOR_NAME}}_DATAS_COMUNICACAO_V2 */
-
     return $campaigns;
 }
 
 function cert_default_campaign(DateTimeImmutable $now): array
 {
-    $start = $now->setTime(0, 0, 0);
-    $end = $now->setTime(23, 59, 59);
-
-    return cert_make_campaign(
-        'participacao-' . $now->format('Y-m-d'),
-        'Certificado de Participação',
-        '{{REFLECTOR_NAME}} — Refletor Digital Multiprotocolo',
-        $start,
-        $end,
-        'padrao',
-        0,
-        false
-    );
+    $standard = cert_calendars()['standard'];
+    return [
+        'slug' => 'participacao-' . $now->format('Y-m-d'),
+        'title' => cert_text($standard['title']),
+        'subtitle' => cert_text($standard['subtitle']),
+        'start' => $now->setTime(0, 0, 0),
+        'end' => $now->setTime(23, 59, 59),
+        'theme' => 'padrao',
+        'priority' => 0,
+        'special' => false,
+    ];
 }
 
-function cert_current_campaign(?DateTimeImmutable $now = null): array
+function cert_current_campaign(?DateTimeImmutable $now = null, ?array $settings = null): array
 {
-    $now ??= new DateTimeImmutable('now', cert_timezone());
-
-    $active = [];
-
-    foreach (cert_campaigns($now) as $campaign) {
-        if (
-            $now->getTimestamp() >= $campaign['start']->getTimestamp()
-            && $now->getTimestamp() <= $campaign['end']->getTimestamp()
-        ) {
-            $active[] = $campaign;
+    $now = ($now ?? new DateTimeImmutable('now'))->setTimezone(cert_timezone());
+    $best = null;
+    foreach (cert_campaigns($now, $settings) as $campaign) {
+        if ($now < $campaign['start'] || $now->getTimestamp() > $campaign['end']->getTimestamp()) {
+            continue;
+        }
+        if ($best === null || $campaign['priority'] > $best['priority']) {
+            $best = $campaign;
         }
     }
-
-    if (!$active) {
-        return cert_default_campaign($now);
-    }
-
-    usort(
-        $active,
-        static fn(array $a, array $b): int =>
-            $b['priority'] <=> $a['priority']
-    );
-
-    return $active[0];
+    return $best ?? cert_default_campaign($now);
 }
 
 function cert_public_campaign(array $campaign): array
 {
+    $from = cert_format_date($campaign['start']);
+    $to = cert_format_date($campaign['end']);
     return [
         'id' => $campaign['slug'],
         'title' => $campaign['title'],
@@ -872,9 +191,6 @@ function cert_public_campaign(array $campaign): array
         'special' => $campaign['special'],
         'start' => $campaign['start']->format(DateTimeInterface::ATOM),
         'end' => $campaign['end']->format(DateTimeInterface::ATOM),
-        'period_label' =>
-            $campaign['start']->format('d/m/Y') === $campaign['end']->format('d/m/Y')
-                ? $campaign['start']->format('d/m/Y')
-                : $campaign['start']->format('d/m/Y') . ' a ' . $campaign['end']->format('d/m/Y'),
+        'period_label' => $from === $to ? $from : $from . (cert_locale() === 'pt-BR' ? ' a ' : ' – ') . $to,
     ];
 }
