@@ -1,5 +1,5 @@
 ## Unreleased — Antiloop de rajadas curtas de TX (2026-12-25)
-- Sudoers limitado às ações de consulta e desbloqueio manual, sem conceder shell root; validação `visudo -c` PASS.
+- Sudoers limitado às ações de consulta e desbloqueio manual, sem conceder shell root; SID dedupe e tratamento de streams simultâneos adicionados; validação `visudo -c` PASS.
 - Source/build PROD exatos recuperados; candidato antifalhas compilado e validado em LAB, com desbloqueio ADMIN e estado separado do detector legado. Ainda não promovido a produção.
 - Refeito como camada independente no perfil combinado G3/NAT + XOMBE V13, preservando DMR TX Pause, TOT180 e o detector legado; testes de regressão sintéticos passam. Produção permanece bloqueada pela diferença entre baseline histórico e ELF ativo.
 
