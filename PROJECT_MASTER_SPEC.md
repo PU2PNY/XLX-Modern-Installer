@@ -153,6 +153,7 @@ Uma mudança só é aceita se:
 - **LOOP-010** — A página privada /controle/ deve listar indicativo, módulo, protocolo, motivo e tempo restante. O ADMIN pode solicitar desbloqueio manual somente da identidade selecionada, com sessão autenticada, CSRF, senha, confirmação e auditoria; sem reiniciar XLXD.
 - **LOOP-011** — A decisão de bloqueio é determinística e local no XLXD. IA/serviços externos não participam do hot path nem recebem áudio, payload, IP ou conteúdo de voz.
 - **LOOP-012** — A promoção exige fonte/build reproduzíveis, testes de regressão DMR/YSF/D-STAR, multi-TX, late-entry, keepalive, TOT180, Turn Guard, backup e restore testado, validação ENV e canário PROD com rollback.
+- **LOOP-013** — PROTOCOL_XLX interlink peers são explicitamente isentos: não contam como sequência de loop, não recebem bloqueio e não podem ser desbloqueados pela ação individual de estação. Preservar links entre refletores.
 
 ### YSF VW NATIVO
 - **VW-001** — VW é opcional e OFF por padrão; configuração inválida deve recusar novos PTTs VW.
