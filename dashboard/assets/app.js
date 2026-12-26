@@ -2302,7 +2302,7 @@ function renderLiveTxRxOnly(live){
 
  if(widgetCount){
   widgetCount.textContent=live.active_count
-   ?`${live.active_count} no ar`
+   ?'{n} no ar'.replace('{n}',live.active_count)
    :'Standby';
  }
 

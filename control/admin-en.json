@@ -234,5 +234,6 @@
   "O novo banco SQL apresentou estrutura incompatível. A base anterior foi restaurada.": "The new SQL database has an incompatible structure. The previous database was restored.",
   "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Another callsign operation is already in progress. Try again after it finishes.",
   "registro(s) encontrado(s) na API RadioID.net.": "record(s) found in the RadioID.net API.",
-  "XLX Modern · Controle v": "XLX Modern · Control v"
+  "XLX Modern · Controle v": "XLX Modern · Control v",
+  "Listeners": "Listeners"
 }

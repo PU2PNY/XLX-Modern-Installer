@@ -175,7 +175,7 @@ visudo -cf "$SUDOERS" >/dev/null
 
 # Build from the audited production control baseline, then remove every production-
 # specific identity/path and add the generic access/quick-links layer.
-cp -a "$ROOT/control/current-production-admin.php" "$WORK/index.php"
+cat "$ROOT/control/current-production-admin.php" > "$WORK/index.php"
 # Admin follows exactly the dashboard locale. Installer prompts remain PT-BR/English.
 case "$UI_LANG" in
   pt|pt-BR|pt_BR) ADMIN_UI_LANG='pt-BR' ;;

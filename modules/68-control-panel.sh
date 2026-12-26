@@ -82,7 +82,9 @@ version(){ sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' /var/log/xlxd.xml 2>
 
 build_admin_source(){
   local out="$1"
-  cp -a "$BASE_INDEX" "$out"
+  # Write as root: "cp -a" would keep a foreign owner, and Debian 12
+  # (fs.protected_regular) then refuses to reopen the file inside /tmp.
+  cat "$BASE_INDEX" > "$out"
   python3 "$GENERICIZER" "$out" "$UI_LANG"
   php -l "$out" >/dev/null || { fail "Admin PHP syntax validation failed"; return 1; }
   grep -Fq "const CTRL_VER='1.5.1'" "$out" || { fail "Admin version marker missing"; return 1; }
@@ -104,9 +106,9 @@ validate_sources(){
   php -l "$PASSWORD_VALIDATOR" >/dev/null
   [[ -f "$ROOT/control/admin-en.json" ]] || { fail "Admin translation catalog missing"; exit 3; }
   local tmp
-  tmp="$(mktemp /tmp/xlx-modern-admin-source.XXXXXX.php)"
-  build_admin_source "$tmp"
-  rm -f "$tmp"
+  tmp="$(mktemp -d /tmp/xlx-modern-admin-source.XXXXXX)"
+  build_admin_source "$tmp/index.php"
+  rm -rf "$tmp"
   grep -Fq 'Uso permitido: status|listeners|logs|backups|restart|radioid-*|access-*' "$SOURCE_HELPER"
   ok "$(say 'fonte completa do Admin, helpers e sintaxe aprovados' 'complete Admin source, helpers and syntax approved')"
 }

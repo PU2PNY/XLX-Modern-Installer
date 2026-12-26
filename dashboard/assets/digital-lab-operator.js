@@ -201,7 +201,7 @@ function updateUnread(){
 
   if(unread>0){
     unreadBadge.textContent=
-      unread===1 ? '1 nova' : `${unread} novas`;
+      unread===1 ? '1 nova' : '{n} novas'.replace('{n}',unread);
   }
 }
 
@@ -343,7 +343,7 @@ function prepareAprsReply(rawCall){
   },300);
 
   notify(
-    `${call} colocado em Destinatário APRS.`
+    '{call} colocado em Destinatário APRS.'.replace('{call}',call)
   );
 }
 
@@ -464,7 +464,7 @@ function applyPermissions(){
     Boolean(account?.birth_complete);
 
   accountTitle.textContent=
-    `${account.callsign} autenticado`;
+    '{call} autenticado'.replace('{call}',account.callsign);
 
   if(role==='ADMIN'){
     state.textContent=

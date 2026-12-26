@@ -435,7 +435,7 @@ $w=weather($loc);
 $source=$loc['source'];
 $sourceLabel=match($source){
     'browser'=>'localização precisa do navegador',
-    'geocoding'=>'cidade ou CEP selecionado (coordenada aproximada)',
+    'geocoding'=>'cidade ou CEP selecionado, coordenada aproximada',
     'cloudflare_ip'=>'Cloudflare IP',
     default=>'IP aproximado'
 };

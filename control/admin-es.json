@@ -234,5 +234,6 @@
   "O novo banco SQL apresentou estrutura incompatível. A base anterior foi restaurada.": "La nueva base de datos SQL presentó una estructura incompatible. Se restauró la base anterior.",
   "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Ya hay otra operación de indicativos en curso. Vuelva a intentarlo cuando termine.",
   "registro(s) encontrado(s) na API RadioID.net.": "registro(s) encontrado(s) en la API de RadioID.net.",
-  "XLX Modern · Controle v": "XLX Modern · Control v"
+  "XLX Modern · Controle v": "XLX Modern · Control v",
+  "Listeners": "Escuchas"
 }

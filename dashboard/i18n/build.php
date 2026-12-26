@@ -31,7 +31,7 @@ $genericMessage = static function (string $text): string {
     return str_replace('{{REFLECTOR_NAME}} Brasil', '{{REFLECTOR_NAME}}', $text);
 };
 
-$allowedExtensions = ['php', 'js', 'html', 'htm'];
+$allowedExtensions = ['php', 'js', 'html', 'htm', 'txt', 'webmanifest'];
 $excludedParts = [
     DIRECTORY_SEPARATOR . 'i18n' . DIRECTORY_SEPARATOR,
     DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'site.php',
@@ -230,6 +230,7 @@ foreach ($iterator as $fileInfo) {
     $ogCount = 0;
     $dateLocaleCount = 0;
     $contents = str_replace('lang="pt-BR"', 'lang="' . $htmlLocale . '"', $contents, $langCount);
+    $contents = str_replace('"lang": "pt-BR"', '"lang": "' . $htmlLocale . '"', $contents);
     $contents = str_replace('content="pt_BR"', 'content="' . $ogLocale . '"', $contents, $ogCount);
 
     if ($locale !== 'pt-BR' && $extension === 'js') {
