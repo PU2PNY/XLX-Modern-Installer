@@ -260,3 +260,12 @@ A receita combinada foi reconstruída e reproduziu o baseline histórico 6dd580.
 O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 fdbe292ebb8d6b9c20defe4d4e8b82929aba925c2cea85b5dcae4e7f4c08b88b. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
 
 O estado do detector novo foi separado em rapid-loop-active e rapid-loop-active-detail para não sobrescrever loop-active do detector legado/DMR Pause. O staging WartyWallaby não é compatível com o perfil XOMBE V13 (usa AMBEd legado), portanto não foi modificado. Decisão: source/build recuperados; produção ainda não promover até backup/restore validado, UI/browser, staging compatível ou canário controlado, e áudio/protocolos reais.
+
+
+## DEC-2026-12-26-040 — Sudoers mínimo para desbloqueio administrativo
+
+A interface /controle executa o wrapper xlx026-control-helper por sudo como www-data. O sudoers atual não autorizava os dois novos comandos. Foi preparado patch restrito com somente: 
+- `xlx026-control-helper loop-block-status`
+- `xlx026-control-helper loop-block-release *`
+
+O wrapper mantém allowlist e valida quantidade de argumentos; o helper valida callsign, módulo e protocolo. A página exige sessão ADMIN, CSRF, senha e confirmação, e registra auditoria. O arquivo candidato passou `visudo -c`. Não conceder shell root nem wildcard para outras ações.
