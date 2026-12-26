@@ -17,6 +17,7 @@ The legacy detector only classified streams of approximately 1 s or less and use
 - Total time from first open to fourth EOT <=45 s.
 - After the fourth qualifying close, suppress only new TX headers for 300 s.
 - Keep the reflector connection, keepalive and links online. Do not disconnect or affect other identities.
+- Explicitly exempt PROTOCOL_XLX interlink peers; interlink traffic is neither counted nor blocked.
 - Retries do not extend the penalty.
 - EOT is captured using the monotonic clock before codec drain.
 - The new detector is a separate layer; it does not replace the legacy short-stream detector, DMR TX Pause, TOT180 or Turn Guard.
@@ -57,7 +58,7 @@ The rapid detector writes only /run/xlxd-tx-pause/rapid-loop-active and rapid-lo
 - Combined profile recipe reproduced historical baseline SHA-256 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01277e17a79ba65283f.
 - Combined profile + GAIN_YSF_TO_DMR=0 reproduced the active PROD ELF exactly: a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
 - Both versioned patches apply cleanly and reproduce the candidate source tree.
-- Full make clean && make -j2 on exact active source + rapid-loop patch: PASS; candidate SHA-256 fdbe292ebb8d6b9c20defe4d4e8b82929aba925c2cea85b5dcae4e7f4c08b88b (1,812,320 bytes).
+- Full make clean && make -j2 on exact active source + rapid-loop patch: PASS; candidate SHA-256 389afd28ed6ce084a6df495f417164a12ce1264e35554bde2c858a70d8bd6e41 (1,812,320 bytes).
 - C++ rapid-loop test: 3 TX do not block; fourth eligible TX blocks; MayTransmit denies the next DMR header; other module/protocol remain allowed; gap >2 s resets; TX >10 s resets; module E exemption; manual release consumed on next header; rapid snapshot removed after release.
 - Existing TOT180 protocol regression PASS for DCS, YSF and DMR MMDVM; its fixture synchronizes synthetic stream age with the rapid detector's monotonic open timestamp.
 - Existing DMR TX Pause reflector regression PASS; its fixture compiles the gatekeeper with an isolated rapid-state directory.
