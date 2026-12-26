@@ -22,12 +22,17 @@ int main()
 
     // Three TX do not block; the fourth consecutive short TX blocks only this key.
     CGateKeeper g;
+    CIp testIp;
+    assert(g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'C'));
     tx(g,cs,'C',PROTOCOL_DMRMMDVM);
     tx(g,cs,'C',PROTOCOL_DMRMMDVM);
     tx(g,cs,'C',PROTOCOL_DMRMMDVM);
     assert(!g.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
     tx(g,cs,'C',PROTOCOL_DMRMMDVM);
     assert(g.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
+    assert(!g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'C'));
+    assert(g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'A'));
+    assert(g.MayTransmit(cs,testIp,PROTOCOL_YSF,'C'));
     assert(!g.IsCallsignLoopBlocked(cs,NULL,'A',PROTOCOL_DMRMMDVM));
     assert(!g.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_YSF));
 
@@ -56,7 +61,7 @@ int main()
     assert(!echo.IsCallsignLoopBlocked(cs,NULL,'E',PROTOCOL_DMRMMDVM));
 
     // Status snapshot and exact manual release, with no daemon restart.
-    std::ifstream active(std::string(XLX_LOOP_TEST_STATE_DIR)+"/loop-active-detail");
+    std::ifstream active(std::string(XLX_LOOP_TEST_STATE_DIR)+"/rapid-loop-active-detail");
     std::string line;
     assert(std::getline(active,line));
     assert(line.find("PY1MBY C 6 ")==0);
@@ -66,7 +71,7 @@ int main()
         request << "PY1MBY C " << PROTOCOL_DMRMMDVM << "\n";
     }
     assert(!g.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
-    std::ifstream after(std::string(XLX_LOOP_TEST_STATE_DIR)+"/loop-active-detail");
+    std::ifstream after(std::string(XLX_LOOP_TEST_STATE_DIR)+"/rapid-loop-active-detail");
     assert(!std::getline(after,line));
 
     std::cout << "COMBINED_ANTI_LOOP_CPP_TESTS_PASS" << std::endl;
