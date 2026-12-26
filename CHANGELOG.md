@@ -1,3 +1,10 @@
+## Unreleased — Idiomas do painel: textos que ainda apareciam em português (2026-12-25)
+
+- Requisito UI-008, teste TEST-078. Ranking (conexões), certificado, APRS / D-PRS, VU de áudio, clima, mensagens de API, nomes de países, carregamento, manifesto do app e página de navegadores antigos agora traduzidos em en/es/fr/de/it (`core.fix.200`–`core.fix.381`).
+- Em idiomas diferentes de pt-BR, o builder passa a usar o pacote de certificados sem os feriados brasileiros (`CERT_CAMPAIGN_PACK`), ficando as campanhas de ano-novo, aniversário e rádio/telecomunicações.
+- Dois textos de origem ajustados para poderem ser traduzidos (`assets/digital-lab.js`, `api/ham-weather.php`); o builder também traduz `site.webmanifest`.
+- SW: builds dos cinco idiomas, `php -l` e `node --check` PASS. Não promovido a produção.
+
 ## Unreleased — Antiloop de rajadas curtas de TX (2026-12-25)
 - Sudoers limitado às ações de consulta e desbloqueio manual, sem conceder shell root; SID dedupe e tratamento de streams simultâneos adicionados; validação `visudo -c` PASS.
 - Source/build PROD exatos recuperados; candidato antifalhas compilado e validado em LAB, com desbloqueio ADMIN e estado separado do detector legado. Ainda não promovido a produção.

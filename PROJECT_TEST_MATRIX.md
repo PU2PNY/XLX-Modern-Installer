@@ -221,3 +221,9 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - PROD PASS: /controle/?view=loops HTTP 200; PHP lint; visudo -c; helper status via www-data retorna active vazio; protocolo XLX=4 rejeitado.
 - RECOVERY PASS: backup SHA e restore-to-temp; rollback operacional foi exercitado em duas tentativas abortadas e restaurou binário/painel/wrapper/sudoers; implantação final PASS.
 - HW/RF PENDENTE: observar quatro TX reais qualificadas, confirmar bloqueio de 300 s, não renovação, manutenção do link e desbloqueio ADMIN em sessão real. Ausência de evento até o momento não é falha nem prova de funcionamento RF.
+
+
+## TEST-078 — Idiomas do painel (UI-008), 2026-12-25
+
+- SW PASS: builds en/es/fr/de/it com PHP/JS válidos; nenhuma frase `core.fix.*` de origem restante nas páginas, scripts e APIs cobertas por `tests/test-dashboard-core-i18n.sh`; paridade de chaves PASS.
+- ENV/PROD PENDENTE: revisão visual no navegador e revisão das traduções por falantes nativos.

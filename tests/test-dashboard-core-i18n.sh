@@ -21,6 +21,9 @@ CORE_FILES=(
   index.php ranking-v2-view.php
   assets/app.js assets/ao-vivo-authorized-sync-v1.js assets/mtr.js
   assets/radioid-repeater-enrich-v1.js assets/helix-shadow-monitor-v1.js
+  assets/digital-lab.js assets/digital-lab-operator.js digital-lab-native.php
+  certificado-view.php certificado-config.php safari9-test.html flags/index.php
+  site.webmanifest api/certificado.php api/ham-weather.php api/common.php
 )
 
 # Mixed fragments observed before whole-phrase keys existed.
@@ -67,6 +70,9 @@ for locale in en es fr de it; do
     if ($bad) { fwrite(STDERR, implode("\n", $bad) . "\n"); exit(1); }
   ' "$ROOT/dashboard/i18n/locales/pt-BR.php" "$ROOT/dashboard/i18n/locales/$locale.php" "$target" "${CORE_FILES[@]}" \
     || fail "untranslated core phrase(s) remain in $locale build"
+
+  # Brazilian holiday campaigns stay in the pt-BR certificate pack.
+  grep -qF "const CERT_CAMPAIGN_PACK = '$locale';" "$target/certificado-config.php" || fail "certificate campaign pack not switched in $locale"
 
   # data-label (visible mobile caption) is translated.
   grep -qF 'data-label="Horário TX"' "$target/assets/app.js" && fail "data-label not translated in $locale"
