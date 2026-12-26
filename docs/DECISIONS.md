@@ -257,7 +257,7 @@ A receita histórica reproduz 6dd580, mas o ELF PROD atual é a4058ea0d87bff59f6
 
 A receita combinada foi reconstruída e reproduziu o baseline histórico 6dd580... A comparação ELF identificou somente um float em .rodata: 1.0 no baseline e 0.0 no PROD, usado por CYsfProtocol::IsValidwirexPacket/AdjustAmbeGain. Aplicar GAIN_YSF_TO_DMR=0 reproduziu exatamente o ELF PROD a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8. O ganho atual YSF→DMR deve permanecer 0 dB.
 
-O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 389afd28ed6ce084a6df495f417164a12ce1264e35554bde2c858a70d8bd6e41. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
+O detector rapid-loop foi integrado ao source exato sem alterar main.h. Candidato LAB SHA-256 630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae. Testes C++ (incluindo MayTransmit, não renovação, terceiros, módulo/protocolo e release), TOT180, DMR TX Pause e helper/admin passaram.
 
 O estado do detector novo foi separado em rapid-loop-active e rapid-loop-active-detail para não sobrescrever loop-active do detector legado/DMR Pause. O staging WartyWallaby não é compatível com o perfil XOMBE V13 (usa AMBEd legado), portanto não foi modificado. Decisão: source/build recuperados; produção ainda não promover até backup/restore validado, UI/browser, staging compatível ou canário controlado, e áudio/protocolos reais.
 
@@ -276,3 +276,15 @@ O wrapper mantém allowlist e valida quantidade de argumentos; o helper valida c
 O requisito é bloquear a estação que produz PTTs curtos consecutivos, sem bloquear interlinks/refletores peers. Embora os call sites atuais do gate não passem PROTOCOL_XLX, o detector agora rejeita explicitamente PROTOCOL_XLX em ReportRapidStreamOpen, ReportRapidStreamClose e IsRapidLoopSuppressed. O helper ADMIN também rejeita protocolo 4; a interface não oferece desbloqueio para esse protocolo.
 
 Teste SW/LAB: quatro TX sintéticas PROTOCOL_XLX não criam bloqueio; o helper ignora estado de protocolo 4 e rejeita release para ele. Preservar links e tráfego de peers como requisito permanente.
+
+
+## DEC-2026-12-26-042 — Deduplicar SID e ignorar sobreposição no detector rapid-loop
+
+A detecção deve contar somente streams novos realmente admitidos e concluídos. CReflector agora passa o SID real do stream ao GateKeeper em Open/Close. O histórico por módulo guarda os quatro SIDs recentes da sequência.
+
+- Cabeçalho duplicado com o mesmo SID enquanto o stream está aberto é ignorado e contado uma única vez.
+- SID repetido na sequência recente reseta a sequência e não conta como nova TX.
+- Close sem open correspondente, SID divergente e late-entry órfão resetam a sequência.
+- Abertura simultânea no mesmo módulo reseta e não é contabilizada como sequência; o encaminhamento de áudio/streams não é bloqueado nem alterado.
+
+SW/LAB: C++ testa SID repetido após close, cabeçalho duplicado durante open, close órfão e streams sobrepostos; o bloqueio só ocorre após quatro novos SIDs sequenciais válidos. Build completo PASS.
