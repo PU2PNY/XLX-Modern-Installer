@@ -212,3 +212,12 @@ Código e13f4e1: CI3/3 PASS; ENV build/lifecycle/protocol classes/TOT/restore/We
 - PROD observado sem mudança: PID 1591068, ELF SHA-256 a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8.
 - PENDENTE: backup/restore operacional, validação visual browser /controle, staging compatível ou canário controlado, áudio real/HW e regressões ao vivo DMR/YSF/D-STAR.
 - Classificação: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE.
+
+
+## TEST-077 — Anti-loop rapid TX: PROD deployment 2026-12-25 BRT
+
+- PROD PASS: XLXD PID 2197852 ativo, NRestarts=0, binário SHA-256 `630e1ef30071c8612cef8b5b10aafe1d554e753fec4a6f1ca90f6ea107d99dae`.
+- PROD PASS: journal confirmou `Reflector XLX026 started` e `Transcoder connected at 127.0.0.1`; XOMBE V13 PID 1866326 permaneceu ativo.
+- PROD PASS: /controle/?view=loops HTTP 200; PHP lint; visudo -c; helper status via www-data retorna active vazio; protocolo XLX=4 rejeitado.
+- RECOVERY PASS: backup SHA e restore-to-temp; rollback operacional foi exercitado em duas tentativas abortadas e restaurou binário/painel/wrapper/sudoers; implantação final PASS.
+- HW/RF PENDENTE: observar quatro TX reais qualificadas, confirmar bloqueio de 300 s, não renovação, manutenção do link e desbloqueio ADMIN em sessão real. Ausência de evento até o momento não é falha nem prova de funcionamento RF.
