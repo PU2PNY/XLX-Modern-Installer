@@ -216,3 +216,23 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
+
+
+## Bloqueios automáticos de TX por rajada repetitiva
+
+O XLX026 identifica um padrão de PTTs curtos que ocupa o módulo e impede o câmbio. A regra considera a mesma identidade (indicativo + módulo + protocolo): quatro streams consecutivos, cada um com duração de até 10 segundos, intervalos EOT→próxima abertura de até 2 segundos e sequência total de até 45 segundos. Ao fechar o quarto stream, novas transmissões daquela identidade ficam suprimidas por 300 segundos.
+
+- A sessão/link permanece conectada; keepalive e tráfego de controle não são bloqueados.
+- Não há renovação dos 300 segundos por tentativas repetidas.
+- Escopo: módulos A–D; módulo E e peers PROTOCOL_XLX interlink são isentos.
+- SID repetido, cabeçalho duplicado, close órfão/late-entry e streams simultâneos não contam como novas TX sequenciais.
+- A regra identifica um padrão prejudicial; não determina sozinha se a causa é defeito de rádio, hotspot, rede ou acionamento intencional.
+
+### Consultar e desbloquear
+
+1. Acesse `https://xlx026.net/controle/?view=loops` com a conta ADMIN.
+2. Consulte indicativo, módulo, protocolo, motivo, início e tempo restante.
+3. Para liberar, use **Desbloquear**, informe novamente a senha ADMIN e confirme a ação.
+4. O pedido é auditado e aplicado no próximo cabeçalho TX daquela identidade; não interrompe um stream já em andamento nem reinicia o XLXD.
+
+O desbloqueio é individual. Não tente liberar um interlink como se fosse uma estação. O painel não mostra bloqueio até ocorrer uma sequência qualificada; ausência de registros significa apenas que nenhum bloqueio está ativo/observado.
