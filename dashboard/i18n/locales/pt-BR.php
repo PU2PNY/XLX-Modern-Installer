@@ -101,7 +101,6 @@ return [
     'live.awaiting_transmission' => 'Aguardando transmissão',
     'connected.by_protocol_module' => 'Conectou por',
     'connected.module' => 'módulo',
-    'table.tx_time' => 'Horário TX',
 
     'history.eyebrow' => 'ÚLTIMAS ATIVIDADES',
     'history.title' => 'Atividade das últimas 24 horas',
