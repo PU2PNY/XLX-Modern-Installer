@@ -31,6 +31,14 @@ int main()
     tx(g,cs,'C',PROTOCOL_DMRMMDVM);
     assert(g.IsCallsignLoopBlocked(cs,NULL,'C',PROTOCOL_DMRMMDVM));
     assert(!g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'C'));
+    std::ifstream beforeRetry(std::string(XLX_LOOP_TEST_STATE_DIR)+"/rapid-loop-active-detail");
+    std::string expiryBefore; assert(std::getline(beforeRetry,expiryBefore)); beforeRetry.close();
+    assert(!g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'C')); // retries do not renew the block
+    std::ifstream afterRetry(std::string(XLX_LOOP_TEST_STATE_DIR)+"/rapid-loop-active-detail");
+    std::string expiryAfter; assert(std::getline(afterRetry,expiryAfter)); afterRetry.close();
+    assert(expiryBefore==expiryAfter);
+    CCallsign other("PY2ABC");
+    assert(g.MayTransmit(other,testIp,PROTOCOL_DMRMMDVM,'C'));
     assert(g.MayTransmit(cs,testIp,PROTOCOL_DMRMMDVM,'A'));
     assert(g.MayTransmit(cs,testIp,PROTOCOL_YSF,'C'));
     assert(!g.IsCallsignLoopBlocked(cs,NULL,'A',PROTOCOL_DMRMMDVM));
@@ -62,7 +70,11 @@ int main()
 
     // Status snapshot and exact manual release, with no daemon restart.
     std::ifstream active(std::string(XLX_LOOP_TEST_STATE_DIR)+"/rapid-loop-active-detail");
+    std::ifstream rapidPublic(std::string(XLX_LOOP_TEST_STATE_DIR)+"/rapid-loop-active");
+    std::ifstream legacyPublic(std::string(XLX_LOOP_TEST_STATE_DIR)+"/loop-active");
     std::string line;
+    assert(rapidPublic.good());
+    assert(!legacyPublic.good()); // never overwrite the legacy detector/DMR pause state
     assert(std::getline(active,line));
     assert(line.find("PY1MBY C 6 ")==0);
     active.close();
