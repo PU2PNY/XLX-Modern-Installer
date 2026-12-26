@@ -13,6 +13,10 @@ Atualizado em: 2026-12-25
 - Última GitHub Release observada: **v1.2.14** (2026-09-10)
 - Estado: permanece divergência confirmada entre a versão declarada no branch e a última GitHub Release publicada.
 
+## Atualização corrente — idiomas do painel (2026-12-25)
+- Branch `fix/i18n-idiomas-20261225`; base `9e1f1ca`; VERSION 1.4.6. Requisito UI-008, teste TEST-078.
+- SW PASS. PROD: não promovido (somente instalador).
+
 ## Atualização corrente — multi-TX no Ao Vivo (2026-11-16)
 - Branch `fix/live-multi-tx-layout-20261116`, PR #105; base `ee9f6670bc41d3d024793e758f72cccc29855c9c`, VERSION 1.4.6.
 - Requisitos/decisão/teste: UI-017, DEC-2026-11-16-023 e TEST-059.
