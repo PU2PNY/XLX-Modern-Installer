@@ -566,3 +566,14 @@ O candidato de fala fraca está em `PU2PNY/Helix-Voice` PR #5, draft, branch `fe
 - O ELF PROD permanece a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8, 1.725.632 bytes, PID 1591068. A receita reproduz baseline histórico 6dd580, não o ELF ativo a4058.
 - Promoção permanece BLOQUEADA até recuperar fonte/flags exatos do ELF ativo ou aprovar rebuild controlado; regressões de protocolos/áudio, ENV, restore test e canário ainda pendentes.
 - Os testes de regressão foram ajustados para usar diretório temporário de estado e não escrever em /run/xlxd-tx-pause. Verificação final PROD confirmou PID/hash inalterados.
+
+
+### Source PROD exato e candidato rapid-loop — 2026-12-25
+
+- Source/build PROD recuperados: receita combinada + GAIN_YSF_TO_DMR=0 reproduz exatamente a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a024dac772a4cc8 (1.725.632 bytes). O ganho YSF→DMR atual permanece 0 dB.
+- Patch rapid-loop aplicado ao source exato; candidato LAB SHA-256 fdbe292ebb8d6b9c20defe4d4e8b82929aba925c2cea85b5dcae4e7f4c08b88b (1.812.320 bytes).
+- SW/LAB PASS: build completo; C++ MayTransmit gate, no-renew, outras estações, módulos/protocolos, módulo E, manual release e namespace de estado separado; regressões TOT180 e DMR TX Pause; PHP/helper tests.
+- O detector escreve rapid-loop-active/rapid-loop-active-detail e não sobrescreve loop-active legado.
+- WartyWallaby não é staging compatível: XLX999/XLXD antigo e AMBEd legado, diferente do runtime XOMBE V13. Não foi alterado.
+- PROD permanece intacta: PID 1591068, SHA a4058ea0... Nenhum binário, config, painel ou serviço foi substituído.
+- Gates restantes antes de canário: backup + restore operacional verificado; teste visual da página privada; staging XOMBE compatível ou janela canário; validação de áudio real e DMR/YSF/D-STAR. Estado: DOC/SW/LAB PASS; ENV/HW/PROD PENDENTE.
