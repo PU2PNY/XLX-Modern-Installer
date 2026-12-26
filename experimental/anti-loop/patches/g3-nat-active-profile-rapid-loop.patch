@@ -87,13 +87,14 @@
          {
              ok = false;
              loopBlocked = true;
-@@ -479,8 +489,235 @@
+@@ -479,8 +489,321 @@
      return shouldDisconnect;
  }
  
 -bool CGateKeeper::IsCallsignLoopBlocked(const CCallsign &myCallsign, const char *peerDescr)
 -{
-+void CGateKeeper::ReportRapidStreamOpen(char module, const CCallsign &myCallsign, int protocol)
++void CGateKeeper::ReportRapidStreamOpen(
++    char module, const CCallsign &myCallsign, int protocol, uint16 streamId)
 +{
 +    if ( protocol == PROTOCOL_XLX || module < 'A' || module > 'D' ) return;
 +    std::lock_guard<std::mutex> lock(m_LoopMutex);
@@ -111,14 +112,87 @@
 +    if ( pruned ) WriteRapidLoopStateFiles();
 +
 +    CRapidLoopHistory &history = m_RapidStreamHistory[module - 'A'];
++    const auto now = std::chrono::steady_clock::now();
++    const bool sameIdentity = history.m_bValid &&
++        history.m_LastCallsign.HasSameCallsign(myCallsign) &&
++        history.m_LastProtocol == protocol;
++
++    // A duplicate header for the currently open SID is the same stream.
++    if ( history.m_bOpen )
++    {
++        if ( history.m_OpenCallsign.HasSameCallsign(myCallsign) &&
++             history.m_OpenProtocol == protocol &&
++             history.m_OpenSid == streamId )
++            return;
++
++        // Concurrent streams on one module are not a consecutive PTT loop.
++        // Reset and ignore the overlap rather than attributing either close
++        // to the wrong owner or counting simultaneous transmissions.
++        history.m_bOpen = false;
++        history.m_OpenSid = 0;
++        history.m_bValid = false;
++        history.m_Consecutive = 0;
++        history.m_RecentSidCount = 0;
++        history.m_RecentSidNext = 0;
++        return;
++    }
++
++    if ( sameIdentity )
++    {
++        const double gap = std::chrono::duration<double>(now - history.m_LastCloseTime).count();
++        const double sequenceAge = std::chrono::duration<double>(now - history.m_SequenceStartTime).count();
++        if ( gap < 0.0 || gap > RAPID_LOOP_MAX_GAP_SECONDS ||
++             history.m_LastDurationSeconds > RAPID_LOOP_MAX_TX_SECONDS ||
++             sequenceAge < 0.0 || sequenceAge > RAPID_LOOP_SEQUENCE_SECONDS )
++        {
++            history.m_bValid = false;
++            history.m_Consecutive = 0;
++            history.m_RecentSidCount = 0;
++            history.m_RecentSidNext = 0;
++        }
++        else
++        {
++            for ( unsigned i = 0; i < history.m_RecentSidCount; ++i )
++            {
++                if ( history.m_RecentSids[i] == streamId )
++                {
++                    // Reused SID within the same sequence is a retry/late
++                    // entry, not a new PTT. Reset conservatively and ignore.
++                    history.m_bValid = false;
++                    history.m_Consecutive = 0;
++                    history.m_RecentSidCount = 0;
++                    history.m_RecentSidNext = 0;
++                    return;
++                }
++            }
++        }
++    }
++    else
++    {
++        history.m_bValid = false;
++        history.m_Consecutive = 0;
++        history.m_RecentSidCount = 0;
++        history.m_RecentSidNext = 0;
++    }
++
 +    history.m_OpenCallsign = myCallsign;
 +    history.m_OpenProtocol = protocol;
-+    history.m_OpenTime = std::chrono::steady_clock::now();
++    history.m_OpenSid = streamId;
++    history.m_OpenTime = now;
 +    history.m_bOpen = true;
++
++    if ( history.m_RecentSidCount < 4 )
++        history.m_RecentSids[history.m_RecentSidCount++] = streamId;
++    else
++    {
++        history.m_RecentSids[history.m_RecentSidNext] = streamId;
++        history.m_RecentSidNext = (history.m_RecentSidNext + 1) % 4;
++    }
 +}
 +
++
 +void CGateKeeper::ReportRapidStreamClose(
-+    char module, const CCallsign &myCallsign, int protocol,
++    char module, const CCallsign &myCallsign, int protocol, uint16 streamId,
 +    const std::chrono::steady_clock::time_point &closeTime)
 +{
 +    if ( protocol == PROTOCOL_XLX || module < 'A' || module > 'D' ) return;
@@ -127,13 +201,17 @@
 +
 +    if ( !history.m_bOpen ||
 +         !history.m_OpenCallsign.HasSameCallsign(myCallsign) ||
-+         history.m_OpenProtocol != protocol )
++         history.m_OpenProtocol != protocol ||
++         history.m_OpenSid != streamId )
 +    {
-+        // Orphaned close, mismatched owner or late-entry without a matching
-+        // admitted open: reset, never count it as another PTT.
++        // Orphaned close, mismatched SID/owner or late-entry without a
++        // matching admitted open: reset, never count it as another PTT.
 +        history.m_bOpen = false;
++        history.m_OpenSid = 0;
 +        history.m_Consecutive = 0;
 +        history.m_bValid = false;
++        history.m_RecentSidCount = 0;
++        history.m_RecentSidNext = 0;
 +        return;
 +    }
 +
@@ -165,7 +243,12 @@
 +    else
 +    {
 +        history.m_Consecutive = 0;
++        history.m_RecentSidCount = 0;
++        history.m_RecentSidNext = 0;
 +    }
++
++    history.m_OpenSid = 0;
++    history.m_bOpen = false;
 +
 +    if ( history.m_Consecutive >= RAPID_LOOP_REQUIRED_TX )
 +    {
@@ -190,6 +273,9 @@
 +                      << "s; link kept online" << std::endl;
 +        }
 +        history.m_Consecutive = 0;
++        history.m_bValid = false;
++        history.m_RecentSidCount = 0;
++        history.m_RecentSidNext = 0;
 +    }
 +
 +    history.m_LastCallsign = myCallsign;
@@ -197,8 +283,8 @@
 +    history.m_LastCloseTime = closeTime;
 +    history.m_LastDurationSeconds = duration;
 +    history.m_bValid = true;
-+    history.m_bOpen = false;
 +}
++
 +
 +void CGateKeeper::WriteRapidLoopStateFiles()
 +{
@@ -339,7 +425,7 @@
  
  ////////////////////////////////////////////////////////////////////////////////////////
  // loop detection structures
-@@ -83,6 +88,48 @@
+@@ -83,6 +88,54 @@
                       m_bDropEverLogged(false) {}
  };
  
@@ -353,12 +439,18 @@
 +    std::chrono::steady_clock::time_point m_LastCloseTime;
 +    std::chrono::steady_clock::time_point m_SequenceStartTime;
 +    double m_LastDurationSeconds;
++    uint16 m_OpenSid;
++    uint16 m_RecentSids[4];
++    unsigned m_RecentSidCount;
++    unsigned m_RecentSidNext;
 +    unsigned m_Consecutive;
 +    bool m_bValid;
 +    bool m_bOpen;
 +
 +    CRapidLoopHistory() : m_LastProtocol(PROTOCOL_NONE), m_OpenProtocol(PROTOCOL_NONE),
-+        m_LastDurationSeconds(0.0), m_Consecutive(0), m_bValid(false), m_bOpen(false) {}
++        m_LastDurationSeconds(0.0), m_OpenSid(0), m_RecentSids{0,0,0,0},
++        m_RecentSidCount(0), m_RecentSidNext(0), m_Consecutive(0),
++        m_bValid(false), m_bOpen(false) {}
 +};
 +
 +struct CRapidLoopKey
@@ -388,19 +480,19 @@
  ////////////////////////////////////////////////////////////////////////////////////////
  // class
  
-@@ -109,6 +156,11 @@
+@@ -109,6 +162,11 @@
  
      // loop detection - returns true if client should be disconnected (strike 3, non-peer only)
      bool ReportStreamClose(char module, const CCallsign &myCallsign, uint32 frameCount, bool isPeer);
-+    void ReportRapidStreamOpen(char module, const CCallsign &myCallsign, int protocol);
-+    void ReportRapidStreamClose(char module, const CCallsign &myCallsign, int protocol,
++    void ReportRapidStreamOpen(char module, const CCallsign &myCallsign, int protocol, uint16 streamId);
++    void ReportRapidStreamClose(char module, const CCallsign &myCallsign, int protocol, uint16 streamId,
 +                                 const std::chrono::steady_clock::time_point &closeTime);
 +    bool IsCallsignLoopBlocked(const CCallsign &myCallsign, const char *peerDescr = NULL,
 +                               char module = ' ', int protocol = PROTOCOL_ANY);
  
      // Per-callsign loop block, intended for the peer-traffic header gate
      // (cysfprotocol etc.) where MayTransmit is deliberately bypassed.
-@@ -121,7 +173,6 @@
+@@ -121,7 +179,6 @@
      // owned by the MayTransmit / IsLoopSuppressed path for non-peer
      // traffic. Caller passes peerDescr purely for the log line so an
      // operator can see which interlink the looped traffic came in via.
@@ -408,7 +500,7 @@
  
  protected:
      // thread
-@@ -134,6 +185,8 @@
+@@ -134,6 +191,8 @@
  
      // loop detection helpers
      bool IsLoopSuppressed(const CCallsign &myCallsign, char module);
@@ -417,7 +509,7 @@
  
  protected:
      // data
-@@ -149,6 +202,8 @@
+@@ -149,6 +208,8 @@
      std::mutex          m_LoopMutex;
      CStreamHistory      m_StreamHistory[NB_OF_MODULES];
      std::map<CCallsign, CLoopPenalty>  m_LoopPenalties;
@@ -471,7 +563,7 @@
      // buffered in the stream's pre-codec ring buffer (by CPacketStream::Push
      // under the stream lock) and replayed through the transcoder in Phase 3.
      ReleaseClients();
-+    g_GateKeeper.ReportRapidStreamOpen(module, rapidCallsign, rapidProtocol);
++    g_GateKeeper.ReportRapidStreamOpen(module, rapidCallsign, rapidProtocol, stream->GetStreamId());
  
      // Decide whether a transcode is required. We engage AMBEd iff a
      // codec needed by some client on the module is NOT already
@@ -504,7 +596,7 @@
      bool shouldDisconnect = false;
      if ( hadClient )
      {
-+        g_GateKeeper.ReportRapidStreamClose(module, userCallsign, clientProtocol, streamEotTime);
++        g_GateKeeper.ReportRapidStreamClose(module, userCallsign, clientProtocol, stream->GetStreamId(), streamEotTime);
          shouldDisconnect = !startedTxPause && g_GateKeeper.ReportStreamClose(
              module,
              userCallsign,
