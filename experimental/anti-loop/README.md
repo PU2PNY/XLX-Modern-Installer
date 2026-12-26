@@ -35,7 +35,8 @@ That baseline reproduces SHA-256 6dd580b50efd47c84f7ca94d29602b3ac799e655e520c01
 
 The active PROD ELF differs only by the YSF→DMR gain literal. ELF comparison found .text, .data, .dynsym, .dynstr and relocations identical; the only .rodata delta is float 1.0 versus 0.0 in CYsfProtocol::IsValidwirexPacket / AdjustAmbeGain. Applying production-profile-gain0.patch changes GAIN_YSF_TO_DMR from 10 to 0 and reproduces the active PROD ELF exactly:
 
-    git -C /tmp/xlxd-g3-nat-v13 apply experimental/anti-loop/patches/production-profile-gain0.patch
+    PATCH_DIR="$PWD/experimental/anti-loop/patches"
+    git -C /tmp/xlxd-g3-nat-v13 apply "$PATCH_DIR/production-profile-gain0.patch"
     make -C /tmp/xlxd-g3-nat-v13/src clean
     make -C /tmp/xlxd-g3-nat-v13/src -j2
 
@@ -43,7 +44,7 @@ Verified active PROD SHA-256: a4058ea0d87bff59f680d6b527a7e4b10edce17e5cb768537a
 
 Apply the rapid-loop patch only after that exact source reproduction:
 
-    git -C /tmp/xlxd-g3-nat-v13 apply experimental/anti-loop/patches/g3-nat-active-profile-rapid-loop.patch
+    git -C /tmp/xlxd-g3-nat-v13 apply "$PATCH_DIR/g3-nat-active-profile-rapid-loop.patch"
     make -C /tmp/xlxd-g3-nat-v13/src clean
     make -C /tmp/xlxd-g3-nat-v13/src -j2
 
