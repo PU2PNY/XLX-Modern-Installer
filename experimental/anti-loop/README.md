@@ -61,7 +61,7 @@ The rapid detector writes only /run/xlxd-tx-pause/rapid-loop-active and rapid-lo
 - C++ rapid-loop test: 3 TX do not block; fourth eligible TX blocks; MayTransmit denies the next DMR header; other module/protocol remain allowed; gap >2 s resets; TX >10 s resets; module E exemption; manual release consumed on next header; rapid snapshot removed after release.
 - Existing TOT180 protocol regression PASS for DCS, YSF and DMR MMDVM; its fixture synchronizes synthetic stream age with the rapid detector's monotonic open timestamp.
 - Existing DMR TX Pause reflector regression PASS; its fixture compiles the gatekeeper with an isolated rapid-state directory.
-- PHP lint PASS; admin wrapper bash -n PASS; helper py_compile and isolated status/release/invalid-callsign tests PASS.
+- PHP lint PASS; minimal control-index patch applies cleanly to the exact PROD page and preserves the existing page; wrapper patch applies cleanly and bash -n PASS; helper py_compile and isolated status/release/invalid-callsign tests PASS.
 - Real PROD journal replay: 46 PY1MBY streams; 13 overlapping windows match the rule.
 
 These are SW/LAB results only. No RF audio, live protocol canary, browser visual validation or production activation is claimed.
