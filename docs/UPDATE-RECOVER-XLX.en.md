@@ -67,11 +67,11 @@ sudo ss -lntup
 ps aux | grep '[x]lxd'
 ```
 
-### Apache
+### Nginx
 
 ```bash
-sudo apache2ctl configtest
-sudo systemctl status apache2.service --no-pager
+sudo nginx -t
+sudo systemctl status nginx.service --no-pager
 ```
 
 ## Back up before fixing
@@ -88,7 +88,7 @@ Preserve at least:
 /xlxd/xlxd.terminal
 /etc/systemd/system/xlxd.service
 /etc/systemd/system/xlxecho.service
-/etc/apache2/
+/etc/nginx/
 /var/www/html/
 ```
 
@@ -117,7 +117,7 @@ Avoid a full reinstall when the problem is limited to:
 
 - systemd service configuration;
 - incorrect IP address;
-- Apache;
+- Nginx;
 - dashboard;
 - permissions;
 - firewall;

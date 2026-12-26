@@ -4,10 +4,10 @@
 
 ## Conteúdo principal
 - Painel ao vivo: https://{{REFLECTOR_DOMAIN}}/
-- Módulos e acessos: https://{{REFLECTOR_DOMAIN}}/?page=modulos
-- Estações conectadas: https://{{REFLECTOR_DOMAIN}}/?page=conectados
-- Ranking de atividade recente: https://{{REFLECTOR_DOMAIN}}/?page=ranking
-- Lista de refletores XLX: https://{{REFLECTOR_DOMAIN}}/?page=refletores
+- Módulos e acessos: https://{{REFLECTOR_DOMAIN}}/modulos
+- Estações conectadas: https://{{REFLECTOR_DOMAIN}}/conectados
+- Ranking de atividade recente: https://{{REFLECTOR_DOMAIN}}/ranking
+- Lista de refletores XLX: https://{{REFLECTOR_DOMAIN}}/refletores
 
 ## Protocolos
 D-STAR, DMR e C4FM/YSF.

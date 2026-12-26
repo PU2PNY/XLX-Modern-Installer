@@ -24,7 +24,7 @@ const CALL=/^[A-Z0-9]{3,8}(?:-[0-9]{1,2})?$/;
 function txt(v){return v==null?'':String(v)}
 function upperCall(v){return txt(v).toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,11)}
 function ts(v){const d=new Date(v);return Number.isNaN(d.getTime())?0:d.getTime()}
-function age(v){const t=ts(v);if(!t)return '—';const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<5)return 'agora';if(s<60)return `há ${s}s`;const m=Math.floor(s/60);if(m<60)return `há ${m} min`;const h=Math.floor(m/60);if(h<24)return `há ${h} h`;return `há ${Math.floor(h/24)} d`}
+function age(v){const t=ts(v);if(!t)return '—';const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<5)return 'agora mesmo';if(s<60)return 'há {n}s'.replace('{n}',s);const m=Math.floor(s/60);if(m<60)return 'há {n} min'.replace('{n}',m);const h=Math.floor(m/60);if(h<24)return 'há {n} h'.replace('{n}',h);return 'há {n} d'.replace('{n}',Math.floor(h/24))}
 function coord(v){const n=Number(v);return Number.isFinite(n)?n.toFixed(5):'—'}
 function showToast(message){if(!els.toast)return;els.toast.textContent=message;els.toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{els.toast.hidden=true},4200)}
 function statusClass(card,state){card.classList.remove('is-ok','is-warn','is-error');if(['connected','running'].includes(state))card.classList.add('is-ok');else if(['disabled','connecting','reconnecting','starting'].includes(state))card.classList.add('is-warn');else if(state==='error'||state==='stale')card.classList.add('is-error')}

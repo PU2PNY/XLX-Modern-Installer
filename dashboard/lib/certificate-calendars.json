@@ -1,0 +1,1555 @@
+{
+ "version": 1,
+ "subtitles": {
+  "commemorative": {
+   "pt-BR": "Edição comemorativa {R}",
+   "en": "{R} commemorative edition",
+   "es": "Edición conmemorativa de {R}",
+   "fr": "Édition commémorative {R}",
+   "de": "Gedenkausgabe von {R}",
+   "it": "Edizione commemorativa {R}"
+  },
+  "special": {
+   "pt-BR": "Edição especial {R}",
+   "en": "{R} special edition",
+   "es": "Edición especial de {R}",
+   "fr": "Édition spéciale {R}",
+   "de": "Sonderausgabe von {R}",
+   "it": "Edizione speciale {R}"
+  },
+  "tribute": {
+   "pt-BR": "Uma homenagem do {R}",
+   "en": "A tribute from {R}",
+   "es": "Un homenaje de {R}",
+   "fr": "Un hommage de {R}",
+   "de": "Eine Würdigung von {R}",
+   "it": "Un omaggio di {R}"
+  },
+  "remember": {
+   "pt-BR": "Memória e respeito",
+   "en": "Remembrance and respect",
+   "es": "Memoria y respeto",
+   "fr": "Mémoire et respect",
+   "de": "Erinnerung und Respekt",
+   "it": "Memoria e rispetto"
+  },
+  "professions": {
+   "pt-BR": "Uma homenagem do {R} aos profissionais que fazem a diferença",
+   "en": "A tribute from {R} to the professionals who make a difference",
+   "es": "Un homenaje de {R} a los profesionales que marcan la diferencia",
+   "fr": "Un hommage de {R} aux professionnels qui font la différence",
+   "de": "Eine Würdigung von {R} für alle Fachkräfte, die den Unterschied machen",
+   "it": "Un omaggio di {R} ai professionisti che fanno la differenza"
+  }
+ },
+ "international": [
+  {
+   "slug": "ano-novo-{S}",
+   "rule": "01-01",
+   "theme": "ano-novo",
+   "priority": 145,
+   "title": {
+    "pt-BR": "Ano Novo {R}",
+    "en": "New Year {R}",
+    "es": "Año Nuevo {R}",
+    "fr": "Nouvel An {R}",
+    "de": "Neujahr {R}",
+    "it": "Capodanno {R}"
+   },
+   "subtitle": {
+    "pt-BR": "Confraternização Universal",
+    "en": "Happy New Year",
+    "es": "Feliz Año Nuevo",
+    "fr": "Bonne année",
+    "de": "Frohes neues Jahr",
+    "it": "Buon anno"
+   }
+  },
+  {
+   "slug": "dia-mundial-radio",
+   "rule": "02-13",
+   "theme": "comunicacao",
+   "priority": 155,
+   "title": {
+    "pt-BR": "Dia Mundial do Rádio",
+    "en": "World Radio Day",
+    "es": "Día Mundial de la Radio",
+    "fr": "Journée mondiale de la radio",
+    "de": "Welttag des Radios",
+    "it": "Giornata mondiale della radio"
+   },
+   "subtitle": {
+    "pt-BR": "Uma celebração do rádio, da comunicação e das conexões que aproximam pessoas",
+    "en": "Celebrating radio, communication and the connections that bring people together",
+    "es": "Una celebración de la radio, la comunicación y las conexiones que acercan a las personas",
+    "fr": "Une célébration de la radio, de la communication et des liens qui rapprochent",
+    "de": "Ein Fest für das Radio, die Kommunikation und Verbindungen zwischen Menschen",
+    "it": "Una celebrazione della radio, della comunicazione e dei legami che uniscono le persone"
+   }
+  },
+  {
+   "slug": "dia-internacional-mulher",
+   "rule": "03-08",
+   "theme": "mulher",
+   "priority": 145,
+   "title": {
+    "pt-BR": "Dia Internacional da Mulher",
+    "en": "International Women's Day",
+    "es": "Día Internacional de la Mujer",
+    "fr": "Journée internationale des femmes",
+    "de": "Internationaler Frauentag",
+    "it": "Giornata internazionale della donna"
+   },
+   "subtitle": "tribute"
+  },
+  {
+   "slug": "dia-mundial-radioamador",
+   "rule": "04-18",
+   "theme": "radio",
+   "priority": 170,
+   "title": {
+    "pt-BR": "Dia Mundial do Radioamador",
+    "en": "World Amateur Radio Day",
+    "es": "Día Mundial de la Radioafición",
+    "fr": "Journée mondiale des radioamateurs",
+    "de": "Weltamateurfunktag",
+    "it": "Giornata mondiale del radioamatore"
+   },
+   "subtitle": "special"
+  },
+  {
+   "slug": "dia-mundial-telecom-sociedade-informacao",
+   "rule": "05-17",
+   "theme": "comunicacao",
+   "priority": 155,
+   "title": {
+    "pt-BR": "Dia Mundial das Telecomunicações e da Sociedade da Informação",
+    "en": "World Telecommunication and Information Society Day",
+    "es": "Día Mundial de las Telecomunicaciones y de la Sociedad de la Información",
+    "fr": "Journée mondiale des télécommunications et de la société de l'information",
+    "de": "Welttag der Telekommunikation und der Informationsgesellschaft",
+    "it": "Giornata mondiale delle telecomunicazioni e della società dell'informazione"
+   },
+   "subtitle": {
+    "pt-BR": "Uma celebração da conectividade, da tecnologia e da comunicação digital",
+    "en": "Celebrating connectivity, technology and digital communication",
+    "es": "Una celebración de la conectividad, la tecnología y la comunicación digital",
+    "fr": "Une célébration de la connectivité, de la technologie et de la communication numérique",
+    "de": "Ein Fest für Vernetzung, Technik und digitale Kommunikation",
+    "it": "Una celebrazione della connettività, della tecnologia e della comunicazione digitale"
+   }
+  },
+  {
+   "slug": "natal-{S}",
+   "rule": "12-25",
+   "theme": "natal",
+   "priority": 145,
+   "title": {
+    "pt-BR": "Natal {R}",
+    "en": "Christmas {R}",
+    "es": "Navidad {R}",
+    "fr": "Noël {R}",
+    "de": "Weihnachten {R}",
+    "it": "Natale {R}"
+   },
+   "subtitle": {
+    "pt-BR": "Boas festas da família {R}",
+    "en": "Season's greetings from the {R} family",
+    "es": "Felices fiestas de la familia {R}",
+    "fr": "Joyeuses fêtes de la famille {R}",
+    "de": "Frohe Festtage von der {R}-Familie",
+    "it": "Buone feste dalla famiglia {R}"
+   }
+  }
+ ],
+ "countries": {
+  "INTL": {
+   "name": "International",
+   "dates": []
+  },
+  "BR": {
+   "name": "Brasil",
+   "dates": [
+    {
+     "slug": "carnaval",
+     "rule": "easter-47",
+     "theme": "carnaval",
+     "priority": 125,
+     "title": {
+      "pt-BR": "Carnaval",
+      "en": "Carnival"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "sexta-feira-santa",
+     "rule": "easter-2",
+     "theme": "sexta-santa",
+     "priority": 130,
+     "title": {
+      "pt-BR": "Paixão de Cristo",
+      "en": "Good Friday"
+     },
+     "subtitle": {
+      "pt-BR": "Sexta-feira Santa",
+      "en": "Good Friday"
+     }
+    },
+    {
+     "slug": "pascoa",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "pt-BR": "Páscoa",
+      "en": "Easter"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "tiradentes",
+     "rule": "04-21",
+     "theme": "tiradentes",
+     "priority": 125,
+     "title": {
+      "pt-BR": "Tiradentes",
+      "en": "Tiradentes Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "dia-trabalhador",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "pt-BR": "Dia do Trabalhador",
+      "en": "Labour Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "dia-das-maes",
+     "rule": "nth:5:7:2",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "pt-BR": "Dia das Mães",
+      "en": "Mother's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "corpus-christi",
+     "rule": "easter+60",
+     "theme": "corpus-christi",
+     "priority": 130,
+     "title": {
+      "pt-BR": "Corpus Christi",
+      "en": "Corpus Christi"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "dia-namorados",
+     "rule": "06-12",
+     "theme": "namorados",
+     "priority": 145,
+     "title": {
+      "pt-BR": "Dia dos Namorados",
+      "en": "Valentine's Day (Brazil)"
+     },
+     "subtitle": {
+      "pt-BR": "Celebrando conexões especiais",
+      "en": "Celebrating special connections"
+     }
+    },
+    {
+     "slug": "dia-dos-pais",
+     "rule": "nth:8:7:2",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "pt-BR": "Dia dos Pais",
+      "en": "Father's Day"
+     },
+     "subtitle": {
+      "pt-BR": "Uma homenagem do {R} aos pais radioamadores",
+      "en": "A tribute from {R} to amateur radio fathers"
+     }
+    },
+    {
+     "slug": "independencia-brasil",
+     "rule": "09-07",
+     "theme": "brasil",
+     "priority": 135,
+     "title": {
+      "pt-BR": "Independência do Brasil",
+      "en": "Brazil Independence Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "dia-nacional-radio",
+     "rule": "09-25",
+     "theme": "comunicacao",
+     "priority": 155,
+     "title": {
+      "pt-BR": "Dia Nacional do Rádio",
+      "en": "National Radio Day (Brazil)"
+     },
+     "subtitle": {
+      "pt-BR": "Uma homenagem do {R} à história e à importância do rádio no Brasil",
+      "en": "A tribute from {R} to the history of radio in Brazil"
+     }
+    },
+    {
+     "slug": "nossa-sra-aparecida-criancas",
+     "rule": "10-12",
+     "theme": "aparecida-criancas",
+     "priority": 135,
+     "title": {
+      "pt-BR": "Nossa Senhora Aparecida / Dia das Crianças",
+      "en": "Our Lady of Aparecida / Children's Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "dia-professor",
+     "rule": "10-15",
+     "theme": "professor",
+     "priority": 140,
+     "title": {
+      "pt-BR": "Dia do Professor",
+      "en": "Teacher's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "dia-medico",
+     "rule": "10-18",
+     "theme": "medico",
+     "priority": 140,
+     "title": {
+      "pt-BR": "Dia do Médico",
+      "en": "Doctor's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "finados",
+     "rule": "11-02",
+     "theme": "finados",
+     "priority": 125,
+     "title": {
+      "pt-BR": "Finados",
+      "en": "All Souls' Day"
+     },
+     "subtitle": "remember"
+    },
+    {
+     "slug": "dia-radioamador-brasileiro",
+     "rule": "11-05",
+     "theme": "radio-br",
+     "priority": 170,
+     "title": {
+      "pt-BR": "Dia do Radioamador Brasileiro",
+      "en": "Brazilian Amateur Radio Day"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "proclamacao-republica",
+     "rule": "11-15",
+     "theme": "republica",
+     "priority": 130,
+     "title": {
+      "pt-BR": "Proclamação da República",
+      "en": "Proclamation of the Republic"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "consciencia-negra",
+     "rule": "11-20",
+     "theme": "consciencia-negra",
+     "priority": 140,
+     "title": {
+      "pt-BR": "Dia Nacional de Zumbi e da Consciência Negra",
+      "en": "Black Awareness Day"
+     },
+     "subtitle": {
+      "pt-BR": "Memória, respeito e igualdade",
+      "en": "Remembrance, respect and equality"
+     }
+    },
+    {
+     "slug": "dia-farmaceutico",
+     "rule": "01-20",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia Nacional do Farmacêutico",
+      "en": "Pharmacist's Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-enfermeiro",
+     "rule": "05-12",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Enfermeiro",
+      "en": "Nurses' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-assistente-social",
+     "rule": "05-15",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia da Assistente e do Assistente Social",
+      "en": "Social Workers' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-advocacia",
+     "rule": "08-11",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia da Advocacia",
+      "en": "Lawyers' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-psicologia",
+     "rule": "08-27",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia da Psicóloga e do Psicólogo",
+      "en": "Psychologists' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-nutricionista",
+     "rule": "08-31",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Nutricionista",
+      "en": "Nutritionists' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-medico-veterinario",
+     "rule": "09-09",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Médico-Veterinário",
+      "en": "Veterinarians' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-contador",
+     "rule": "09-22",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Contador",
+      "en": "Accountants' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-fisioterapeuta-terapeuta-ocupacional",
+     "rule": "10-13",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Fisioterapeuta e do Terapeuta Ocupacional",
+      "en": "Physiotherapists' and Occupational Therapists' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-cirurgiao-dentista",
+     "rule": "10-25",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Cirurgião-Dentista",
+      "en": "Dentists' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-servidor-publico",
+     "rule": "10-28",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Servidor Público",
+      "en": "Public Servants' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-engenheiro",
+     "rule": "12-11",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia do Engenheiro",
+      "en": "Engineers' Day"
+     },
+     "subtitle": "professions"
+    },
+    {
+     "slug": "dia-arquiteto-urbanista",
+     "rule": "12-15",
+     "theme": "profissao",
+     "priority": 110,
+     "title": {
+      "pt-BR": "Dia Nacional do Arquiteto e Urbanista",
+      "en": "Architects' Day"
+     },
+     "subtitle": "professions"
+    }
+   ]
+  },
+  "PT": {
+   "name": "Portugal",
+   "dates": [
+    {
+     "slug": "pt-freedom-day",
+     "rule": "04-25",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Freedom Day",
+      "pt-BR": "Dia da Liberdade"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "pt-easter",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "pt-BR": "Páscoa"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "pt-labour-day",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "pt-BR": "Dia do Trabalhador"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "pt-mothers-day",
+     "rule": "nth:5:7:1",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day",
+      "pt-BR": "Dia da Mãe"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "pt-fathers-day",
+     "rule": "03-19",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day",
+      "pt-BR": "Dia do Pai"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "pt-portugal-day",
+     "rule": "06-10",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Portugal Day",
+      "pt-BR": "Dia de Portugal"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "pt-republic-day",
+     "rule": "10-05",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Republic Day",
+      "pt-BR": "Implantação da República"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "pt-independence",
+     "rule": "12-01",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Restoration of Independence",
+      "pt-BR": "Restauração da Independência"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "US": {
+   "name": "United States",
+   "dates": [
+    {
+     "slug": "us-mlk",
+     "rule": "nth:1:1:3",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Martin Luther King Jr. Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "us-easter",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "us-mothers-day",
+     "rule": "nth:5:7:2",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "us-memorial-day",
+     "rule": "nth:5:1:-1",
+     "theme": "finados",
+     "priority": 135,
+     "title": {
+      "en": "Memorial Day"
+     },
+     "subtitle": "remember"
+    },
+    {
+     "slug": "us-fathers-day",
+     "rule": "nth:6:7:3",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "us-juneteenth",
+     "rule": "06-19",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Juneteenth"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "us-independence-day",
+     "rule": "07-04",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Independence Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "us-labor-day",
+     "rule": "nth:9:1:1",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labor Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "us-veterans-day",
+     "rule": "11-11",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Veterans Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "us-thanksgiving",
+     "rule": "nth:11:4:4",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Thanksgiving"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "dates": [
+    {
+     "slug": "gb-st-david",
+     "rule": "03-01",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "St David's Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "gb-st-patrick",
+     "rule": "03-17",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "St Patrick's Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "gb-mothering-sunday",
+     "rule": "easter-21",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mothering Sunday"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "gb-easter",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "gb-st-george",
+     "rule": "04-23",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "St George's Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "gb-fathers-day",
+     "rule": "nth:6:7:3",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "gb-remembrance-day",
+     "rule": "11-11",
+     "theme": "finados",
+     "priority": 135,
+     "title": {
+      "en": "Remembrance Day"
+     },
+     "subtitle": "remember"
+    },
+    {
+     "slug": "gb-st-andrew",
+     "rule": "11-30",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "St Andrew's Day"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "ES": {
+   "name": "España",
+   "dates": [
+    {
+     "slug": "es-reyes",
+     "rule": "01-06",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Epiphany",
+      "es": "Día de Reyes"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "es-padre",
+     "rule": "03-19",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day",
+      "es": "Día del Padre"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "es-pascua",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "es": "Pascua"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "es-trabajo",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "es": "Día del Trabajador"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "es-madre",
+     "rule": "nth:5:7:1",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day",
+      "es": "Día de la Madre"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "es-fiesta-nacional",
+     "rule": "10-12",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "National Day of Spain",
+      "es": "Fiesta Nacional de España"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "es-constitucion",
+     "rule": "12-06",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Constitution Day",
+      "es": "Día de la Constitución"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "FR": {
+   "name": "France",
+   "dates": [
+    {
+     "slug": "fr-paques",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "fr": "Pâques"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "fr-travail",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "fr": "Fête du Travail"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "fr-victoire-1945",
+     "rule": "05-08",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Victory in Europe Day",
+      "fr": "Victoire de 1945"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "fr-peres",
+     "rule": "nth:6:7:3",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day",
+      "fr": "Fête des Pères"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "fr-musique",
+     "rule": "06-21",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "World Music Day",
+      "fr": "Fête de la musique"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "fr-fete-nationale",
+     "rule": "07-14",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Bastille Day",
+      "fr": "Fête nationale"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "fr-armistice",
+     "rule": "11-11",
+     "theme": "finados",
+     "priority": 135,
+     "title": {
+      "en": "Armistice Day",
+      "fr": "Armistice de 1918"
+     },
+     "subtitle": "remember"
+    }
+   ]
+  },
+  "DE": {
+   "name": "Deutschland",
+   "dates": [
+    {
+     "slug": "de-ostern",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "de": "Ostern"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "de-arbeit",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "de": "Tag der Arbeit"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "de-vatertag",
+     "rule": "easter+39",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Ascension / Father's Day",
+      "de": "Christi Himmelfahrt / Vatertag"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "de-muttertag",
+     "rule": "nth:5:7:2",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day",
+      "de": "Muttertag"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "de-einheit",
+     "rule": "10-03",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "German Unity Day",
+      "de": "Tag der Deutschen Einheit"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "de-nikolaus",
+     "rule": "12-06",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "St Nicholas Day",
+      "de": "Nikolaustag"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "IT": {
+   "name": "Italia",
+   "dates": [
+    {
+     "slug": "it-epifania",
+     "rule": "01-06",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Epiphany",
+      "it": "Epifania"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "it-papa",
+     "rule": "03-19",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day",
+      "it": "Festa del papà"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "it-pasqua",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "it": "Pasqua"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "it-liberazione",
+     "rule": "04-25",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Liberation Day",
+      "it": "Festa della Liberazione"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "it-lavoro",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "it": "Festa dei lavoratori"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "it-mamma",
+     "rule": "nth:5:7:2",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day",
+      "it": "Festa della mamma"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "it-repubblica",
+     "rule": "06-02",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Republic Day",
+      "it": "Festa della Repubblica"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "it-ferragosto",
+     "rule": "08-15",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Ferragosto",
+      "it": "Ferragosto"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "AR": {
+   "name": "Argentina",
+   "dates": [
+    {
+     "slug": "ar-pascua",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "es": "Pascua"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "ar-trabajo",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "es": "Día del Trabajador"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "ar-revolucion-mayo",
+     "rule": "05-25",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "May Revolution Day",
+      "es": "Día de la Revolución de Mayo"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "ar-padre",
+     "rule": "nth:6:7:3",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day",
+      "es": "Día del Padre"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "ar-independencia",
+     "rule": "07-09",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Independence Day",
+      "es": "Día de la Independencia"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "ar-madre",
+     "rule": "nth:10:7:3",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day",
+      "es": "Día de la Madre"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "ar-radioaficionado",
+     "rule": "10-21",
+     "theme": "radio",
+     "priority": 135,
+     "title": {
+      "en": "Argentine Amateur Radio Day",
+      "es": "Día del Radioaficionado Argentino"
+     },
+     "subtitle": "special"
+    }
+   ]
+  },
+  "MX": {
+   "name": "México",
+   "dates": [
+    {
+     "slug": "mx-constitucion",
+     "rule": "02-05",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Constitution Day",
+      "es": "Día de la Constitución"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "mx-pascua",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter",
+      "es": "Pascua"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "mx-trabajo",
+     "rule": "05-01",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day",
+      "es": "Día del Trabajo"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "mx-madre",
+     "rule": "05-10",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day",
+      "es": "Día de las Madres"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "mx-padre",
+     "rule": "nth:6:7:3",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day",
+      "es": "Día del Padre"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "mx-independencia",
+     "rule": "09-16",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Independence Day",
+      "es": "Día de la Independencia"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "mx-muertos",
+     "rule": "11-02",
+     "theme": "finados",
+     "priority": 135,
+     "title": {
+      "en": "Day of the Dead",
+      "es": "Día de Muertos"
+     },
+     "subtitle": "remember"
+    },
+    {
+     "slug": "mx-revolucion",
+     "rule": "11-20",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Revolution Day",
+      "es": "Día de la Revolución"
+     },
+     "subtitle": "commemorative"
+    }
+   ]
+  },
+  "CA": {
+   "name": "Canada",
+   "dates": [
+    {
+     "slug": "ca-easter",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "ca-mothers-day",
+     "rule": "nth:5:7:2",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "ca-fathers-day",
+     "rule": "nth:6:7:3",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "ca-canada-day",
+     "rule": "07-01",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Canada Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "ca-labour-day",
+     "rule": "nth:9:1:1",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "ca-thanksgiving",
+     "rule": "nth:10:1:2",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Thanksgiving"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "ca-remembrance-day",
+     "rule": "11-11",
+     "theme": "finados",
+     "priority": 135,
+     "title": {
+      "en": "Remembrance Day"
+     },
+     "subtitle": "remember"
+    }
+   ]
+  },
+  "AU": {
+   "name": "Australia",
+   "dates": [
+    {
+     "slug": "au-australia-day",
+     "rule": "01-26",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Australia Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "au-easter",
+     "rule": "easter+0",
+     "theme": "pascoa",
+     "priority": 145,
+     "title": {
+      "en": "Easter"
+     },
+     "subtitle": "special"
+    },
+    {
+     "slug": "au-anzac-day",
+     "rule": "04-25",
+     "theme": "finados",
+     "priority": 135,
+     "title": {
+      "en": "Anzac Day"
+     },
+     "subtitle": "remember"
+    },
+    {
+     "slug": "au-mothers-day",
+     "rule": "nth:5:7:2",
+     "theme": "maes",
+     "priority": 150,
+     "title": {
+      "en": "Mother's Day"
+     },
+     "subtitle": "tribute"
+    },
+    {
+     "slug": "au-fathers-day",
+     "rule": "nth:9:7:1",
+     "theme": "pais",
+     "priority": 150,
+     "title": {
+      "en": "Father's Day"
+     },
+     "subtitle": "tribute"
+    }
+   ]
+  },
+  "JP": {
+   "name": "日本",
+   "dates": [
+    {
+     "slug": "jp-foundation-day",
+     "rule": "02-11",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "National Foundation Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "jp-showa-day",
+     "rule": "04-29",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Showa Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "jp-constitution-day",
+     "rule": "05-03",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Constitution Memorial Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "jp-childrens-day",
+     "rule": "05-05",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Children's Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "jp-culture-day",
+     "rule": "11-03",
+     "theme": "nacional",
+     "priority": 135,
+     "title": {
+      "en": "Culture Day"
+     },
+     "subtitle": "commemorative"
+    },
+    {
+     "slug": "jp-labour-thanksgiving",
+     "rule": "11-23",
+     "theme": "trabalhador",
+     "priority": 135,
+     "title": {
+      "en": "Labour Thanksgiving Day"
+     },
+     "subtitle": "tribute"
+    }
+   ]
+  }
+ },
+ "anniversary": {
+  "slug": "aniversario-{S}",
+  "rule": "anniversary",
+  "theme": "aniversario",
+  "priority": 180,
+  "title": {
+   "pt-BR": "Semana de Aniversário {R}",
+   "en": "{R} Anniversary Week",
+   "es": "Semana de Aniversario {R}",
+   "fr": "Semaine anniversaire {R}",
+   "de": "Jubiläumswoche {R}",
+   "it": "Settimana dell'anniversario {R}"
+  },
+  "subtitle": {
+   "pt-BR": "Aniversário oficial em {D}",
+   "en": "Official anniversary on {D}",
+   "es": "Aniversario oficial el {D}",
+   "fr": "Anniversaire officiel le {D}",
+   "de": "Offizielles Jubiläum am {D}",
+   "it": "Anniversario ufficiale il {D}"
+  },
+  "before": 2,
+  "after": 2
+ },
+ "standard": {
+  "title": {
+   "pt-BR": "Certificado de Participação",
+   "en": "Certificate of Participation",
+   "es": "Certificado de Participación",
+   "fr": "Certificat de participation",
+   "de": "Teilnahmezertifikat",
+   "it": "Certificato di partecipazione"
+  },
+  "subtitle": {
+   "pt-BR": "{R} — Refletor Digital Multiprotocolo",
+   "en": "{R} — Multiprotocol Digital Reflector",
+   "es": "{R} — Reflector Digital Multiprotocolo",
+   "fr": "{R} — Réflecteur numérique multiprotocole",
+   "de": "{R} — Digitaler Multiprotokoll-Reflektor",
+   "it": "{R} — Riflettore digitale multiprotocollo"
+  }
+ }
+}

@@ -223,5 +223,16 @@
   "todos os listeners esperados presentes": "tous les listeners attendus sont présents",
   "validado": "validé",
   "Área técnica privada": "Zone technique privée",
-  "Última atividade": "Dernière activité"
+  "Última atividade": "Dernière activité",
+  "Este Radio ID já pertence a outro cadastro.": "Ce Radio ID appartient déjà à un autre enregistrement.",
+  "O indicativo original é inválido.": "L’indicatif d’origine n’est pas valide.",
+  "O indicativo informado é inválido.": "L’indicatif saisi n’est pas valide.",
+  "O cadastro selecionado não pôde ser identificado de forma única. Pesquise novamente e tente outra vez.": "L’enregistrement sélectionné n’a pas pu être identifié de façon unique. Relancez la recherche et réessayez.",
+  "Este indicativo já possui cadastro. Pesquise o indicativo e edite o registro existente.": "Cet indicatif est déjà enregistré. Recherchez-le et modifiez l’enregistrement existant.",
+  "A sincronização do banco SQL falhou. A base anterior foi restaurada automaticamente.": "La synchronisation de la base SQL a échoué. La base précédente a été restaurée automatiquement.",
+  "O novo banco SQL não passou na verificação de integridade. A base anterior foi restaurada.": "La nouvelle base SQL n’a pas passé le contrôle d’intégrité. La base précédente a été restaurée.",
+  "O novo banco SQL apresentou estrutura incompatível. A base anterior foi restaurada.": "La nouvelle base SQL présente une structure incompatible. La base précédente a été restaurée.",
+  "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Une autre opération sur les indicatifs est déjà en cours. Réessayez une fois qu’elle sera terminée.",
+  "registro(s) encontrado(s) na API RadioID.net.": "enregistrement(s) trouvé(s) dans l’API RadioID.net.",
+  "XLX Modern · Controle v": "XLX Modern · Contrôle v"
 }

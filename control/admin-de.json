@@ -223,5 +223,16 @@
   "todos os listeners esperados presentes": "alle erwarteten Listener sind vorhanden",
   "validado": "validiert",
   "Área técnica privada": "Privater Technikbereich",
-  "Última atividade": "Letzte Aktivität"
+  "Última atividade": "Letzte Aktivität",
+  "Este Radio ID já pertence a outro cadastro.": "Diese Radio ID gehört bereits zu einem anderen Eintrag.",
+  "O indicativo original é inválido.": "Das ursprüngliche Rufzeichen ist ungültig.",
+  "O indicativo informado é inválido.": "Das eingegebene Rufzeichen ist ungültig.",
+  "O cadastro selecionado não pôde ser identificado de forma única. Pesquise novamente e tente outra vez.": "Der ausgewählte Eintrag konnte nicht eindeutig identifiziert werden. Suchen Sie erneut und versuchen Sie es noch einmal.",
+  "Este indicativo já possui cadastro. Pesquise o indicativo e edite o registro existente.": "Für dieses Rufzeichen gibt es bereits einen Eintrag. Suchen Sie das Rufzeichen und bearbeiten Sie den vorhandenen Eintrag.",
+  "A sincronização do banco SQL falhou. A base anterior foi restaurada automaticamente.": "Die Synchronisierung der SQL-Datenbank ist fehlgeschlagen. Die vorherige Datenbank wurde automatisch wiederhergestellt.",
+  "O novo banco SQL não passou na verificação de integridade. A base anterior foi restaurada.": "Die neue SQL-Datenbank hat die Integritätsprüfung nicht bestanden. Die vorherige Datenbank wurde wiederhergestellt.",
+  "O novo banco SQL apresentou estrutura incompatível. A base anterior foi restaurada.": "Die neue SQL-Datenbank hat eine inkompatible Struktur. Die vorherige Datenbank wurde wiederhergestellt.",
+  "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Eine andere Rufzeichen-Operation läuft bereits. Versuchen Sie es erneut, sobald sie abgeschlossen ist.",
+  "registro(s) encontrado(s) na API RadioID.net.": "Eintrag/Einträge in der RadioID.net-API gefunden.",
+  "XLX Modern · Controle v": "XLX Modern · Verwaltung v"
 }

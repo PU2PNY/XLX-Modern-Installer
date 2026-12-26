@@ -4,7 +4,6 @@ The generic installer runs the bundled dashboard with PHP/Nginx. Live Core V2
 (Rust/WebSocket) and Live Hub (Node.js/SSE) are optional recovery components for
 installations with the corresponding web endpoints and runtime dependencies.
 
-- `live-core-v2/` has the Cargo lockfile and source corresponding to XLX026 on 2026-11-27,
   with self-contained synthetic RadioID test data. Build with `cargo build --locked --release` from that
   directory. The `XLX026_BIND` default is `127.0.0.1:8092`.
 - `live-hub/` uses only Node.js modules. Run `node server.js` with the upstream

@@ -1,5 +1,7 @@
 # Support / Suporte
 
+Open an [issue](https://github.com/PU2PNY/XLX-Modern-Installer/issues/new/choose) and pick the matching form (English or Portuguese). / Abra uma issue e escolha o formulário (português ou inglês).
+
 ## 🇧🇷 Português
 
 Antes de pedir ajuda, execute o diagnóstico somente leitura:
@@ -15,6 +17,7 @@ E consulte primeiro:
 - [Firewall e portas](docs/FIREWALL-PORTAS-XLX.pt-BR.md)
 - [Arquivos e logs](docs/ARQUIVOS-LOGS-XLX.pt-BR.md)
 - [Pós-instalação](docs/POS-INSTALACAO-XLX.pt-BR.md)
+- [Certificados](docs/CERTIFICATES.md)
 
 Ao abrir uma issue pública, informe:
 
@@ -44,6 +47,7 @@ Check these guides first:
 - [Firewall and ports](docs/XLX-FIREWALL-PORTS.en.md)
 - [Files and logs](docs/XLX-FILES-LOGS.en.md)
 - [Post-installation](docs/XLX-POST-INSTALL.en.md)
+- [Certificates](docs/CERTIFICATES.md)
 
 When opening a public issue, include:
 

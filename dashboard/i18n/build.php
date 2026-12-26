@@ -38,7 +38,6 @@ $excludedParts = [
 ];
 
 $routeSlugs = [
-    'consulta-indicativo',
     'ao-vivo',
     'modulos',
     'conectados',
@@ -59,10 +58,6 @@ $protectLiterals = static function (array $values, string $prefix): array {
     return [$encode, $decode];
 };
 [$routeProtection, $routeRestore] = $protectLiterals($routeSlugs, '__XLX_ROUTE_');
-[$registryProtection, $registryRestore] = $protectLiterals(
-    ['Classe A', 'Classe B', 'Classe C', 'Fixa', 'Móvel', 'Repetidora', 'Terrena', 'Ativa', 'Vencida'],
-    '__XLX_ROUTE_REGISTRY_'
-);
 
 $protectTechnical = static function (string $text, array &$restore): string {
     $n = 0;
@@ -190,8 +185,7 @@ foreach ($iterator as $fileInfo) {
     $before = $contents;
     $countForFile = 0;
 
-    $isRegistry = in_array(basename($path), ['callsign-registry.php', 'consulta-indicativo-view.php'], true);
-    $contents = strtr($contents, $isRegistry ? $routeProtection + $registryProtection : $routeProtection);
+    $contents = strtr($contents, $routeProtection);
 
     $technicalRestore = [];
     $contents = $protectTechnical($contents, $technicalRestore);
@@ -247,7 +241,7 @@ foreach ($iterator as $fileInfo) {
         $dateLocaleCount += $dateLocaleCount3 + $dateLocaleCount4;
     }
 
-    $contents = strtr($contents, $isRegistry ? $routeRestore + $registryRestore : $routeRestore);
+    $contents = strtr($contents, $routeRestore);
     if (preg_match('/__XLX_ROUTE_[A-Z0-9_]+__/', $contents, $routeLeak)) {
         fwrite(STDERR, "ERROR: unresolved protected route {$routeLeak[0]} in {$path}\n");
         exit(7);

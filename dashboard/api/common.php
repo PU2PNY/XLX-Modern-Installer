@@ -1359,7 +1359,16 @@ function active_and_history(array $connections, ?int $historyLimit = null, ?int 
                     $tx['radio_suffix']=$radioSuffix;
                 }
 
-                $history[]=$tx;
+                /*
+                 * XLX_BRIDGE_BLIP_V1 — a YSF burst of up to 2 s relayed by another
+                 * node under someone else's callsign is a bridge echo, not a TX.
+                 */
+                $bridgeBlip=$tx['duration']<=2
+                    && !empty($tx['via_gateway'])
+                    && str_contains(strtoupper((string)($tx['protocol']??'')),'YSF')
+                    && (string)($tx['network_gateway']??'')!==(string)($tx['callsign']??'');
+
+                if(!$bridgeBlip) $history[]=$tx;
                 unset($active[$mod]);
             }
         }

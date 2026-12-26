@@ -23,6 +23,10 @@ required=(
   "$ROOT/dashboard/certificado-view.php"
   "$ROOT/dashboard/certificado-config.php"
   "$ROOT/dashboard/api/certificado.php"
+  "$ROOT/dashboard/lib/certificate-settings.php"
+  "$ROOT/dashboard/lib/certificate-admin.php"
+  "$ROOT/dashboard/lib/certificate-calendars.json"
+  "$ROOT/dashboard/lib/certificate-texts.json"
   "$ROOT/dashboard/assets/certificado.css"
   "$ROOT/dashboard/assets/certificado.js"
   "$ROOT/dashboard/assets/vendor/qrcode.min.js"
@@ -54,4 +58,20 @@ fi
 chown root:www-data "$secret"; chmod 0640 "$secret"
 runuser -u www-data -- test -r "$secret" || fail "$(say 'PHP-FPM não consegue ler o segredo HMAC.' 'PHP-FPM cannot read the HMAC secret.')"
 php -l "$DASHBOARD/api/certificado.php" >/dev/null
+
+# First run: create the settings. Later runs keep what was chosen in the Admin,
+# unless the operator passed --certificates or --cert-country.
+settings=/var/lib/xlx-certificates/settings.json
+if [[ ! -s "$settings" || -n "${XLX_CERTIFICATES:-}" || -n "${XLX_CERT_COUNTRY:-}" ]]; then
+  runuser -u www-data -- php -r '
+    require $argv[1];
+    $new = !is_file(cert_settings_file());
+    $s = cert_settings();
+    if ($new && $argv[3] === "") $s["country"] = cert_locale() === "pt-BR" ? "BR" : "INTL";
+    if ($argv[2] !== "") $s["enabled"] = $argv[2] === "yes";
+    if ($argv[3] !== "") $s["country"] = $argv[3];
+    exit(cert_save_settings($s) ? 0 : 1);
+  ' "$DASHBOARD/lib/certificate-settings.php" "${XLX_CERTIFICATES:-}" "${XLX_CERT_COUNTRY:-}" \
+    || fail "$(say 'Não foi possível gravar a configuração dos certificados.' 'Could not save the certificate settings.')"
+fi
 ok "$(say 'Certificados nativos prontos: emissão, QR e validação HMAC.' 'Native Certificates ready: issuance, QR, and HMAC validation.')"

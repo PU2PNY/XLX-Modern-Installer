@@ -142,7 +142,7 @@ body[data-page=ranking] .rv2-old{display:none!important}
    const h=Math.floor((n%86400)/3600);
    const m=Math.floor((n%3600)/60);
 
-   return d+' dia'+(d===1?'':'s')
+   return (d===1?'{n} dia':'{n} dias').replace('{n}',d)
      +' '+String(h).padStart(2,'0')+'h'
      +' '+String(m).padStart(2,'0')+'min';
  };

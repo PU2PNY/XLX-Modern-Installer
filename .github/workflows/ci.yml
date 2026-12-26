@@ -193,7 +193,7 @@ jobs:
           grep -F '$ROOT/install/render-placeholders.php' dashboard/install/install-dashboard.sh
           grep -F '/var/cache/xlx-dashboard' dashboard/install/install-dashboard.sh
           grep -F '/var/cache/xlx-ham-weather' dashboard/install/install-dashboard.sh
-          grep -F 'php-mbstring' modules/30-packages.sh
+          grep -F 'php8.2-mbstring' modules/70-nginx.sh
           grep -F "'source'=>'log_fallback'" dashboard/api/ranking-v2.php
           grep -F "'users_override_db'" dashboard/config.php
           grep -F 'user-directory.php' dashboard/api/status.php

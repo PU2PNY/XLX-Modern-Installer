@@ -32,11 +32,12 @@ MODE="install"
 ALLOW_REMNANTS="no"
 DASHBOARD_ONLY="no"
 DASHBOARD_LANG=""
+CERTIFICATES=""
+CERT_COUNTRY=""
+PROTECTED_CORE="yes"
 UI_LANG="pt-BR"
 UI_LANG_EXPLICIT="no"
 CHECK_READY="yes"
-TUI_MODE="off"
-TUI_PYTHON=""
 
 # Resolve the installer/operator language before parsing options that may print
 # help or errors. Dashboard content language remains an independent setting.
@@ -65,8 +66,6 @@ Usage:
   sudo bash install.sh --lang=en
   sudo bash install.sh --ui-lang=en --lang=es
   sudo bash install.sh --dashboard-only
-  sudo bash install.sh --tui
-  sudo bash install.sh --classic
 
 Options:
   --check
@@ -76,15 +75,20 @@ Options:
       Sets the public dashboard language independently from the installer language.
       pt-BR | en | es | fr | de | it
 
+  --standard-core
+      Keeps the standard XLXD core instead of the protected one.
+
+  --certificates=yes|no
+      Offers participation certificates to visitors, or leaves them disabled.
+      You can change this later in the private Admin.
+
+  --cert-country=CODE
+      Calendar of special dates for the certificates.
+      INTL | BR | PT | US | GB | ES | FR | DE | IT | AR | MX | CA | AU | JP
+
   --ui-lang=CODE
       Sets the installer/operator language.
       pt-BR | en
-
-  --tui
-      Optional/experimental visual interface. The simple questionnaire is default.
-
-  --classic
-      Uses the simple text questionnaire. This is already the default mode.
 
   --dashboard-only
       Updates or reinstalls only the modern dashboard on an existing XLXD.
@@ -108,8 +112,6 @@ Uso:
   sudo bash install.sh --lang=pt-BR
   sudo bash install.sh --ui-lang=pt-BR --lang=es
   sudo bash install.sh --dashboard-only
-  sudo bash install.sh --tui
-  sudo bash install.sh --classic
 
 Opções:
   --check
@@ -119,15 +121,20 @@ Opções:
       Define o idioma do painel público independentemente do idioma do instalador.
       pt-BR | en | es | fr | de | it
 
+  --standard-core
+      Mantém o núcleo XLXD padrão em vez do núcleo protegido.
+
+  --certificates=yes|no
+      Oferece certificados de participação aos visitantes ou deixa desativado.
+      Você pode mudar depois no Admin privado.
+
+  --cert-country=CODE
+      Calendário de datas especiais dos certificados.
+      INTL | BR | PT | US | GB | ES | FR | DE | IT | AR | MX | CA | AU | JP
+
   --ui-lang=CODE
       Define o idioma do instalador/operador.
       pt-BR | en
-
-  --tui
-      Interface visual opcional/experimental. O padrão é o questionário simples.
-
-  --classic
-      Usa o questionário simples em texto. Este já é o modo padrão.
 
   --dashboard-only
       Atualiza ou reinstala somente o painel moderno em um XLXD existente.
@@ -151,9 +158,10 @@ for arg in "$@"; do
         --allow-remnants|--force-clean) ALLOW_REMNANTS="yes" ;;
         --lang=*) DASHBOARD_LANG="${arg#*=}" ;;
         --ui-lang=*) UI_LANG="${arg#*=}"; UI_LANG_EXPLICIT="yes" ;;
-        --tui) TUI_MODE="force" ;;
-        --classic|--no-tui) TUI_MODE="off" ;;
-        --tui-child) TUI_MODE="child" ;;
+        --standard-core) PROTECTED_CORE="no" ;;
+        --certificates=*) CERTIFICATES="${arg#*=}" ;;
+        --cert-country=*) CERT_COUNTRY="${arg#*=}"; CERT_COUNTRY="${CERT_COUNTRY^^}" ;;
+        --classic) ;; # accepted for compatibility: this is the only mode
         -h|--help) print_help; exit 0 ;;
         *)
             if [ "$UI_LANG" = "en" ]; then
@@ -194,6 +202,14 @@ validate_options() {
     case "$DASHBOARD_LANG" in
         ""|pt-BR|en|es|fr|de|it) ;;
         *) fatal "$(msg "Idioma inválido: $DASHBOARD_LANG. Use pt-BR, en, es, fr, de ou it." "Invalid language: $DASHBOARD_LANG. Use pt-BR, en, es, fr, de, or it.")" ;;
+    esac
+    case "$CERTIFICATES" in
+        ""|yes|no) ;;
+        *) fatal "$(msg "Opção inválida: --certificates=$CERTIFICATES. Use yes ou no." "Invalid option: --certificates=$CERTIFICATES. Use yes or no.")" ;;
+    esac
+    case "$CERT_COUNTRY" in
+        ""|INTL|BR|PT|US|GB|ES|FR|DE|IT|AR|MX|CA|AU|JP) ;;
+        *) fatal "$(msg "Calendário inválido: $CERT_COUNTRY." "Invalid calendar: $CERT_COUNTRY.")" ;;
     esac
 }
 
@@ -270,59 +286,51 @@ select_dashboard_language() {
     ok "$(msg "Idioma do painel selecionado: $(dashboard_language_name "$DASHBOARD_LANG")." "Selected dashboard language: $(dashboard_language_name "$DASHBOARD_LANG").")"
 }
 
-bootstrap_tui_runtime() {
-    local venv="${WORK_ROOT}/tui-venv"
-    local requirements="${ROOT_DIR}/tui/requirements.txt"
-    local pycheck='from importlib.metadata import version; assert version("textual") == "8.2.8"'
-
-    [ -s "${ROOT_DIR}/tui/installer.py" ] || return 1
-    [ -s "$requirements" ] || return 1
-
-    if ! command -v python3 >/dev/null 2>&1; then
-        apt-get update || return 1
-        DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-venv || return 1
-    fi
-
-    mkdir -p "$WORK_ROOT" || return 1
-    chmod 700 "$WORK_ROOT" || return 1
-
-    if [ ! -x "$venv/bin/python" ]; then
-        rm -rf "$venv"
-        if ! python3 -m venv "$venv" >/dev/null 2>&1; then
-            rm -rf "$venv"
-            apt-get update || return 1
-            DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv || return 1
-            python3 -m venv "$venv" || return 1
-        fi
-    fi
-
-    if ! "$venv/bin/python" -c "$pycheck" >/dev/null 2>&1; then
-        "$venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir -r "$requirements" || return 1
-    fi
-
-    "$venv/bin/python" -c "$pycheck" >/dev/null 2>&1 || return 1
-    TUI_PYTHON="$venv/bin/python"
-    return 0
-}
-
-maybe_launch_tui() {
-    [ "$MODE" = "install" ] || return 0
-    [ "$DASHBOARD_ONLY" = "no" ] || return 0
-    case "$TUI_MODE" in
-        child|off) return 0 ;;
+# Optional certificates. A dashboard-only update never asks and never overwrites
+# what the operator chose in the Admin; explicit flags always win.
+select_certificates() {
+    local choice="" index=1 default_index=1 code suggested
+    local codes=(INTL BR PT US GB ES FR DE IT AR MX CA AU JP)
+    local names=("$(msg "Internacional" "International")" "Brasil" "Portugal" "United States" "United Kingdom" "España" "France" "Deutschland" "Italia" "Argentina" "México" "Canada" "Australia" "Japan")
+    case "$DASHBOARD_LANG" in
+        pt-BR) suggested="BR" ;; fr) suggested="FR" ;; de) suggested="DE" ;; it) suggested="IT" ;; *) suggested="INTL" ;;
     esac
 
-    if [ ! -t 0 ] || [ ! -t 1 ] || [ "${TERM:-dumb}" = "dumb" ]; then
-        [ "$TUI_MODE" != "force" ] || fatal "$(msg "A interface Textual exige uma sessão de terminal interativa compatível." "The Textual interface requires a compatible interactive terminal session.")"
-        return 0
+    if [ "$DASHBOARD_ONLY" != "yes" ]; then
+        if [ -z "$CERTIFICATES" ] && [ -t 0 ] && [ "$MODE" = "install" ]; then
+            section "$(msg "CERTIFICADOS DE PARTICIPAÇÃO (OPCIONAL)" "PARTICIPATION CERTIFICATES (OPTIONAL)")"
+            printf '%s\n' "$(msg "Quem transmitir no refletor poderá baixar um certificado com QR Code." "Operators who transmit on the reflector can download a certificate with a QR code.")"
+            while :; do
+                printf '%s' "$(msg "Oferecer certificados? [S/n]: " "Offer certificates? [Y/n]: ")"
+                read -r choice || choice=""
+                case "${choice,,}" in
+                    ""|s|sim|y|yes) CERTIFICATES="yes"; break ;;
+                    n|nao|não|no) CERTIFICATES="no"; break ;;
+                    *) warn "$(msg "Digite S ou N." "Type Y or N.")" ;;
+                esac
+            done
+            if [ "$CERTIFICATES" = "yes" ] && [ -z "$CERT_COUNTRY" ]; then
+                for code in "${codes[@]}"; do
+                    printf '  %2d) %s\n' "$index" "${names[$((index - 1))]}"
+                    [ "$code" != "$suggested" ] || default_index="$index"
+                    index=$((index + 1))
+                done
+                while :; do
+                    printf '%s' "$(msg "Calendário de datas especiais [$default_index]: " "Calendar of special dates [$default_index]: ")"
+                    read -r choice || choice=""
+                    choice="${choice:-$default_index}"
+                    if [[ "$choice" =~ ^[0-9]{1,2}$ ]] && [ "$((10#$choice))" -ge 1 ] && [ "$((10#$choice))" -le "${#codes[@]}" ]; then
+                        CERT_COUNTRY="${codes[$((10#$choice - 1))]}"
+                        break
+                    fi
+                    warn "$(msg "Digite um número de 1 a ${#codes[@]}." "Type a number from 1 to ${#codes[@]}.")"
+                done
+            fi
+        fi
+        CERTIFICATES="${CERTIFICATES:-yes}"
+        CERT_COUNTRY="${CERT_COUNTRY:-$suggested}"
     fi
-
-    if bootstrap_tui_runtime; then
-        exec "$TUI_PYTHON" "$ROOT_DIR/tui/installer.py" --root "$ROOT_DIR"
-    fi
-
-    [ "$TUI_MODE" != "force" ] || fatal "$(msg "Não foi possível preparar a interface Textual." "The Textual interface could not be prepared.")"
-    warn "$(msg "A interface visual não pôde ser iniciada; continuando com o instalador clássico." "The visual interface could not be started; continuing with the classic installer.")"
+    export XLX_CERTIFICATES="$CERTIFICATES" XLX_CERT_COUNTRY="$CERT_COUNTRY"
 }
 
 bootstrap_install_prerequisites() {
@@ -680,6 +688,7 @@ The installer will then:
 Current choices:
 - Mode: $MODE
 - Dashboard language: $dash_lang
+- Certificates: ${CERTIFICATES:-current setting} (${CERT_COUNTRY:-current calendar})
 - Dashboard directory: $DEFAULT_DASHBOARD_DIR
 - APRS/D-PRS: native and mandatory
 
@@ -711,6 +720,7 @@ Depois o instalador irá:
 Escolhas atuais:
 - Modo: $MODE
 - Idioma do dashboard: $dash_lang
+- Certificados: ${CERTIFICATES:-configuração atual} (${CERT_COUNTRY:-calendário atual})
 - Diretório do dashboard: $DEFAULT_DASHBOARD_DIR
 - APRS/D-PRS: nativo e obrigatório
 
@@ -789,17 +799,8 @@ execute_installer() {
     chmod 0600 "$state_file"
 
     set +e
-    if [ -n "${XLX_MODERN_ANSWERS_FILE:-}" ]; then
-        if [ ! -r "$XLX_MODERN_ANSWERS_FILE" ]; then
-            set -e
-            fatal "$(msg "Arquivo de respostas da interface visual não está disponível: $XLX_MODERN_ANSWERS_FILE" "The visual-interface answers file is not available: $XLX_MODERN_ANSWERS_FILE")"
-        fi
-        XLX_MODERN_STATE_FILE="$state_file" bash "$base_installer" < "$XLX_MODERN_ANSWERS_FILE" 2>&1 | tee -a "$logfile"
-        installer_rc=${PIPESTATUS[0]}
-    else
-        XLX_MODERN_STATE_FILE="$state_file" bash "$base_installer" 2>&1 | tee -a "$logfile"
-        installer_rc=${PIPESTATUS[0]}
-    fi
+    XLX_MODERN_STATE_FILE="$state_file" bash "$base_installer" 2>&1 | tee -a "$logfile"
+    installer_rc=${PIPESTATUS[0]}
     set -e
     [ "$installer_rc" -eq 0 ] || fatal "$(msg "O instalador base terminou com código $installer_rc. Consulte o log: $logfile" "The base installer exited with code $installer_rc. Check the log: $logfile")"
 
@@ -822,6 +823,19 @@ execute_installer() {
     section "$(msg "PROVISIONANDO APRS/D-PRS NATIVO" "PROVISIONING NATIVE APRS/D-PRS")"
     XLX_DASHBOARD_DIR="$dashboard_dest" XLX_UI_LANG="$UI_LANG" bash "$ROOT_DIR/modules/67-aprs-dprs.sh" "--dashboard-dir=$dashboard_dest"
     XLX_DASHBOARD_DIR="$dashboard_dest" XLX_UI_LANG="$UI_LANG" bash "$ROOT_DIR/modules/71-observability.sh" "--dashboard-dir=$dashboard_dest"
+
+    if [ "$PROTECTED_CORE" = "yes" ]; then
+        section "$(msg "NÚCLEO XLXD PROTEGIDO" "PROTECTED XLXD CORE")"
+        info "$(msg "Esta etapa compila o núcleo e pode levar alguns minutos." "This step compiles the core and may take a few minutes.")"
+        # A failure here must not lose a working installation: the script puts
+        # the standard core back and the installation goes on with it.
+        if bash "$ROOT_DIR/scripts/xlxd-protected-core.sh" --build "--ui-lang=$UI_LANG" 2>&1 | tee -a "$logfile" \
+            && bash "$ROOT_DIR/scripts/xlxd-protected-core.sh" --install "--ui-lang=$UI_LANG" 2>&1 | tee -a "$logfile"; then
+            ok "$(msg "Núcleo protegido ativo." "Protected core is active.")"
+        else
+            warn "$(msg "O núcleo protegido não foi ativado; o refletor segue com o núcleo padrão." "The protected core was not activated; the reflector keeps the standard core.")"
+        fi
+    fi
 
     section "$(msg "VALIDANDO O ESTADO FINAL DO PAINEL" "VALIDATING FINAL DASHBOARD STATE")"
     XLX_EXPECT_WEB_STACK=nginx XLX_DASHBOARD_DIR="$dashboard_dest" XLX_UI_LANG="$UI_LANG" bash "$ROOT_DIR/dashboard/install/fresh-install-parity.sh"
@@ -961,9 +975,9 @@ main() {
     bootstrap_install_prerequisites
     validate_commands
     validate_network
-    maybe_launch_tui
     select_ui_language
     select_dashboard_language
+    select_certificates
     section "XLX MODERN INSTALLER — PU2PNY"
     if [ "$DASHBOARD_ONLY" = "yes" ]; then
         if [ "$MODE" = "check" ]; then

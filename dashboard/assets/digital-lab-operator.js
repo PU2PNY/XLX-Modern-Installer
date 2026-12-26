@@ -384,11 +384,11 @@ function renderMessages(rows){
 
     if(x.peer){
       peer.title=
-        `Responder para ${String(x.peer)}`;
+        'Responder para {peer}'.replace('{peer}',String(x.peer));
 
       peer.setAttribute(
         'aria-label',
-        `Responder para ${String(x.peer)}`
+        'Responder para {peer}'.replace('{peer}',String(x.peer))
       );
 
       peer.addEventListener(
@@ -808,7 +808,7 @@ function userRow(u){
           : 'COLLABORATOR';
 
       if(!confirm(
-        `Alterar ${u.callsign} para ${newRole}?`
+        'Alterar {call} para {role}?'.replace('{call}',u.callsign).replace('{role}',newRole)
       ))return;
 
       try{
@@ -1410,7 +1410,7 @@ document.querySelectorAll(
       form.hidden
     ){
       notify(
-        `Para usar ${command}, envie esse texto pelo seu rádio ou aplicativo APRS para {{APRS_SERVICE_CALLSIGN}}.`
+        'Para usar {command}, envie esse texto pelo seu rádio ou aplicativo APRS para {{APRS_SERVICE_CALLSIGN}}.'.replace('{command}',command)
       );
       return;
     }

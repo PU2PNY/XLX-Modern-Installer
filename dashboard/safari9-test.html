@@ -1264,8 +1264,7 @@ Painel leve e compativel para navegadores antigos
     </div>
 
     <p class="legacy-note">
-        Ranking simplificado usando os dados recentes
-        já recebidos pelo painel compatível.
+        Ranking simplificado usando os dados recentes já recebidos pelo painel compatível.
     </p>
 
 </div>
@@ -1768,7 +1767,7 @@ Painel leve e compativel para navegadores antigos
                 + ' · '+esc(g.protocol || "-")
                 + '</div>'
                 + '<div class="legacy-history-count">'
-                + esc(g.count)+' transmissão'+(g.count===1?'':'ões')
+                + (g.count===1?'{n} transmissão no total':'{n} transmissões no total').replace('{n}',esc(g.count))
                 + ' · '+esc(legacyTime(g.duration))
                 + '</div>'
                 + '</div>';

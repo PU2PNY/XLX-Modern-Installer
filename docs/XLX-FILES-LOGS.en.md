@@ -18,7 +18,7 @@ This guide lists the main locations used by an XLX installation to make **backup
 | Terminal definitions | `/xlxd/xlxd.terminal` |
 | XLXD systemd service | `/etc/systemd/system/xlxd.service` |
 | XLXEcho service | `/etc/systemd/system/xlxecho.service` |
-| Apache configuration | `/etc/apache2/` |
+| Nginx configuration | `/etc/nginx/` |
 | Web content | `/var/www/html/` |
 | Modern dashboard | `/var/www/html/xlx-dashboard/` |
 | Local project repository | `/usr/src/XLX-Modern-Installer/` |
@@ -83,7 +83,7 @@ Back up at least every path below that actually exists on the server:
 /xlxd/xlxd.terminal
 /etc/systemd/system/xlxd.service
 /etc/systemd/system/xlxecho.service
-/etc/apache2/
+/etc/nginx/
 /var/www/html/
 ```
 
@@ -94,11 +94,11 @@ sudo find /var/www/html/xlx-dashboard -type f -name '*.php' -print0 \
   | xargs -0 -r -n1 php -l
 ```
 
-## Validate Apache
+## Validate Nginx
 
 ```bash
-sudo apache2ctl configtest
-sudo systemctl status apache2.service --no-pager
+sudo nginx -t
+sudo systemctl status nginx.service --no-pager
 ```
 
 ## Check ports and processes

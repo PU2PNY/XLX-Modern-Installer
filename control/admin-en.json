@@ -48,7 +48,7 @@
   "Consultar API oficial": "Query official API",
   "Consultar RadioID.net": "Query RadioID.net",
   "Controle administrativo indisponível.": "Administrative control unavailable.",
-  "Controle de Acesso e Interlink": "XLXD Access Control",
+  "Controle de Acesso e Interlink": "Access Control and Interlink",
   "Controle do refletor": "Reflector control",
   "Cria um novo <strong>users.db</strong> separado, valida a integridade e só então publica o arquivo pronto. Se falhar, mantém a base anterior.": "Creates a separate <strong>users.db</strong>, validates it, and only then publishes it. If it fails, the previous database is kept.",
   "D-STAR recursos": "D-STAR features",
@@ -223,5 +223,16 @@
   "todos os listeners esperados presentes": "all expected listeners are present",
   "validado": "validated",
   "Área técnica privada": "Private technical area",
-  "Última atividade": "Last activity"
+  "Última atividade": "Last activity",
+  "Este Radio ID já pertence a outro cadastro.": "This Radio ID already belongs to another record.",
+  "O indicativo original é inválido.": "The original callsign is invalid.",
+  "O indicativo informado é inválido.": "The callsign entered is invalid.",
+  "O cadastro selecionado não pôde ser identificado de forma única. Pesquise novamente e tente outra vez.": "The selected record could not be uniquely identified. Search again and retry.",
+  "Este indicativo já possui cadastro. Pesquise o indicativo e edite o registro existente.": "This callsign already has a record. Search for the callsign and edit the existing record.",
+  "A sincronização do banco SQL falhou. A base anterior foi restaurada automaticamente.": "SQL database synchronization failed. The previous database was restored automatically.",
+  "O novo banco SQL não passou na verificação de integridade. A base anterior foi restaurada.": "The new SQL database failed the integrity check. The previous database was restored.",
+  "O novo banco SQL apresentou estrutura incompatível. A base anterior foi restaurada.": "The new SQL database has an incompatible structure. The previous database was restored.",
+  "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Another callsign operation is already in progress. Try again after it finishes.",
+  "registro(s) encontrado(s) na API RadioID.net.": "record(s) found in the RadioID.net API.",
+  "XLX Modern · Controle v": "XLX Modern · Control v"
 }

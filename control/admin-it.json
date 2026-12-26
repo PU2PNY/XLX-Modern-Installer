@@ -223,5 +223,16 @@
   "todos os listeners esperados presentes": "tutti i listener previsti sono presenti",
   "validado": "validato",
   "Área técnica privada": "Area tecnica privata",
-  "Última atividade": "Ultima attività"
+  "Última atividade": "Ultima attività",
+  "Este Radio ID já pertence a outro cadastro.": "Questo Radio ID appartiene già a un altro record.",
+  "O indicativo original é inválido.": "Il nominativo originale non è valido.",
+  "O indicativo informado é inválido.": "Il nominativo inserito non è valido.",
+  "O cadastro selecionado não pôde ser identificado de forma única. Pesquise novamente e tente outra vez.": "Impossibile identificare in modo univoco il record selezionato. Ripeta la ricerca e riprovi.",
+  "Este indicativo já possui cadastro. Pesquise o indicativo e edite o registro existente.": "Questo nominativo è già registrato. Cerchi il nominativo e modifichi il record esistente.",
+  "A sincronização do banco SQL falhou. A base anterior foi restaurada automaticamente.": "La sincronizzazione del database SQL non è riuscita. Il database precedente è stato ripristinato automaticamente.",
+  "O novo banco SQL não passou na verificação de integridade. A base anterior foi restaurada.": "Il nuovo database SQL non ha superato la verifica di integrità. Il database precedente è stato ripristinato.",
+  "O novo banco SQL apresentou estrutura incompatível. A base anterior foi restaurada.": "Il nuovo database SQL ha una struttura incompatibile. Il database precedente è stato ripristinato.",
+  "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "È già in corso un’altra operazione sui nominativi. Riprovi al termine.",
+  "registro(s) encontrado(s) na API RadioID.net.": "record trovati nell’API RadioID.net.",
+  "XLX Modern · Controle v": "XLX Modern · Controllo v"
 }

@@ -16,3 +16,4 @@ dashboard/*.zip
 dashboard/**/*.zip
 __pycache__/
 *.pyc
+!dashboard/sitemap.xml

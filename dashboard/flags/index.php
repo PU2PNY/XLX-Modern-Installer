@@ -68,7 +68,7 @@
     const mensagens = [
       "Carregando...",
       "Atualizando......",
-      "Preparando conteudo...",
+      "Preparando conteúdo...",
       "Quase pronto..."
     ];
 

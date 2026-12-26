@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/ao-vivo</loc></url>
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/modulos</loc></url>
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/conectados</loc></url>
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/aprs-dprs</loc></url>
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/ranking</loc></url>
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/refletores</loc></url>
+  <url><loc>https://{{REFLECTOR_DOMAIN}}/certificado</loc></url>
+</urlset>

@@ -7,7 +7,6 @@ on:
       - 'modules/68-control-panel.sh'
       - 'modules/69-admin-page.sh'
       - 'tools/xlx-modern-users-refresh.sh'
-      - 'install-control.sh'
       - '.github/workflows/control-generic-ci.yml'
   pull_request:
     paths:
@@ -15,7 +14,6 @@ on:
       - 'modules/68-control-panel.sh'
       - 'modules/69-admin-page.sh'
       - 'tools/xlx-modern-users-refresh.sh'
-      - 'install-control.sh'
       - '.github/workflows/control-generic-ci.yml'
 
 permissions:
@@ -31,7 +29,6 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          bash -n install-control.sh
           bash -n modules/68-control-panel.sh
           bash -n modules/69-admin-page.sh
           bash -n control/xlx-modern-control-helper

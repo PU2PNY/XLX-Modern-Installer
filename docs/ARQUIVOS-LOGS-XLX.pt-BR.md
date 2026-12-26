@@ -18,7 +18,7 @@ Este guia mostra os principais caminhos utilizados em uma instalação XLX para 
 | Terminais | `/xlxd/xlxd.terminal` |
 | Serviço systemd XLXD | `/etc/systemd/system/xlxd.service` |
 | Serviço XLXEcho | `/etc/systemd/system/xlxecho.service` |
-| Apache | `/etc/apache2/` |
+| Nginx | `/etc/nginx/` |
 | Conteúdo web | `/var/www/html/` |
 | Dashboard moderno | `/var/www/html/xlx-dashboard/` |
 | Repositório local | `/usr/src/XLX-Modern-Installer/` |
@@ -83,7 +83,7 @@ Preserve, no mínimo, o que realmente existir no servidor:
 /xlxd/xlxd.terminal
 /etc/systemd/system/xlxd.service
 /etc/systemd/system/xlxecho.service
-/etc/apache2/
+/etc/nginx/
 /var/www/html/
 ```
 
@@ -94,11 +94,11 @@ sudo find /var/www/html/xlx-dashboard -type f -name '*.php' -print0 \
   | xargs -0 -r -n1 php -l
 ```
 
-## Validar Apache
+## Validar Nginx
 
 ```bash
-sudo apache2ctl configtest
-sudo systemctl status apache2.service --no-pager
+sudo nginx -t
+sudo systemctl status nginx.service --no-pager
 ```
 
 ## Ver portas e processos

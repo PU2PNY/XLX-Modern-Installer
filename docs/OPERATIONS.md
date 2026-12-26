@@ -1,5 +1,3 @@
-# Operação segura — XLX Modern Installer / XLX026
-
 ## Antes de qualquer mudança
 1. identificar branch/commit;
 2. registrar versão;
@@ -9,9 +7,6 @@
 6. limitar escopo;
 7. testar fora de produção quando possível.
 
-## Produção
-Não usar o XLX026 como ambiente de experimento. Mudança de core, protocolos, áudio/transcoding, rede, systemd, firewall, PHP/Nginx, banco ou persistência deve passar primeiro por laboratório/VPS.
-
 ## Diagnóstico
 Preferir mecanismos já existentes no projeto: health, status, logs, self-tests e checks. Não instalar observabilidade pesada sem medir custo.
 
@@ -20,18 +15,6 @@ Preferir mecanismos já existentes no projeto: health, status, logs, self-tests 
 - código de baixo risco: branch + CI + regressão;
 - mudança de infraestrutura: plano + backup + janela + validação + rollback;
 - produção: somente após evidência compatível com risco.
-
-### XLX026 — app.js customizado de produção
-
-O arquivo ativo `/var/www/html/xlxd/assets/app.js` é um overlay customizado do XLX026 e não é byte a byte igual ao `dashboard/assets/app.js` genérico do instalador nem ao `assets/app.js` do repositório standalone. Ele contém recursos específicos do painel em produção. **Nunca substituir o arquivo inteiro por uma cópia genérica sem reconciliação e revisão do diff.**
-
-Antes de alterar:
-- registrar SHA-256, proprietário e modo do arquivo ativo;
-- criar backup root-only e validar o backup por restore-to-temp;
-- aplicar somente mudanças cirúrgicas sobre o arquivo ativo;
-- preservar `root:root` e modo `0644` (modo `0600` impede o Nginx de ler o JavaScript e causa HTTP 403);
-- executar `node --check`, confirmar HTTP 200 no HTML e no asset versionado e verificar o conteúdo servido;
-- manter rollback pronto. Alteração JavaScript estática não exige reinício de XLXD, Nginx ou PHP-FPM.
 
 ## Pós-mudança
 Registrar:
@@ -63,109 +46,6 @@ Interpretação:
 - `concurrent_endpoints`: mais de um endpoint recente para o mesmo indicativo;
 - o V1 não mede ruído acústico, clipping ou equalização porque não decodifica AMBE/AMBE+2.
 
-## Helix PCM Bridge
-A integração experimental Helix deve ser operada em três fases explícitas:
-1. `off` — comportamento legado; estado padrão;
-2. `shadow` — Helix recebe PCM por datagrama Unix não bloqueante; não existe espera de resposta nem alteração do áudio transmitido;
-3. `process` — PCM retornado pode ser usado somente após validação ENV e gate específico de áudio/rollback.
-
-O cliente tem timeout local limitado a 5 ms na V1, com orçamento total por requisição e comportamento fail-open. Erro, socket ausente, timeout ou resposta inválida devem manter o PCM original; em `process`, a primeira falha fixa o restante daquele stream no legado. Não introduza API/cloud no caminho de áudio. Antes de qualquer mudança do transcoder ativo, registre PID, binário/hash, unit/config, tráfego ativo, proveniência das dependências usadas no build e ponto de retorno.
-
-### Gate adicional antes de shadow
-
-Antes de substituir o xuvd conhecido-bom por um build com suporte Helix, execute `experimental/helix-bridge/test-prod-equivalence.sh` em ENV usando:
-- uma cópia exata do binário xuvd de produção;
-- a árvore OP25 historicamente correspondente;
-- opcionalmente o `helix-daemon` para validar `shadow`.
-
-O teste deve ser bit-idêntico nos quatro caminhos do corpus. Não execute este teste em um host onde `127.0.0.1:10100` já esteja em uso. PCAP/corpus bruto de produção não deve ser versionado.
-
-Não aumentar a deadline para esconder falhas sob contenção. A execução adicional do wrapper entregou todos os frames mas acionou fallback em ambos os streams: continuidade foi validada, confiabilidade process permanece PARCIAL. Avaliar scheduling/CPU/latência em soak dedicado antes de qualquer promoção.
-
-### Operação Helix shadow em produção
-- `helix-voice-shadow.service` observa PCM via Unix datagram local; ele não participa da entrega do áudio legado.
-- `xlx-helix-monitor.timer` atualiza telemetria local a cada 30 s. A análise remota é limitada a cada 15 min ou mudança de anomalia.
-- Nunca enviar áudio, conteúdo de voz, indicativo ou payload de rádio à API externa.
-- O indicador do Live deve dizer `HELIX • MONITORANDO`/`SHADOW`, nunca `PROCESSANDO`, enquanto `XLX_HELIX_MODE=shadow`.
-- Se Helix/monitor/OpenAI falhar, verificar o caminho legado antes de qualquer ação; não reiniciar XLXD por causa do observador.
-- `process` continua proibido até seus gates próprios serem concluídos.
-
-## Stereo Tool — operação da fundação LAB
-
-A etapa atual é somente laboratório. Ela não instala Stereo Tool no XLX026, não altera `xlxd`/`xuvd` e não muda o áudio transmitido.
-
-Procedimento permitido:
-1. obter o artifact diretamente do fornecedor pelo administrador;
-2. manter o artifact fora do Git e fora do webroot;
-3. executar `experimental/stereotool/artifact_validator.py` em ambiente de laboratório;
-4. interpretar `READY_FOR_SANDBOX` apenas como aprovação para a próxima etapa isolada;
-5. registrar SHA-256, arquitetura, GLIBC, origem e resultado sem registrar licença/chave;
-6. só depois construir/usar worker sandbox com o SDK oficial.
-
-Rejeitar promoção quando:
-- houver dúvida de origem/integridade do artifact;
-- SDK oficial não estiver disponível;
-- autorização comercial/jurídica para o uso pretendido não estiver escrita;
-- licença estiver inválida/ambígua;
-- houver crash, state leakage, audio drop ou crescimento de memória;
-- latência/CPU/RAM não estiverem medidos;
-- emergency bypass e restore não estiverem comprovados.
-
-A unidade em `experimental/stereotool/systemd/xlx-stereotoold.service.example` é **referência**, não deve ser habilitada na etapa atual. A futura unidade deve permanecer `AF_UNIX`-only e sem web UI do fornecedor.
-
-Não usar Stereo Tool para “corrigir” a instabilidade atual de `process` do Helix e não empilhar os dois DSPs automaticamente. Cada mecanismo mantém gates, benchmark e rollback separados.
-
-## TX Turn Guard / anti-ping-pong
-
-O candidato está em `experimental/tx-turn-guard/` e permanece desligado por padrão. `apply-and-build.sh` é somente LAB: aplica o patch à revisão XLXD aprovada e compila, sem instalar, reiniciar ou habilitar o recurso.
-
-Configuração V1 de referência:
-
-```text
-XLX_TX_TURN_GUARD=1
-XLX_TX_TURN_TRIGGER_MS=2000
-XLX_TX_TURN_COOLDOWN_MS=7000
-XLX_TX_TURN_RESET_MS=60000
-```
-
-Antes de qualquer canário:
-1. validar o patch no commit upstream documentado;
-2. executar `tests/test-tx-turn-guard.sh` e a suíte geral;
-3. testar DMR MMDVM, YSF/C4FM e D-Star separadamente em ENV, incluindo EOT normal e timeout;
-4. provar que Wires-X/link/unlink/keepalive/comandos legítimos continuam funcionando;
-5. provar que terceiro usuário entra imediatamente durante a janela A/B;
-6. provar que módulo independente não é bloqueado;
-7. registrar binário/hash/unit/env atuais do XLXD e criar backup root-only;
-8. restaurar o binário/config/unit conhecidos em ENV e revalidar protocolos;
-9. somente então considerar canário PROD.
-
-Eventos `TXTURN` não devem conter indicativo, RadioID, IP ou payload. O monitor de IA é consultivo e executado por timer separado; a OpenAI recebe somente contadores agregados. Ausência de chave/API não muda o comportamento do guard. Nunca usar resposta da IA como autorização para abrir/fechar stream.
-
-## Chave VW YSF
-Consulte `experimental/ysf-vw/README.md`. O padrão é desligado; `1` no arquivo root-owned `/etc/xlx-modern/ysf-vw.conf` admite novos PTTs VW, `0` recusa. Alterar pelo helper privado, sem restart. Ambos os rádios precisam aceitar VW; conversas com DN/DMR/D-Star usam DN. Confirmar o código/binário aprovado e concluir os gates ENV antes da primeira instalação do candidato.
-
-No XLX026, a chave fica em Controle → Início → YSF · Voz larga (VW). A integração requer somente as três regras exatas de `experimental/ysf-vw/sudoers.example`, validadas com visudo. O teste como www-data confirmou alteração OFF→ON sem mudar o PID; não ampliar para sudo arbitrário.
-
-## SoftAMBE PP5PK — avaliação somente LAB (issue #92)
-O script experimental/softambe/lab-verify.sh admite --plan (sem rede, somente inventário) e --build (compilação temporária sem privilégios, proibida em host com rádio ativo). Nunca executar installer.sh externo no XLX026. Não iniciar ambed.service com xuvd porque ambos disputam UDP 10100; o modo --build não executa nenhum servidor. Após recuperar WartyWallaby, testar fonte/patch/compilação e comparar com xuvd em serviço isolado. Evidência SW não substitui ENV/HW/PROD.
-
-## SoftAMBE — PROD autorizada em 2026-11-03
-O usuário autorizou exceção ao LAB-first. Operação atual observada: \`xlx-softambe.service\` active/enabled, xuvd e Helix disabled/inactive; XLXD/binário e web sem alterações. A configuração copiada do PP5PK está em \`/opt/xlx-softambe/ambed.conf\`; os ganhos -20/+19 dB, EQ=0/0, gate=0/-50 e 3 pares são valores originais/mínima adaptação. Valores de EQ não nulos alteram D-STAR↔DMR/YSF, não DMR↔YSF DN. Não iniciar simultaneamente xuvd e ambed (UDP 10100).
-Na próxima manutenção: verificar \`systemctl status xlx-softambe xlxd\`, \`journalctl -u xlx-softambe -n 40\`, health de rede, chamadas com áudio real e CPU/RAM; mudanças de configuração exigem backup, reinício somente de SoftAMBE e verificação. **Não rodar upstream installer.sh**: ele troca XLXD, dashboard e Apache. Procedimento e restore: \`experimental/softambe/PRODUCTION-20261103.md\`.
-
-### Verificações após migração SoftAMBE — produção apenas
-A pedido do operador, todos os testes novos ocorrem no XLX026 PROD. Preferir leitura de \`systemctl show\`, \`journalctl\`, \`ss\`, \`ps\`, hash do backup e HTTP. Não injetar pacotes sintéticos em sockets públicos nem reiniciar serviços para testar o monitoramento. Em 2026-11-03 foram observados registros AMBED com timeout pequeno, incluindo um contador inconsistente \`2 of 1\`; manter o dado separado e não alterar áudio por inferência. A qualidade RF depende de teste auditivo e decisão do operador. Se ruim, restaurar o snapshot anterior com o ROLLBACK.sh validado.
-
-### Estado atual após insatisfação do áudio SoftAMBE — 2026-11-03
-O operador rejeitou o áudio D-STAR⇄DMR do SoftAMBE; \`ROLLBACK.sh --apply\` restaurou xuvd e Helix shadow com preservação do núcleo XLXD, sem mexer em Nginx/PHP/Live/TOT. Manter \`xlx-unified-voice\` enabled/active no reboot, \`xlx-softambe\` disabled/inactive e não coexecutar transcoders na UDP 10100. O SoftAMBE continua arquivado na VPS para auditoria, não ativo. Não classificar como aprovado o áudio SoftAMBE; o relato negativo OPERATOR é evidência suficiente para não reintroduzir este backend. Pós-rollback: xuvd processou 201 frames com 0 failures em log, mas a qualidade auditiva restaurada ainda requer escuta.
-
-
-## Canary Xombe (2026-11-26)
-Consultar `experimental/xombe/README.md` antes de operar. Override volátil; não reiniciar supondo persistência. Não trocar transcoder durante streams ativos. Não alterar enablement sem plano de boot/rollback.
-
-## Xombe V4 — operação
-O backend direto está aprovado pelo operador e ativo. Ver `experimental/xombe/README.md`. Não reiniciar AMBED durante streams; mudança de versão exige backup e validação. O serviço mantém nome legado `xlx-softambe.service`; o binário ativo é Xombe V4. XLXD não precisa reiniciar.
-
 ## Ranking V2 — coleta e diagnóstico
 
 - O instalador genérico provisiona `xlx-modern-ranking-v2.timer` e o serviço `oneshot` correspondente. No XLX026 de referência, a instância usa `xlx026-ranking-v2.timer`, `xlx026-ranking-v2.service`, o coletor `/usr/local/sbin/xlx026-ranking-v2.py` e os dados em `/var/lib/xlx026-ranking/{ranking.sqlite3,ranking.json}`.
@@ -173,14 +53,6 @@ O backend direto está aprovado pelo operador e ativo. Ver `experimental/xombe/R
 - O coletor lê eventos de abertura/fechamento do journal do XLXD e grava SQLite persistente mais um JSON público atômico. Não apagar, recriar ou zerar o SQLite para corrigir um ranking vazio.
 - Se o XLXD registra atividade mas o ranking não cresce, compare o texto real de `Opening stream` com os formatos reconhecidos pelo parser. Mudanças de formato podem permitir que o serviço termine com código 0 sem inserir novas linhas.
 - Backfill exige preservar o banco, validar a correlação abertura/fechamento e criar backup consistente do SQLite (API `Connection.backup`, incluindo WAL) antes de alterar `meta.last_scan`. Como o fechamento atual informa apenas o módulo, não atribuir duração por indicativo quando há mais de uma abertura simultânea no mesmo módulo.
-
-## TOT180 — operação do limite de transmissão
-
-O limite TOT180 encerra o stream DV após 180 segundos contínuos, medidos desde a abertura efetiva do stream. O cliente permanece conectado ao refletor. Após o corte, o endpoint UDP continua temporariamente impedido de abrir outro stream enquanto ainda envia frames; EOT ou 1,6 segundo sem frames libera a estação.
-
-Sinal de log esperado na implementação: `TX time limit reached for stream ... after 180 seconds`, seguido do fechamento normal do stream do módulo. A validação deve confirmar que o card TX desaparece, a estação continua conectada e um novo PTT funciona depois de EOT/idle. Não confundir esse mecanismo com o indicador visual LIMIT 180s, o intervalo de câmbio ou a pausa DMR.
-
-Não testar TOT reiniciando o XLXD. A receita sintética D-STAR/YSF/DMR foi aprovada em WartyWallaby e o binário TOT180 foi promovido em PROD em 2026-12-08. Para validar RF, executar uma transmissão controlada com duração superior a 180 s em janela sem outra TX crítica e observar `TX time limit reached for stream ... after 180 seconds`, fechamento do card TX e permanência do cliente conectado; depois testar novo PTT após EOT/idle. O evento RF e soak ainda estão pendentes. Não modificar SoftAMBE, normalizador DMR, Helix ou dashboard durante essa validação. Backup e rollback: `docs/RECOVERY.md`, seção TOT180 — promoção PROD 2026-12-08.
 
 ## VU de áudio no box TX — interpretação
 
@@ -216,23 +88,3 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
-
-
-## Bloqueios automáticos de TX por rajada repetitiva
-
-O XLX026 identifica um padrão de PTTs curtos que ocupa o módulo e impede o câmbio. A regra considera a mesma identidade (indicativo + módulo + protocolo): quatro streams consecutivos, cada um com duração de até 10 segundos, intervalos EOT→próxima abertura de até 2 segundos e sequência total de até 45 segundos. Ao fechar o quarto stream, novas transmissões daquela identidade ficam suprimidas por 300 segundos.
-
-- A sessão/link permanece conectada; keepalive e tráfego de controle não são bloqueados.
-- Não há renovação dos 300 segundos por tentativas repetidas.
-- Escopo: módulos A–D; módulo E e peers PROTOCOL_XLX interlink são isentos.
-- SID repetido, cabeçalho duplicado, close órfão/late-entry e streams simultâneos não contam como novas TX sequenciais.
-- A regra identifica um padrão prejudicial; não determina sozinha se a causa é defeito de rádio, hotspot, rede ou acionamento intencional.
-
-### Consultar e desbloquear
-
-1. Acesse `https://xlx026.net/controle/?view=loops` com a conta ADMIN.
-2. Consulte indicativo, módulo, protocolo, motivo, início e tempo restante.
-3. Para liberar, use **Desbloquear**, informe novamente a senha ADMIN e confirme a ação.
-4. O pedido é auditado e aplicado no próximo cabeçalho TX daquela identidade; não interrompe um stream já em andamento nem reinicia o XLXD.
-
-O desbloqueio é individual. Não tente liberar um interlink como se fosse uma estação. O painel não mostra bloqueio até ocorrer uma sequência qualificada; ausência de registros significa apenas que nenhum bloqueio está ativo/observado.
