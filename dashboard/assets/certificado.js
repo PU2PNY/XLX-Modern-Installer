@@ -96,7 +96,7 @@
         return new Date(iso).toLocaleString(
             'pt-BR',
             {
-                timeZone:'America/Sao_Paulo',
+                timeZone:document.body.dataset.timezone || undefined,
                 dateStyle:'short',
                 timeStyle:'short'
             }

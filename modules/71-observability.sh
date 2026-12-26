@@ -10,6 +10,11 @@ say(){ [[ "$UI_LANG" == en ]]&&printf '%s' "$2"||printf '%s' "$1"; }
 ok(){ printf '\033[0;32m[OK]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[0;31m[ERROR]\033[0m %s\n' "$*" >&2;exit 1; }
 [[ "$(id -u)" -eq 0 ]]||fail "$(say 'Execute como root.' 'Run as root.')"
+# Minimal VPS images do not ship "file"; --check stays read-only.
+if ! command -v file >/dev/null 2>&1; then
+  [[ "$MODE" != check ]] || { ok "$(say 'O pacote "file" será instalado junto com as dependências.' 'Package "file" will be installed with the dependencies.')"; exit 0; }
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq file >/dev/null
+fi
 for c in python3 install systemctl sha256sum timeout file;do command -v "$c" >/dev/null||fail "$(say "Comando ausente: $c" "Missing command: $c")";done
 for f in observability/health/health_monitor.py observability/dmr-data/monitor.py observability/dmr-data/dmr_bptc_decode observability/dmr-meta/monitor.py observability/ysf-data/monitor.py observability/ysf-data/ysf_decode observability/transmission-analyzer/monitor.py observability/history/history-collector.php observability/self-test/regression-self-test;do [[ -f "$ROOT/$f" ]]||fail "$(say "Arquivo ausente: $f" "Missing file: $f")";done
 python3 -m py_compile "$ROOT/observability/health/health_monitor.py" "$ROOT/observability/dmr-data/monitor.py" "$ROOT/observability/dmr-meta/monitor.py" "$ROOT/observability/ysf-data/monitor.py" "$ROOT/observability/transmission-analyzer/monitor.py"
@@ -288,7 +293,7 @@ fi
 # Report only the non-OK Health checks from the freshly generated snapshot.
 # This keeps expected conditions such as a pending ACME certificate visible
 # without treating them as a structural installation failure or exposing secrets.
-python3 - /var/lib/xlx-modern-health-monitor/operational.json <<'PYHEALTHDIAG'
+XLX_UI_LANG="$UI_LANG" python3 - /var/lib/xlx-modern-health-monitor/operational.json "$ROOT/dashboard/lib/admin-runtime-texts.json" <<'PYHEALTHDIAG'
 import json,sys
 path=sys.argv[1]
 with open(path,encoding='utf-8') as f:
@@ -303,8 +308,16 @@ for key,row in sorted(checks.items()):
     label=' '.join(str(row.get('label','')).split())
     detail=' '.join(str(row.get('detail','')).split())
     non_ok.append((str(key),label,detail))
+import os
+english=os.environ.get('XLX_UI_LANG')=='en'
+with open(sys.argv[2],encoding='utf-8') as f:
+    texts=json.load(f)['en'] if english else {}
 for key,label,detail in non_ok:
-    print(f'[WARNING] Health check {key}: {label} — {detail}')
+    # The monitor writes Portuguese; without an exact translation show the key only.
+    if english:
+        label=texts.get(label,'')
+        detail=texts.get(detail,'see "Operational Health" in the private Admin')
+    print(f'[{"WARNING" if english else "ATENÇÃO"}] Health {key}: {label} — {detail}'.replace(':  —',':'))
 print(f'HEALTH_NON_OK={len(non_ok)}')
 PYHEALTHDIAG
 

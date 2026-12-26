@@ -46,6 +46,8 @@ for loc in ('en','es','fr','de','it'):
         raise SystemExit(f'{loc}: functional structure changed by translation')
 for loc in ('en','es','fr','de','it'):
     built=(tmp/f'{loc}.php').read_text(encoding='utf-8')
+    # These needles must match the helper output, which is always Portuguese.
+    built=re.sub(r'\$map=\[.*?\n \];','',built,count=1,flags=re.S)
     cat=en_catalog if loc=='en' else json.loads((root/f'control/admin-{loc}.json').read_text(encoding='utf-8'))
     leaks=[]
     for source,target in cat.items():

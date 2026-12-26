@@ -54,7 +54,7 @@ The real installation requires explicit confirmation and creates a preventive ba
 
 ```bash
 systemctl is-active xlxd
-systemctl is-active apache2
+systemctl is-active nginx
 systemctl is-active xlxecho
 ```
 
@@ -81,7 +81,7 @@ Do not use `install.sh` to overwrite an active XLXD server.
 ```bash
 sudo ss -lntup
 sudo systemctl cat xlxd.service
-sudo apache2ctl configtest
+sudo nginx -t
 ```
 
 ## Common troubleshooting checks
@@ -94,7 +94,7 @@ Before reinstalling anything, verify:
 4. firewall and ports;
 5. existence of `/xlxd/xlxd`;
 6. permissions and local configuration;
-7. Apache and dashboard independently.
+7. Nginx and dashboard independently.
 
 ## Next steps
 

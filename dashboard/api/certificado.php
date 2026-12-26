@@ -462,6 +462,15 @@ try {
         )
     );
 
+    // Issued certificates stay verifiable even when new ones are switched off.
+    if ($action !== 'validar' && !cert_enabled()) {
+        cert_json([
+            'ok' => false,
+            'code' => 'CERTIFICADOS_DESATIVADOS',
+            'message' => 'Certificados temporariamente indisponíveis.',
+        ], 403);
+    }
+
     if ($action === 'campanha') {
         $campaign = cert_current_campaign();
 

@@ -201,7 +201,7 @@ function updateUnread(){
 
   if(unread>0){
     unreadBadge.textContent=
-      unread===1 ? '1 nova' : `${unread} novas`;
+      unread===1 ? '1 nova' : '{n} novas'.replace('{n}',unread);
   }
 }
 
@@ -343,7 +343,7 @@ function prepareAprsReply(rawCall){
   },300);
 
   notify(
-    `${call} colocado em Destinatário APRS.`
+    '{call} colocado em Destinatário APRS.'.replace('{call}',call)
   );
 }
 
@@ -384,11 +384,11 @@ function renderMessages(rows){
 
     if(x.peer){
       peer.title=
-        `Responder para ${String(x.peer)}`;
+        'Responder para {peer}'.replace('{peer}',String(x.peer));
 
       peer.setAttribute(
         'aria-label',
-        `Responder para ${String(x.peer)}`
+        'Responder para {peer}'.replace('{peer}',String(x.peer))
       );
 
       peer.addEventListener(
@@ -464,7 +464,7 @@ function applyPermissions(){
     Boolean(account?.birth_complete);
 
   accountTitle.textContent=
-    `${account.callsign} autenticado`;
+    '{call} autenticado'.replace('{call}',account.callsign);
 
   if(role==='ADMIN'){
     state.textContent=
@@ -808,7 +808,7 @@ function userRow(u){
           : 'COLLABORATOR';
 
       if(!confirm(
-        `Alterar ${u.callsign} para ${newRole}?`
+        'Alterar {call} para {role}?'.replace('{call}',u.callsign).replace('{role}',newRole)
       ))return;
 
       try{
@@ -1410,7 +1410,7 @@ document.querySelectorAll(
       form.hidden
     ){
       notify(
-        `Para usar ${command}, envie esse texto pelo seu rádio ou aplicativo APRS para {{APRS_SERVICE_CALLSIGN}}.`
+        'Para usar {command}, envie esse texto pelo seu rádio ou aplicativo APRS para {{APRS_SERVICE_CALLSIGN}}.'.replace('{command}',command)
       );
       return;
     }

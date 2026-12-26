@@ -8,23 +8,25 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 VERSION="$(cat "$ROOT/VERSION" 2>/dev/null || printf 'dev')"
 EXPECT_WEB_STACK="${XLX_EXPECT_WEB_STACK:-}"
 
-fail(){ printf '[ERROR] %s\n' "$*" >&2; exit 1; }
+UI_LANG="${XLX_UI_LANG:-pt-BR}"
+ui(){ if [[ "$UI_LANG" == en ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+fail(){ printf '%s %s\n' "$(ui '[ERRO]' '[ERROR]')" "$*" >&2; exit 1; }
 ok(){ printf '[OK] %s\n' "$*"; }
 
-[[ "$(id -u)" -eq 0 ]] || fail 'Run as root / Execute como root.'
-[[ -f "$DASH/index.php" ]] || fail "Dashboard index missing: $DASH/index.php"
-[[ -f "$DASH/assets/app.js" ]] || fail "Dashboard app.js missing: $DASH/assets/app.js"
-[[ -f "$DASH/assets/app.css" ]] || fail "Dashboard app.css missing: $DASH/assets/app.css"
-[[ -f "$DASH/assets/ham-weather-widget.js" ]] || fail "Weather widget missing."
-[[ -f "$DASH/config/site.php" ]] || fail "Dashboard site config missing."
+[[ "$(id -u)" -eq 0 ]] || fail "$(ui 'Execute como root.' 'Run as root.')"
+[[ -f "$DASH/index.php" ]] || fail "$(ui "Index do painel ausente: $DASH/index.php" "Dashboard index missing: $DASH/index.php")"
+[[ -f "$DASH/assets/app.js" ]] || fail "$(ui "app.js do painel ausente: $DASH/assets/app.js" "Dashboard app.js missing: $DASH/assets/app.js")"
+[[ -f "$DASH/assets/app.css" ]] || fail "$(ui "app.css do painel ausente: $DASH/assets/app.css" "Dashboard app.css missing: $DASH/assets/app.css")"
+[[ -f "$DASH/assets/ham-weather-widget.js" ]] || fail "$(ui 'Widget de clima ausente.' 'Weather widget missing.')"
+[[ -f "$DASH/config/site.php" ]] || fail "$(ui 'Configuração do site do painel ausente.' 'Dashboard site config missing.')"
 
 if [[ "$EXPECT_WEB_STACK" == nginx ]]; then
-    systemctl is-active --quiet nginx || fail 'Final web stack invalid: Nginx is not active.'
-    systemctl is-active --quiet php8.2-fpm || fail 'Final web stack invalid: PHP-FPM is not active.'
+    systemctl is-active --quiet nginx || fail "$(ui 'Pilha web final inválida: o Nginx não está ativo.' 'Final web stack invalid: Nginx is not active.')"
+    systemctl is-active --quiet php8.2-fpm || fail "$(ui 'Pilha web final inválida: o PHP-FPM não está ativo.' 'Final web stack invalid: PHP-FPM is not active.')"
     if systemctl is-active --quiet apache2; then
-        fail 'Final web stack invalid: Apache is still active.'
+        fail "$(ui 'Pilha web final inválida: o Apache ainda está ativo.' 'Final web stack invalid: Apache is still active.')"
     fi
-    ok 'Final web stack is Nginx + PHP-FPM; Apache is inactive.'
+    ok "$(ui 'Pilha web final: Nginx + PHP-FPM; Apache inativo.' 'Final web stack is Nginx + PHP-FPM; Apache is inactive.')"
 fi
 
 # A reinstall of the same domain must never reuse JS/CSS cached from an older
@@ -70,36 +72,36 @@ fi
 # Reject the exact broken weather fallback observed on fresh v1.2.11 installs:
 # a single-quoted string containing ${tr(...)} prints source code to visitors.
 if grep -Fq 'root.innerHTML='"'"'<div class="hamwx-skeleton">${tr(' "$DASH/assets/ham-weather-widget.js"; then
-    fail 'Broken weather fallback interpolation detected after dashboard build.'
+    fail "$(ui 'Interpolação quebrada no fallback de clima detectada após o build do painel.' 'Broken weather fallback interpolation detected after dashboard build.')"
 fi
 
 # Reject stale DOM code that recreates the obsolete Bip proxy in public nav.
 if grep -Eq '(createElement|insertAdjacentHTML|innerHTML).*(xlxmodern-menu-sound-control|>Bip<)' "$DASH/assets/history-sound-menu-v1.js" 2>/dev/null; then
-    fail 'Legacy Bip menu injection detected.'
+    fail "$(ui 'Injeção do menu Bip antigo detectada.' 'Legacy Bip menu injection detected.')"
 fi
 
 # Health source is immutable installer input. Historical PUBLIC_URL export artifacts
 # must be fixed in Git, never rewritten inside a user's clone during installation.
 HEALTH_SOURCE="$ROOT/observability/health/health_monitor.py"
-[[ -f "$HEALTH_SOURCE" ]] || fail 'Health source missing.'
-python3 - "$HEALTH_SOURCE" <<'PYHEALTH'
-import ast,sys
+[[ -f "$HEALTH_SOURCE" ]] || fail "$(ui 'Código-fonte do Health ausente.' 'Health source missing.')"
+XLX_UI_LANG="$UI_LANG" python3 - "$HEALTH_SOURCE" <<'PYHEALTH'
+import ast,os,sys
 path=sys.argv[1]
 text=open(path,encoding='utf-8').read()
 if "\"'+PUBLIC_URL+'" in text:
-    raise SystemExit('historical literal PUBLIC_URL artifact present in Health source')
+    raise SystemExit('historical literal PUBLIC_URL artifact present in Health source' if os.environ.get('XLX_UI_LANG') == 'en' else 'artefato literal PUBLIC_URL antigo presente no código do Health')
 ast.parse(text,filename=path)
 PYHEALTH
-ok 'Health source is immutable and URL expressions are valid.'
+ok "$(ui 'Código do Health é imutável e as expressões de URL são válidas.' 'Health source is immutable and URL expressions are valid.')"
 
 # Syntax-check every deployed PHP file. JS syntax is checked in CI with Node;
 # Debian 12 runtime does not need Node only for dashboard installation.
 while IFS= read -r -d '' phpfile; do
-    php -l "$phpfile" >/dev/null || fail "PHP syntax failure: $phpfile"
+    php -l "$phpfile" >/dev/null || fail "$(ui "Erro de sintaxe PHP: $phpfile" "PHP syntax failure: $phpfile")"
 done < <(find "$DASH" -type f -name '*.php' -print0)
 
 DOMAIN="$(php -r '$s=require $argv[1];echo strtolower((string)($s["reflector"]["domain"]??""));' "$DASH/config/site.php")"
-[[ "$DOMAIN" =~ ^[a-z0-9.-]+$ ]] || fail 'Invalid dashboard domain in site config.'
+[[ "$DOMAIN" =~ ^[a-z0-9.-]+$ ]] || fail "$(ui 'Domínio inválido na configuração do painel.' 'Invalid dashboard domain in site config.')"
 
 SCHEME=http
 PORT=80
@@ -115,12 +117,12 @@ CURL=(curl --noproxy '*' -kfsS --max-time 20 --resolve "$DOMAIN:$PORT:127.0.0.1"
 # same live APIs used by the browser. This makes clean-install failures explicit.
 for source_key in xml_path log_path users_db; do
     source_path="$(php -r '$c=require $argv[1]; echo (string)($c[$argv[2]]??"");' "$DASH/config.php" "$source_key")"
-    [[ -n "$source_path" ]] || fail "Runtime source path missing from config: $source_key"
+    [[ -n "$source_path" ]] || fail "$(ui "Caminho de fonte ausente na configuração: $source_key" "Runtime source path missing from config: $source_key")"
     if ! runuser -u www-data -- test -r "$source_path"; then
-        fail "Runtime source is not readable by www-data: $source_key=$source_path"
+        fail "$(ui "Fonte sem permissão de leitura para www-data: $source_key=$source_path" "Runtime source is not readable by www-data: $source_key=$source_path")"
     fi
 done
-ok 'Runtime XML/log/database sources are readable by www-data.'
+ok "$(ui 'Fontes XML/log/banco em execução podem ser lidas pelo www-data.' 'Runtime XML/log/database sources are readable by www-data.')"
 
 # Remove only generated response caches so this installation gate validates the
 # current filesystem and services, not a response created during an earlier
@@ -130,7 +132,7 @@ if [[ -d /var/cache/nginx/xlx-modern/fpm ]]; then
     find /var/cache/nginx/xlx-modern/fpm -type f -delete 2>/dev/null || true
 fi
 
-status_json="$("${CURL[@]}" "$BASE/api/status.php?history_hours=24&fresh_install_probe=1")" || fail 'status.php HTTP probe failed.'
+status_json="$("${CURL[@]}" "$BASE/api/status.php?history_hours=24&fresh_install_probe=1")" || fail "$(ui 'Teste HTTP do status.php falhou.' 'status.php HTTP probe failed.')"
 if ! printf '%s' "$status_json" | php -r '
 $d=json_decode(stream_get_contents(STDIN),true);
 if(!is_array($d)||empty($d["ok"])) exit(1);
@@ -138,11 +140,12 @@ if(!isset($d["modules"])||!is_array($d["modules"])||count($d["modules"])<1) exit
 $s=$d["sources"]??[];
 foreach(["xml","log","db"] as $k){if(empty($s[$k])) exit(3);}
 '; then
-    printf '%s' "$status_json" | php -r '
+    printf '%s' "$status_json" | XLX_UI_LANG="$UI_LANG" php -r '
+$en=getenv("XLX_UI_LANG")==="en"; $tag=$en?"[ERROR]":"[ERRO]";
 $d=json_decode(stream_get_contents(STDIN),true);
-if(!is_array($d)){fwrite(STDERR,"[ERROR] status.php returned invalid JSON\n"); exit;}
+if(!is_array($d)){fwrite(STDERR,$tag.($en?" status.php returned invalid JSON\n":" status.php retornou JSON inválido\n")); exit;}
 $src=$d["sources"]??[];
-fwrite(STDERR,sprintf("[ERROR] status.php diagnostic: ok=%s error=%s modules=%d sources(xml=%s log=%s db=%s)\n",
+fwrite(STDERR,$tag.sprintf($en?" status.php diagnostic: ok=%s error=%s modules=%d sources(xml=%s log=%s db=%s)\n":" diagnóstico do status.php: ok=%s erro=%s módulos=%d fontes(xml=%s log=%s db=%s)\n",
     !empty($d["ok"])?"true":"false",
     (string)($d["error"]??"none"),
     is_array($d["modules"]??null)?count($d["modules"]):0,
@@ -150,39 +153,39 @@ fwrite(STDERR,sprintf("[ERROR] status.php diagnostic: ok=%s error=%s modules=%d 
     !empty($src["log"])?"true":"false",
     !empty($src["db"])?"true":"false"));
 ' >&2 || true
-    fail 'status.php JSON/source validation failed.'
+    fail "$(ui 'Validação do JSON/fontes do status.php falhou.' 'status.php JSON/source validation failed.')"
 fi
-ok 'status.php live data path validated.'
+ok "$(ui 'Caminho de dados ao vivo do status.php validado.' 'status.php live data path validated.')"
 
-live_json="$("${CURL[@]}" "$BASE/api/live.php?fresh_install_probe=1")" || fail 'live.php HTTP probe failed.'
+live_json="$("${CURL[@]}" "$BASE/api/live.php?fresh_install_probe=1")" || fail "$(ui 'Teste HTTP do live.php falhou.' 'live.php HTTP probe failed.')"
 printf '%s' "$live_json" | php -r '
 $d=json_decode(stream_get_contents(STDIN),true);
 if(!is_array($d)||empty($d["ok"])) exit(1);
-' || fail 'live.php JSON validation failed.'
-ok 'live.php data path validated.'
+' || fail "$(ui 'Validação do JSON do live.php falhou.' 'live.php JSON validation failed.')"
+ok "$(ui 'Caminho de dados do live.php validado.' 'live.php data path validated.')"
 
 # Canonical public URLs must render through the final web edge. Empty current
 # traffic is valid; a broken route, redirect mismatch or server error is not.
 for public_path in /ao-vivo /conectados /modulos /ranking /refletores /certificado /aprs-dprs; do
-    "${CURL[@]}" "$BASE$public_path?fresh_install_probe=1" >/dev/null || fail "Dashboard route failed: $public_path"
+    "${CURL[@]}" "$BASE$public_path?fresh_install_probe=1" >/dev/null || fail "$(ui "Rota do painel falhou: $public_path" "Dashboard route failed: $public_path")"
 done
-ok 'Canonical dashboard routes validated.'
+ok "$(ui 'Rotas canônicas do painel validadas.' 'Canonical dashboard routes validated.')"
 
 # The private Admin route is also installation readiness. Validate the exact
 # saved slug through the same final Nginx/PHP-FPM edge, even while HTTPS waits.
 ADMIN_ROUTE_FILE='/etc/xlx-modern-control/route'
-[[ -s "$ADMIN_ROUTE_FILE" ]] || fail 'Private Admin route file is missing.'
+[[ -s "$ADMIN_ROUTE_FILE" ]] || fail "$(ui 'Arquivo da rota privada do Admin ausente.' 'Private Admin route file is missing.')"
 ADMIN_SLUG="$(tr -d '\r\n' < "$ADMIN_ROUTE_FILE")"
-[[ "$ADMIN_SLUG" =~ ^[a-z0-9][a-z0-9-]{1,31}$ ]] || fail 'Private Admin route slug is invalid.'
+[[ "$ADMIN_SLUG" =~ ^[a-z0-9][a-z0-9-]{1,31}$ ]] || fail "$(ui 'Slug da rota privada do Admin inválido.' 'Private Admin route slug is invalid.')"
 ADMIN_HTML="$(mktemp /tmp/xlx-admin-readiness.XXXXXX.html)"
 cleanup_admin_probe(){ rm -f "$ADMIN_HTML"; }
 trap cleanup_admin_probe EXIT
-"${CURL[@]}" "$BASE/$ADMIN_SLUG/" -o "$ADMIN_HTML" || fail 'Private Admin route HTTP probe failed.'
-[[ -s "$ADMIN_HTML" ]] || fail 'Private Admin route returned an empty response.'
-grep -Eq 'Restricted access|Acesso restrito' "$ADMIN_HTML" || fail 'Private Admin route did not render the authentication screen.'
+"${CURL[@]}" "$BASE/$ADMIN_SLUG/" -o "$ADMIN_HTML" || fail "$(ui 'Teste HTTP da rota privada do Admin falhou.' 'Private Admin route HTTP probe failed.')"
+[[ -s "$ADMIN_HTML" ]] || fail "$(ui 'A rota privada do Admin retornou resposta vazia.' 'Private Admin route returned an empty response.')"
+grep -Fq 'name="action" value="login"' "$ADMIN_HTML" || fail "$(ui 'A rota privada do Admin não exibiu a tela de autenticação.' 'Private Admin route did not render the authentication screen.')"
 cleanup_admin_probe
 trap - EXIT
-ok 'Private Admin route validated through the final web edge.'
+ok "$(ui 'Rota privada do Admin validada pela borda web final.' 'Private Admin route validated through the final web edge.')"
 
 printf 'ASSET_BUILD_TOKEN=%s\n' "$ASSET_TOKEN"
 printf 'PANEL_RUNTIME_PARITY=OK\n'

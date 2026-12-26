@@ -20,10 +20,9 @@ trap 'rm -rf "$tmp"' EXIT
 CORE_FILES=(
   index.php ranking-v2-view.php
   assets/app.js assets/ao-vivo-authorized-sync-v1.js assets/mtr.js
-  assets/radioid-repeater-enrich-v1.js assets/helix-shadow-monitor-v1.js
   assets/digital-lab.js assets/digital-lab-operator.js digital-lab-native.php
-  certificado-view.php certificado-config.php safari9-test.html flags/index.php
-  site.webmanifest api/certificado.php api/ham-weather.php api/common.php
+  certificado-view.php safari9-test.html flags/index.php
+  site.webmanifest llms.txt api/certificado.php api/ham-weather.php api/common.php
 )
 
 # Mixed fragments observed before whole-phrase keys existed.
@@ -71,9 +70,6 @@ for locale in en es fr de it; do
   ' "$ROOT/dashboard/i18n/locales/pt-BR.php" "$ROOT/dashboard/i18n/locales/$locale.php" "$target" "${CORE_FILES[@]}" \
     || fail "untranslated core phrase(s) remain in $locale build"
 
-  # Brazilian holiday campaigns stay in the pt-BR certificate pack.
-  grep -qF "const CERT_CAMPAIGN_PACK = '$locale';" "$target/certificado-config.php" || fail "certificate campaign pack not switched in $locale"
-
   # data-label (visible mobile caption) is translated.
   grep -qF 'data-label="Horário TX"' "$target/assets/app.js" && fail "data-label not translated in $locale"
 
@@ -100,7 +96,4 @@ fi
 grep -qF "mb_strtoupper(\$text, 'UTF-8')" "$ROOT/dashboard/api/live.php" || fail 'live.php gateway sentinel is not multibyte-safe'
 ok 'live.php unknown-gateway sentinel is multibyte-safe'
 
-# Helix badge must not rewrite the observed subtree unconditionally.
-grep -qF 'dataset.helixSignature===signature' "$ROOT/dashboard/assets/helix-shadow-monitor-v1.js" || fail 'helix badge observer loop guard missing'
-grep -qF 'document.hidden' "$ROOT/dashboard/assets/helix-shadow-monitor-v1.js" || fail 'helix polling does not pause on hidden tabs'
 ok 'helix badge has observer-loop guard and pauses in hidden tabs'

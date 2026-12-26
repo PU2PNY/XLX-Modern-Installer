@@ -31,14 +31,13 @@ $genericMessage = static function (string $text): string {
     return str_replace('{{REFLECTOR_NAME}} Brasil', '{{REFLECTOR_NAME}}', $text);
 };
 
-$allowedExtensions = ['php', 'js', 'html', 'htm', 'webmanifest'];
+$allowedExtensions = ['php', 'js', 'html', 'htm', 'txt', 'webmanifest'];
 $excludedParts = [
     DIRECTORY_SEPARATOR . 'i18n' . DIRECTORY_SEPARATOR,
     DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'site.php',
 ];
 
 $routeSlugs = [
-    'consulta-indicativo',
     'ao-vivo',
     'modulos',
     'conectados',
@@ -59,10 +58,6 @@ $protectLiterals = static function (array $values, string $prefix): array {
     return [$encode, $decode];
 };
 [$routeProtection, $routeRestore] = $protectLiterals($routeSlugs, '__XLX_ROUTE_');
-[$registryProtection, $registryRestore] = $protectLiterals(
-    ['Classe A', 'Classe B', 'Classe C', 'Fixa', 'Móvel', 'Repetidora', 'Terrena', 'Ativa', 'Vencida'],
-    '__XLX_ROUTE_REGISTRY_'
-);
 
 $protectTechnical = static function (string $text, array &$restore): string {
     $n = 0;
@@ -190,8 +185,7 @@ foreach ($iterator as $fileInfo) {
     $before = $contents;
     $countForFile = 0;
 
-    $isRegistry = in_array(basename($path), ['callsign-registry.php', 'consulta-indicativo-view.php'], true);
-    $contents = strtr($contents, $isRegistry ? $routeProtection + $registryProtection : $routeProtection);
+    $contents = strtr($contents, $routeProtection);
 
     $technicalRestore = [];
     $contents = $protectTechnical($contents, $technicalRestore);
@@ -236,15 +230,8 @@ foreach ($iterator as $fileInfo) {
     $ogCount = 0;
     $dateLocaleCount = 0;
     $contents = str_replace('lang="pt-BR"', 'lang="' . $htmlLocale . '"', $contents, $langCount);
+    $contents = str_replace('"lang": "pt-BR"', '"lang": "' . $htmlLocale . '"', $contents);
     $contents = str_replace('content="pt_BR"', 'content="' . $ogLocale . '"', $contents, $ogCount);
-    if ($extension === 'webmanifest') {
-        $contents = str_replace('"lang": "pt-BR"', '"lang": "' . $htmlLocale . '"', $contents);
-    }
-    // Brazilian holiday campaigns belong to the pt-BR pack only; other
-    // languages keep just the portable radio/anniversary certificates.
-    if ($locale !== 'pt-BR' && basename($path) === 'certificado-config.php') {
-        $contents = str_replace("const CERT_CAMPAIGN_PACK = 'pt-BR';", "const CERT_CAMPAIGN_PACK = '{$locale}';", $contents);
-    }
 
     if ($locale !== 'pt-BR' && $extension === 'js') {
         $contents = str_replace("toLocaleTimeString('pt-BR'", "toLocaleTimeString('{$htmlLocale}'", $contents, $dateLocaleCount);
@@ -255,7 +242,7 @@ foreach ($iterator as $fileInfo) {
         $dateLocaleCount += $dateLocaleCount3 + $dateLocaleCount4;
     }
 
-    $contents = strtr($contents, $isRegistry ? $routeRestore + $registryRestore : $routeRestore);
+    $contents = strtr($contents, $routeRestore);
     if (preg_match('/__XLX_ROUTE_[A-Z0-9_]+__/', $contents, $routeLeak)) {
         fwrite(STDERR, "ERROR: unresolved protected route {$routeLeak[0]} in {$path}\n");
         exit(7);

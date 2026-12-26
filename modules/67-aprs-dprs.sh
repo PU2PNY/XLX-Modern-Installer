@@ -15,7 +15,7 @@ DASHBOARD="${XLX_DASHBOARD_DIR:-/var/www/html/xlxd}"
 MODE=install
 UI_LANG="${XLX_UI_LANG:-pt-BR}"
 say(){ [[ "$UI_LANG" == en ]] && printf '%s' "$2" || printf '%s' "$1"; }
-fail(){ printf '[ERRO] %s\n' "$*" >&2; exit 1; }
+fail(){ printf '%s %s\n' "$(say '[ERRO]' '[ERROR]')" "$*" >&2; exit 1; }
 ok(){ printf '[OK] %s\n' "$*"; }
 for a in "$@"; do case "$a" in --check|--dry-run) MODE=check;; --dashboard-dir=*) DASHBOARD="${a#*=}";; *) fail "$(say "Opção desconhecida: $a" "Unknown option: $a")";; esac; done
 [[ "$(id -u)" -eq 0 ]] || fail "$(say 'Execute como root.' 'Run as root.')"

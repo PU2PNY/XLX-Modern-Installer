@@ -1,9 +1,21 @@
-## Unreleased — Idiomas do painel: textos que ainda apareciam em português (2026-12-25)
+## 1.5.0 — 2026-12-25
 
-- Requisito UI-008, teste TEST-078. Ranking (conexões), certificado, APRS / D-PRS, VU de áudio, clima, mensagens de API, nomes de países, carregamento, manifesto do app e página de navegadores antigos agora traduzidos em en/es/fr/de/it (`core.fix.200`–`core.fix.381`).
-- Em idiomas diferentes de pt-BR, o builder passa a usar o pacote de certificados sem os feriados brasileiros (`CERT_CAMPAIGN_PACK`), ficando as campanhas de ano-novo, aniversário e rádio/telecomunicações.
-- Dois textos de origem ajustados para poderem ser traduzidos (`assets/digital-lab.js`, `api/ham-weather.php`); o builder também traduz `site.webmanifest`.
-- SW: builds dos cinco idiomas, `php -l` e `node --check` PASS. Não promovido a produção.
+### Novo / New
+- Certificados opcionais, com calendário por país (Internacional, BR, PT, US, GB, ES, FR, DE, IT, AR, MX, CA, AU e JP), aniversário do refletor e datas próprias, tudo editável no Admin privado sem reinstalar. / Optional certificates with a calendar per country, reflector anniversary and custom dates, all editable in the private Admin without reinstalling.
+- `--certificates`, `--cert-country` e `--standard-core` no instalador. / New installer options.
+- Núcleo XLXD protegido ativado por padrão, com retorno automático ao núcleo padrão se não iniciar. / Protected XLXD core enabled by default, with automatic return to the standard core if it does not start.
+- `sitemap.xml`, imagem social compatível e idioma correto nos dados estruturados. / Sitemap, compatible social image and correct language in structured data.
+- Teste de instalação limpa real em Debian 12, nos seis idiomas. / Real clean-install test on Debian 12 in six languages.
+
+### Corrigido / Fixed
+- Certificados e consultas usavam sempre o fuso de São Paulo; agora usam o fuso do refletor. / Certificates always used the São Paulo timezone; they now use the reflector's own.
+- Textos que continuavam em português nos outros idiomas. / Texts left in Portuguese in the other languages.
+- Ecos curtos de pontes YSF não contam mais como transmissão no histórico. / Short YSF bridge echoes no longer count as transmissions.
+- Reforços no servidor web. / Web server hardening.
+- Guias que ainda citavam Apache. / Guides that still mentioned Apache.
+
+### Removido / Removed
+- Consulta ANATEL, interfaces de instalação alternativas, módulos antigos e laboratórios sem uso no instalador. Ficam no branch `archive/pre-1.5.0`. / ANATEL lookup, alternative installer interfaces, old modules and laboratories not used by the installer. They remain in the `archive/pre-1.5.0` branch.
 
 ## Unreleased — Antiloop de rajadas curtas de TX (2026-12-25)
 - Sudoers limitado às ações de consulta e desbloqueio manual, sem conceder shell root; SID dedupe e tratamento de streams simultâneos adicionados; validação `visudo -c` PASS.
@@ -11,7 +23,7 @@
 - Refeito como camada independente no perfil combinado G3/NAT + XOMBE V13, preservando DMR TX Pause, TOT180 e o detector legado; testes de regressão sintéticos passam. Produção permanece bloqueada pela diferença entre baseline histórico e ELF ativo.
 
 - Adicionado candidato LAB para identificar quatro transmissões curtas consecutivas por callsign+módulo+protocolo e aplicar supressão TX de 300 s sem desconectar a estação.
-- Incluído protótipo de desbloqueio manual ADMIN na página privada /controle/, com sessão, CSRF, senha, confirmação e auditoria.
+- Incluído protótipo de desbloqueio manual ADMIN na página privada <private-admin>, com sessão, CSRF, senha, confirmação e auditoria.
 - SW/LAB: build, testes C++ de estado, helper e sintaxe PHP/bash/Python passaram; replay do caso PY1MBY identificou 13 janelas sobrepostas.
 - **Não ativado em produção:** o binário LAB não reproduz o ELF PROD. Promoção depende da fonte/build exatos, regressões de protocolos, backup/restore e canário.
 
@@ -78,7 +90,7 @@
 - Exibe todas as transmissões ativas em cards independentes; grid quebra em linhas com largura mínima de 560 px e uma coluna em telas móveis.
 - Dimensiona fotos QRZ pelo número real de colunas, sem reduzir o operador apenas porque existem mais transmissões.
 - MTR atende até cinco cards, com no máximo três consultas simultâneas e rotação justa; TX/RX e Live Core permanecem independentes.
-- UI-017 / DEC-2026-11-16-023 / TEST-059. CI e fixture visual WartyWallaby 1–5 PASS; promoção PROD registrada separadamente.
+- UI-017 / DEC-2026-11-16-023 / TEST-059. CI e fixture visual lab-host 1–5 PASS; promoção PROD registrada separadamente.
 
 ## Unreleased — mbelib upstream audit; no production codec change (2026-11-03)
 
@@ -132,7 +144,7 @@
 - Adds a hardened `xlx-stereotoold.service` reference restricted to local Unix sockets; it is documentation/reference only and is not installed or enabled.
 - Adds synthetic/mock regression coverage so public CI does not require or redistribute Stereo Tool binaries, SDK files or licenses.
 - Records ST-001…ST-010, TEST-030/031, security/operation/recovery rules and the process-isolation architecture in `docs/STEREOTOOL_INTEGRATION.md`.
-- WartyWallaby ENV gate passed for the mock/static foundation. Real Stereo Tool SDK/artifact, licensing authorization, runtime sandbox, PCM inventory, multi-context benchmark, delay-matched fail-open, shadow/canary and production rollback remain blocked/pending.
+- lab-host ENV gate passed for the mock/static foundation. Real Stereo Tool SDK/artifact, licensing authorization, runtime sandbox, PCM inventory, multi-context benchmark, delay-matched fail-open, shadow/canary and production rollback remain blocked/pending.
 - Fixes a pre-existing literal `\\n` in `tests/run-all.sh` so the Helix shadow-monitor and project-governance calls remain separate executable lines; no runtime service behavior is changed.
 
 ## Unreleased — Connected station de-duplication
@@ -173,7 +185,7 @@
 - Makes the client fail-open: connection, timeout or invalid-response failures leave the original legacy PCM untouched.
 - Keeps the legacy AMBE/AMBE+2 decoder/encoder outside the Helix core.
 - Adds contract regression tests and provenance documentation; production processing remains gated.
-- ENV/WartyWallaby confirms bit-identical `off`/missing-Helix/`shadow`, successful PCM mutation in `process`, safe sticky fallback per stream, multi-stream continuity, and HXP1 latency below 3.653 ms maximum in a 2,000-frame direct run.
+- ENV/lab-host confirms bit-identical `off`/missing-Helix/`shadow`, successful PCM mutation in `process`, safe sticky fallback per stream, multi-stream continuity, and HXP1 latency below 3.653 ms maximum in a 2,000-frame direct run.
 - Keeps the bounded V1 process budget at one total 1..5 ms monotonic deadline after adversarial measurement; any process failure pins that stream to the legacy path until close.
 - Production transcoder remains untouched. Historical OP25 provenance and the exact active binary were recovered from backup, including the documented one-byte FEC 3→4 patch, but a clean source rebuild still does not reproduce the active ELF byte-for-byte.
 - Behavioral equivalence was then proven in ENV against the exact production xuvd binary: four deterministic codec/module paths were bit-identical in both `off` and `shadow`, and 828 real AMBE+2→D-Star frames captured passively from PROD replayed bit-identically with 0 transcoder failures while Helix observed all 828 frames.
@@ -520,5 +532,5 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Ativa proteção genérica para quatro TX consecutivas de até 10 s, gaps EOT→próxima abertura de até 2 s e sequência até 45 s; suprime novas TX por 300 s sem desconectar a estação.
 - Abrange protocolos de estações nos módulos A–D; módulo E e peers PROTOCOL_XLX interlink são isentos.
 - Deduplica SID, ignora cabeçalhos duplicados, late-entry órfão e streams simultâneos para evitar falso positivo.
-- Adiciona consulta e desbloqueio individual ADMIN em /controle/?view=loops com sessão, CSRF, senha, confirmação e auditoria; sudoers limitado às duas ações.
+- Adiciona consulta e desbloqueio individual ADMIN em <private-admin> com sessão, CSRF, senha, confirmação e auditoria; sudoers limitado às duas ações.
 - PR #179 merged; candidato PROD 630e1ef3… implantado, XOMBE V13 preservado. Build, C++/helper, TOT180, DMR TX Pause e CI PASS. Primeiro evento RF real ainda pendente.

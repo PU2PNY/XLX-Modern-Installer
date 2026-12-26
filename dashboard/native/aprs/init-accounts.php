@@ -1,8 +1,11 @@
 <?php
 declare(strict_types=1);
 
+$en = getenv('XLX_UI_LANG') === 'en';
+$say = static fn(string $pt, string $english): string => $en ? $english : $pt;
+
 if (PHP_SAPI !== 'cli') {
-    fwrite(STDERR, "[ERRO] Somente CLI.\n");
+    fwrite(STDERR, $say("[ERRO] Somente CLI.\n", "[ERROR] CLI only.\n"));
     exit(2);
 }
 
@@ -11,18 +14,18 @@ $adminCall = strtoupper(trim($argv[2] ?? ''));
 $credentialPath = $argv[3] ?? '';
 
 if ($dbPath === '') {
-    fwrite(STDERR, "[ERRO] Caminho do banco ausente.\n");
+    fwrite(STDERR, $say("[ERRO] Caminho do banco ausente.\n", "[ERROR] Database path missing.\n"));
     exit(2);
 }
 
 if ($adminCall !== '' && !preg_match('/^(?=[A-Z0-9]*[0-9])[A-Z0-9]{3,8}$/D', $adminCall)) {
-    fwrite(STDERR, "[ERRO] Indicativo administrativo inválido.\n");
+    fwrite(STDERR, $say("[ERRO] Indicativo administrativo inválido.\n", "[ERROR] Invalid admin callsign.\n"));
     exit(2);
 }
 
 $dir = dirname($dbPath);
 if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
-    fwrite(STDERR, "[ERRO] Não foi possível criar $dir.\n");
+    fwrite(STDERR, $say("[ERRO] Não foi possível criar $dir.\n", "[ERROR] Could not create $dir.\n"));
     exit(2);
 }
 
@@ -96,7 +99,7 @@ if ($adminCall !== '') {
 
     if (!$existing) {
         if ($credentialPath === '') {
-            fwrite(STDERR, "[ERRO] Caminho para credencial inicial ausente.\n");
+            fwrite(STDERR, $say("[ERRO] Caminho para credencial inicial ausente.\n", "[ERROR] Initial credential path missing.\n"));
             exit(2);
         }
 
@@ -116,28 +119,28 @@ if ($adminCall !== '') {
         $insert->execute([$adminCall, $hash, $now, $now, $now]);
 
         $contents =
-            "XLX APRS/D-PRS — CREDENCIAL ADMINISTRATIVA INICIAL\n" .
-            "Indicativo: {$adminCall}\n" .
-            "Senha: {$password}\n" .
-            "Gerada em: {$now}\n" .
-            "Troque a senha pelo painel após o primeiro acesso.\n";
+            $say("XLX APRS/D-PRS — CREDENCIAL ADMINISTRATIVA INICIAL\n", "XLX APRS/D-PRS — INITIAL ADMIN CREDENTIAL\n") .
+            $say("Indicativo", "Callsign") . ": {$adminCall}\n" .
+            $say("Senha", "Password") . ": {$password}\n" .
+            $say("Gerada em", "Generated at") . ": {$now}\n" .
+            $say("Troque a senha pelo painel após o primeiro acesso.\n", "Change the password in the dashboard after the first login.\n");
 
         if (file_put_contents($credentialPath, $contents, LOCK_EX) === false) {
-            fwrite(STDERR, "[ERRO] Não foi possível gravar a credencial inicial.\n");
+            fwrite(STDERR, $say("[ERRO] Não foi possível gravar a credencial inicial.\n", "[ERROR] Could not write the initial credential.\n"));
             exit(2);
         }
 
         chmod($credentialPath, 0600);
-        fwrite(STDOUT, "[OK] ADMIN criado; credencial salva localmente em {$credentialPath}\n");
+        fwrite(STDOUT, $say("[OK] ADMIN criado; credencial salva localmente em {$credentialPath}\n", "[OK] ADMIN created; credential saved locally in {$credentialPath}\n"));
     } else {
-        fwrite(STDOUT, "[OK] ADMIN/conta já existe; nenhuma credencial foi alterada.\n");
+        fwrite(STDOUT, $say("[OK] ADMIN/conta já existe; nenhuma credencial foi alterada.\n", "[OK] ADMIN/account already exists; no credential was changed.\n"));
     }
 }
 
 $check = $pdo->query('PRAGMA integrity_check')->fetchColumn();
 if ($check !== 'ok') {
-    fwrite(STDERR, "[ERRO] SQLite integrity_check falhou.\n");
+    fwrite(STDERR, $say("[ERRO] SQLite integrity_check falhou.\n", "[ERROR] SQLite integrity_check failed.\n"));
     exit(2);
 }
 
-fwrite(STDOUT, "[OK] Banco de contas inicializado e íntegro.\n");
+fwrite(STDOUT, $say("[OK] Banco de contas inicializado e íntegro.\n", "[OK] Accounts database initialized and intact.\n"));

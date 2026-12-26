@@ -51,6 +51,9 @@ return [
  'timezone'=>'UTC',
  'certificates'=>[
   'enabled'=>true,
+  // Default calendar for special dates; the Admin choice has priority.
+  // INTL, BR, PT, US, GB, ES, FR, DE, IT, AR, MX, CA, AU or JP.
+  'country'=>'INTL',
   // Optional reflector anniversary in MM-DD format, for example 07-22.
   'anniversary'=>'',
  ],

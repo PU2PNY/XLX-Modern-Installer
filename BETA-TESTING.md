@@ -1,8 +1,8 @@
 # 🧪 XLX Modern Installer — Public Beta Testing / Teste Beta Público
 
-> **Status atual:** guia de validação mantido para candidatos da série declarada **v1.4.6**. CI automatizado não substitui uma instalação limpa independente em Debian 12.
+> **Status atual:** guia de validação mantido para candidatos da série declarada **v1.5.0**. CI automatizado não substitui uma instalação limpa independente em Debian 12.
 >
-> **Current status:** validation guide for candidates in the declared **v1.4.6** series. Automated CI does not replace an independent clean Debian 12 installation.
+> **Current status:** validation guide for candidates in the declared **v1.5.0** series. Automated CI does not replace an independent clean Debian 12 installation.
 
 ---
 

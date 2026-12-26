@@ -3,6 +3,11 @@ description: Suggest a new feature or improvement / Sugira um novo recurso ou me
 title: "[FEATURE] "
 labels: []
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste passwords or tokens. / Nunca envie senhas ou tokens.
+
   - type: dropdown
     id: area
     attributes:
@@ -10,6 +15,7 @@ body:
       options:
         - Installer / Instalador
         - Dashboard
+        - Certificates and calendars / Certificados e calendários
         - Languages / Idiomas
         - Protocol support / Protocolos
         - Backup / recovery

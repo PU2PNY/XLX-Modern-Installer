@@ -1,12 +1,8 @@
-# BACKLOG XLX026 — pesquisado, ainda não aplicado ou não comprovado
-
-Este arquivo separa recomendações de fóruns/comunidades/boas práticas do estado realmente confirmado no repositório. Nada abaixo autoriza alteração automática de produção.
-
 ## A — confirmado como pendência de governança
 ### A1. Reconciliar versão e GitHub Release
-- `VERSION`/README: 1.4.6.
+- `VERSION`/README: 1.5.0.
 - última GitHub Release observada: v1.2.14.
-- ação: decidir se 1.4.6 deve ganhar tag/release ou se a documentação deve ser ajustada.
+- ação: decidir se 1.5.0 deve ganhar tag/release ou se a documentação deve ser ajustada.
 - risco: baixo, desde que não publique artefato não validado.
 
 ### A2. Corrigir drift documental
@@ -38,16 +34,6 @@ Backups são documentados, mas esta auditoria não encontrou evidência atual de
 ### B6. Validação independente em VPS Debian 12
 Há runtime gate e documentação de beta, mas uma nova instalação limpa da revisão atual deve ser registrada com commit, ambiente e evidência antes de promover mudanças críticas.
 
-### B7. Stereo Tool — autorização/licenciamento para refletor multiusuário
-A documentação pública analisada não resolve com segurança se o modelo de uso do XLX026 — áudio de terceiros em refletor público, múltiplos contexts/streams e SDK em servidor — está coberto pela licença comum nem como “instance” é contada.
-
-Ação: obter resposta escrita da Thimeo sobre uso multiusuário, prestação de funcionalidade via Internet, contexts/instances, SDK, backup e servidor público. Sem essa resposta, `PROCESS_CANARY`/`PROCESS` permanecem bloqueados.
-
-### B8. Stereo Tool — contrato runtime do SDK e sizing real
-A fundação estática não prova thread-safety/reentrância, custo por context, canais/formato PCM aceitos, funções exatas da API, latência, CPU ou RAM.
-
-Ação: somente após artifact/SDK legítimos fornecidos pelo administrador, validar headers/exemplos oficiais em worker isolado, medir N=1/2/4/8/12/16/20 contexts e congelar o contrato PCM/SDK. Não inferir nomes de funções nem sizing a partir de terceiros.
-
 ## C — não aplicar agora
 ### C1. Upgrade do XLXD apenas por versão
 Não promover 2.6.x ou qualquer versão numericamente superior sem laboratório. O baseline atual tem prioridade sobre novidade.
@@ -71,18 +57,3 @@ Superado: documento antigo estava obsoleto e contradizia o instalador/release at
 ## Regra
 Antes de tirar qualquer item deste backlog:
 **evidência local → requisito → teste → backup/rollback → laboratório → resultado → decisão registrada → somente então produção.**
-
-## E — SoftAMBE PP5PK (2026-11-03, issue #92): LAB apenas
-- Origem pinada: PP5PK/XLX-SoftAMBE_Installer@eff797298744f3b2e1db7bb5b9424db18a03827b, PP5PK/xlxd@f10f91bdc5c19ad5b435d96a6595f945403e093a.
-- Patch de 65 arquivos / ~14.892 linhas, contendo vocoder com licenças externas a auditar (GPL/ISC/IMBE) e risco de patente AMBE/AMBE+2 a verificar.
-- Recurso: AMBE D-STAR ↔ AMBE+2 DMR/YSF; **não** equaliza diretamente DMR↔YSF DN.
-- Bloqueios: mesmo UDP 10100 usado por xuvd; serviço ambed upstream root/BindsTo; Apache versus Nginx; núcleo XLXD personalizado com VW, TOT e turn guard.
-- Estado: script opt-in com --plan e --build em ambiente isolado, testes SW específicos; WartyWallaby offline. Nenhum serviço alterado.
-- Próximos gates: check de patch/compilação em laboratório, DSP/áudio A/B com rádios, desempenho, licenças, backup e restore efetivo.
-
-### E — atualização factual posterior, PROD 2026-11-03
-O operador autorizou a execução direta em produção sem laboratório, registrando exceção aos gates. **Migração de backend aplicada** com snapshot privado SHA verificado, rollback real de xuvd/Helix após falha inicial, build SoftAMBE e health/canais/streams/HTTP validados no PROD. Ver \`experimental/softambe/PRODUCTION-20261103.md\`. Permanecem pendentes: áudio RF, soak, aceitação subjetiva e impacto no tema separado DMR↔YSF DN #91. Os riscos arquiteturais da avaliação inicial continuam válidos como advertência contra a execução do instalador completo.
-
-## F — szechyjs/mbelib (2026-11-03; issue #95)
-O repositório \`szechyjs/mbelib@9a04ed5\` contém versão 1.3.0 (2019) com decoder/sintetizador IMBE/AMBE, copyright ISC e aviso de possíveis patentes. O código xuvd do XLX026 já inclui cabeçalho e funções \`mbe_*\` derivadas da família mbelib/OP25; o ELF ativo mostrou funções incorporadas sem \`libmbe.so\` dinâmica. **Não confundir equivalência de API/linhagem com correspondência binária exata ao upstream.** Instalar um segundo libmbe1 não altera o xuvd estaticamente compilado, podendo criar ABI/origem duplicada. Por enquanto, somente estudo/proveniência; sem mudança de áudio, porta, core, systemd ou instalador. Lacuna futura exigiria corpus com direção, clipping, FEC e resultados reproduzíveis, testes de hardware e rollback. Documento: experimental/mbelib/README.md.
-

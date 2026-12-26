@@ -1,0 +1,43 @@
+name: Installation help / Ajuda na instalação
+description: Questions while installing / Dúvidas durante a instalação
+title: "[HELP] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste passwords, tokens, private keys or `install-input.env`.
+        Nunca envie senhas, tokens, chaves privadas nem o arquivo `install-input.env`.
+  - type: input
+    id: system
+    attributes:
+      label: System / Sistema
+      description: "Output of / Saída de: cat /etc/debian_version; uname -m"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command used / Comando usado
+      placeholder: "bash start.sh"
+    validations:
+      required: true
+  - type: textarea
+    id: step
+    attributes:
+      label: Where did it stop? / Onde parou?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message / Mensagem de erro
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check / Verificação de segurança
+      options:
+        - label: I removed passwords, tokens and personal data / Removi senhas, tokens e dados pessoais
+          required: true

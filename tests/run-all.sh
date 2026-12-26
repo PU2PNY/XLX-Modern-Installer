@@ -45,12 +45,14 @@ echo "[admin password storage contract]"
 bash "$ROOT/tests/test-admin-password-storage-contract.sh" || failures=$((failures+1))
 echo "[canonical navigation]"
 bash "$ROOT/tests/test-canonical-navigation.sh" || failures=$((failures+1))
-echo "[XLX026 production menu icons overlay]"
-bash "$ROOT/tests/test-xlx026-nav-icons-patch.sh" || failures=$((failures+1))
 echo "[vendored installer]"
 bash "$ROOT/tests/test-vendored-installer.sh" || failures=$((failures+1))
 echo "[native i18n]"
 php "$ROOT/tests/test-native-i18n.php" || failures=$((failures+1))
+echo "[admin runtime texts]"
+php "$ROOT/tests/test-admin-runtime-texts.php" || failures=$((failures+1))
+echo "[optional certificates]"
+php "$ROOT/tests/test-certificates-optional.php" || failures=$((failures+1))
 echo "[route i18n]"
 php "$ROOT/tests/test-route-i18n.php" || failures=$((failures+1))
 echo "[https rate limit]"
@@ -71,18 +73,6 @@ echo "[ranking connection activity]"
 bash "$ROOT/tests/test-ranking-connections.sh" || failures=$((failures+1))
 echo "[transmission analyzer]"
 bash "$ROOT/tests/test-transmission-analyzer.sh" || failures=$((failures+1))
-echo "[helix pcm fallback]"
-bash "$ROOT/tests/test-helix-pcm-fallback.sh" || failures=$((failures+1))
-echo "[helix total deadline]"
-bash "$ROOT/tests/test-helix-pcm-deadline.sh" || failures=$((failures+1))
-echo "[helix shadow monitor]"
-bash "$ROOT/tests/test-helix-shadow-monitor.sh" || failures=$((failures+1))
-echo "[stereotool lab foundation]"
-bash "$ROOT/tests/test-stereotool-foundation.sh" || failures=$((failures+1))
-echo "[tx turn guard]"
-bash "$ROOT/tests/test-tx-turn-guard.sh" || failures=$((failures+1))
-echo "[softambe lab-only contract]"
-bash "$ROOT/tests/test-softambe-lab-only.sh" || failures=$((failures+1))
 echo "[project governance]"
 bash "$ROOT/tests/test-project-governance.sh" || failures=$((failures+1))
 echo "[release hardening]"

@@ -223,6 +223,8 @@ load_existing_dashboard_values() {
         && [ -s "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
         ENABLE_HTTPS="yes"
     fi
+    # Unattended update of an HTTP dashboard: keep it as it is.
+    if [ -z "${ENABLE_HTTPS:-}" ] && [ ! -t 0 ]; then ENABLE_HTTPS="no"; fi
 }
 
 escape() {
@@ -258,8 +260,8 @@ reuse_or_ask DOMAIN domain
 reuse_or_ask CONTACT_EMAIL email
 
 case "${ENABLE_HTTPS:-}" in
-    Y|y|yes|YES|s|sim) ENABLE_HTTPS="yes"; printf 'HTTPS: ativado [reaproveitado]\n' ;;
-    N|n|no|NO|nao|não) ENABLE_HTTPS="no"; printf 'HTTPS: não ativado [reaproveitado]\n' ;;
+    Y|y|yes|YES|s|sim) ENABLE_HTTPS="yes"; printf '%s\n' "$(ui 'HTTPS: ativado [reaproveitado]' 'HTTPS: enabled [reused]')" ;;
+    N|n|no|NO|nao|não) ENABLE_HTTPS="no"; printf '%s\n' "$(ui 'HTTPS: não ativado [reaproveitado]' 'HTTPS: not enabled [reused]')" ;;
     *)
         while :; do
             read -r -p "$(ui "Ativar HTTPS com certificado Let's Encrypt? [S/n]: " "Enable HTTPS with a Let's Encrypt certificate? [Y/n]: ")" HTTPS_ANSWER
@@ -343,6 +345,13 @@ chmod 0644 "$DEST/assets/logo-$REFLECTOR_NAME.svg"
 install -d -m 0750 -o www-data -g www-data /var/cache/xlx-dashboard
 install -d -m 0750 -o www-data -g www-data /var/cache/xlx-ham-weather
 
+# Settings the operator added by hand (module names, protocol names...) survive.
+PREVIOUS_SITE=""
+if [ -f "$DEST/config/site.php" ]; then
+    PREVIOUS_SITE="$(mktemp -d /tmp/xlx-modern-site.XXXXXX)"
+    cat "$DEST/config/site.php" > "$PREVIOUS_SITE/site.php"
+fi
+
 cat > "$DEST/config/site.php" <<PHP
 <?php
 declare(strict_types=1);
@@ -379,6 +388,16 @@ return [
  ],
 ];
 PHP
+
+if [ -n "$PREVIOUS_SITE" ]; then
+    php -r '
+        $old = require $argv[1]; $new = require $argv[2];
+        if (!is_array($old) || !is_array($new)) exit(1);
+        unset($old["locale"]);
+        file_put_contents($argv[2], "<?php\ndeclare(strict_types=1);\nreturn " . var_export(array_replace_recursive($old, $new), true) . ";\n");
+    ' "$PREVIOUS_SITE/site.php" "$DEST/config/site.php"
+    rm -rf "$PREVIOUS_SITE"
+fi
 
 if [ ! -f "$DEST/i18n/build.php" ]; then
     echo "$(ui "ERRO: construtor i18n não encontrado: $DEST/i18n/build.php" "ERROR: i18n builder not found: $DEST/i18n/build.php")" >&2
@@ -445,11 +464,21 @@ set -Eeuo pipefail
 DOMAIN="${1:-}"
 EMAIL="${2:-}"
 LE_LOG="${XLX_LETSENCRYPT_LOG:-/var/log/letsencrypt/letsencrypt.log}"
-[[ -n "$DOMAIN" && -n "$EMAIL" ]] || { echo "Usage: xlx-modern-https-retry DOMAIN EMAIL" >&2; exit 2; }
+ui_lang(){
+  local l="${XLX_UI_LANG:-}" site="${XLX_DASHBOARD_DIR:-/var/www/html/xlxd}/config/site.php"
+  if [[ -z "$l" && -r "$site" ]] && command -v php >/dev/null 2>&1; then
+    l="$(php -r '$c=require $argv[1];echo (string)($c["locale"]["default"]??"");' "$site" 2>/dev/null || true)"
+  fi
+  if [[ -z "$l" && "${LANG:-}" == pt* ]]; then l=pt-BR; fi
+  if [[ "$l" == pt* ]]; then printf 'pt-BR'; else printf 'en'; fi
+}
+UI_LANG="$(ui_lang)"
+ui(){ [[ "$UI_LANG" == en ]] && printf '%s' "$2" || printf '%s' "$1"; }
+[[ -n "$DOMAIN" && -n "$EMAIL" ]] || { echo "$(ui 'Uso: xlx-modern-https-retry DOMINIO EMAIL' 'Usage: xlx-modern-https-retry DOMAIN EMAIL')" >&2; exit 2; }
 LOG="$(mktemp /tmp/xlx-modern-certbot.XXXXXX.log)"
 trap 'rm -f "$LOG"' EXIT
 if certbot --apache --non-interactive --agree-tos --email "$EMAIL" -d "$DOMAIN" 2>&1 | tee "$LOG"; then
-    [[ -s "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" && -s "/etc/letsencrypt/live/$DOMAIN/privkey.pem" ]] || { echo "Certbot returned success but certificate files are missing." >&2; exit 3; }
+    [[ -s "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" && -s "/etc/letsencrypt/live/$DOMAIN/privkey.pem" ]] || { echo "$(ui 'O Certbot informou sucesso, mas os arquivos do certificado não existem.' 'Certbot returned success but certificate files are missing.')" >&2; exit 3; }
     apache2ctl configtest
     systemctl reload apache2
     install -d -m 0755 /var/lib/xlx-modern
@@ -462,11 +491,12 @@ if certbot --apache --non-interactive --agree-tos --email "$EMAIL" -d "$DOMAIN" 
 fi
 rc=${PIPESTATUS[0]}
 echo "HTTPS_FAILED rc=$rc" >&2
+echo "$(ui 'O HTTPS não pôde ser emitido.' 'HTTPS could not be issued.')" >&2
 if grep -Fq "AttributeError: can't set attribute" "$LOG"; then
-    echo "Debian 12 Certbot 2.1.x masked the ACME error with a known Python 3.11 bug." >&2
+    echo "$(ui 'O Certbot 2.1.x do Debian 12 escondeu o erro ACME por um bug conhecido do Python 3.11.' 'Debian 12 Certbot 2.1.x masked the ACME error with a known Python 3.11 bug.')" >&2
 fi
 if [[ -f $LE_LOG ]]; then
-    echo "Last relevant Let's Encrypt diagnostics:" >&2
+    echo "$(ui "Últimos diagnósticos relevantes do Let's Encrypt:" "Last relevant Let's Encrypt diagnostics:")" >&2
     grep -Ei 'too many|rate.?limit|unauthor|invalid|nxdomain|timeout|connection|error creating new order|detail:|failed authorization|acme:error' $LE_LOG | tail -n 12 >&2 || true
 fi
 exit "$rc"
@@ -516,8 +546,7 @@ UNIT
         printf 'retry_at_utc=%s\n' "$retry_at"
         printf 'retry_timer=xlx-modern-https-retry.timer\n'
     } > "$HTTPS_STATUS_FILE"
-    printf '[INFO] Automatic HTTPS retry scheduled for %s.\n' "$retry_at" >&2
-    printf '[INFO] Nova tentativa automática de HTTPS agendada para %s.\n' "$retry_at" >&2
+    printf "$(ui '[INFO] Nova tentativa automática de HTTPS agendada para %s.' '[INFO] Automatic HTTPS retry scheduled for %s.')\n" "$retry_at" >&2
     return 0
 }
 
@@ -541,8 +570,7 @@ if [ "$ENABLE_HTTPS" = "yes" ]; then
         printf '%s: %s\n' "$(ui 'Certificado HTTPS já existente' 'HTTPS certificate already present')" "$DOMAIN"
         HTTPS_READY=1
     elif https_backoff_active; then
-        printf '[INFO] HTTPS retry already scheduled for %s; skipping Certbot until the backoff expires.\n' "$HTTPS_PENDING_RETRY_AT" >&2
-        printf '[INFO] Nova tentativa HTTPS já agendada para %s; Certbot não será executado antes do fim do bloqueio.\n' "$HTTPS_PENDING_RETRY_AT" >&2
+        printf "$(ui '[INFO] Nova tentativa HTTPS já agendada para %s; Certbot não será executado antes do fim do bloqueio.' '[INFO] HTTPS retry already scheduled for %s; skipping Certbot until the backoff expires.')\n" "$HTTPS_PENDING_RETRY_AT" >&2
         if [[ "${XLX_HTTPS_RETRY_TEST_MODE:-0}" != "1" ]] \
             && systemctl list-unit-files xlx-modern-https-retry.timer --no-legend 2>/dev/null | grep -q .; then
             systemctl enable --now xlx-modern-https-retry.timer >/dev/null 2>&1 || true
@@ -571,11 +599,11 @@ if [ "$ENABLE_HTTPS" = "yes" ]; then
                 printf '%s %s\n' "$(ui '[ATENÇÃO]' '[WARNING]')" "$(ui 'O Certbot 2.1.x do Debian 12 encontrou o erro conhecido do Python 3.11 ao reportar uma falha ACME.' 'Debian 12 Certbot 2.1.x hit its known Python 3.11 error while reporting an ACME failure.')" >&2
             fi
             if [[ -f $LE_LOG ]]; then
-                printf '%s\n' "--- Let's Encrypt diagnostics ---" >&2
+                printf '%s\n' "$(ui "--- Diagnóstico do Let's Encrypt ---" "--- Let's Encrypt diagnostics ---")" >&2
                 grep -Ei 'too many|rate.?limit|unauthor|invalid|nxdomain|timeout|connection|error creating new order|detail:|failed authorization|acme:error' $LE_LOG | tail -n 12 >&2 || true
             fi
             if grep -Eqi 'rate.?limit|too many certificates|retry after' $LE_LOG 2>/dev/null; then
-                schedule_https_rate_limit_retry || printf '[WARNING] Rate limit detected but automatic retry could not be scheduled.\n' >&2
+                schedule_https_rate_limit_retry || printf '%s %s\n' "$(ui '[ATENÇÃO]' '[WARNING]')" "$(ui 'Limite de emissões detectado, mas não foi possível agendar a nova tentativa automática.' 'Rate limit detected but automatic retry could not be scheduled.')" >&2
             fi
             printf '[INFO] %s: %s %q %q\n' "$(ui 'Tentativa manual' 'Manual retry')" "$HTTPS_RETRY" "$DOMAIN" "$CONTACT_EMAIL" >&2
         fi
@@ -640,17 +668,17 @@ systemctl enable --now xlx-modern-ranking-v2.timer
 systemctl enable --now xlx-callinghome.timer
 
 if systemctl start xlx-modern-ranking-v2.service; then
-    printf 'Ranking: persistent statistics initialized successfully.\n'
+    printf '%s\n' "$(ui 'Ranking: estatísticas persistentes inicializadas com sucesso.' 'Ranking: persistent statistics initialized successfully.')"
 else
-    printf 'WARNING / ATENÇÃO: Ranking statistics could not be refreshed now; the timer will retry every two minutes. Check: journalctl -u xlx-modern-ranking-v2.service -n 30 --no-pager\n' >&2
+    printf '%s\n' "$(ui 'ATENÇÃO: não foi possível atualizar as estatísticas do ranking agora; o timer tentará novamente a cada dois minutos. Verifique: journalctl -u xlx-modern-ranking-v2.service -n 30 --no-pager' 'WARNING: Ranking statistics could not be refreshed now; the timer will retry every two minutes. Check: journalctl -u xlx-modern-ranking-v2.service -n 30 --no-pager')" >&2
 fi
 
 if systemctl start xlx-callinghome.service; then
-    printf 'CallingHome: registration submitted successfully.\n'
+    printf '%s\n' "$(ui 'CallingHome: registro enviado com sucesso.' 'CallingHome: registration submitted successfully.')"
 else
-    printf 'WARNING / ATENÇÃO: CallingHome could not be confirmed now; the timer will retry every ten minutes. Check: journalctl -u xlx-callinghome.service -n 30 --no-pager\n' >&2
+    printf '%s\n' "$(ui 'ATENÇÃO: não foi possível confirmar o CallingHome agora; o timer tentará novamente a cada dez minutos. Verifique: journalctl -u xlx-callinghome.service -n 30 --no-pager' 'WARNING: CallingHome could not be confirmed now; the timer will retry every ten minutes. Check: journalctl -u xlx-callinghome.service -n 30 --no-pager')" >&2
 fi
 
-printf '\nXLX Modern Dashboard installed / instalado em: %s\n' "$DEST"
-printf 'Language / Idioma: %s (%s)\n' "$(language_name "$DASHBOARD_LANG")" "$DASHBOARD_LANG"
-printf 'Translation report / Relatório: %s\n' "$DEST/config/i18n-build-report.json"
+printf '\n%s: %s\n' "$(ui 'XLX Modern Dashboard instalado em' 'XLX Modern Dashboard installed in')" "$DEST"
+printf '%s: %s (%s)\n' "$(ui 'Idioma' 'Language')" "$(language_name "$DASHBOARD_LANG")" "$DASHBOARD_LANG"
+printf '%s: %s\n' "$(ui 'Relatório de tradução' 'Translation report')" "$DEST/config/i18n-build-report.json"

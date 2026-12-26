@@ -427,14 +427,14 @@ if(!($loc['ok']??false)){
         'location'=>null,
         'weather'=>null,
         'location_debug'=>['ip_source'=>$loc['ip_source']??'unavailable'],
-        'privacy'=>'Nao foi possivel obter local aproximado automaticamente. A localizacao precisa continua opcional.'
+        'privacy'=>'Não foi possível obter local aproximado automaticamente. A localização precisa continua opcional.'
     ]);
 }
 
 $w=weather($loc);
 $source=$loc['source'];
 $sourceLabel=match($source){
-    'browser'=>'localizacao precisa do navegador',
+    'browser'=>'localização precisa do navegador',
     'geocoding'=>'cidade ou CEP selecionado, coordenada aproximada',
     'cloudflare_ip'=>'Cloudflare IP',
     default=>'IP aproximado'
@@ -456,6 +456,6 @@ out([
     ],
     'weather'=>$w,
     'privacy'=>$source==='ip_fallback'
-        ?'O IP foi usado somente para obter uma localizacao aproximada e nao e gravado pelo widget.'
-        :'O IP nao e armazenado pelo widget.'
+        ?'O IP foi usado somente para obter uma localização aproximada e não é gravado pelo widget.'
+        :'O IP não é armazenado pelo widget.'
 ]);

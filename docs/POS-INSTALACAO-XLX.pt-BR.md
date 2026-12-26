@@ -8,7 +8,7 @@ Depois de instalar o XLX no Debian 12, algumas etapas podem ser necessárias con
 
 ```bash
 sudo systemctl status xlxd.service --no-pager
-sudo systemctl status apache2.service --no-pager
+sudo systemctl status nginx.service --no-pager
 ```
 
 Se XLXEcho estiver instalado:
@@ -17,10 +17,10 @@ Se XLXEcho estiver instalado:
 sudo systemctl status xlxecho.service --no-pager
 ```
 
-## 2. Validar o Apache
+## 2. Validar o Nginx
 
 ```bash
-sudo apache2ctl configtest
+sudo nginx -t
 ```
 
 ## 3. Conferir portas em escuta
@@ -37,14 +37,14 @@ Se o instalador não configurou HTTPS automaticamente:
 
 1. confirme que o domínio resolve para o IP correto;
 2. confirme TCP 80 e 443 no firewall/NAT;
-3. valide o Apache;
+3. valide o Nginx;
 4. utilize o assistente oficial do [Certbot](https://certbot.eff.org/).
 
 Antes de executar o Certbot:
 
 ```bash
 getent hosts seu-dominio.example
-sudo apache2ctl configtest
+sudo nginx -t
 sudo ss -lntp | grep -E ':(80|443)\b'
 ```
 
@@ -103,7 +103,7 @@ Quando o servidor estiver confirmado como funcional, registre um backup pós-ins
 /xlxd/
 /etc/systemd/system/xlxd.service
 /etc/systemd/system/xlxecho.service
-/etc/apache2/
+/etc/nginx/
 /var/www/html/
 ```
 
@@ -127,8 +127,8 @@ Não publique senhas, tokens, chaves privadas ou bancos reais de usuários.
 
 ```bash
 systemctl is-active xlxd
-systemctl is-active apache2
-sudo apache2ctl configtest
+systemctl is-active nginx
+sudo nginx -t
 sudo ss -lntup
 ```
 

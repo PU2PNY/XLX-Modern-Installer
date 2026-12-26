@@ -92,7 +92,7 @@ Preservar:
 Não adicionar efeito visual ou coleta que torne o painel pesado.
 
 ## Web stack
-No fluxo autoritativo observado em `install.sh`, o stack principal é Nginx + PHP-FPM e o módulo chamado é `modules/70-nginx.sh`. O arquivo legado `modules/70-apache.sh` existe, mas não deve ser tratado como stack principal sem nova evidência.
+No fluxo autoritativo observado em `install.sh`, o stack principal é Nginx + PHP-FPM e o módulo chamado é `modules/70-nginx.sh`.
 
 ## Backup e rollback
 Antes de mudança de alto risco:
@@ -113,8 +113,7 @@ Prefira eventos, consultas sob demanda, cache controlado, backoff, deduplicaçã
 Meça antes e depois.
 
 ## Estado atual de documentação
-Versão declarada no branch analisado: 1.4.6.
-Há uma divergência registrada entre `VERSION`/README (1.4.6) e a última GitHub Release observada (v1.2.14). Não inventar resolução; reconciliar com teste/release quando apropriado.
+A versão vale pelo arquivo `VERSION`. Veja `PROJECT_RELEASE_STATUS.md`.
 
 ## Fluxo de nova conversa
 Não releia milhares de mensagens primeiro.

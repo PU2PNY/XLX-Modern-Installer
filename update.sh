@@ -13,21 +13,52 @@ SITE_CONFIG_SOURCE=""
 PRESERVED_LOCAL_FILES=0
 PRESERVED_INDEX=0
 PRESERVED_EXTRA_ROUTES=""
+# Pages and files that belonged to older versions of this project, not to the operator.
+readonly RETIRED_ROUTES="consulta-indicativo"
+readonly RETIRED_FILES=(consulta-indicativo.php consulta-indicativo-view.php callsign-registry.php api/helix-status.php
+    assets/consulta-indicativo.css assets/consulta-indicativo-local-v2.css assets/grid-text-wrap-v1.css assets/header-refine.css
+    assets/helix-shadow-monitor-v1.css assets/helix-shadow-monitor-v1.js assets/radioid-repeater-enrich-v1.css assets/radioid-repeater-enrich-v1.js)
 
 RED=$'\033[31m'; YELLOW=$'\033[33m'; GREEN=$'\033[32m'; BLUE=$'\033[34m'; RESET=$'\033[0m'
+UI_LANG="${XLX_UI_LANG:-}"
+for arg in "$@"; do case "$arg" in --ui-lang=pt-BR|--ui-lang=en) UI_LANG="${arg#*=}" ;; esac; done
+[ -n "$UI_LANG" ] || case "${LANG:-}" in pt*) UI_LANG="pt-BR" ;; *) UI_LANG="en" ;; esac
+export XLX_UI_LANG="$UI_LANG"
+say(){ if [ "$UI_LANG" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 info(){ printf '%s[INFO]%s %s\n' "$BLUE" "$RESET" "$*"; }
 ok(){ printf '%s[OK]%s %s\n' "$GREEN" "$RESET" "$*"; }
-warn(){ printf '%s[ATENÇÃO]%s %s\n' "$YELLOW" "$RESET" "$*"; }
-fatal(){ printf '%s[ERRO]%s %s\n' "$RED" "$RESET" "$*" >&2; exit 1; }
+warn(){ printf '%s%s%s %s\n' "$YELLOW" "$(say '[ATENÇÃO]' '[WARNING]')" "$RESET" "$*"; }
+fatal(){ printf '%s%s%s %s\n' "$RED" "$(say '[ERRO]' '[ERROR]')" "$RESET" "$*" >&2; exit 1; }
 section(){ printf '\n============================================================\n%s\n============================================================\n' "$*"; }
 
 for arg in "$@"; do
     case "$arg" in
         --check|--dry-run) MODE="check" ;;
+        --ui-lang=pt-BR|--ui-lang=en) ;;
         --apply) MODE="apply" ;;
         --dashboard-dir=*) DASHBOARD="${arg#*=}" ;;
         --site-config=*) SITE_CONFIG_SOURCE="${arg#*=}" ;;
         -h|--help)
+            if [ "$UI_LANG" = "en" ]; then cat <<'HELP_EN'
+XLX Modern Updater — existing dashboard
+
+Usage:
+  sudo bash update.sh --check
+  sudo bash update.sh --apply
+  sudo bash update.sh --apply --dashboard-dir=/var/www/html/xlxd
+
+Options:
+  --check              Check only. This is the default.
+  --apply              Publish the new version after you confirm it.
+  --dashboard-dir=DIR  Choose the existing dashboard.
+  --site-config=FILE   Use a prepared config/site.php to migrate a legacy
+                       dashboard that does not have this file yet.
+  --ui-lang=pt-BR|en   Language of these messages.
+
+Your own files and pages are kept, a verified backup is made first, and the
+XLXD core, databases and APRS/D-PRS credentials are not touched.
+HELP_EN
+            exit 0; fi
             cat <<'HELP'
 XLX Modern Updater — dashboard existente
 
@@ -40,6 +71,7 @@ Opções:
   --check              Somente pré-validação. É o padrão.
   --apply              Publica o candidato após confirmação explícita.
   --dashboard-dir=DIR  Define o dashboard existente.
+  --ui-lang=pt-BR|en   Idioma destas mensagens.
   --site-config=FILE   Usa um config/site.php já preparado para migrar um
                        dashboard legado que ainda não possua esse arquivo.
 
@@ -54,21 +86,21 @@ ou credenciais do APRS/D-PRS.
 HELP
             exit 0
             ;;
-        *) fatal "Opção desconhecida: $arg" ;;
+        *) fatal "$(say "Opção desconhecida: $arg" "Unknown option: $arg")" ;;
     esac
 done
 
-[ "$(id -u)" -eq 0 ] || fatal "Execute como root."
-[ -d "$ROOT_DIR/dashboard" ] || fatal "Fonte dashboard ausente: $ROOT_DIR/dashboard"
+[ "$(id -u)" -eq 0 ] || fatal "$(say "Execute como root." "Run as root.")"
+[ -d "$ROOT_DIR/dashboard" ] || fatal "$(say "Fonte dashboard ausente: $ROOT_DIR/dashboard" "Dashboard source missing: $ROOT_DIR/dashboard")"
 
 for cmd in bash find grep mv php rsync sha256sum sort tar; do
-    command -v "$cmd" >/dev/null 2>&1 || fatal "Comando obrigatório ausente: $cmd"
+    command -v "$cmd" >/dev/null 2>&1 || fatal "$(say "Comando obrigatório ausente: $cmd" "Required command missing: $cmd")"
 done
 
 resolve_dashboard(){
     local candidates=() d
     if [ -n "$DASHBOARD" ]; then
-        [ -d "$DASHBOARD" ] || fatal "Dashboard não encontrado: $DASHBOARD"
+        [ -d "$DASHBOARD" ] || fatal "$(say "Dashboard não encontrado: $DASHBOARD" "Dashboard not found: $DASHBOARD")"
         return
     fi
 
@@ -77,15 +109,15 @@ resolve_dashboard(){
     done
 
     case "${#candidates[@]}" in
-        0) fatal "Nenhum dashboard existente detectado." ;;
+        0) fatal "$(say "Nenhum dashboard existente detectado." "No existing dashboard found.")" ;;
         1) DASHBOARD="${candidates[0]}" ;;
-        *) fatal "Mais de um dashboard detectado. Informe --dashboard-dir=DIR para evitar ambiguidade." ;;
+        *) fatal "$(say "Mais de um dashboard detectado. Informe --dashboard-dir=DIR para evitar ambiguidade." "More than one dashboard found. Use --dashboard-dir=DIR to choose one.")" ;;
     esac
 }
 
 validate_site_config(){
     local file="$1"
-    [ -f "$file" ] || fatal "Configuração do site ausente: $file"
+    [ -f "$file" ] || fatal "$(say "Configuração do site ausente: $file" "Site configuration missing: $file")"
     php -l "$file" >/dev/null
     php -r '
       $c=require $argv[1];
@@ -106,11 +138,11 @@ validate_site_config(){
       ] as $p){
         if(trim((string)($c[$p[0]][$p[1]]??""))==="") exit(2);
       }
-    ' "$file" || fatal "config/site.php incompleto ou inválido."
+    ' "$file" || fatal "$(say "config/site.php incompleto ou inválido." "config/site.php is incomplete or invalid.")"
 }
 
 validate_source(){
-    section "VALIDANDO FONTE DO UPDATE"
+    section "$(say "VALIDANDO FONTE DO UPDATE" "VALIDATING THE UPDATE SOURCE")"
     while IFS= read -r -d '' file; do
         bash -n "$file"
     done < <(find "$ROOT_DIR" -maxdepth 3 -type f -name '*.sh' -print0)
@@ -127,7 +159,7 @@ validate_source(){
             node --check "$file" >/dev/null
         done < <(find "$ROOT_DIR/dashboard/assets" -type f -name '*.js' -print0)
     fi
-    ok "Fonte validada."
+    ok "$(say "Fonte validada." "Source validated.")"
 }
 
 extract_index_routes(){
@@ -146,16 +178,17 @@ preserve_local_extensions(){
     local work="$1"
     local before after current_routes candidate_routes route extra_routes=()
 
-    [ -f "$DASHBOARD/index.php" ] || fatal "index.php atual ausente: $DASHBOARD/index.php"
-    [ -f "$work/index.php" ] || fatal "index.php candidato ausente: $work/index.php"
+    [ -f "$DASHBOARD/index.php" ] || fatal "$(say "index.php atual ausente: $DASHBOARD/index.php" "Current index.php missing: $DASHBOARD/index.php")"
+    [ -f "$work/index.php" ] || fatal "$(say "index.php candidato ausente: $work/index.php" "Candidate index.php missing: $work/index.php")"
 
     if ! candidate_routes="$(extract_index_routes "$work/index.php")"; then
-        fatal "Não foi possível identificar as rotas do index.php do núcleo universal."
+        fatal "$(say "Não foi possível identificar as rotas do index.php do núcleo universal." "Could not identify the routes of the new index.php.")"
     fi
 
     if current_routes="$(extract_index_routes "$DASHBOARD/index.php" 2>/dev/null)"; then
         while IFS= read -r route; do
             [ -n "$route" ] || continue
+            [ "$route" != "$RETIRED_ROUTES" ] || continue
             if ! grep -Fxq -- "$route" <<<"$candidate_routes"; then
                 extra_routes+=("$route")
             fi
@@ -165,15 +198,15 @@ preserve_local_extensions(){
             PRESERVED_EXTRA_ROUTES="$(IFS=,; printf '%s' "${extra_routes[*]}")"
             cp -a "$DASHBOARD/index.php" "$work/index.php"
             PRESERVED_INDEX=1
-            warn "Rotas locais extras detectadas: $PRESERVED_EXTRA_ROUTES"
-            warn "index.php atual preservado neste ciclo para impedir regressão funcional."
+            warn "$(say "Rotas locais extras detectadas: $PRESERVED_EXTRA_ROUTES" "Extra local routes found: $PRESERVED_EXTRA_ROUTES")"
+            warn "$(say "index.php atual preservado neste ciclo para impedir regressão funcional." "Current index.php kept in this update so no local page is lost.")"
         fi
     else
         cp -a "$DASHBOARD/index.php" "$work/index.php"
         PRESERVED_INDEX=1
         PRESERVED_EXTRA_ROUTES="PARSE_INDISPONIVEL"
-        warn "Não foi possível interpretar as rotas do index.php atual."
-        warn "Por segurança, o index.php atual será preservado neste ciclo."
+        warn "$(say "Não foi possível interpretar as rotas do index.php atual." "Could not read the routes of the current index.php.")"
+        warn "$(say "Por segurança, o index.php atual será preservado neste ciclo." "To be safe, the current index.php is kept in this update.")"
     fi
 
     before="$(find "$work" -type f | wc -l | tr -d ' ')"
@@ -182,14 +215,17 @@ preserve_local_extensions(){
         --exclude='.git/' \
         --exclude='config/site.php' \
         "$DASHBOARD/" "$work/"
+    if [ "$PRESERVED_INDEX" -eq 0 ]; then
+        for route in "${RETIRED_FILES[@]}"; do rm -f -- "$work/$route"; done
+    fi
 
     after="$(find "$work" -type f | wc -l | tr -d ' ')"
     PRESERVED_LOCAL_FILES=$((after-before))
 
     if [ "$PRESERVED_LOCAL_FILES" -gt 0 ]; then
-        info "Arquivos locais exclusivos preservados: $PRESERVED_LOCAL_FILES"
+        info "$(say "Arquivos locais exclusivos preservados: $PRESERVED_LOCAL_FILES" "Local files kept: $PRESERVED_LOCAL_FILES")"
     else
-        info "Nenhum arquivo local exclusivo precisou ser preservado."
+        info "$(say "Nenhum arquivo local exclusivo precisou ser preservado." "There were no extra local files to keep.")"
     fi
 }
 
@@ -236,7 +272,7 @@ build_candidate(){
         --include='*.php' --include='*.js' --include='*.css' --include='*.html' \
         --include='*.json' --include='*.xml' --include='*.txt' >/dev/null 2>&1
     then
-        fatal "O candidato contém placeholders não resolvidos em arquivos publicáveis."
+        fatal "$(say "O candidato contém placeholders não resolvidos em arquivos publicáveis." "The candidate has unresolved placeholders in public files.")"
     fi
 }
 
@@ -252,8 +288,8 @@ elif [ -f "$CURRENT_SITE" ]; then
     validate_site_config "$CURRENT_SITE"
     SITE_TO_USE="$CURRENT_SITE"
 else
-    warn "Dashboard legado detectado: config/site.php não existe."
-    fatal "Nenhuma atualização será aplicada. Prepare um arquivo universal e repita com --site-config=FILE."
+    warn "$(say "Dashboard legado detectado: config/site.php não existe." "Legacy dashboard found: config/site.php does not exist.")"
+    fatal "$(say "Nenhuma atualização será aplicada. Prepare um arquivo universal e repita com --site-config=FILE." "No update will be applied. Prepare the file and run again with --site-config=FILE.")"
 fi
 
 validate_source
@@ -268,20 +304,20 @@ ARCHIVE="$BACKUP_DIR/${NAME}.tar.gz"
 
 rm -rf "$CANDIDATE"
 build_candidate "$CANDIDATE" "$SITE_TO_USE"
-ok "Candidato construído e validado: $CANDIDATE"
+ok "$(say "Candidato construído e validado: $CANDIDATE" "Candidate built and validated: $CANDIDATE")"
 
 CURRENT_INDEX_SHA="$(sha256sum "$DASHBOARD/index.php" | awk '{print $1}')"
 CANDIDATE_INDEX_SHA="$(sha256sum "$CANDIDATE/index.php" | awk '{print $1}')"
-info "index.php atual    : $CURRENT_INDEX_SHA"
-info "index.php candidato: $CANDIDATE_INDEX_SHA"
-info "arquivos locais preservados: $PRESERVED_LOCAL_FILES"
+info "$(say "index.php atual    : $CURRENT_INDEX_SHA" "current index.php  : $CURRENT_INDEX_SHA")"
+info "$(say "index.php candidato: $CANDIDATE_INDEX_SHA" "candidate index.php: $CANDIDATE_INDEX_SHA")"
+info "$(say "arquivos locais preservados: $PRESERVED_LOCAL_FILES" "local files kept: $PRESERVED_LOCAL_FILES")"
 if [ "$PRESERVED_INDEX" -eq 1 ]; then
-    warn "index.php local preservado; rotas extras: $PRESERVED_EXTRA_ROUTES"
+    warn "$(say "index.php local preservado; rotas extras: $PRESERVED_EXTRA_ROUTES" "local index.php kept; extra routes: $PRESERVED_EXTRA_ROUTES")"
 fi
 
 if [ "$MODE" = "check" ]; then
     rm -rf "$CANDIDATE"
-    ok "Pré-validação concluída. Produção não foi alterada."
+    ok "$(say "Pré-validação concluída. Produção não foi alterada." "Check finished. Nothing was changed.")"
     echo "PRESERVED_LOCAL_FILES=$PRESERVED_LOCAL_FILES"
     echo "PRESERVED_INDEX=$PRESERVED_INDEX"
     echo "PRESERVED_EXTRA_ROUTES=$PRESERVED_EXTRA_ROUTES"
@@ -289,9 +325,9 @@ if [ "$MODE" = "check" ]; then
     exit 0
 fi
 
-printf '\nDigite exatamente para publicar:\n%s\n\n> ' "$CONFIRMATION"
+printf '\n%s\n%s\n\n> ' "$(say 'Digite exatamente para publicar:' 'Type exactly this to publish:')" "$CONFIRMATION"
 read -r typed
-[ "$typed" = "$CONFIRMATION" ] || { rm -rf "$CANDIDATE"; fatal "Confirmação incorreta. Nada foi publicado."; }
+[ "$typed" = "$CONFIRMATION" ] || { rm -rf "$CANDIDATE"; fatal "$(say "Confirmação incorreta. Nada foi publicado." "Wrong confirmation. Nothing was published.")"; }
 
 section "BACKUP"
 mkdir -p "$BACKUP_DIR"
@@ -307,21 +343,21 @@ DEST='$DASHBOARD'
 PARENT='$PARENT'
 ARCHIVE='$ARCHIVE'
 STAMP="\$(date +%Y%m%d_%H%M%S)"
-[ "\$(id -u)" -eq 0 ] || { echo 'Execute como root.' >&2; exit 1; }
-sha256sum -c '\$ARCHIVE.sha256'
+[ "\$(id -u)" -eq 0 ] || { echo 'Run as root / Execute como root.' >&2; exit 1; }
+sha256sum -c "\$ARCHIVE.sha256"
 if [ -e "\$DEST" ]; then mv "\$DEST" "\$DEST.failed-\$STAMP"; fi
 tar -C "\$PARENT" -xzpf "\$ARCHIVE"
 echo 'ROLLBACK_OK'
 ROLLBACK
 chmod 700 "$BACKUP_DIR/ROLLBACK.sh"
-ok "Backup verificado: $ARCHIVE"
+ok "$(say "Backup verificado: $ARCHIVE" "Backup verified: $ARCHIVE")"
 
-section "PUBLICAÇÃO ATÔMICA"
-[ ! -e "$OLD" ] || fatal "Caminho temporário inesperado já existe: $OLD"
+section "$(say "PUBLICAÇÃO ATÔMICA" "PUBLISHING")"
+[ ! -e "$OLD" ] || fatal "$(say "Caminho temporário inesperado já existe: $OLD" "Unexpected temporary path already exists: $OLD")"
 mv "$DASHBOARD" "$OLD"
 if ! mv "$CANDIDATE" "$DASHBOARD"; then
     mv "$OLD" "$DASHBOARD" || true
-    fatal "Falha ao publicar candidato; restauração imediata tentada."
+    fatal "$(say "Falha ao publicar candidato; restauração imediata tentada." "Could not publish; the previous dashboard was put back.")"
 fi
 
 post_fail=0
@@ -329,29 +365,40 @@ while IFS= read -r -d '' file; do
     php -l "$file" >/dev/null || post_fail=1
 done < <(find "$DASHBOARD" -type f -name '*.php' -print0)
 
-if command -v apache2ctl >/dev/null 2>&1; then
-    apache2ctl configtest >/dev/null || post_fail=1
+if command -v nginx >/dev/null 2>&1; then
+    nginx -t >/dev/null 2>&1 || post_fail=1
 fi
 
 if [ "$post_fail" -ne 0 ]; then
-    warn "Validação pós-publicação falhou; revertendo imediatamente."
+    warn "$(say "Validação pós-publicação falhou; revertendo imediatamente." "Validation after publishing failed; going back now.")"
     rm -rf "$DASHBOARD.failed-${STAMP}"
     mv "$DASHBOARD" "$DASHBOARD.failed-${STAMP}"
     mv "$OLD" "$DASHBOARD"
-    fatal "Rollback automático executado."
+    fatal "$(say "Rollback automático executado." "Previous dashboard restored.")"
 fi
 
 FINAL_SHA="$(sha256sum "$DASHBOARD/index.php" | awk '{print $1}')"
 [ "$FINAL_SHA" = "$CANDIDATE_INDEX_SHA" ] || {
     mv "$DASHBOARD" "$DASHBOARD.failed-${STAMP}"
     mv "$OLD" "$DASHBOARD"
-    fatal "Hash final divergente; rollback automático executado."
+    fatal "$(say "Hash final divergente; rollback automático executado." "Unexpected final file; previous dashboard restored.")"
 }
 
 rm -rf "$OLD"
-ok "Dashboard atualizado e validado."
-info "Backup : $ARCHIVE"
-info "Rollback: sudo bash $BACKUP_DIR/ROLLBACK.sh"
+# Certificates and the private Admin live outside the candidate. A failure here
+# leaves the published dashboard working with the previous Admin.
+if [ -x /xlxd/xlxd ]; then
+    XLX_DASHBOARD_DIR="$DASHBOARD" bash "$ROOT_DIR/modules/66-certificates.sh" "--dashboard-dir=$DASHBOARD" \
+        || warn "$(say "Os certificados não puderam ser atualizados." "Certificates could not be updated.")"
+    if [ -s /etc/xlx-modern-control/route ]; then
+        XLX_DASHBOARD_DIR="$DASHBOARD" bash "$ROOT_DIR/modules/69-admin-page.sh" "--dashboard-dir=$DASHBOARD" \
+            || warn "$(say "O Admin não pôde ser atualizado; o anterior continua ativo." "The Admin could not be updated; the previous one stays active.")"
+    fi
+fi
+
+ok "$(say "Dashboard atualizado e validado." "Dashboard updated and validated.")"
+info "Backup: $ARCHIVE"
+info "$(say "Para voltar" "To go back"): sudo bash $BACKUP_DIR/ROLLBACK.sh"
 echo "PRESERVED_LOCAL_FILES=$PRESERVED_LOCAL_FILES"
 echo "PRESERVED_INDEX=$PRESERVED_INDEX"
 echo "PRESERVED_EXTRA_ROUTES=$PRESERVED_EXTRA_ROUTES"
