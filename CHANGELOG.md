@@ -534,3 +534,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Deduplica SID, ignora cabeçalhos duplicados, late-entry órfão e streams simultâneos para evitar falso positivo.
 - Adiciona consulta e desbloqueio individual ADMIN em <private-admin> com sessão, CSRF, senha, confirmação e auditoria; sudoers limitado às duas ações.
 - PR #179 merged; candidato PROD 630e1ef3… implantado, XOMBE V13 preservado. Build, C++/helper, TOT180, DMR TX Pause e CI PASS. Primeiro evento RF real ainda pendente.
+
+## Unreleased — alerta crítico de áudio 3 s (2026-12-27)
+
+- Popup apenas com RMS vermelho, sem aviso de abertura; 3 segundos desde a última nova amostra vermelha, cancelamento no fim/troca do TX. Verde/amarelo e amostras repetidas ou fora de ordem não prolongam.
+- Preserva VU, ganho, áudio, protocolos e serviços. Teste sintético e verificação HTTP de produção PASS; validação RF/visual pendente.
