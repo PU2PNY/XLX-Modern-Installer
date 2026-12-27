@@ -211,7 +211,7 @@ function txCard(m){
 }
 
 const XLX_VU_POOR_HOLD_MS = 3000;
-const XLX_VU_ALERT_DURATION_MS = 7000;
+const XLX_VU_ALERT_DURATION_MS = 3000;
 const xlxVuActiveStreams = new Map();
 const xlxVuAlertedStreams = new Set();
 const xlxVuAlertEntries = new Map();
@@ -332,7 +332,7 @@ function xlxVuRenderCriticalAlert(){
  message.textContent='Reduza o nível do microfone/áudio de transmissão.';
  const note=document.createElement('small');
  note.className='xlx-vu-alert-note';
- note.textContent='O aviso some 7 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.';
+ note.textContent='O aviso some 3 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.';
  card.append(heading,stations,message,note);
  overlay.replaceChildren(card);
 }
@@ -363,11 +363,11 @@ function xlxVuTrackStream(module,tx){
  return key;
 }
 
-function xlxVuShowCriticalAlert(module,tx,key,sampleTs){
- if(!key)return;
+function xlxVuShowCriticalAlert(module,tx,key,sampleTs,lit){
+ if(!key||!xlxVuShouldAlert(lit))return;
  const sample=Number(sampleTs);
  if(!Number.isFinite(sample)||sample<=0)return;
- if(xlxVuAlertLastPeak.get(key)===sample)return;
+ if(sample<=(xlxVuAlertLastPeak.get(key)||0))return;
  xlxVuAlertLastPeak.set(key,sample);
  if(!xlxVuAlertEntries.has(key)){
   xlxVuAlertedStreams.add(key);
@@ -384,7 +384,6 @@ function xlxVuShowCriticalAlert(module,tx,key,sampleTs){
  timer=setTimeout(()=>{
   if(xlxVuAlertTimers.get(key)!==timer)return;
   xlxVuAlertTimers.delete(key);
-  xlxVuAlertLastPeak.delete(key);
   xlxVuAlertEntries.delete(key);
   xlxVuAlertedStreams.delete(key);
   xlxVuRenderCriticalAlert();
@@ -453,7 +452,7 @@ function xlxmodernUpdateTxVu(live){
   vu.dataset.vuPoorHoldUntil=String(poorHold.holdUntil||0);
   if(poorHold.holdUntil>now)xlxVuSchedulePoorHoldRefresh(vu,streamKey,poorHold.holdUntil,()=>xlxmodernUpdateTxVu(lastData));
   else xlxVuClearPoorHoldTimer(vu);
-  if(activeTx&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey,ts);
+  if(activeTx&&audio===activeTx.audio_vu&&(typeof audio.rms_dbfs==='number'||(typeof audio.rms_dbfs==='string'&&audio.rms_dbfs.trim()!==''))&&xlxVuShouldAlert(lit))xlxVuShowCriticalAlert(module,activeTx,alertKey,ts,lit);
   const peakSeg=Math.max(1,xlxmodernVuSegment(peak));
   const holdKey=module||'_';
   const prev=xlxmodernVuPeakHold.get(holdKey);
