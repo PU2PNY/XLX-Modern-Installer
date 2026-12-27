@@ -50,7 +50,7 @@ const sandbox = {
 };
 vm.runInNewContext(
   'const XLX_VU_POOR_HOLD_MS = 3000;' +
-  'const XLX_VU_ALERT_DURATION_MS = 7000;' +
+  'const XLX_VU_ALERT_DURATION_MS = 3000;' +
   extractFunction('xlxVuQualityFromSegments') +
   '\nthis.classify = xlxVuQualityFromSegments;' +
   extractFunction('xlxVuShouldAlert') +
@@ -90,14 +90,14 @@ assert.strictEqual(sandbox.shouldAlert(16), false, 'yellow must not trigger the 
 assert.strictEqual(sandbox.shouldAlert(17), true, 'first red segment must trigger the critical alert');
 assert.strictEqual(sandbox.shouldAlert(18), true, 'second red segment must trigger the critical alert');
 
-assert(source.includes('const XLX_VU_ALERT_DURATION_MS = 7000;'), 'critical popup must use a 7-second inactivity window');
+assert(source.includes('const XLX_VU_ALERT_DURATION_MS = 3000;'), 'critical popup must use a 3-second inactivity window');
 assert(source.includes('const xlxVuAlertTimers = new Map();'), 'critical popup must keep one timer per stream');
 assert(source.includes('const xlxVuAlertLastPeak = new Map();'), 'critical popup must deduplicate repeated sample timestamps');
 const showAlertFunction = extractFunction('xlxVuShowCriticalAlert');
 assert(showAlertFunction.includes('setTimeout('), 'critical popup must have a sliding expiry timer');
-assert(showAlertFunction.includes('xlxVuAlertLastPeak.get(key)===sample'), 'same VU sample must not reset the timer');
-assert(source.includes("note.textContent='O aviso some 7 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.'"), 'popup note must explain sliding expiry and TX-end dismissal');
-assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)'), 'critical popup must use the fresh audio sample timestamp');
+assert(showAlertFunction.includes('sample<=(xlxVuAlertLastPeak.get(key)||0)'), 'same VU sample must not reset the timer');
+assert(source.includes("note.textContent='O aviso some 3 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.'"), 'popup note must explain sliding expiry and TX-end dismissal');
+assert(source.includes('xlxVuShowCriticalAlert(module,activeTx,alertKey,ts,lit)'), 'critical popup must use the fresh audio sample timestamp');
 assert(source.includes('xlxVuTrackStream(module,activeTx)'), 'TX lifecycle must be tracked');
 assert(source.includes('xlxVuClearCriticalAlert(previous)'), 'TX end must clear its alert immediately');
 assert(source.includes('if(!active[module])'), 'removed TX cards must also clear alerts immediately');
@@ -142,44 +142,52 @@ assert(source.includes('margin-left:6px!important;font-size:8px!important'), 'mo
 
 const txA = {callsign:'PU2PNY', protocol:'YSF', stream_id:'A1'};
 const keyA = sandbox.trackStream('C', txA);
-sandbox.showCriticalAlert('C', txA, keyA, 1000);
+sandbox.showCriticalAlert('C', txA, keyA, 999, 16);
+assert.strictEqual(sandbox.xlxVuAlertEntries.size, 0, 'yellow must not open popup');
+sandbox.showCriticalAlert('C', txA, keyA, 1000, 17);
 assert.strictEqual(sandbox.xlxVuAlertEntries.size, 1, 'only one visible alert per stream');
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyA), true, 'red RMS sample must show the alert');
 let timerA1 = sandbox.xlxVuAlertTimers.get(keyA);
-assert.strictEqual(fakeTimers.get(timerA1).delay, 7000, 'first red sample must start 7000 ms');
-sandbox.showCriticalAlert('C', txA, keyA, 1000);
+assert.strictEqual(fakeTimers.get(timerA1).delay, 3000, 'first red sample must start 3000 ms');
+sandbox.showCriticalAlert('C', txA, keyA, 1000, 17);
 assert.strictEqual(sandbox.xlxVuAlertTimers.get(keyA), timerA1, 're-reading the same timestamp must not reset the timer');
-sandbox.showCriticalAlert('C', txA, keyA, 1250);
+sandbox.showCriticalAlert('C', txA, keyA, 1250, 17);
 let timerA2 = sandbox.xlxVuAlertTimers.get(keyA);
 assert.notStrictEqual(timerA2, timerA1, 'a new red sample must reset the timer');
 assert.strictEqual(fakeTimers.has(timerA1), false, 'the previous timer must be cancelled');
-assert.strictEqual(fakeTimers.get(timerA2).delay, 7000, 'the refreshed timer must still be 7000 ms');
+assert.strictEqual(fakeTimers.get(timerA2).delay, 3000, 'the refreshed timer must still be 3000 ms');
 assert.strictEqual(sandbox.xlxVuAlertEntries.size, 1, 'new red peaks must not duplicate the station row');
 
 const txB = {callsign:'PY2ABC', protocol:'DMR', stream_id:'B1'};
 const keyB = sandbox.trackStream('D', txB);
-sandbox.showCriticalAlert('D', txB, keyB, 2000);
+sandbox.showCriticalAlert('D', txB, keyB, 2000, 17);
 const timerB = sandbox.xlxVuAlertTimers.get(keyB);
-sandbox.showCriticalAlert('C', txA, keyA, 2250);
+sandbox.showCriticalAlert('C', txA, keyA, 2250, 17);
 assert.strictEqual(sandbox.xlxVuAlertTimers.get(keyB), timerB, 'station A peak must not reset station B timer');
 assert.strictEqual(sandbox.xlxVuAlertEntries.size, 2, 'simultaneous alerts must be aggregated');
 
 const expireB = fakeTimers.get(timerB).callback;
 fakeTimers.delete(timerB);
 expireB();
-assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'station B must expire after 7 seconds without a new red sample');
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'station B must expire after 3 seconds without a new red sample');
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyA), true, 'station B expiry must leave station A visible');
-sandbox.showCriticalAlert('D', txB, keyB, 2250);
+sandbox.showCriticalAlert('D', txB, keyB, 2000, 17);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'expired timestamp must not reopen alert');
+sandbox.showCriticalAlert('D', txB, keyB, 1999, 18);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'out-of-order sample must not reopen alert');
+sandbox.showCriticalAlert('D', txB, keyB, 2249, 16);
+assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'normal sample must not reopen alert');
+sandbox.showCriticalAlert('D', txB, keyB, 2250, 17);
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), true, 'a new red peak must reopen the alert for the same active stream after expiry');
 const timerBReopened = sandbox.xlxVuAlertTimers.get(keyB);
-assert.strictEqual(fakeTimers.get(timerBReopened).delay, 7000, 'reopened alert must start a fresh 7000 ms window');
+assert.strictEqual(fakeTimers.get(timerBReopened).delay, 3000, 'reopened alert must start a fresh 3000 ms window');
 
 const txB2 = {callsign:'PY2ABC', protocol:'DMR', stream_id:'B2'};
 const keyB2 = sandbox.trackStream('D', txB2);
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB), false, 'new stream must clear previous stream alert');
 assert.strictEqual(sandbox.xlxVuAlertTimers.has(keyB), false, 'stream replacement must cancel the previous stream timer');
 assert.strictEqual(fakeTimers.has(timerBReopened), false, 'stream replacement must cancel the previous scheduled callback');
-sandbox.showCriticalAlert('D', txB2, keyB2, 3000);
+sandbox.showCriticalAlert('D', txB2, keyB2, 3000, 17);
 assert.strictEqual(sandbox.xlxVuAlertEntries.has(keyB2), true, 'a later red peak must open a fresh alert');
 
 const timerB2 = sandbox.xlxVuAlertTimers.get(keyB2);
@@ -199,18 +207,18 @@ console.log('VU thresholds: 10/10 PASS');
 console.log('Critical alert boundaries: 3/3 PASS');
 console.log('Yellow warning hold transitions: PASS (3000 ms)');
 console.log('VU readout font sizes: PASS (9 px desktop / 8 px mobile)');
-console.log('Critical popup lifecycle: PASS (7-second sliding timer; same-sample dedupe; per-stream expiry; immediate TX-end; simultaneous streams)');
+console.log('Critical popup lifecycle: PASS (3-second sliding timer; same-sample dedupe; per-stream expiry; immediate TX-end; simultaneous streams)');
 NODE
 else
   grep -Fq 'function xlxVuQualityFromSegments(lit)' "$APP" || fail "VU quality classifier is missing"
-  grep -Fq 'const XLX_VU_ALERT_DURATION_MS = 7000;' "$APP" || fail "7-second critical popup duration is missing"
+  grep -Fq 'const XLX_VU_ALERT_DURATION_MS = 3000;' "$APP" || fail "3-second critical popup duration is missing"
   grep -Fq 'const xlxVuAlertTimers = new Map();' "$APP" || fail "per-stream critical popup timers are missing"
   grep -Fq 'const xlxVuAlertLastPeak = new Map();' "$APP" || fail "red-sample timestamp deduplication is missing"
-  grep -Fq "note.textContent='O aviso some 7 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.'" "$APP" || fail "sliding popup note is missing"
+  grep -Fq "note.textContent='O aviso some 3 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.'" "$APP" || fail "sliding popup note is missing"
   grep -Fq 'XLX_VU_POOR_HOLD_MS = 3000' "$APP" || fail "3-second yellow hold is missing"
   grep -Fq 'font-size:9px!important' "$APP" || fail "desktop VU readout font size is missing"
   grep -Fq 'font-size:8px!important' "$APP" || fail "mobile VU readout font size is missing"
-  grep -Fq 'xlxVuShowCriticalAlert(module,activeTx,alertKey,ts)' "$APP" || fail "critical alert trigger with sample timestamp is missing"
+  grep -Fq 'xlxVuShowCriticalAlert(module,activeTx,alertKey,ts,lit)' "$APP" || fail "critical alert trigger with sample timestamp is missing"
   grep -Fq 'xlxVuClearCriticalAlert(previous)' "$APP" || fail "TX-end alert dismissal is missing"
   grep -Fq 'xlx-vu-critical-alert-overlay' "$APP" || fail "center alert overlay is missing"
   grep -Fq 'readout.textContent=quality.text' "$APP" || fail "quality readout is missing"
