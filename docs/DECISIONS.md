@@ -132,3 +132,7 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-27-VU-3S — Alerta crítico somente no vermelho
+
+Substitui o prazo da DEC-2026-12-10-033 por 3.000 ms após a última amostra nova de RMS vermelho (17–18 segmentos). Amarelo, azul, verde, marcador de pico isolado, amostra inválida/obsoleta, repetida ou fora de ordem não abrem nem renovam o alerta. Encerramento/troca de TX limpa imediatamente seu alerta e timer; cada stream mantém prazo independente. Manter última amostra vermelha até fim do stream mesmo após expirar, permitindo reabrir apenas com nova amostra. Nenhum aviso informativo de abertura de TX. Modificação exclusivamente visual: não altera áudio, ganho, protocolos, polling, XLXD ou serviços.
