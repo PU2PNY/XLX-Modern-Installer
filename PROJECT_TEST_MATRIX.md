@@ -94,3 +94,8 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+## TEST-VU-001 — UI-VU-001 / popup crítico 3 s
+
+- `tests/test-tx-audio-quality.sh`: limites 0–16 sem alerta; segmentos 17–18 com alerta; novo vermelho renova 3.000 ms; mesmo timestamp e fora de ordem não renovam nem reabrem; amarelo não abre; multi-TX independente; EOT/troca de stream removem aviso e timer. Confirmar aviso localizado nos seis idiomas.
+- SW: Node syntax e teste atualizado PASS. ENV: cópia isolada do painel, teste com relógio virtual no limite 2.999/3.000 ms, restauração de backup e verificação de amostras não vermelhas/repetidas PASS. PROD: asset servido e Ao Vivo HTTP 200, hash idêntico ao candidato, Nginx/XLXD ativos sem restart. Validação visual/RF pelo operador pendente.
