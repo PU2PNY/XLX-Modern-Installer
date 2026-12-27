@@ -18,3 +18,7 @@ Atualizado em: 2026-12-25
 ## Pendências conhecidas
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
+
+## Correção pendente de integração — UI-VU-001 (2026-12-27)
+
+- SW: teste específico e sintaxe Node PASS. ENV: fixture de produção modificada isoladamente, relógio virtual e restore-copy PASS. PROD: correção visual servida via HTTPS; sem reinício de serviços. Teste em transmissão RF e CI do PR ainda pendentes. A versão declarada permanece 1.5.0.
