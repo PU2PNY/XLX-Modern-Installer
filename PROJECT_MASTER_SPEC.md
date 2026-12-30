@@ -100,3 +100,7 @@ Uma mudança só é aceita se:
 
 ### Integridade do ciclo de stream (CORE-006)
 - **CORE-006** — O fallback de late-entry não pode admitir cabeçalho com SID já ativo, cliente inválido ou cliente já transmissor. Uma entrada promovida é consumível uma única vez, não pode ser reaberta após o fechamento e deve ser limpa antes de reutilizar a estrutura do módulo. Uma transmissão legítima em espera com outro cliente/SID deve continuar elegível. Não modificar bloqueios de 7 s, 300 s, TOT ou exceção do módulo E nesta correção.
+
+
+### Integridade de rotas DCS (CORE-007)
+- **CORE-007** — O áudio DCS não deve retornar a qualquer alias de porta UDP do gateway de origem na mesma combinação callsign completo + endereço IP + módulo. Cada gateway recebe no máximo uma cópia; estações de identidade distinta atrás do mesmo NAT permanecem independentes. Preservar sinalização, keepalives, interlink e protocolos restantes. Atualizar cache de destinos na mudança de stream sem consulta por frame.
