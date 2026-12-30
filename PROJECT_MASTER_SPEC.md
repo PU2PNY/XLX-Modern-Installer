@@ -104,3 +104,7 @@ Uma mudança só é aceita se:
 
 ### Integridade de rotas DCS (CORE-007)
 - **CORE-007** — O áudio DCS não deve retornar a qualquer alias de porta UDP do gateway de origem na mesma combinação callsign completo + endereço IP + módulo. Cada gateway recebe no máximo uma cópia; estações de identidade distinta atrás do mesmo NAT permanecem independentes. Preservar sinalização, keepalives, interlink e protocolos restantes. Atualizar cache de destinos na mudança de stream sem consulta por frame.
+
+
+### Supervisão temporária de realimentação DCS (OPS-008)
+- **OPS-008** — Em incidente de realimentação DCS com SID reescrito, permitir supervisão isolada por prazo absoluto de 24 h, comparando fingerprints de áudio somente em memória. A ação exige mesmo IP remoto e identidade do operador, portas distintas, áudio de saída precedendo retorno, pelo menos 60 quadros em cada direção, 12 fingerprints distintos em comum e sobreposição causal ≥60%, além de duplicidade inequívoca do gateway DCS no snapshot de nós fora do módulo E. Limitar a supressão a pacotes de voz DCS de tamanho/tag, IP/porta/SID exatos, em ambas as direções, com expiração de cinco minutos. Preservar conexões, sinalização, outros protocolos e módulo E; não alterar binário, ganho, firewall preexistente ou dashboard. Registrar métricas e ações em arquivos locais privados limitados; limpar apenas tabela própria ao finalizar. É contenção, não substitui correção definitiva do core.
