@@ -1,0 +1,125 @@
+--- a/src/cdcsprotocol.h
++++ b/src/cdcsprotocol.h
+@@ -85,14 +85,57 @@
+     uint8           m_uiDcsTail[42]; // DCS tail (bytes 58-99: seq counter + marker + text field)
+ };
+ 
+-// Client cache item - stores IPs of DCS clients linked to a module
++// A DCS gateway can change UDP source port during reconnect. Group only
++// exact gateway callsign/module identity at the same address, within this
++// module's cache; unrelated gateways behind the same NAT remain separate.
++struct CDcsClientRoute
++{
++    CCallsign callsign;
++    CIp destination;
++    std::vector<CIp> endpoints;
++    bool hasMaster = false;
++
++    bool Matches(const CCallsign &call, const CIp &ip) const
++    {
++        return callsign == call && destination.GetAddr() == ip.GetAddr();
++    }
++    bool ShouldSend(bool hasOwner, const CIp &owner) const
++    {
++        if ( hasMaster ) return false;
++        if ( hasOwner )
++            for ( const CIp &ip : endpoints )
++                if ( ip == owner ) return false;
++        return true;
++    }
++};
++
++inline void AddDcsClientRoute(std::vector<CDcsClientRoute> &routes,
++                              const CCallsign &call, const CIp &ip, bool master)
++{
++    for ( auto &route : routes )
++    {
++        if ( !route.Matches(call, ip) ) continue;
++        route.endpoints.push_back(ip);
++        route.hasMaster |= master;
++        route.destination = ip; // newest appended connected client
++        return;
++    }
++    CDcsClientRoute route;
++    route.callsign = call;
++    route.destination = ip;
++    route.endpoints.push_back(ip);
++    route.hasMaster = master;
++    routes.push_back(route);
++}
++
++// Client cache item - stores canonical DCS gateway routes per module
+ class CDcsClientCacheItem
+ {
+ public:
+     CDcsClientCacheItem()     { m_bInitialized = false; }
+     ~CDcsClientCacheItem()    {}
+ 
+-    std::vector<CIp>    m_ClientIps;        // IPs of non-master clients on this module
++    std::vector<CDcsClientRoute> m_Routes; // canonical routes including master aliases
+     CTimePoint          m_LastRefresh;      // When cache was last refreshed
+     std::mutex          m_Mutex;            // Protects cache access from race conditions
+     bool                m_bInitialized;     // Track if cache has ever been populated
+--- a/src/cdcsprotocol.cpp
++++ b/src/cdcsprotocol.cpp
+@@ -664,24 +664,26 @@
+ 
+     // Scan clients WITHOUT holding cache lock
+     char moduleId = 'A' + iModId;
+-    std::vector<CIp> freshIps;
++    std::vector<CDcsClientRoute> freshRoutes;
+ 
+     CClients *clients = g_Reflector.GetClients();
+     int index = -1;
+     CClient *client = NULL;
+     while ( (client = clients->FindNextClient(PROTOCOL_DCS, &index)) != NULL )
+     {
+-        // Only cache non-master, non-peer clients on this module
+-        if ( !client->IsAMaster() && !client->IsPeer() && (client->GetReflectorModule() == moduleId) )
+-        {
+-            freshIps.push_back(client->GetIp());
++        // Include master aliases so no endpoint of the same DCS gateway
++        // receives its own voice, even when it reconnects on a new UDP port.
++        if ( !client->IsPeer() && (client->GetReflectorModule() == moduleId) )
++        {
++            AddDcsClientRoute(freshRoutes, client->GetCallsign(),
++                              client->GetIp(), client->IsAMaster());
+         }
+     }
+     g_Reflector.ReleaseClients();
+ 
+     // Write results under cache lock
+     std::lock_guard<std::mutex> lock(m_ClientCache[iModId].m_Mutex);
+-    m_ClientCache[iModId].m_ClientIps.swap(freshIps);
++    m_ClientCache[iModId].m_Routes.swap(freshRoutes);
+     m_ClientCache[iModId].m_LastRefresh.Now();
+     m_ClientCache[iModId].m_bInitialized = true;
+ }
+@@ -693,11 +695,10 @@
+ 
+     // Send to cached clients (cache mutex is TX-thread-only, safe to hold during sends)
+     std::lock_guard<std::mutex> lock(m_ClientCache[iModId].m_Mutex);
+-    for ( const CIp &ip : m_ClientCache[iModId].m_ClientIps )
+-    {
+-        if ( hasOwner && ownerIp == ip )
+-            continue;
+-        m_Socket.SendVoice(buffer, ip);
++    for ( const auto &route : m_ClientCache[iModId].m_Routes )
++    {
++        if ( route.ShouldSend(hasOwner, ownerIp) )
++            m_Socket.SendVoice(buffer, route.destination);
+     }
+ }
+ 
+@@ -735,6 +736,11 @@
+         // check if it's header and update cache
+         if ( packet->IsDvHeader() )
+         {
++            // Refresh route/master identity on every stream transition.
++            {
++                std::lock_guard<std::mutex> lock(m_ClientCache[iModId].m_Mutex);
++                m_ClientCache[iModId].m_bInitialized = false;
++            }
+             // lock order: slot mutex → stream lock (never reverse)
+             std::lock_guard<std::mutex> lock(m_StreamsCache[iModId].m_Mutex);
+             m_StreamsCache[iModId].m_dvHeader = CDvHeaderPacket((const CDvHeaderPacket &)*packet);
