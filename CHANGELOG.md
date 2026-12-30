@@ -547,3 +547,9 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 
 - Agrupa destinos DCS por callsign completo e endereço dentro do módulo; guarda aliases UDP e elimina realimentação do master/owner, sem afetar outras identidades no mesmo NAT. Cache invalidado em cabeçalho novo, sem consulta por frame.
 - ENV: teste de rede isolada baseline vs candidato demonstrou 160→0 pacotes retornando ao alias e duas→uma cópia de voz ao gateway duplicado; outro gateway recebeu áudio. PROD: contenção de emergência, backup/restore, deploy, hash/portas fixas, serviços e HTTP 200 verificados; áudio real e soak pendentes.
+
+
+## Unreleased — OPS-008 / supervisão DCS temporária (2026-12-30)
+
+- Adiciona supervisor de 24 horas para realimentação com SID remapeado, correlação causal de fingerprints AMBE em memória e confirmação de gateway duplicado; supressão de cinco minutos por IP/porta/SID de voz, sem reiniciar XLXD ou desconectar estações.
+- Registra eventos locais limitados, estado e contadores; remove somente a tabela dedicada ao final. SW autoteste PASS; PROD primeira ação automática observada. Soak de 24 h e investigação definitiva pendentes; unidade transitória não sobrevive reboot.
