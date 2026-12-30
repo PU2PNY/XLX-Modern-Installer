@@ -94,3 +94,6 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+
+| TEST-CORE-006 | CORE-006 | Rejeição de SID ativo e cliente master, admissão de outra entrada, promoção única e fechamento sem reabertura | ENV: fixture direta das classes CReflector/CClient em namespace isolado; baseline DExtra aceitou collision=1/master=1 e reopened=1; candidato collision=0/master=0/legitimate=1/promoted=1/reopened=0 em DExtra, G3, YSF, DMR e módulo E. Teste de tráfego sintético inicial inconclusivo. | PASS (ENV fixture) / PENDENTE (HW/áudio/soak) |
