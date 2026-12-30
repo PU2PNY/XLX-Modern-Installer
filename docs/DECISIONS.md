@@ -132,3 +132,8 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2026-12-30-039 — Late entry não pode reabrir um stream consumido
+
+Incidente #183: rejeitar no fallback TryLateEntry identificador já ativo e cliente já transmissor; consumir a entrada pendente no encerramento e impedir sua segunda promoção. Preservar a admissão da próxima transmissão de outro cliente. A regra de rajadas distintas não deve confundir SID repetido com novo PTT. A correção de integridade vale inclusive no módulo E; os tempos de penalidade e a exceção do módulo E não mudam. Não atribuir a falha a um operador sem evidência independente. Aplicação somente sobre o core 2.7.2 e cadeia local exata da referência; nenhuma troca de codec ou ganho.
