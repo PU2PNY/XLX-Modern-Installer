@@ -11,3 +11,10 @@ Baseline: collision=1, master=1, legitimate=1, promoted=1, reopened=1. Candidate
 ## Rollback
 
 Before any swap, back up the exact binary and configuration outside public Git, verify SHA-256 via restoration to a separate file, preserve mode/ownership, install atomically, restart only XLXD and confirm fixed configured listening ports, live process hash, and services. Do not compare ephemeral outbound UDP ports between restarts. If checks fail, restore the original executable atomically and restart. Keep history, audio gains, transcoder and panel untouched.
+
+
+## CORE-007 follow-up: DCS duplicate aliases
+
+The 20:02 local incident used two UDP sessions of the same DCS gateway. Packet metadata and in-memory AMBE fingerprints confirmed feedback from one port to the other. Apply `patches/xlxd-2.7.2-dcs-alias-guard.patch` on top of CORE-006, not pristine upstream. Build cdcsprotocol.cpp and cprotocols.cpp after the header change. Candidate SHA-256 `44baff677dfc8590d3cb117ac242e06ca14d2ae54d07d5f307cffdd8630e2bc6`.
+
+Use `tests/dcs-alias-wire-test.py` only in a private network/mount/PID namespace with loopback address matching the isolated lab config, a foreground variant of main, and no external routes. Its synthetic three-client fixture intentionally shares one source address with different UDP ports and two duplicate identities. Baseline result `alias_echo=160 duplicate_egress=1 distinct_gateway=1`; candidate `alias_echo=0 duplicate_egress=0 distinct_gateway=1`. Verify these outputs and the start/close logs. This is a network regression, not HW or acoustic validation. Follow the same backup/restore and fixed-port gates as CORE-006. Production emergency voice filters were removed after deployment.
