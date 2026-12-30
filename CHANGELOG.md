@@ -541,3 +541,9 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Rejeita fallback com SID já aberto ou transmissor já master e impede nova promoção de uma entrada consumida. Limpa o pendente associado antes da reutilização do stream.
 - Mantém a entrada tardia legítima de outro cliente/SID. Não modifica codec, parâmetros de áudio, TOT, limiares do bloqueio PTT ou exceção de penalidade do módulo E.
 - ENV: regressão direta do defeito original e variantes por protocolo PASS. PROD: backup/restore, restart, hash do binário ativo, 14 portas fixas, serviços, reconexões e HTTP 200 verificados. Gate inicial de portas efêmeras causou rollback e foi corrigido; validação de voz real e soak pendentes. Ref. #183.
+
+
+## Unreleased — CORE-007 / DCS duplicate endpoint feedback (2026-12-30)
+
+- Agrupa destinos DCS por callsign completo e endereço dentro do módulo; guarda aliases UDP e elimina realimentação do master/owner, sem afetar outras identidades no mesmo NAT. Cache invalidado em cabeçalho novo, sem consulta por frame.
+- ENV: teste de rede isolada baseline vs candidato demonstrou 160→0 pacotes retornando ao alias e duas→uma cópia de voz ao gateway duplicado; outro gateway recebeu áudio. PROD: contenção de emergência, backup/restore, deploy, hash/portas fixas, serviços e HTTP 200 verificados; áudio real e soak pendentes.
