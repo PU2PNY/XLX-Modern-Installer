@@ -1,0 +1,45 @@
+--- a/src/creflector.cpp
++++ b/src/creflector.cpp
+@@ -682,6 +682,16 @@
+         std::cout << "Closing stream of module " << module << std::endl;
+     }
+ 
++    // A promoted pending entry is consumed by this stream, not a candidate
++    // for the next stream. Clear it before the module storage is reused.
++    const int closingModuleIdx = GetModuleIndex(GetStreamModule(stream));
++    if ( closingModuleIdx >= 0 )
++    {
++        std::lock_guard<std::mutex> lock(m_PendingMutex[closingModuleIdx]);
++        CPendingEntry &pending = m_PendingEntries[closingModuleIdx];
++        if ( pending.IsActive() && pending.GetStreamId() == stream->GetStreamId() )
++            pending.Clear();
++    }
+     // close stream — resets state and releases transcoder stream
+     stream->Close();
+ 
+@@ -725,7 +735,12 @@
+ 
+ bool CReflector::TryLateEntry(CDvHeaderPacket *DvHeader, CClient *client)
+ {
++    // Late entry is only for a different, valid waiting transmission.
++    // A duplicate header or a client already transmitting is not a new PTT.
++    // Never stash an already-open SID for promotion after its own close.
+     // clients MUST be locked by caller
++    if ( !m_Clients.IsClient(client) || client->IsAMaster() ||
++         DvHeader->GetStreamId() == 0 || IsStreamOpen(DvHeader) ) return false;
+     if ( IsTotBlocked(&(client->GetIp()), true) ) return false;
+     if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;
+     char module = DvHeader->GetRpt2Module();
+@@ -852,6 +867,13 @@
+         return;
+     }
+ 
++    // Promoted entries are never eligible for a second promotion.
++    if ( pending.IsPromoted() || IsStreamOpen(pending.GetHeader()) )
++    {
++        pending.Clear();
++        ReleaseClients();
++        return;
++    }
+     // re-validate client
+     CClient *client = pending.GetClient();
