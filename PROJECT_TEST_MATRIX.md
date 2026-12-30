@@ -94,3 +94,12 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+
+| TEST-CORE-006 | CORE-006 | Rejeição de SID ativo e cliente master, admissão de outra entrada, promoção única e fechamento sem reabertura | ENV: fixture direta das classes CReflector/CClient em namespace isolado; baseline DExtra aceitou collision=1/master=1 e reopened=1; candidato collision=0/master=0/legitimate=1/promoted=1/reopened=0 em DExtra, G3, YSF, DMR e módulo E. Teste de tráfego sintético inicial inconclusivo. | PASS (ENV fixture) / PENDENTE (HW/áudio/soak) |
+
+
+| TEST-CORE-007 | CORE-007 | Três sessões DCS no mesmo IP: duas do mesmo gateway, terceira distinta; transmitir pela primeira e pela terceira | ENV wire fixture: original 160 quadros de retorno ao alias e 120 quadros para cada sessão duplicada na outra TX; candidato 0 ao alias, 160 para gateway distinto, 120 únicos para um destino canônico; 3 ACK em ambos; abertura/fechamento PASS. | PASS (ENV wire) / PENDENTE (HW/soak) |
+
+
+| TEST-OPS-008 | OPS-008 | SID distinto, mesma voz refletida entre aliases; negativo para silêncio, outro IP, outra identidade, mesma porta e causalidade inválida; conferir SID wire e parse | SW: `python3 scripts/xlx026-dcs-feedback-guard.py --self-test` PASS. PROD: captura observou reflexão com SID remapeado; supervisor em execução detectou automaticamente novo fluxo com 74 fingerprints distintos e 72,5% de sobreposição causal, 103/102 quadros e aplicou supressão exata. | PASS (SW e ação PROD observada); PENDENTE (soak 24 h, HW, testes de regressão RF, reboot e cleanup final) |

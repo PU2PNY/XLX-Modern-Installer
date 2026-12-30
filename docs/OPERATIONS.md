@@ -88,3 +88,8 @@ O campo de redes do RadioID representa redes cadastradas/suportadas pela repetid
 - O coletor atualiza o JSON no timer já existente de dois minutos; a interface reaproveita o refresh atual de 60 segundos. Não criar timer, endpoint de polling ou consulta externa adicional.
 
 - O bootstrap automático é limitado aos últimos sete dias; não iniciar replay integral do journal dentro do timer de dois minutos. Mês e ano ficam parciais antes da data inicial persistida. Backfill mais antigo exige execução separada, medição de duração/CPU e autorização.
+
+
+## Supervisão emergencial DCS (OPS-008)
+
+`python3 scripts/xlx026-dcs-feedback-guard.py --self-test` verifica o detector antes de qualquer instalação. Executar como serviço isolado somente por prazo absoluto de incidente, com `--interface`, `--local-ip` e `--deadline` (epoch UTC), após validar interface/endereço e regra `nft -c`. Requer tcpdump e nftables. O script usa o snapshot de nós, não grava áudio nem PCAP; eventos privados e status em `/var/lib/xlx026-dcs-feedback-guard`, arquivos com rotação limitada. A supervisão não substitui a lógica normal de PTT/TOT. Caso instalado com unidade transitória `xlx026-dcs-feedback-guard`, verificar `systemctl status xlx026-dcs-feedback-guard` e consultar `status.json`. Rollback: parar exclusivamente a unidade, verificar que a tabela `inet xlx026_dcs_feedback_guard` foi removida e, apenas se ainda existir, remover essa tabela dedicada. Nunca limpar ruleset inteiro. Um reboot encerra unidade transitória; não tratar como soak completo. Não automatizar edição do core com base nesses eventos; investigar, testar e versionar separadamente.

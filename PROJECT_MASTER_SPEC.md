@@ -96,3 +96,15 @@ Uma mudança só é aceita se:
 - **UI-018** — Layout responsivo genérico (`dashboard/assets/header-layout-v5.css`, carregado por último): menu em 1 linha ≥1180px, grade em 821–1179px, cartões de Módulos/Conectados no celular, rótulos ≥10px, rodapé com quebra, botão MENU de 44px e `prefers-reduced-motion`. Seletores restritos ao HTML real do instalador; nenhuma regra exclusiva do XLX026 (bolha WhatsApp, consulta Anatel, título Brasil).
 - **UI-019** — Rótulos de módulo e protocolo são apenas de exibição e editáveis (`radio.module_labels`, padrão `DV <letra>`; `radio.protocol_labels`). A letra do módulo e o valor canônico do protocolo (`protocol_key()`) permanecem como chave de filtros e lógica, incluindo a regra do módulo C compartilhado (`mod==='?'` + DMR → `C`).
 - **UI-020** — O instalador genérico não contém vazamentos do XLX026: TG DMR por módulo derivado da configuração (`radio.dmr_module_tg_base`, padrão 4000), link da Anatel somente quando o país configurado é Brasil, sem rotas `suporte`/`noticias` no builder i18n e sem menu/seções de Suporte ou ANATEL em `safari9-test.html`.
+
+
+### Integridade do ciclo de stream (CORE-006)
+- **CORE-006** — O fallback de late-entry não pode admitir cabeçalho com SID já ativo, cliente inválido ou cliente já transmissor. Uma entrada promovida é consumível uma única vez, não pode ser reaberta após o fechamento e deve ser limpa antes de reutilizar a estrutura do módulo. Uma transmissão legítima em espera com outro cliente/SID deve continuar elegível. Não modificar bloqueios de 7 s, 300 s, TOT ou exceção do módulo E nesta correção.
+
+
+### Integridade de rotas DCS (CORE-007)
+- **CORE-007** — O áudio DCS não deve retornar a qualquer alias de porta UDP do gateway de origem na mesma combinação callsign completo + endereço IP + módulo. Cada gateway recebe no máximo uma cópia; estações de identidade distinta atrás do mesmo NAT permanecem independentes. Preservar sinalização, keepalives, interlink e protocolos restantes. Atualizar cache de destinos na mudança de stream sem consulta por frame.
+
+
+### Supervisão temporária de realimentação DCS (OPS-008)
+- **OPS-008** — Em incidente de realimentação DCS com SID reescrito, permitir supervisão isolada por prazo absoluto de 24 h, comparando fingerprints de áudio somente em memória. A ação exige mesmo IP remoto e identidade do operador, portas distintas, áudio de saída precedendo retorno, pelo menos 60 quadros em cada direção, 12 fingerprints distintos em comum e sobreposição causal ≥60%, além de duplicidade inequívoca do gateway DCS no snapshot de nós fora do módulo E. Limitar a supressão a pacotes de voz DCS de tamanho/tag, IP/porta/SID exatos, em ambas as direções, com expiração de cinco minutos. Preservar conexões, sinalização, outros protocolos e módulo E; não alterar binário, ganho, firewall preexistente ou dashboard. Registrar métricas e ações em arquivos locais privados limitados; limpar apenas tabela própria ao finalizar. É contenção, não substitui correção definitiva do core.
