@@ -94,3 +94,6 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+## TEST-TX-POLICY-20261231 — PENDENTE
+Reproduzir TX curto e mesmo SID em aberturas reais, três infrações, igualdade de 3 s, TX normal, terceiros, expiração sem prorrogação, módulo E, TOT 180 s, late entry, protocolos e interlink, painel/desbloqueio manual, áudio, reconexão, rollback. Separar SW/ENV/PROD/HW.
