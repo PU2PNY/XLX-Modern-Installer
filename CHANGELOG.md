@@ -534,3 +534,8 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Deduplica SID, ignora cabeçalhos duplicados, late-entry órfão e streams simultâneos para evitar falso positivo.
 - Adiciona consulta e desbloqueio individual ADMIN em <private-admin> com sessão, CSRF, senha, confirmação e auditoria; sudoers limitado às duas ações.
 - PR #179 merged; candidato PROD 630e1ef3… implantado, XOMBE V13 preservado. Build, C++/helper, TOT180, DMR TX Pause e CI PASS. Primeiro evento RF real ainda pendente.
+
+
+### 2026-12-31 — XLX026 custom core TX policy
+- Centralize independent ping-pong (3 consecutive gaps <3 s → 7 s TX-only) and rapid loop (4 short streams → 300 s TX-only) across protocol handlers, including late-entry, with module E exempt except existing 180 s TOT. Retain prior DCS alias fix, panel block state and manual release. Existing short threshold <=10 s, gap <=2 s, episode <=45 s; longer simultaneous penalty wins.
+- SW/ENV regression and PROD operational health passed; RF enforcement not yet verified. Production binary and rollback identities documented in PROJECT_RELEASE_STATUS.
