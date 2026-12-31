@@ -94,3 +94,15 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+## TEST-TX-POLICY-20261231 — PENDENTE
+Reproduzir TX curto e mesmo SID em aberturas reais, três infrações, igualdade de 3 s, TX normal, terceiros, expiração sem prorrogação, módulo E, TOT 180 s, late entry, protocolos e interlink, painel/desbloqueio manual, áudio, reconexão, rollback. Separar SW/ENV/PROD/HW.
+
+
+### TX policy 2026-12-31 — evidence (SW/ENV)
+- SW PASS: deterministic test of 3 consecutive gaps <3 s, reset >=3 s, 4 short streams, repeated SID, duplicate event deduplication, separate station/module, E exemption.
+- ENV PASS: isolated DCS UDP: 4 short streams, 300 s block, fifth refused, blocked client continued RX, manual release, E exempt. Actual 7 s ping-pong block and expiry verified by alternating DCS transmissions.
+- ENV PASS: prior DCS alias/echo guard regression (zero alias echo and independent egress). D-STAR↔YSF and M17 native bidirectional regression; D-STAR/M17/P25 audio synthetic cross-mode and NXDN outbound frames, TG4003.
+- DOC: all twelve protocol handlers checked use common OpenStream/TryLateEntry; TOT source retains 180 seconds. Real RF and full-duration TOT not validated by these tests. NXDN input not separately exercised.
+
+- ENV PASS: DMR MMDVM UDP, isolated HTTP directory fixture with two synthetic identities. Four 22-burst streams forwarded (24 DMRD packets each), fourth triggers 300 s TX block, fifth refused, peer TX still received by blocked station. No live IDs or RF used.

@@ -132,3 +132,6 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2026-12-31-TX — Política TX consolidada
+Operador confirmou TOT 180 s em todos os módulos e protocolos, inclusive E; módulo E isento das duas penalidades. Três câmbios consecutivos com intervalo <3 s geram 7 s de impedimento TX; quatro TX curtos consecutivos geram 300 s. Preservar link, RX, controle e demais estações. Manter detector de rajadas com limites já usados (TX <=10 s, gap <=2 s, sequência <=45 s); contar aberturas reais inclusive Late Entry, não cabeçalhos duplicados. A penalidade começa após encerramento do TX que completou a sequência; intervalo >=3 s zera contador individual de câmbio. Se ambas disparam no mesmo TX, prevalece a duração maior. Não declarar PROD sem gates.

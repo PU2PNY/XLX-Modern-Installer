@@ -1,0 +1,396 @@
+--- a/src/cgatekeeper.cpp
++++ b/src/cgatekeeper.cpp
+@@ -48,6 +48,9 @@
+ ////////////////////////////////////////////////////////////////////////////////////////
+ 
+ CGateKeeper g_GateKeeper;
++#include "txpolicy.h"
++static txpolicy::Module txPolicy[NB_OF_MODULES];
++static double txSeconds(std::chrono::steady_clock::time_point t) { return std::chrono::duration<double>(t.time_since_epoch()).count(); }
+ 
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+@@ -515,198 +518,36 @@
+     return shouldDisconnect;
+ }
+ 
+-void CGateKeeper::ReportRapidStreamOpen(
+-    char module, const CCallsign &myCallsign, int protocol, uint16 streamId)
+-{
+-    if ( protocol == PROTOCOL_XLX || !IsRapidLoopModule(module) ) return;
++void CGateKeeper::ReportRapidStreamOpen(char module,const CCallsign &myCallsign,int protocol,uint16 streamId)
++{
++    if (!IsRapidLoopModule(module)) return;
+     std::lock_guard<std::mutex> lock(m_LoopMutex);
+-
+-    bool pruned = false;
+-    for ( auto it = m_RapidLoopBlocks.begin(); it != m_RapidLoopBlocks.end(); )
+-    {
+-        if ( it->second.m_BlockUntil.DurationSinceNow() >= 0.0 )
+-        {
+-            it = m_RapidLoopBlocks.erase(it);
+-            pruned = true;
+-        }
+-        else ++it;
+-    }
+-    if ( pruned ) WriteRapidLoopStateFiles();
+-
+-    CRapidLoopHistory &history = m_RapidStreamHistory[module - 'A'];
+-    const auto now = std::chrono::steady_clock::now();
+-    const bool sameIdentity = history.m_bValid &&
+-        history.m_LastCallsign.HasSameCallsign(myCallsign) &&
+-        history.m_LastProtocol == protocol;
+-
+-    // A duplicate header for the currently open SID is the same stream.
+-    if ( history.m_bOpen )
+-    {
+-        if ( history.m_OpenCallsign.HasSameCallsign(myCallsign) &&
+-             history.m_OpenProtocol == protocol &&
+-             history.m_OpenSid == streamId )
+-            return;
+-
+-        // Concurrent streams on one module are not a consecutive PTT loop.
+-        // Reset and ignore the overlap rather than attributing either close
+-        // to the wrong owner or counting simultaneous transmissions.
+-        history.m_bOpen = false;
+-        history.m_OpenSid = 0;
+-        history.m_bValid = false;
+-        history.m_Consecutive = 0;
+-        history.m_RecentSidCount = 0;
+-        history.m_RecentSidNext = 0;
+-        return;
+-    }
+-
+-    if ( sameIdentity )
+-    {
+-        const double gap = std::chrono::duration<double>(now - history.m_LastCloseTime).count();
+-        const double sequenceAge = std::chrono::duration<double>(now - history.m_SequenceStartTime).count();
+-        if ( gap < 0.0 || gap > RAPID_LOOP_MAX_GAP_SECONDS ||
+-             history.m_LastDurationSeconds > RAPID_LOOP_MAX_TX_SECONDS ||
+-             sequenceAge < 0.0 || sequenceAge > RAPID_LOOP_SEQUENCE_SECONDS )
+-        {
+-            history.m_bValid = false;
+-            history.m_Consecutive = 0;
+-            history.m_RecentSidCount = 0;
+-            history.m_RecentSidNext = 0;
+-        }
+-        else
+-        {
+-            for ( unsigned i = 0; i < history.m_RecentSidCount; ++i )
+-            {
+-                if ( history.m_RecentSids[i] == streamId )
+-                {
+-                    // Reused SID within the same sequence is a retry/late
+-                    // entry, not a new PTT. Reset conservatively and ignore.
+-                    history.m_bValid = false;
+-                    history.m_Consecutive = 0;
+-                    history.m_RecentSidCount = 0;
+-                    history.m_RecentSidNext = 0;
+-                    return;
+-                }
+-            }
+-        }
+-    }
+-    else
+-    {
+-        history.m_bValid = false;
+-        history.m_Consecutive = 0;
+-        history.m_RecentSidCount = 0;
+-        history.m_RecentSidNext = 0;
+-    }
+-
+-    history.m_OpenCallsign = myCallsign;
+-    history.m_OpenProtocol = protocol;
+-    history.m_OpenSid = streamId;
+-    history.m_OpenTime = now;
+-    history.m_bOpen = true;
+-
+-    if ( history.m_RecentSidCount < 4 )
+-        history.m_RecentSids[history.m_RecentSidCount++] = streamId;
+-    else
+-    {
+-        history.m_RecentSids[history.m_RecentSidNext] = streamId;
+-        history.m_RecentSidNext = (history.m_RecentSidNext + 1) % 4;
+-    }
+-}
+-
+-
+-void CGateKeeper::ReportRapidStreamClose(
+-    char module, const CCallsign &myCallsign, int protocol, uint16 streamId,
+-    const std::chrono::steady_clock::time_point &closeTime)
+-{
+-    if ( protocol == PROTOCOL_XLX || !IsRapidLoopModule(module) ) return;
++    char call[CALLSIGN_LEN+1] = {};
++    myCallsign.GetCallsignString(call);
++    if (!*call) return;
++    txPolicy[module-'A'].start(call,streamId,txSeconds(std::chrono::steady_clock::now()));
++}
++void CGateKeeper::ReportRapidStreamClose(char module,const CCallsign &myCallsign,int protocol,uint16 streamId,const std::chrono::steady_clock::time_point &closeTime)
++{
++    if (!IsRapidLoopModule(module)) return;
+     std::lock_guard<std::mutex> lock(m_LoopMutex);
+-    CRapidLoopHistory &history = m_RapidStreamHistory[module - 'A'];
+-
+-    if ( !history.m_bOpen ||
+-         !history.m_OpenCallsign.HasSameCallsign(myCallsign) ||
+-         history.m_OpenProtocol != protocol ||
+-         history.m_OpenSid != streamId )
+-    {
+-        // Orphaned close, mismatched SID/owner or late-entry without a
+-        // matching admitted open: reset, never count it as another PTT.
+-        history.m_bOpen = false;
+-        history.m_OpenSid = 0;
+-        history.m_Consecutive = 0;
+-        history.m_bValid = false;
+-        history.m_RecentSidCount = 0;
+-        history.m_RecentSidNext = 0;
+-        return;
+-    }
+-
+-    const double duration =
+-        std::chrono::duration<double>(closeTime - history.m_OpenTime).count();
+-    const double gap =
+-        std::chrono::duration<double>(history.m_OpenTime - history.m_LastCloseTime).count();
+-    const bool sameIdentity = history.m_bValid &&
+-        history.m_LastCallsign.HasSameCallsign(myCallsign) &&
+-        history.m_LastProtocol == protocol;
+-    const double sequenceAge =
+-        std::chrono::duration<double>(closeTime - history.m_SequenceStartTime).count();
+-    const bool sequenceContinues = sameIdentity &&
+-        gap >= 0.0 && gap <= RAPID_LOOP_MAX_GAP_SECONDS &&
+-        history.m_LastDurationSeconds <= RAPID_LOOP_MAX_TX_SECONDS &&
+-        sequenceAge >= 0.0 && sequenceAge <= RAPID_LOOP_SEQUENCE_SECONDS;
+-    const bool shortTx = duration >= 0.0 && duration <= RAPID_LOOP_MAX_TX_SECONDS;
+-
+-    if ( shortTx )
+-    {
+-        if ( sequenceContinues )
+-            history.m_Consecutive++;
+-        else
+-        {
+-            history.m_Consecutive = 1;
+-            history.m_SequenceStartTime = history.m_OpenTime;
+-        }
+-    }
+-    else
+-    {
+-        history.m_Consecutive = 0;
+-        history.m_RecentSidCount = 0;
+-        history.m_RecentSidNext = 0;
+-    }
+-
+-    history.m_OpenSid = 0;
+-    history.m_bOpen = false;
+-
+-    if ( history.m_Consecutive >= RAPID_LOOP_REQUIRED_TX )
+-    {
+-        CRapidLoopKey key;
+-        key.m_Callsign = myCallsign;
+-        key.m_Module = module;
+-        key.m_Protocol = protocol;
+-        CRapidLoopBlock &block = m_RapidLoopBlocks[key];
+-
+-        // A retry while blocked never reaches this path; never extend a
+-        // still-active penalty if another protocol path reaches it.
+-        if ( !block.m_bActive || block.m_BlockUntil.DurationSinceNow() >= 0.0 )
+-        {
+-            block.m_BlockUntil.SetFutureSeconds(RAPID_LOOP_BLOCK_SECONDS);
+-            block.m_ExpiresAtUnix = std::time(NULL) + RAPID_LOOP_BLOCK_SECONDS;
+-            block.m_bActive = true;
+-            block.m_bDropEverLogged = false;
+-            WriteRapidLoopStateFiles();
+-            std::cout << "Rapid loop: " << myCallsign << " module " << module
+-                      << " protocol " << protocol << " - four short TX; new TX "
+-                      << "blocked for " << RAPID_LOOP_BLOCK_SECONDS
+-                      << "s; link kept online" << std::endl;
+-        }
+-        history.m_Consecutive = 0;
+-        history.m_bValid = false;
+-        history.m_RecentSidCount = 0;
+-        history.m_RecentSidNext = 0;
+-    }
+-
+-    history.m_LastCallsign = myCallsign;
+-    history.m_LastProtocol = protocol;
+-    history.m_LastCloseTime = closeTime;
+-    history.m_LastDurationSeconds = duration;
+-    history.m_bValid = true;
+-}
+-
++    char call[CALLSIGN_LEN+1] = {};
++    myCallsign.GetCallsignString(call);
++    unsigned seconds=txPolicy[module-'A'].finish(call,streamId,txSeconds(closeTime));
++    if (!seconds) return;
++    CRapidLoopKey key;
++    key.m_Callsign=myCallsign; key.m_Module=module; key.m_Protocol=protocol;
++    CRapidLoopBlock &block=m_RapidLoopBlocks[key];
++    if(block.m_bActive && -block.m_BlockUntil.DurationSinceNow()>=seconds) return;
++    block.m_BlockUntil.SetFutureSeconds(seconds);
++    block.m_ExpiresAtUnix=std::time(NULL)+seconds;
++    block.m_bActive=true; block.m_bDropEverLogged=false;
++    for(auto it=m_RapidLoopBlocks.begin();it!=m_RapidLoopBlocks.end();) {
++        if(!it->second.m_bActive || it->second.m_BlockUntil.DurationSinceNow()>=0) it=m_RapidLoopBlocks.erase(it); else ++it;
++    }
++    WriteRapidLoopStateFiles();
++    std::cout << (seconds==300 ? "Rapid loop: " : "Ping-pong: ") << myCallsign << " module " << module << " TX blocked for " << seconds << "s; link kept online" << std::endl;
++}
+ 
+ void CGateKeeper::WriteRapidLoopStateFiles()
+ {
+@@ -745,14 +586,19 @@
+ 
+ bool CGateKeeper::IsRapidLoopSuppressed(const CCallsign &myCallsign, char module, int protocol)
+ {
+-    if ( protocol == PROTOCOL_XLX || !IsRapidLoopModule(module) ) return false;
++    if ( !IsRapidLoopModule(module) ) return false;
+     std::lock_guard<std::mutex> lock(m_LoopMutex);
+     CRapidLoopKey key;
+     key.m_Callsign = myCallsign;
+     key.m_Module = module;
+     key.m_Protocol = protocol;
+-    auto it = m_RapidLoopBlocks.find(key);
+-    if ( it == m_RapidLoopBlocks.end() || !it->second.m_bActive ) return false;
++    auto it = m_RapidLoopBlocks.end();
++    for (auto i=m_RapidLoopBlocks.begin();i!=m_RapidLoopBlocks.end();++i) {
++        if(i->first.m_Module==module && i->first.m_Callsign.HasSameCallsign(myCallsign) && i->second.m_bActive &&
++           i->second.m_BlockUntil.DurationSinceNow()<0 &&
++           (it==m_RapidLoopBlocks.end() || i->second.m_ExpiresAtUnix>it->second.m_ExpiresAtUnix)) it=i;
++    }
++    if (it == m_RapidLoopBlocks.end()) return false;
+ 
+     // ADMIN release is queued by the authenticated helper and consumed
+     // atomically on this exact identity's next TX header.
+@@ -760,7 +606,7 @@
+     myCallsign.GetCallsignString(callText);
+     const std::string stateDir = XLX_LOOP_STATE_DIR;
+     const std::string wanted = std::string(callText) + " " +
+-        module + " " + std::to_string(protocol);
++        module + " " + std::to_string(it->first.m_Protocol);
+     const std::string lockPath = stateDir + "/loop-unblock.lock";
+     const std::string requestPath = stateDir + "/loop-unblock";
+     const std::string requestTmp = stateDir + "/loop-unblock.tmp";
+--- a/src/creflector.cpp
++++ b/src/creflector.cpp
+@@ -41,8 +41,7 @@
+     return key;
+ }
+ bool pausedDmr(const CClient *client, const CCallsign &user) {
+-    return txpause::enabled() && client && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
+-        reconnectStations.blocked(stationKey(user), txpause::Clock::now());
++    return false;
+ }
+ // Called only on entry into a new pause, under the clients lock.
+ void publishPauses(txpause::Time now) {
+@@ -290,6 +289,7 @@
+ 
+     // get the module's queue
+     char module = DvHeader->GetRpt2Module();
++    if (g_GateKeeper.IsCallsignLoopBlocked(DvHeader->GetMyCallsign(), NULL, module, client->GetProtocol())) return NULL;
+     CPacketStream *stream = GetStream(module);
+     if ( stream == NULL )
+     {
+@@ -311,8 +311,9 @@
+         client->Heard();
+         rapidCallsign = stream->GetUserCallsign();
+         rapidProtocol = client->GetProtocol();
++        g_GateKeeper.ReportRapidStreamOpen(module, rapidCallsign, rapidProtocol, DvHeader->GetStreamId());
+         retStream = stream;
+-        if (txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++        if (false && txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
+             client->GetCallsign().HasSameCallsign(DvHeader->GetMyCallsign()))
+             static_cast<CDmrmmdvmClient *>(client)->reconnectSession.begin(
+                 DvHeader->GetStreamId(), txpause::Clock::now());
+@@ -373,7 +374,6 @@
+     // buffered in the stream's pre-codec ring buffer (by CPacketStream::Push
+     // under the stream lock) and replayed through the transcoder in Phase 3.
+     ReleaseClients();
+-    g_GateKeeper.ReportRapidStreamOpen(module, rapidCallsign, rapidProtocol, stream->GetStreamId());
+ 
+     // Decide whether a transcode is required. We engage AMBEd iff a
+     // codec needed by some client on the module is NOT already
+@@ -628,7 +628,7 @@
+         packetCount = stream->GetPacketCount();
+         clientIsPeer = client->IsPeer();
+         clientProtocol = client->GetProtocol();
+-        if (txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
++        if (false && txpause::enabled() && client->GetProtocol() == PROTOCOL_DMRMMDVM &&
+             client->GetCallsign().HasSameCallsign(userCallsign)) {
+             const auto now = txpause::Clock::now();
+             const auto call = stationKey(userCallsign);
+@@ -670,13 +670,6 @@
+     if ( hadClient )
+     {
+         g_GateKeeper.ReportRapidStreamClose(module, userCallsign, clientProtocol, stream->GetStreamId(), streamEotTime);
+-        shouldDisconnect = !startedTxPause && g_GateKeeper.ReportStreamClose(
+-            module,
+-            userCallsign,
+-            packetCount,
+-            clientIsPeer
+-        );
+-
+         g_Reflector.OnStreamClose(userCallsign);
+ 
+         std::cout << "Closing stream of module " << module << std::endl;
+@@ -744,6 +737,7 @@
+     if ( IsTotBlocked(&(client->GetIp()), true) ) return false;
+     if (pausedDmr(client, DvHeader->GetMyCallsign())) return false;
+     char module = DvHeader->GetRpt2Module();
++    if (g_GateKeeper.IsCallsignLoopBlocked(DvHeader->GetMyCallsign(), NULL, module, client->GetProtocol())) return false;
+     int idx = GetModuleIndex(module);
+     if ( idx < 0 )
+         return false;
+@@ -878,7 +872,7 @@
+     CClient *client = pending.GetClient();
+ 
+     if ( !m_Clients.IsClient(client) || client->IsAMaster() ||
+-         pausedDmr(client, pending.GetHeader()->GetMyCallsign()) ||
++         g_GateKeeper.IsCallsignLoopBlocked(pending.GetHeader()->GetMyCallsign(), NULL, GetModuleLetter(moduleIdx), client->GetProtocol()) ||
+          IsTotBlocked(&(client->GetIp()), true) )
+     {
+         std::cout << "Late entry: client no longer valid on module " << GetModuleLetter(moduleIdx) << std::endl;
+@@ -895,6 +889,7 @@
+         // mark client as master
+         client->SetMasterOfModule(GetModuleLetter(moduleIdx));
+         client->Heard();
++        g_GateKeeper.ReportRapidStreamOpen(GetModuleLetter(moduleIdx), pending.GetHeader()->GetMyCallsign(), client->GetProtocol(), pending.GetHeader()->GetStreamId());
+ 
+         // The header is emitted by AttachCodecStream() below via the new
+         // m_bHasPendingHeader mechanism (set inside Open()). We previously
+--- /dev/null
++++ b/src/txpolicy.h
+@@ -0,0 +1,35 @@
++#pragma once
++#include <map>
++#include <string>
++#include <cstdint>
++#include <algorithm>
++namespace txpolicy {
++struct Station { unsigned strikes=0; double seen=0; };
++struct Module {
++ bool open=false, previous=false; std::string user,last; uint16_t sid=0;
++ double begun=0, ended=0, seq=0; unsigned shorts=0; bool violation=false;
++ std::map<std::string,Station> stations;
++ void start(const std::string& call,uint16_t id,double now) {
++  if (!id || open) return;
++  for(auto i=stations.begin();i!=stations.end();) { if(now-i->second.seen>600) i=stations.erase(i); else ++i; }
++  if(stations.size()>=2048 && !stations.count(call)) { auto oldest=stations.begin(); for(auto i=stations.begin();i!=stations.end();++i) if(i->second.seen<oldest->second.seen) oldest=i; stations.erase(oldest); }
++  auto &s=stations[call]; s.seen=now;
++  const double gap=now-ended;
++  violation=previous && gap>=0 && gap<3;
++  if(!violation) s.strikes=0;
++  if(!previous || last!=call || gap<0 || gap>2 || now-seq>45) { shorts=0; seq=now; }
++  user=call; sid=id; begun=now; open=true;
++ }
++ unsigned finish(const std::string& call,uint16_t id,double now) {
++  if(!open || user!=call || sid!=id) return 0;
++  open=false; if(now<begun) now=begun;
++  auto &s=stations[call]; s.seen=now;
++  unsigned penalty=0;
++  if(violation && ++s.strikes>=3) { penalty=7; s.strikes=0; }
++  if(now-begun<=10 && now-seq<=45) ++shorts;
++  else { shorts=0; seq=now; }
++  if(shorts>=4) { penalty=300; shorts=0; seq=now; s.strikes=0; }
++  last=call; ended=now; previous=true; return penalty;
++ }
++};
++}
