@@ -1,5 +1,5 @@
-## Unreleased — Corte por nível crítico de áudio (2027-01-01)
-- Requisito CORE-006, decisão DEC-2027-01-01-039 e critérios TEST-076 registrados. Implementação, regressões e implantação pendentes; sem alteração de runtime.
+## Unreleased — Proteção adaptativa de áudio crítico (2027-01-01)
+- CORE-006, DEC-2027-01-01-039 e TEST-076: redução por stream para zona verde ao atingir o último segmento vermelho RMS; corte apenas como fallback. Implementação, regressões e implantação pendentes; sem alteração de runtime.
 
 ## 1.5.0 — 2026-12-25
 
