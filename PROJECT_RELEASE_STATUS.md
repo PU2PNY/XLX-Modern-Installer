@@ -19,4 +19,4 @@ Atualizado em: 2026-12-25
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
 
-- CORE-006 (redução adaptativa no 18º segmento RMS e corte como fallback): requisito em planejamento; TEST-076 pendente. Sem implementação ou promoção em produção.
+- CORE-006: overlay experimental implementado e validado parcialmente em SW/ENV de laboratório isolado. Normalização YSF VD2/DMR AMBE+2 e corte por injeção de falha passaram. Outras modalidades, regressão integral e HW/PROD pendentes. Sem inclusão no instalador, promoção ou alteração do runtime de produção.
