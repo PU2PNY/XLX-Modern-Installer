@@ -96,9 +96,10 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
 
 
-## TEST-076 — CORE-006: corte de áudio crítico
-- Limites: amostras RMS publicadas de -11,0 (17 segmentos) e -10,9 dBFS (18); peak 0 dBFS com RMS abaixo do limiar não corta.
-- Amostra obsoleta, anterior ao início, repetida, inválida ou ambígua não corta; dois streams simultâneos, mesma repetidora/NAT, mudança de geração e módulo preservam o TX alheio.
-- Confirmar encerramento com EOT, supressão de late-entry do mesmo TX, keepalive preservado e novo TX normal após liberação, com TOT/ping-pong/loop independentes e exceção do módulo E.
-- Exercitar DMR, YSF/VW, D-STAR, P25, NXDN e M17, nativo e crossmode; cobertura de medição não demonstrada deve ser marcada PENDENTE. Verificar ganho, áudio, latência, CPU, reconexões e regressões contra baseline. Backup e restauração testados antes de promover; rollback por binário/configuração anteriores, revalidando protocolos.
-- Status: PENDENTE (DOC: regra e critérios registrados; nenhum teste de enforcement ou implantação concluído).
+## TEST-076 — CORE-006: redução e corte de áudio crítico
+- Limites: RMS publicado -11,0 (17 segmentos) e -10,9 dBFS (18); peak 0 dBFS com RMS abaixo do limiar não aciona esta regra isoladamente.
+- Estímulo sintético crescente e alternado: no 18º segmento, reduzir só o stream afetado à faixa verde, referência inicial -25 dBFS; comprovar ataque/recuperação, ausência de clipping adicional, fala normal preservada e ganho independente por stream. Confirmar que clipping na origem não é falsamente declarado corrigido.
+- Amostra obsoleta, anterior ao início, repetida, inválida ou ambígua não altera/corta TX; dois streams simultâneos, mesma repetidora/NAT, mudança de geração e módulo preservam o TX alheio.
+- Se caminho não admite normalização ou ela não contém a saturação/distorção confirmada, validar EOT, supressão de late-entry do mesmo TX, keepalive e próximo TX normal; preservar TOT/ping-pong/loop e exceção do módulo E.
+- Exercitar DMR, YSF/VW, D-STAR, P25, NXDN e M17, caminhos nativos e crossmode; medição/processamento sem prova ficam PENDENTES. Comparar áudio, latência, CPU e reconexões contra baseline; restore test e rollback antes de produção.
+- Status: PENDENTE (DOC: requisito e critérios registrados; enforcement não desenvolvido, testado ou implantado).
