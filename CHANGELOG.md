@@ -1,3 +1,6 @@
+## Unreleased — Corte por nível crítico de áudio (2027-01-01)
+- Requisito CORE-006, decisão DEC-2027-01-01-039 e critérios TEST-076 registrados. Implementação, regressões e implantação pendentes; sem alteração de runtime.
+
 ## 1.5.0 — 2026-12-25
 
 ### Novo / New
