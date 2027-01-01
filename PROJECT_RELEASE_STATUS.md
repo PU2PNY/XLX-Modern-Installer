@@ -19,4 +19,4 @@ Atualizado em: 2026-12-25
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
 
-- CORE-006 (corte do 18º segmento RMS): requisito em planejamento; TEST-076 pendente. Sem implementação ou promoção em produção.
+- CORE-006 (redução adaptativa no 18º segmento RMS e corte como fallback): requisito em planejamento; TEST-076 pendente. Sem implementação ou promoção em produção.
