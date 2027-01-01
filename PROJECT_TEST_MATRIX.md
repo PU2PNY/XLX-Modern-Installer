@@ -94,3 +94,15 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+
+## TEST-076 — CORE-006: redução e corte de áudio crítico
+- Limites: RMS publicado -11,0 (17 segmentos) e -10,9 dBFS (18); peak 0 dBFS com RMS abaixo do limiar não aciona esta regra isoladamente.
+- Estímulo sintético crescente e alternado: no 18º segmento, reduzir só o stream afetado à faixa verde, referência inicial -25 dBFS; comprovar ataque/recuperação, ausência de clipping adicional, fala normal preservada e ganho independente por stream. Confirmar que clipping na origem não é falsamente declarado corrigido.
+- Amostra obsoleta, anterior ao início, repetida, inválida ou ambígua não altera/corta TX; dois streams simultâneos, mesma repetidora/NAT, mudança de geração e módulo preservam o TX alheio.
+- Se caminho não admite normalização ou ela não contém a saturação/distorção confirmada, validar EOT, supressão de late-entry do mesmo TX, keepalive e próximo TX normal; preservar TOT/ping-pong/loop e exceção do módulo E.
+- Exercitar DMR, YSF/VW, D-STAR, P25, NXDN e M17, caminhos nativos e crossmode; medição/processamento sem prova ficam PENDENTES. Comparar áudio, latência, CPU e reconexões contra baseline; restore test e rollback antes de produção.
+- Status: PARCIAL (SW/ENV de laboratório isolado). Candidato experimental desligado por padrão. Em testes sintéticos, quadros normais preservados byte a byte; em tráfego YSF VD2 → DMR e DMR → DMR, RMS máximo após estabilização de -28,83 e -28,84 dBFS, respectivamente. Controle normal em -25,29 dBFS não acionou a proteção. Testes de rede repetidos após o endurecimento de identidade do stream passaram, assim como antiloop, desbloqueio manual, exceção E e ping-pong de 7 s. Injeção de falha em build exclusivamente de laboratório confirmou EOT, supressão do TX afetado e novo TX normal (30 versus 303 quadros). Não representa falha real induzida em produção.
+- Restore ENV: checksums validados, executável anterior exato iniciado em namespace isolado com 15 sockets. Regressão adicional em rede isolada: entradas D-STAR, M17 e P25, saídas D-STAR/M17/P25 e quadros NXDN recebidos. Não é teste da normalização nesses codecs; não cobre entrada NXDN nem VW.
+- PROD (piloto autorizado, 2027-01-01): novo executável ativo, flag confirmada, dependências ativas, 15 endpoints fixos de baseline preservados, primeiro ciclo de stream abriu/fechou; nenhum erro crítico observado na verificação inicial. Rollback disponível. Não é aceite funcional de áudio em RF/produção.
+- PENDENTES: cobertura de normalização D-STAR, YSF VW, P25, NXDN e M17, validação nativa/crossmode completa, tráfego simultâneo de múltiplos módulos, comparação CPU/latência, rádio real e aceite PROD. Não promover automaticamente.

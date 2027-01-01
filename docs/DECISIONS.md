@@ -132,3 +132,14 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2027-01-01-039 — Proteção adaptativa por último segmento vermelho do VU
+
+Decisão do operador: ao atingir o 18º segmento RMS, priorizar redução automática do nível exclusivamente no stream afetado, mirando a zona verde (referência inicial -25 dBFS, com ataque rápido e recuperação suave, parametrizáveis e sujeitos a teste). Se a normalização não for possível no caminho de áudio, ou não conter a saturação/distorção confirmada, encerrar somente o TX identificado, preservando conexão e permitindo novo TX após fim real do anterior. Atenuação não restaura clipping já presente na origem. Não confundir peak-hold isolado com RMS. Preservar módulo E somente TOT até decisão explícita em contrário. Nenhuma punição temporal adicional.
+
+Usar a escala atual do painel: 18 segmentos, -45 a -10 dBFS, arredondamento ao inteiro mais próximo; com RMS publicado em décimos, >= -10,9 dBFS. A medição passiva permanece separada do enforcement. Correlacionar amostra recente à geração do stream, módulo, indicativo, protocolo e endpoint completo; não basta IP ou última atividade. Não aplicar ganho global nem usar navegador como controle. Verificar nível pré/pós processamento por stream; limitar picos antes da recodificação. Caminhos nativos não passam necessariamente pelo transcoder: exigir suporte e validação próprios, sem alegar cobertura inexistente. Amostra inválida/ambígua não deve alterar um TX alheio. Corte deve usar EOT válido e impedir late-entry do mesmo TX sem afetar keepalive. Feature desativada por padrão até testes de regressão, baseline, backup/restore e laboratório completos. Implementação/implantação pendentes.
+
+
+### 2027-01-01 — autorização de piloto restrito
+O operador autorizou explicitamente a ativação após ser informado de que a cobertura integral e a comparação sob carga ainda estavam pendentes. Autoriza-se somente piloto no runtime XLX026, com rollback verificado e janela sem TX; não é aceite integral de CORE-006 nem mudança de padrão do instalador. Escopo implementado: DMR AMBE+2 e YSF VD2 diretos, sem módulo E, peers ou formatos não comprovados. RF real, desempenho sob carga, VW e cobertura integral permanecem pendentes. Registrar separadamente o resultado de início/saúde operacional e o aceite funcional.

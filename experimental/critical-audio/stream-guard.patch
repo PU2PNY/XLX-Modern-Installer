@@ -1,0 +1,399 @@
+--- a/cdvframepacket.h
++++ b/cdvframepacket.h
+@@ -26,6 +26,7 @@
+ #define cdvframepacket_h
+ 
+ #include "cpacket.h"
++#include <algorithm>
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+ // defines
+@@ -82,6 +83,8 @@
+     const uint8 *GetAmbe(uint8) const;
+     const uint8 *GetAmbe(void) const        { return m_uiAmbe; }
+     const uint8 *GetAmbePlus(void) const    { return m_uiAmbePlus; }
++    const uint8 *GetRawAudioAmbePlus(void) const {return m_bRawAudioAmbePlus?m_rawAudioAmbePlus:nullptr;}
++    void SetRawAudioAmbePlus(const uint8 *p){std::copy(p,p+9,m_rawAudioAmbePlus);m_bRawAudioAmbePlus=true;}
+     const uint8 *GetCodec2(void) const      { return m_uiCodec2; }
+     const uint8 *GetImbe(void) const        { return m_uiImbe; }
+     const uint8 *GetDvData(void) const      { return m_uiDvData; }
+@@ -142,6 +145,8 @@
+     bool        m_bHasAmbe;
+     // data (dmr)
+     uint8       m_uiAmbePlus[AMBEPLUS_SIZE];
++    uint8       m_rawAudioAmbePlus[AMBEPLUS_SIZE]{};
++    bool        m_bRawAudioAmbePlus=false;
+     uint8       m_uiDvSync[DVSYNC_SIZE];
+     bool        m_bHasAmbePlus;
+     // data (m17)
+--- a/cdvframepacket.cpp
++++ b/cdvframepacket.cpp
+@@ -192,6 +192,8 @@
+     ::memcpy(m_uiAmbePlus, DvFrame.m_uiAmbePlus, sizeof(m_uiAmbePlus));
+     ::memcpy(m_uiDvSync, DvFrame.m_uiDvSync, sizeof(m_uiDvSync));
+     m_bHasAmbePlus = DvFrame.m_bHasAmbePlus;
++    m_bRawAudioAmbePlus=DvFrame.m_bRawAudioAmbePlus;
++    ::memcpy(m_rawAudioAmbePlus,DvFrame.m_rawAudioAmbePlus,9);
+     ::memcpy(m_uiCodec2, DvFrame.m_uiCodec2, sizeof(m_uiCodec2));
+     m_bHasCodec2 = DvFrame.m_bHasCodec2;
+     ::memcpy(m_uiImbe, DvFrame.m_uiImbe, sizeof(m_uiImbe));
+--- a/cysfprotocol.cpp
++++ b/cysfprotocol.cpp
+@@ -998,6 +998,9 @@
+         uint8 *ambes[5] = { ambe0, ambe1, ambe2, ambe3, ambe4 };
+         CYsfUtils::DecodeVD2Vchs((unsigned char *)&(Buffer.data()[35]), ambes);
+ 
++        uint8 rawAudio[5][AMBEPLUS_SIZE];
++        for(unsigned i=0;i<5;i++) ::memcpy(rawAudio[i],ambes[i],AMBEPLUS_SIZE);
++
+         // Adjust gain for all audio arriving over YSF
+         float gain = g_Config.GetYsfToDmrGain() / 10.0f;
+         for (unsigned int i = 0; i < 5; i++) {
+@@ -1011,6 +1014,7 @@
+         frames[2] = new CDvFramePacket(ambe2, uiStreamId, Fich.getFN(), 2, fid);
+         frames[3] = new CDvFramePacket(ambe3, uiStreamId, Fich.getFN(), 3, fid);
+         frames[4] = new CDvFramePacket(ambe4, uiStreamId, Fich.getFN(), 4, fid);
++        for(unsigned i=0;i<5;i++) frames[i]->SetRawAudioAmbePlus(rawAudio[i]);
+         
+         // check validity of packets
+         if ( (frames[0] == NULL) || !(frames[0]->IsValid()) ||
+--- a/cpacketstream.h
++++ b/cpacketstream.h
+@@ -26,6 +26,8 @@
+ #define cpacketstream_h
+ 
+ #include <atomic>
++#include <memory>
++namespace criticalaudio {struct Guard;}
+ #include <queue>
+ #include "cpacketqueue.h"
+ #include "ctimepoint.h"
+@@ -58,7 +60,7 @@
+     CPacketStream();
+     
+     // destructor
+-    virtual ~CPacketStream() {};
++    virtual ~CPacketStream();
+ 
+     // open / close
+     // Open() is the "phase 1" of a two-phase open. It reserves the stream
+@@ -90,6 +92,7 @@
+ 
+     // push & pop
+     void Push(CPacket *);
++    void Push(CPacket *, bool eligibleAudio);
+     void Tickle(void)                               { m_LastPacketTime.Now(); }
+     bool IsEmpty(void);
+     size_t GetPipelineDepth(void);
+@@ -108,6 +111,7 @@
+     bool            IsExpired(void) const           { return (m_LastPacketTime.DurationSinceNow() > STREAM_TIMEOUT); }
+     bool            IsMaxDurationReached(void) const { return (m_OpenTime.DurationSinceNow() >= STREAM_MAX_DURATION); }
+     bool            IsOpen(void) const              { return m_bOpen; }
++    bool IsCriticalAudioCut() const      { return m_audioCut; }
+     uint16          GetStreamId(void) const         { return m_uiStreamId; }
+     const CCallsign &GetUserCallsign(void) const    { return m_DvHeader.GetMyCallsign(); }
+     // Read-only view of the header cached at Open(). CCodecStream needs this
+@@ -151,6 +155,10 @@
+     // same one acquired by Push() callers and by AttachCodecStream()).
+     std::queue<CPacket *> m_PreCodecBuffer;
+     uint32              m_uiPreCodecDropped;
++    std::unique_ptr<criticalaudio::Guard> m_audioGuard;
++    bool m_audioCut=false;
++    bool m_audioReported=false;
++    bool m_audioYsf=false;
+ };
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+--- a/cpacketstream.cpp
++++ b/cpacketstream.cpp
+@@ -24,6 +24,8 @@
+ 
+ #include "main.h"
+ #include "cpacketstream.h"
++#include "critical_audio_guard.h"
++#include "cdvlastframepacket.h"
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////
+ // constructor
+@@ -46,6 +48,8 @@
+ ////////////////////////////////////////////////////////////////////////////////////////
+ // open / close
+ 
++CPacketStream::~CPacketStream() {}
++
+ bool CPacketStream::Open(const CDvHeaderPacket &DvHeader, CClient *client)
+ {
+     bool ok = false;
+@@ -79,6 +83,14 @@
+         m_uiInputCodec = client->GetCodec();
+         m_CodecStream = NULL;
+         m_uiPreCodecDropped = 0;
++        m_audioGuard.reset();
++        m_audioCut=false; m_audioReported=false;
++        m_audioYsf=client->GetProtocol()==PROTOCOL_YSF;
++        const char* audioEnable=std::getenv("XLX_CRITICAL_AUDIO");
++        if(audioEnable&&std::string(audioEnable)=="1"&&DvHeader.GetRpt2Module()!='E'
++            &&!client->IsPeer()&&m_uiInputCodec==CODEC_AMBE2PLUS
++            &&(m_audioYsf||client->GetProtocol()==PROTOCOL_DMRMMDVM||client->GetProtocol()==PROTOCOL_DMRPLUS))
++            m_audioGuard.reset(new criticalaudio::Guard());
+         ok = true;
+     }
+     return ok;
+@@ -205,6 +217,34 @@
+ 
+ void CPacketStream::Push(CPacket *Packet)
+ {
++    Push(Packet,false);
++}
++void CPacketStream::Push(CPacket *Packet,bool eligibleAudio)
++{
++    // Keyed by the actual accepted stream generation, never IP or browser data.
++    if(m_audioCut){delete Packet;return;}
++    if(eligibleAudio&&m_audioGuard&&Packet->IsDvFrame()&&!Packet->IsLastPacket()&&Packet->GetStreamId()==m_uiStreamId){
++        CDvFramePacket* f=static_cast<CDvFramePacket*>(Packet);
++        const uint8* raw=m_audioYsf?f->GetRawAudioAmbePlus():f->GetAmbePlus();
++        if(raw&&f->HasAmbePlusData()){
++            uint8 bytes[9];::memcpy(bytes,raw,9);
++            const auto action=m_audioGuard->frame(bytes);
++            if(action==criticalaudio::Action::Attenuated){
++                f->SetAmbe(CODEC_AMBE2PLUS,bytes);
++                if(!m_audioReported){
++                    m_audioReported=true;
++                    std::cout<<"Critical audio attenuation stream "<<m_uiStreamId
++                             <<" input RMS "<<m_audioGuard->before<<std::endl;
++                }
++            }else if(action==criticalaudio::Action::Cut){
++                CDvLastFramePacket* last=nullptr;
++                if(m_audioYsf) last=new CDvLastFramePacket(bytes,m_uiStreamId,f->GetYsfPacketId(),f->GetYsfPacketSubId(),f->GetYsfPacketFrameId());
++                else last=new CDvLastFramePacket(bytes,f->GetDvSync(),m_uiStreamId,f->GetDmrPacketId(),f->GetDmrPacketSubid());
++                delete Packet;Packet=last;m_audioCut=true;
++                std::cout<<"Critical audio cutoff stream "<<m_uiStreamId<<std::endl;
++            }
++        }
++    }
+     // update stream dependent packet data
+     m_LastPacketTime.Now();
+     Packet->UpdatePids(m_uiPacketCntr);
+--- a/cprotocol.cpp
++++ b/cprotocol.cpp
+@@ -259,7 +259,8 @@
+     {
+         // and push
+         stream->Lock();
+-        stream->Push(Frame);
++        const CIp* audioOwner=stream->GetOwnerIp();
++        stream->Push(Frame, Ip&&audioOwner&&(*Ip==*audioOwner));
+         stream->Unlock();
+     }
+ }
+@@ -413,18 +414,19 @@
+ 
+         const bool expired = m_Streams[i]->IsExpired();
+         const bool maxDurationReached = m_Streams[i]->IsMaxDurationReached();
++        const bool criticalAudioCut=m_Streams[i]->IsCriticalAudioCut();
+         const uint16 streamId = m_Streams[i]->GetStreamId();
+         const CIp *ownerIp = m_Streams[i]->GetOwnerIp();
+ 
+         // Register the endpoint before unlocking/closing. This prevents a
+         // continuing PTT, including a late-entry/new-SID header, from
+         // immediately opening another stream on the same client connection.
+-        if ( maxDurationReached && !expired && ownerIp != NULL )
++        if ( (maxDurationReached||criticalAudioCut) && !expired && ownerIp != NULL )
+         {
+-            g_Reflector.BlockTotEndpoint(streamId, ownerIp);
++            g_Reflector.BlockTotEndpoint(streamId, ownerIp,criticalAudioCut);
+         }
+ 
+-        if ( expired || maxDurationReached )
++        if ( expired || maxDurationReached || criticalAudioCut )
+         {
+             m_Streams[i]->Unlock();
+ 
+--- a/creflector.h
++++ b/creflector.h
+@@ -81,7 +81,7 @@
+     // stream opening & closing
+     CPacketStream *OpenStream(CDvHeaderPacket *, CClient *);
+     bool CloseStream(CPacketStream *);
+-    void BlockTotEndpoint(uint16 streamId, const CIp *ip);
++    void BlockTotEndpoint(uint16 streamId, const CIp *ip,bool criticalAudio=false);
+     bool IsTotBlocked(const CIp *ip, bool touch = false);
+     void ReleaseTotBlock(const CIp *ip);
+ 
+--- a/creflector.cpp
++++ b/creflector.cpp
+@@ -452,7 +452,7 @@
+     return retStream;
+ }
+ 
+-void CReflector::BlockTotEndpoint(uint16 streamId, const CIp *ip)
++void CReflector::BlockTotEndpoint(uint16 streamId, const CIp *ip,bool criticalAudio)
+ {
+     if ( (streamId == 0) || (ip == NULL) )
+         return;
+@@ -477,7 +477,7 @@
+     }
+ 
+     m_TotBlocks.push_back(CTotBlock(streamId, *ip));
+-    std::cout << "TX TOT block started for stream " << streamId
++    std::cout << (criticalAudio?"Critical audio hold started for stream ":"TX TOT block started for stream ") << streamId
+               << "; endpoint remains connected until EOT or "
+               << STREAM_TIMEOUT << " seconds idle" << std::endl;
+ }
+@@ -669,7 +669,7 @@
+     bool shouldDisconnect = false;
+     if ( hadClient )
+     {
+-        g_GateKeeper.ReportRapidStreamClose(module, userCallsign, clientProtocol, stream->GetStreamId(), streamEotTime);
++        g_GateKeeper.ReportRapidStreamClose(module, userCallsign, clientProtocol, stream->GetStreamId(), streamEotTime,!stream->IsCriticalAudioCut());
+         g_Reflector.OnStreamClose(userCallsign);
+ 
+         std::cout << "Closing stream of module " << module << std::endl;
+--- a/cgatekeeper.h
++++ b/cgatekeeper.h
+@@ -164,7 +164,7 @@
+     bool ReportStreamClose(char module, const CCallsign &myCallsign, uint32 frameCount, bool isPeer);
+     void ReportRapidStreamOpen(char module, const CCallsign &myCallsign, int protocol, uint16 streamId);
+     void ReportRapidStreamClose(char module, const CCallsign &myCallsign, int protocol, uint16 streamId,
+-                                 const std::chrono::steady_clock::time_point &closeTime);
++                                 const std::chrono::steady_clock::time_point &closeTime, bool penalize=true);
+     bool IsCallsignLoopBlocked(const CCallsign &myCallsign, const char *peerDescr = NULL,
+                                char module = ' ', int protocol = PROTOCOL_ANY);
+ 
+--- a/cgatekeeper.cpp
++++ b/cgatekeeper.cpp
+@@ -527,13 +527,13 @@
+     if (!*call) return;
+     txPolicy[module-'A'].start(call,streamId,txSeconds(std::chrono::steady_clock::now()));
+ }
+-void CGateKeeper::ReportRapidStreamClose(char module,const CCallsign &myCallsign,int protocol,uint16 streamId,const std::chrono::steady_clock::time_point &closeTime)
++void CGateKeeper::ReportRapidStreamClose(char module,const CCallsign &myCallsign,int protocol,uint16 streamId,const std::chrono::steady_clock::time_point &closeTime,bool penalize)
+ {
+     if (!IsRapidLoopModule(module)) return;
+     std::lock_guard<std::mutex> lock(m_LoopMutex);
+     char call[CALLSIGN_LEN+1] = {};
+     myCallsign.GetCallsignString(call);
+-    unsigned seconds=txPolicy[module-'A'].finish(call,streamId,txSeconds(closeTime));
++    unsigned seconds=txPolicy[module-'A'].finish(call,streamId,txSeconds(closeTime),penalize);
+     if (!seconds) return;
+     CRapidLoopKey key;
+     key.m_Callsign=myCallsign; key.m_Module=module; key.m_Protocol=protocol;
+--- a/txpolicy.h
++++ b/txpolicy.h
+@@ -20,10 +20,11 @@
+   if(!previous || last!=call || gap<0 || gap>2 || now-seq>45) { shorts=0; seq=now; }
+   user=call; sid=id; begun=now; open=true;
+  }
+- unsigned finish(const std::string& call,uint16_t id,double now) {
++ unsigned finish(const std::string& call,uint16_t id,double now,bool penalize=true) {
+   if(!open || user!=call || sid!=id) return 0;
+   open=false; if(now<begun) now=begun;
+   auto &s=stations[call]; s.seen=now;
++  if(!penalize){shorts=0;seq=now;last=call;ended=now;previous=true;return 0;}
+   unsigned penalty=0;
+   if(violation && ++s.strikes>=3) { penalty=7; s.strikes=0; }
+   if(now-begun<=10 && now-seq<=45) ++shorts;
+--- /dev/null
++++ b/critical_audio_guard.h
+@@ -0,0 +1,101 @@
++#pragma once
++// Isolated AMBE+2 protection candidate. One object per TX, never per IP.
++// Requires the existing VU decoder and core gain utility. No global gain.
++// GPL-3.0-or-later (same licensing as XLXD and OP25).
++#include <array>
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include "adapter.hpp"
++#include "mbelib.h"
++#include "ambe.h"
++#include "p25p2_vf.h"
++#include "software_imbe_decoder.h"
++#include "imbe_vocoder/imbe_vocoder.h"
++#include "ambe_encoder.h"
++#include "cysfutils.h"
++
++namespace criticalaudio {
++struct Decoder {
++    p25p2_vf vf;
++    software_imbe_decoder synth;
++    mbe_parms cur{},prev{},enh{};
++    mbe_errs errs{};
++    Decoder(){mbe_initMbeParms(&cur,&prev,&enh);mbe_initErrParms(&errs);}
++    bool measure(const uint8_t* frame,double& power,std::array<int16_t,160>* pcm=nullptr){
++        xuv::XlxVoice9 raw{}; std::copy(frame,frame+9,raw.begin());
++        auto dibits=xuv::ambe2_bytes_to_dibits(raw);
++        int b[9]{}, u[4]{};
++        size_t fec=vf.process_vcw(&errs,dibits.data(),b,u);
++        if(fec>4||errs.ER>0.096||b[0]>=120) return false;
++        if(mbe_dequantizeAmbe2250Parms(&cur,&prev,&errs,b)!=0) return false;
++        int k=cur.L<=36?(cur.L+2)/3:12;
++        synth.decode_tap(cur.L,k,cur.w0,&cur.Vl[1],&cur.Ml[1]);
++        auto* a=synth.audio(); long double ss=0; int peak=0;
++        if(!a||a->size()<160){if(a)a->clear();return false;}
++        for(int i=0;i<160;++i){int v=(int16_t)a->front();a->pop_front();peak=std::max(peak,std::abs(v));if(pcm)(*pcm)[i]=v;long double x=(long double)v/32768;ss+=x*x;}
++        a->clear();
++        mbe_moveMbeParms(&cur,&prev);mbe_moveMbeParms(&cur,&enh);
++        power=double(ss/160);
++        return power>=1e-5 && peak>=185;
++    }
++};
++struct Meter {
++    std::array<double,10> samples{};
++    size_t pos=0,n=0;
++    void add(double v){samples[pos]=v;pos=(pos+1)%samples.size();n=std::min(n+1,samples.size());}
++    double db() const {double s=0;for(size_t i=0;i<n;i++)s+=samples[i];return n&&s>0?10*std::log10(s/n):-120;}
++};
++enum class Action { Pass, Attenuated, Cut };
++inline bool critical(double rms){return std::isfinite(rms)&&std::round(rms*10)/10>=-10.9;}
++struct Guard {
++    Decoder input, output;
++    Meter in,out;
++    ambe_encoder encoder;
++    unsigned post_good=0;
++    unsigned checked=0, missed=0;
++    bool active=false, cut=false;
++    float gain=0;
++    double before=-120, after=-120;
++    Action frame(uint8_t* p){
++        if(cut)return Action::Cut;
++        double power=0;
++        std::array<int16_t,160> pcm{};
++        bool valid=input.measure(p,power,&pcm);
++        if(valid){
++            in.add(power);before=in.db();
++            if(!active&&in.n==10&&critical(before)){
++                active=true;gain=0;checked=0;post_good=0;out=Meter{};
++            }
++        }
++        if(!valid){
++            if(++missed>=10){in=Meter{};out=Meter{};checked=0;post_good=0;}
++            return Action::Pass;
++        }
++        missed=0;
++        if(!active)return Action::Pass;
++        // Level only: no boosting and no global EQ. Once engaged, keep
++        // encoder state coherent for the remainder of this TX. The OP25
++        // encoder scale (1/8) matches the existing DMR normalizer.
++        const double desired=std::min(0.0,-25.0-before);
++        gain=desired<gain?desired:std::min(desired,gain+0.12);
++        const double scale=std::pow(10.0,gain/20.0)/8.0;
++        for(auto& v:pcm)v=static_cast<int16_t>(std::lrint(v*scale));
++        std::array<uint8_t,72> bits{};
++        encoder.encode(pcm.data(),bits.data());
++        xuv::Dibits36 dibits{};std::copy(bits.begin(),bits.begin()+36,dibits.begin());
++        const auto encoded=xuv::ambe2_dibits_to_bytes(dibits);
++        double post=0;bool post_valid=output.measure(encoded.data(),post);
++        ++checked;
++        if(post_valid){out.add(post);after=out.db();++post_good;}
++        // A confirmed sustained failure of the corrected path, not a single
++        // outlier or a stale reading, warrants a cutoff request.
++        if(checked>=20&&critical(before)&&(post_good==0||(post_valid&&out.n==10&&after>-18.8))){
++            std::memcpy(p,encoded.data(),9);cut=true;return Action::Cut;
++        }
++        std::memcpy(p,encoded.data(),9);
++        return Action::Attenuated;
++    }
++};
++}
