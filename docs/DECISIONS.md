@@ -132,3 +132,10 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2027-01-01-039 — Corte por último segmento vermelho do VU
+
+Decisão solicitada pelo operador: interromper apenas a transmissão atual cujo RMS efetivamente acenda o 18º segmento do VU; conservar a sessão conectada e permitir novo TX após EOT/cessação comprovada do fluxo. Não confundir peak-hold isolado com RMS. Preservar a exceção de teste do módulo E (somente TOT) até decisão explícita em contrário. Regra independente de TOT, ping-pong e loop; não criar suspensão adicional.
+
+O limiar deve usar a mesma escala do painel (18 segmentos, -45 a -10 dBFS, arredondamento ao inteiro mais próximo; com RMS publicado em décimos, >= -10,9 dBFS). O observador passivo não deve receber atribuição de enforcement. O core deve correlacionar uma amostra recente à geração de stream, módulo, indicativo, protocolo e endpoint completo; não basta IP ou última atividade. Ambiguidade, ausência de medição, amostra anterior à abertura, obsoleta ou repetida não podem cortar outra transmissão. Aplicar encerramento válido para o protocolo, sem reabertura pelo mesmo TX nem perda de keepalive; nada de decisão baseada no navegador. Validar caminhos nativos e crossmode; protocolos sem medição confiável permanecem pendentes, não simular cobertura. Feature desativada por padrão até regressões, baseline, backup/restore e laboratório completos. Esta decisão não implica implantação.
