@@ -94,3 +94,11 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+
+## TEST-076 — CORE-006: corte de áudio crítico
+- Limites: amostras RMS publicadas de -11,0 (17 segmentos) e -10,9 dBFS (18); peak 0 dBFS com RMS abaixo do limiar não corta.
+- Amostra obsoleta, anterior ao início, repetida, inválida ou ambígua não corta; dois streams simultâneos, mesma repetidora/NAT, mudança de geração e módulo preservam o TX alheio.
+- Confirmar encerramento com EOT, supressão de late-entry do mesmo TX, keepalive preservado e novo TX normal após liberação, com TOT/ping-pong/loop independentes e exceção do módulo E.
+- Exercitar DMR, YSF/VW, D-STAR, P25, NXDN e M17, nativo e crossmode; cobertura de medição não demonstrada deve ser marcada PENDENTE. Verificar ganho, áudio, latência, CPU, reconexões e regressões contra baseline. Backup e restauração testados antes de promover; rollback por binário/configuração anteriores, revalidando protocolos.
+- Status: PENDENTE (DOC: regra e critérios registrados; nenhum teste de enforcement ou implantação concluído).
