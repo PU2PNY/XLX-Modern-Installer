@@ -1,5 +1,5 @@
 ## Unreleased — Proteção adaptativa de áudio crítico (2027-01-01)
-- CORE-006, DEC-2027-01-01-039 e TEST-076: redução por stream para zona verde ao atingir o último segmento vermelho RMS; corte apenas como fallback. Overlay experimental com proteção por stream, sem ativação padrão. SW/ENV isolado: YSF VD2 → DMR, DMR → DMR, corte forçado com EOT e rekey, regressões de antiloop e ping-pong aprovados. Cobertura integral e promoção PROD pendentes; runtime de produção inalterado.
+- CORE-006, DEC-2027-01-01-039 e TEST-076: redução por stream para zona verde ao atingir o último segmento vermelho RMS; corte apenas como fallback. Overlay experimental com proteção por stream, sem ativação padrão. SW/ENV isolado: YSF VD2 → DMR, DMR → DMR, corte forçado com EOT e rekey, regressões de antiloop e ping-pong aprovados. Restore do executável anterior e regressão isolada D-STAR/M17/P25 com saída NXDN aprovados. Cobertura integral, desempenho e promoção PROD pendentes; runtime de produção inalterado.
 
 ## 1.5.0 — 2026-12-25
 
