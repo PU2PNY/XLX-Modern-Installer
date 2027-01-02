@@ -235,5 +235,13 @@
   "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Another callsign operation is already in progress. Try again after it finishes.",
   "registro(s) encontrado(s) na API RadioID.net.": "record(s) found in the RadioID.net API.",
   "XLX Modern · Controle v": "XLX Modern · Control v",
-  "Listeners": "Listeners"
+  "Listeners": "Listeners",
+  "Alteração cancelada: confirme a operação.": "Change cancelled: confirm the action.",
+  "Regra salva. O XLXD recarrega a lista automaticamente em até 30 segundos, sem reiniciar.": "Rule saved. XLXD reloads the list automatically within 30 seconds, without restarting.",
+  "Backup automático · sessão administrativa": "Automatic backup · admin session",
+  "Bloqueios cadastrados:": "Registered blocks:",
+  "Regras cadastradas:": "Registered rules:",
+  "Desbloquear indicativo": "Unblock callsign",
+  "Confirmo o desbloqueio.": "I confirm the unblock.",
+  "Desbloquear": "Unblock"
 }

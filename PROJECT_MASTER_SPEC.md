@@ -45,6 +45,7 @@ Fornecer um instalador público, reproduzível e seguro para refletor XLXD em De
 ### ADMIN / SECURITY
 - **ADMIN-001** — Administração privada não deve expor terminal SSH/Linux nem terminal XLXD arbitrário.
 - **ADMIN-002** — Ações privilegiadas devem usar helpers limitados, não sudo arbitrário no navegador.
+- **ADMIN-004** — Operações de lista branca/negra podem usar sessão administrativa válida, CSRF e confirmação explícita sem segunda senha. Alterações atômicas e backups únicos preservam a recarga automática; não afirmar aplicação instantânea nem reiniciar o XLXD para listas. Interlink e reinício mantêm senha adicional. O prazo observado no XLX026 é até 30 s; testes genéricos de runtime e cobertura de protocolos permanecem obrigatórios.
 - **ADMIN-003** — Operações administrativas legítimas que excedam o orçamento HTTP público devem usar exceção de timeout limitada à rota privada; não ampliar o timeout global para mascarar operação lenta.
 - **SEC-001** — Nenhum segredo de produção no Git.
 - **SEC-002** — `.gitignore` deve continuar cobrindo chaves, certificados, bancos, env, backups e segredos.

@@ -235,5 +235,13 @@
   "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Ya hay otra operación de indicativos en curso. Vuelva a intentarlo cuando termine.",
   "registro(s) encontrado(s) na API RadioID.net.": "registro(s) encontrado(s) en la API de RadioID.net.",
   "XLX Modern · Controle v": "XLX Modern · Control v",
-  "Listeners": "Escuchas"
+  "Listeners": "Escuchas",
+  "Alteração cancelada: confirme a operação.": "Cambio cancelado: confirme la operación.",
+  "Regra salva. O XLXD recarrega a lista automaticamente em até 30 segundos, sem reiniciar.": "Regla guardada. XLXD recarga la lista automáticamente en hasta 30 segundos, sin reiniciar.",
+  "Backup automático · sessão administrativa": "Copia automática · sesión administrativa",
+  "Bloqueios cadastrados:": "Bloqueos registrados:",
+  "Regras cadastradas:": "Reglas registradas:",
+  "Desbloquear indicativo": "Desbloquear indicativo",
+  "Confirmo o desbloqueio.": "Confirmo el desbloqueo.",
+  "Desbloquear": "Desbloquear"
 }

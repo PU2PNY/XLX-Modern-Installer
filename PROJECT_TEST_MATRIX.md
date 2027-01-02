@@ -94,3 +94,8 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+### ADMIN-004 — TEST-ACCESS-RELOAD (2027-01-02)
+- Exigir sessão válida, CSRF e checkbox; negar POST não autenticado/CSRF inválido/confirmação ausente; preservar senha em interlink/restart.
+- Fixture isolada: adicionar/remover indicativo, rejeitar inválido, mtime distinto em mudanças rápidas, backups únicos, outras listas intactas. Repetir no helper genérico em CI.
+- PROD (painel específico): sintaxe PHP/Bash, fixture do helper, acesso privado não autenticado impedido de alterar lista, API Live válida e PID do XLXD inalterado. Registro do Gatekeeper confirma recarga de blacklist sem restart. HW/rádio e teste de POST autenticado real pendentes. Não equivale a bloqueio instantâneo ou interrupção de stream aberto.

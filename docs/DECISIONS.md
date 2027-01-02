@@ -132,3 +132,6 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2027-01-02 — Administração de listas sem segunda senha
+A sessão autenticada, CSRF, confirmação explícita, validação do helper e auditoria permanecem. Remover senha adicional apenas de listas e, no painel específico que oferece desbloqueio de loop, desta ação. O Gatekeeper do core observado recarrega listas via mtime a cada 30 s; não reiniciar serviços nem prometer aplicação instantânea. Evitar escritas de lista com mtime no mesmo segundo e colisões de backups. Interlink e reinício continuam exigindo senha. A cobertura efetiva de cada protocolo e interrupção de TX já aberto não foi validada; uma redução do intervalo exige patch e homologação do core em laboratório.
