@@ -1,3 +1,6 @@
+## Unreleased — Indicativo na aba do navegador (2027-01-02)
+- Título exibe os indicativos ativos mesmo em outra aba ou página do dashboard; limpeza no fim do TX e em falha. Monitor leve de 5 s fora do Ao Vivo visível, com backoff e sem MTR/VU/áudio adicionais. Teste Node adicionado; implantação XLX026 verificada no asset HTTP, homologação visual pendente.
+
 ## 1.5.0 — 2026-12-25
 
 ### Novo / New

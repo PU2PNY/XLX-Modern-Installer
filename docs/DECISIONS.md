@@ -132,3 +132,7 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## DEC-2027-01-02-TAB-TX — Título da aba independente do painel visual
+
+Reutilizar `/api/live.php` apenas ao navegar fora do Ao Vivo visível. Intervalo nominal de 5 s, requisição única, aborto ao mudar de visibilidade e backoff de 15 a 60 s em falha. O título exibe os indicativos ativos primeiro, sem VU/MTR/áudio ou atualização de DOM em segundo plano. Não abrir WS/SSE adicional porque os transportes de produção também iniciam monitoramento MTR. Ao retornar ao Ao Vivo, ceder ao ciclo já existente. Navegadores podem limitar timers em segundo plano.

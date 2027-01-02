@@ -94,3 +94,7 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+## TEST-TAB-TX-001 — UI-TAB-TX-001
+- Node fixture: Ao Vivo visível não abre consulta adicional; Ao Vivo oculto e outra rota consultam API Live; multi-TX, EOT, falha, backoff e resposta antiga ignorada após saída. `node tests/test-tab-tx-title.js`.
+- SW: fixture executada no candidato de produção, PASS; variante genérica depende de CI. PROD: verificar título no navegador em outra aba durante TX real e EOT (pendente visual).
