@@ -94,3 +94,5 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+| TEST-VU-START-001 | UI-VU-START-001 | Amostra anterior/segundo de abertura não é anexada; amostra posterior fresca é aceita; amarelo não dispara e vermelho dispara; duração existente preservada | Validação de fixture e lint requerida; RF pendente | PENDENTE |
