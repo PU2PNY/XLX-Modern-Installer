@@ -675,7 +675,63 @@ function standbyCard(m,newest){
 }
 
 function toast(c){let el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="toast-icon">${flag(c)}</div><div><strong>${esc(c.callsign)} — ${esc(c.name)}</strong><span>Conectou por ${esc(c.protocol)} • módulo ${esc(xlxModuleLabel(c.module))}</span></div>`;$('#toastStack')?.append(el);setTimeout(()=>el.classList.add('out'),7500);setTimeout(()=>el.remove(),8500)}
-function updateTitle(d){const active=Object.values(d.modules).filter(m=>m.transmission).map(m=>m.transmission.callsign);document.title=active.length?`(${d.connected_count}) ${active.join(' + ')} TX — ${reflectorName}`:`(${d.connected_count}) ${reflectorName}`;}
+/* XLX_TAB_TITLE_V1 — title-only TX monitor outside the visible Live page. */
+const xlxTabTitleName=reflectorName;
+const xlxTabTitleIdle=xlxTabTitleName;
+let xlxTabTitleTimer=null,xlxTabTitleRequest=null,xlxTabTitleEpoch=0;
+let xlxTabTitlePaused=false,xlxTabTitleDelay=5000;
+function xlxTabTitleBackground(){return !xlxTabTitlePaused&&(document.hidden||page!=='ao-vivo');}
+function xlxTabTitleSet(transmissions,idle=xlxTabTitleIdle){
+ const calls=[...new Set(transmissions.map(tx=>String(tx?.callsign||'').trim()).filter(Boolean))];
+ const title=calls.length?calls.join(' + ')+' TX — '+xlxTabTitleName:idle;
+ if(document.title!==title)document.title=title;
+}
+function updateTitle(d){
+ if(xlxTabTitleBackground())return;
+ xlxTabTitleSet(Object.values(d.modules||{}).map(m=>m.transmission), '('+d.connected_count+') '+xlxTabTitleIdle);
+}
+function xlxTabTitleStop(){
+ ++xlxTabTitleEpoch;
+ clearTimeout(xlxTabTitleTimer);xlxTabTitleTimer=null;
+ if(xlxTabTitleRequest)xlxTabTitleRequest.abort();
+ xlxTabTitleRequest=null;
+}
+async function xlxTabTitlePoll(){
+ if(!xlxTabTitleBackground()||xlxTabTitleRequest)return;
+ const epoch=xlxTabTitleEpoch,controller=new AbortController();
+ xlxTabTitleRequest=controller;
+ const timeout=setTimeout(()=>controller.abort(),3000);
+ try{
+  const response=await fetch('/api/live.php',{cache:'no-store',signal:controller.signal});
+  const live=await response.json();
+  if(epoch!==xlxTabTitleEpoch||!xlxTabTitleBackground())return;
+  if(!response.ok||live?.ok!==true||!live.active||typeof live.active!=='object')throw Error('TX state unavailable');
+  xlxTabTitleSet(Object.values(live.active));
+  xlxTabTitleDelay=5000;
+ }catch(_){
+  if(epoch===xlxTabTitleEpoch&&xlxTabTitleBackground()){
+   xlxTabTitleSet([]);
+   xlxTabTitleDelay=Math.min(60000,Math.max(15000,xlxTabTitleDelay*2));
+  }
+ }finally{
+  clearTimeout(timeout);
+  if(epoch===xlxTabTitleEpoch){
+   xlxTabTitleRequest=null;
+   if(xlxTabTitleBackground())xlxTabTitleTimer=setTimeout(xlxTabTitlePoll,xlxTabTitleDelay);
+  }
+ }
+}
+function xlxTabTitleSync(){
+ xlxTabTitleStop();
+ if(xlxTabTitleBackground()){
+  xlxTabTitleDelay=5000;
+  xlxTabTitlePoll();
+ }
+}
+document.addEventListener('visibilitychange',xlxTabTitleSync);
+window.addEventListener('pagehide',()=>{xlxTabTitlePaused=true;xlxTabTitleStop();});
+window.addEventListener('pageshow',event=>{if(event.persisted){xlxTabTitlePaused=false;xlxTabTitleSync();}});
+xlxTabTitleSync();
 function historyCallKey(x){return String(x?.callsign||'').trim().toUpperCase()}
 function historyRowId(callKey,index){const safe=Array.from(callKey).map(ch=>/[A-Z0-9_-]/.test(ch)?ch:'x'+ch.charCodeAt(0).toString(16)+'x').join('');return `history-${safe}-${index}`}
 function ensureHistoryDropdownStyles(){
