@@ -98,3 +98,5 @@ Uma mudança só é aceita se:
 - **UI-020** — O instalador genérico não contém vazamentos do XLX026: TG DMR por módulo derivado da configuração (`radio.dmr_module_tg_base`, padrão 4000), link da Anatel somente quando o país configurado é Brasil, sem rotas `suporte`/`noticias` no builder i18n e sem menu/seções de Suporte ou ANATEL em `safari9-test.html`.
 
 - **UI-VU-START-001** — VU de TX deve rejeitar amostras do endpoint anteriores ou no mesmo segundo de abertura do stream, evitando alerta vermelho herdado. O popup exige RMS nos segmentos 17–18; não usar apenas pico ou abertura de TX.
+
+- **UI-VU-COPY-001** — Popup de nível crítico utiliza linguagem técnica objetiva, título «NÍVEL DE ÁUDIO EXCESSIVO» e instrução para reduzir ganho. Traduzir nos seis idiomas sem mudar os gatilhos ou o prazo existentes.

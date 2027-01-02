@@ -90,6 +90,9 @@ assert.strictEqual(sandbox.shouldAlert(16), false, 'yellow must not trigger the 
 assert.strictEqual(sandbox.shouldAlert(17), true, 'first red segment must trigger the critical alert');
 assert.strictEqual(sandbox.shouldAlert(18), true, 'second red segment must trigger the critical alert');
 
+assert(source.includes('NÍVEL DE ÁUDIO EXCESSIVO'), 'professional critical title missing');
+assert(source.includes('Reduza o ganho do microfone para evitar distorção.'), 'professional advice missing');
+assert(!source.includes('ÁUDIO PÉSSIMO — VOLUME EXCESSIVO'), 'obsolete popup title');
 assert(source.includes('const XLX_VU_ALERT_DURATION_MS = 7000;'), 'critical popup must use a 7-second inactivity window');
 assert(source.includes('const xlxVuAlertTimers = new Map();'), 'critical popup must keep one timer per stream');
 assert(source.includes('const xlxVuAlertLastPeak = new Map();'), 'critical popup must deduplicate repeated sample timestamps');

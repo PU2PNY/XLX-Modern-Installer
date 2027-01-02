@@ -135,3 +135,6 @@ O coletor não fará replay integral do journal histórico dentro do timer de do
 
 ## 2027-01-02 — UI-VU-START-001
 Não atribuir ao novo TX amostras VU do endpoint anteriores ou situadas no mesmo segundo de abertura (timestamp de abertura tem resolução de segundos). Aceitar somente amostras frescas a partir do segundo seguinte, mantendo o cálculo RMS/LED e a duração do popup já configurada. Sem alteração no caminho de áudio, protocolos ou serviços.
+
+## 2027-01-02 — UI-VU-COPY-001
+Aviso vermelho deve descrever objetivamente o nível medido, sem julgar a qualidade geral nem atribuir a detecção do RMS à IA. Título: NÍVEL DE ÁUDIO EXCESSIVO; orientar ajuste de ganho. Nenhuma alteração nos limites, duração ou processamento de áudio.

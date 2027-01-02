@@ -538,3 +538,6 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 ## Unreleased — VU do TX atual (2027-01-02)
 - Evita alerta vermelho herdado do endpoint descartando amostras VU anteriores ou no mesmo segundo da abertura (resolução do timestamp). Mantém segmentos RMS 17–18 como gatilho e a duração já configurada, sem alterações de áudio ou protocolos.
 - Fixture 7/7 e lint PASS; API de produção HTTP 200; backup/restore-copy PASS. Nenhum serviço reiniciado; validação visual/RF pendente.
+
+## Unreleased — Redação técnica do alerta VU (2027-01-02)
+- Substitui «ÁUDIO PÉSSIMO» por «NÍVEL DE ÁUDIO EXCESSIVO» e orienta reduzir o ganho do microfone para evitar distorção. Preserva limiares RMS, temporizador e áudio; traduções em seis idiomas. Teste da suíte do VU PASS, asset PROD verificado; validação visual pendente.

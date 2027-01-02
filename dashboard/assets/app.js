@@ -313,7 +313,7 @@ function xlxVuRenderCriticalAlert(){
  icon.className='xlx-vu-alert-icon';
  icon.textContent='⚠';
  const title=document.createElement('strong');
- title.textContent='ÁUDIO PÉSSIMO — VOLUME EXCESSIVO';
+ title.textContent='NÍVEL DE ÁUDIO EXCESSIVO';
  heading.append(icon,title);
  const stations=document.createElement('div');
  stations.className='xlx-vu-alert-stations';
@@ -329,7 +329,7 @@ function xlxVuRenderCriticalAlert(){
  }
  const message=document.createElement('p');
  message.className='xlx-vu-alert-message';
- message.textContent='Reduza o nível do microfone/áudio de transmissão.';
+ message.textContent='Reduza o ganho do microfone para evitar distorção.';
  const note=document.createElement('small');
  note.className='xlx-vu-alert-note';
  note.textContent='O aviso some 7 segundos após o último pico vermelho ou imediatamente quando a transmissão termina.';
