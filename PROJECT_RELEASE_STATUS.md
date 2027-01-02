@@ -18,3 +18,6 @@ Atualizado em: 2026-12-25
 ## Pendências conhecidas
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
+
+## 2027-01-02 — título TX na aba (UI-TAB-TX-001)
+- SW: fixture Node e syntax check do candidato XLX026 passaram. PROD: asset implantado e conferido byte a byte via HTTPS; rotas Live, Conectados, Ranking, Módulos e Refletores HTTP OK; processos de serviço inalterados; backup com cópia restaurável verificada. Navegador real/TX real ainda não homologados. Variante genérica nesta PR, CI pendente.
