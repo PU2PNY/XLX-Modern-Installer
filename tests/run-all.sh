@@ -25,6 +25,8 @@ echo "[dashboard core i18n]"
 bash "$ROOT/tests/test-dashboard-core-i18n.sh" || failures=$((failures+1))
 echo "[dashboard long-text i18n]"
 bash "$ROOT/tests/test-dashboard-long-texts-i18n.sh" || failures=$((failures+1))
+echo "[browser tab TX title]"
+if command -v node >/dev/null 2>&1; then node "$ROOT/tests/test-tab-tx-title.js" || failures=$((failures+1)); else echo "SKIP: node unavailable"; fi
 echo "[live multi-TX layout]"
 bash "$ROOT/tests/test-live-multi-tx-layout.sh" || failures=$((failures+1))
 echo "[live gateway identity and visitor distance]"
