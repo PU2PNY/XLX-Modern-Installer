@@ -132,3 +132,9 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+## 2027-01-02 — UI-VU-START-001
+Não atribuir ao novo TX amostras VU do endpoint anteriores ou situadas no mesmo segundo de abertura (timestamp de abertura tem resolução de segundos). Aceitar somente amostras frescas a partir do segundo seguinte, mantendo o cálculo RMS/LED e a duração do popup já configurada. Sem alteração no caminho de áudio, protocolos ou serviços.
+
+## 2027-01-02 — UI-VU-COPY-001
+Aviso vermelho deve descrever objetivamente o nível medido, sem julgar a qualidade geral nem atribuir a detecção do RMS à IA. Título: NÍVEL DE ÁUDIO EXCESSIVO; orientar ajuste de ganho. Nenhuma alteração nos limites, duração ou processamento de áudio.

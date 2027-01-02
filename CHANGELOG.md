@@ -534,3 +534,10 @@ V4 aprovado pelo operador e ativo no XLX026. Ganho por stream apenas D-STAR→DM
 - Deduplica SID, ignora cabeçalhos duplicados, late-entry órfão e streams simultâneos para evitar falso positivo.
 - Adiciona consulta e desbloqueio individual ADMIN em <private-admin> com sessão, CSRF, senha, confirmação e auditoria; sudoers limitado às duas ações.
 - PR #179 merged; candidato PROD 630e1ef3… implantado, XOMBE V13 preservado. Build, C++/helper, TOT180, DMR TX Pause e CI PASS. Primeiro evento RF real ainda pendente.
+
+## Unreleased — VU do TX atual (2027-01-02)
+- Evita alerta vermelho herdado do endpoint descartando amostras VU anteriores ou no mesmo segundo da abertura (resolução do timestamp). Mantém segmentos RMS 17–18 como gatilho e a duração já configurada, sem alterações de áudio ou protocolos.
+- Fixture 7/7 e lint PASS; API de produção HTTP 200; backup/restore-copy PASS. Nenhum serviço reiniciado; validação visual/RF pendente.
+
+## Unreleased — Redação técnica do alerta VU (2027-01-02)
+- Substitui «ÁUDIO PÉSSIMO» por «NÍVEL DE ÁUDIO EXCESSIVO» e orienta reduzir o ganho do microfone para evitar distorção. Preserva limiares RMS, temporizador e áudio; traduções em seis idiomas. Teste da suíte do VU PASS, asset PROD verificado; validação visual pendente.

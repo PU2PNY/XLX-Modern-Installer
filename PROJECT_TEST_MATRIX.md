@@ -94,3 +94,7 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+| TEST-VU-START-001 | UI-VU-START-001 | Amostra anterior/segundo de abertura não é anexada; amostra posterior fresca é aceita; amarelo não dispara e vermelho dispara; duração existente preservada | Fixture 7/7 e PHP lint PASS na cópia pública e no arquivo PROD; API PROD HTTP 200 e serviços ativos; backup/restore-copy PASS. RF/visual e CI pendentes | PASS (SW/ENV) / PARCIAL (PROD) |
+
+| TEST-VU-COPY-001 | UI-VU-COPY-001 | Novo título e instrução, antigo título ausente; limite vermelho e ciclo de alertas intactos | Suíte TX audio quality PASS (SW); JS syntax, hash do asset HTTP e serviços ativos em PROD; visual/RF e CI multilíngue pendentes | PASS (SW) / PARCIAL (PROD) |

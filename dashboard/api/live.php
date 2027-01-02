@@ -876,7 +876,10 @@ foreach ($active as $vuModule => $vuTx) {
 
     foreach ($vuFiles as $candidate) {
         $candidateData = $xlxmodernReadVuFile($candidate['file']);
-        if (!is_array($candidateData)) {
+        // Abertura do stream tem precisão de segundos; descarte VU herdado do endpoint.
+        $vuStartSecond = (int)($vuTx['started_at'] ?? 0);
+        if (!is_array($candidateData) || $vuStartSecond <= 0
+            || (int)$candidateData['ts_ms'] < ($vuStartSecond + 1) * 1000) {
             continue;
         }
 

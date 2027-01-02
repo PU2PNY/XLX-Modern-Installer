@@ -18,3 +18,10 @@ Atualizado em: 2026-12-25
 ## Pendências conhecidas
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
+
+## UI-VU-START-001 — 2027-01-02
+- Correção do alerta inicial: amostras VU anteriores ou no segundo de abertura não são atribuídas ao novo TX.
+- SW/ENV: PHP lint e fixture 7/7 no candidato público e no arquivo PROD; PROD: API HTTP 200/JSON válido, serviços ativos, backup e restore-copy verificados. Validação visual/RF e CI do PR pendentes.
+
+## UI-VU-COPY-001 — 2027-01-02
+- Redação objetiva do alerta vermelho; testes SW do VU PASS. PROD: sintaxe JS, asset HTTP 200 com hash idêntico, backup/restore-copy e serviços ativos. Sem alteração de gatilho/timeout. CI multilíngue e visual/RF pendentes.
