@@ -235,5 +235,13 @@
   "Já existe outra operação de indicativos em andamento. Tente novamente após ela terminar.": "Eine andere Rufzeichen-Operation läuft bereits. Versuchen Sie es erneut, sobald sie abgeschlossen ist.",
   "registro(s) encontrado(s) na API RadioID.net.": "Eintrag/Einträge in der RadioID.net-API gefunden.",
   "XLX Modern · Controle v": "XLX Modern · Verwaltung v",
-  "Listeners": "Listener"
+  "Listeners": "Listener",
+  "Alteração cancelada: confirme a operação.": "Änderung abgebrochen: Aktion bestätigen.",
+  "Regra salva. O XLXD recarrega a lista automaticamente em até 30 segundos, sem reiniciar.": "Regel gespeichert. XLXD lädt die Liste innerhalb von 30 Sekunden automatisch neu, ohne Neustart.",
+  "Backup automático · sessão administrativa": "Automatische Sicherung · Admin-Sitzung",
+  "Bloqueios cadastrados:": "Gespeicherte Sperren:",
+  "Regras cadastradas:": "Gespeicherte Regeln:",
+  "Desbloquear indicativo": "Rufzeichen entsperren",
+  "Confirmo o desbloqueio.": "Ich bestätige die Entsperrung.",
+  "Desbloquear": "Entsperren"
 }

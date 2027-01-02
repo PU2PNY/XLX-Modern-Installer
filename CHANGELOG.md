@@ -1,3 +1,8 @@
+## Unreleased — Admin: listas de acesso sem dupla senha (2027-01-02)
+- Mantém sessão, CSRF, confirmação e auditoria nas listas; mantém senha de interlink/reinício.
+- Corrige aviso de reinício: o Gatekeeper observado recarrega listas em até 30 s, sem reiniciar; backups únicos e mtime em segundos distintos.
+- PROD específico validado para publicação e negação de POST sem sessão; teste de rádio e portabilidade do instalador pendentes. Não mudou o core.
+
 ## 1.5.0 — 2026-12-25
 
 ### Novo / New

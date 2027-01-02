@@ -18,3 +18,6 @@ Atualizado em: 2026-12-25
 ## Pendências conhecidas
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
+
+### Candidato pós-1.5.0 — ADMIN-004 (2027-01-02)
+Admin de listas sem dupla senha; sessão, CSRF e confirmação preservados. PROD específico: interface e helper publicados com rollback, PID estável e proteção contra POST sem sessão testada; recarga de blacklist observada no journal. Genérico: revisão/CI e teste de runtime pendentes. Sem nova release ou alteração de core; latência de até 30 s observada no código, não garantia de aplicação instantânea.
