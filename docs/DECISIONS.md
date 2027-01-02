@@ -132,3 +132,7 @@ A página reutiliza o JSON e o ciclo de 60 segundos existentes. Nenhuma mudança
 ### Limite operacional do bootstrap
 
 O coletor não fará replay integral do journal histórico dentro do timer de dois minutos. O primeiro bootstrap consulta somente os últimos sete dias com journalctl --grep; assim, ontem e 7 dias podem ter cobertura completa desde que o journal cubra a janela. Mês e ano anteriores à data inicial persistida permanecem parciais e a UI mostra essa data. Backfill mais antigo será uma operação separada, com medição de duração/CPU e autorização, nunca uma surpresa no timer.
+
+
+## DEC-2027-01-02-001 — Suprimir alerta visual no início de cada TX
+Ignorar amostras com timestamp anterior a 1 s após o início informado; para início em segundos inteiros, acrescentar até 1 s de margem pela resolução do relógio. Avaliar o horário da amostra, não o horário de releitura, para não reaproveitar um pico inicial. Preservar VU, limiar vermelho, duração configurada, isolamento entre streams e caminho de áudio. Timestamp inválido não dispara aviso.
