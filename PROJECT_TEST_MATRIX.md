@@ -94,3 +94,6 @@ Nunca transformar `OPERATOR` em `PROD`, ou `SW` em `ENV`, sem novo teste.
 
 - Confirmar que o bootstrap automático consulta somente a janela móvel de 7 dias; não executa varredura integral do journal no timer de dois minutos.
 - Confirmar que mês e ano anteriores à data inicial persistida ficam marcados como parciais, sem alegar cobertura integral.
+
+## TEST-076 — UI-034: janela inicial do alerta de áudio
+- `node tests/test-vu-startup-alert.js`: limites de timestamps inteiros/fracionários, entradas simultâneas e timestamp inválido. Função isolada genérica executada com Node: SW PASS. Variante operacional testada em cópia isolada: sintaxe completa e casos vermelho/abaixo de vermelho PASS. PROD: ativo servido por HTTP igual ao candidato, serviços sem reinício; backup e restore-copy verificados. Visual/RF real pendente; CI da branch pendente.

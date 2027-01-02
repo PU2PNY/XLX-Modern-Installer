@@ -18,3 +18,6 @@ Atualizado em: 2026-12-25
 ## Pendências conhecidas
 - Validação em rádio do núcleo protegido fora do XLX026.
 - Pull requests antigos devem ser revistos um a um; não mesclar em bloco.
+
+## Correção candidata — 2027-01-02
+- UI-034: janela inicial do popup de áudio. SW: teste isolado de função PASS. PROD: implantação visual no painel de referência validada por HTTP e PIDs, sem validação visual por transmissão real. CI/merge pendentes; versão pública permanece 1.5.0.

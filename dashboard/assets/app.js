@@ -367,6 +367,11 @@ function xlxVuShowCriticalAlert(module,tx,key,sampleTs){
  if(!key)return;
  const sample=Number(sampleTs);
  if(!Number.isFinite(sample)||sample<=0)return;
+ // Ignore startup peaks; started_at is epoch seconds, rounded down by Live.
+ const started=Number(tx.started_at);
+ if(!Number.isFinite(started)||started<=0)return;
+ const minimum=started*1000+1000+(Number.isInteger(started)?1000:0);
+ if(sample<minimum)return;
  if(xlxVuAlertLastPeak.get(key)===sample)return;
  xlxVuAlertLastPeak.set(key,sample);
  if(!xlxVuAlertEntries.has(key)){

@@ -1,3 +1,7 @@
+## Não publicado / Unreleased
+
+- Popup de nível de áudio ignora o primeiro segundo de TX (margem por timestamp de segundos inteiros); nenhuma alteração no áudio ou no VU. / Audio level popup ignores the first TX second (margin for integer-second timestamps); audio and VU remain unchanged.
+
 ## 1.5.0 — 2026-12-25
 
 ### Novo / New
